@@ -85,14 +85,40 @@ export function EraQuiz() {
   // for a moment before the next question; reduced motion moves on at once.
   const [picked, setPicked] = useState<string | null>(null);
   const reducedMotion = usePrefersReducedMotion();
+  const pendingChoice = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (pendingChoice.current !== null) window.clearTimeout(pendingChoice.current);
+    pendingChoice.current = null;
+  }, []);
+
+  function cancelChoice() {
+    if (pendingChoice.current !== null) window.clearTimeout(pendingChoice.current);
+    pendingChoice.current = null;
+    setPicked(null);
+  }
+
+  function start(nextPath: EraPath) {
+    cancelChoice();
+    setAnswers([]);
+    setPath(nextPath);
+  }
+
+  function back() {
+    cancelChoice();
+    if (step === 0) setPath(null);
+    else setAnswers((current) => current.slice(0, -1));
+  }
+
   function choose(answer: EraAnswer) {
-    if (picked) return;
+    if (picked || pendingChoice.current !== null) return;
     if (reducedMotion) {
       setAnswers((current) => [...current, answer]);
       return;
     }
     setPicked(answer.label);
-    window.setTimeout(() => {
+    pendingChoice.current = window.setTimeout(() => {
+      pendingChoice.current = null;
       setAnswers((current) => [...current, answer]);
       setPicked(null);
     }, 320);
@@ -115,6 +141,7 @@ export function EraQuiz() {
   }, [path, step]);
 
   function restart() {
+    cancelChoice();
     setPath(null);
     setAnswers([]);
     setStatus("");
@@ -164,11 +191,11 @@ export function EraQuiz() {
         </h2>
         <p className={s.hint}>Pět otázek, zhruba minuta. Nic neukládáme a&nbsp;nic neodesíláme.</p>
         <div className={s.paths}>
-          <button type="button" className={s.path} onClick={() => setPath("vyjel")}>
+          <button type="button" className={s.path} onClick={() => start("vyjel")}>
             <strong>Mám vlastní Erasmus</strong>
             <span>Studium, stáž, výuka, výměna nebo dobrovolnictví v&nbsp;zahraničí.</span>
           </button>
-          <button type="button" className={s.path} onClick={() => setPath("nevyjel")}>
+          <button type="button" className={s.path} onClick={() => start("nevyjel")}>
             <strong>Na Erasmu: 0 dní</strong>
             <span>Zkušenost se ke mně dostala přes někoho, kdo vyjel: učitele, kolegu, kamaráda.</span>
           </button>
@@ -257,9 +284,7 @@ export function EraQuiz() {
       <button
         type="button"
         className={s.back}
-        onClick={() =>
-          step === 0 ? setPath(null) : setAnswers((current) => current.slice(0, -1))
-        }
+        onClick={back}
       >
         <span aria-hidden="true">←</span> Zpět
       </button>
