@@ -11,6 +11,8 @@ import { Future } from "@/components/future/Future";
 import { JourneySequence } from "@/components/people/JourneySequence";
 import { SceneHandoffs } from "@/components/scenes/SceneHandoffs";
 
+import { TravelingMemories } from "@/components/memories/TravelingMemories";
+
 export default function HomePage() {
   return (
     <main id="main">
@@ -31,6 +33,7 @@ export default function HomePage() {
       <StoryProvider>
         <Hero />
         <PeopleIntro />
+        <TravelingMemories />
         <SceneHandoffs>
           <HistoryTimeline />
           <JourneySequence>
