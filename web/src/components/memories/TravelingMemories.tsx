@@ -42,9 +42,19 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
       const history = document.getElementById(historyId);
       if (!host || !history || reduced) return;
       const path = host.querySelector("path")!;
+      const handoffPath = host.querySelector<SVGPathElement>("[data-handoff-path]")!;
+      const trail = host.querySelector<SVGRectElement>("[data-handoff-trail]")!;
+      const print = host.querySelector<HTMLElement>("[data-return-print]")!;
       const dot = host.querySelector("circle")!;
       const cards = Array.from(host.querySelectorAll("article"));
       const figures = cards.map((card) => card.querySelector("figure")!);
+      const diary = figures[1];
+      const diaryCopy = cards[1].querySelector<HTMLElement>(`.${s.copy}`)!;
+      let copyCenter = 0;
+      let copyHeight = 0;
+      let heights: number[] = [];
+      let durations: number[] = [];
+      let widthRatio = 1;
       const words = cards.map((card) =>
         Array.from(card.querySelectorAll<HTMLElement>("[data-word]")),
       );
@@ -73,9 +83,14 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
             history.querySelectorAll<HTMLElement>("[data-memory-year]"),
           ).find((el) => el.offsetWidth) ?? null;
         const w = box.width;
+        heights = figures.map((el) => el.offsetHeight);
+        durations = cards.map((el) => el.offsetHeight * 0.56);
+        widthRatio = diary.offsetWidth / figures[2].offsetWidth;
+        copyHeight = diaryCopy.offsetHeight;
+        copyCenter = cards[1].offsetTop + diaryCopy.offsetTop + copyHeight / 2;
         origins = figures.map((el) => el.offsetLeft);
         centers = figures.map(
-          (el, i) => cards[i].offsetTop + el.offsetTop + el.offsetHeight / 2,
+          (el, i) => cards[i].offsetTop + el.offsetTop + heights[i] / 2,
         );
         const third = centers[2];
         const stations = mobile ? [0.073, 0.12, 0.065] : [0.52, 0.565, 0.49];
@@ -127,6 +142,7 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
           " " +
           finish;
         path.setAttribute("d", d);
+        handoffPath.setAttribute("d", d);
         const length = path.getTotalLength();
         samples = Array.from({ length: 513 }, (_, i) =>
           path.getPointAtLength((length * i) / 512),
@@ -152,17 +168,60 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
         const f = bounded((y - a.y) / (b.y - a.y || 1));
         return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
       }
+      function drawHandoff(
+        y: number,
+        departure: ReturnType<typeof atY>,
+        arrival: ReturnType<typeof atY>,
+      ) {
+        const span = centers[2] - centers[1];
+        const phase = (y - centers[1]) / span;
+        // The photograph first sits under the diary leaf, then travels as
+        // the same print. All stages share the main trigger's scroll position.
+        const turnEnd = mobile ? 0.26 : 0.36;
+        const arrivalPhase = mobile ? 0.84 : 0.88;
+        const turn = bounded((phase - 0.05) / (turnEnd - 0.05));
+        const flight = bounded((phase - turnEnd) / (arrivalPhase - turnEnd));
+        const transfer = flight * flight * (3 - 2 * flight);
+        const edge = turn * 114;
+        diary.style.setProperty("--paper-cut", edge + "%");
+        print.style.visibility = phase > 0.05 ? "visible" : "hidden";
+        if (transfer < 1) {
+          const pin = atY(gsap.utils.interpolate(departure.y, arrival.y, transfer));
+          const scaleX = gsap.utils.interpolate(widthRatio, 1, transfer);
+          const scaleY = gsap.utils.interpolate(heights[1] / heights[2], 1, transfer);
+          print.style.transform = `translate(${pin.x - arrival.x}px, ${pin.y - arrival.y}px) scale(${scaleX}, ${scaleY})`;
+          if (mobile && flight > 0) {
+            // A single edge slips behind the copy on narrow screens.
+            const height = heights[2] * scaleY;
+            const offset = pin.y - copyCenter;
+            const cover = Math.max(copyHeight, height) / 2;
+            const crop = bounded((cover + height / 2 - Math.abs(offset)) / height) * 100;
+            print.style.clipPath = offset < 0 ? `inset(0 0 ${crop}% 0)` : `inset(${crop}% 0 0 0)`;
+          } else {
+            print.style.removeProperty("clip-path");
+          }
+        } else {
+          print.style.removeProperty("transform");
+          print.style.removeProperty("clip-path");
+        }
+        const trailEnd = Math.min(y, centers[2]);
+        const trailStart = Math.max(centers[1], y - (mobile ? 56 : 100));
+        trail.setAttribute("y", String(trailStart));
+        trail.setAttribute("height", String(Math.max(0, trailEnd - trailStart)));
+      }
+
       function draw(progress: number) {
         if (!samples.length) return;
         const y = finish * progress;
         const point = atY(y);
         dot.setAttribute("cx", String(point.x));
         dot.setAttribute("cy", String(point.y));
+        let diaryPin = point;
         figures.forEach((el, i) => {
-          const range = el.offsetHeight * (mobile ? 0.1 : 0.19);
+          const range = heights[i] * (mobile ? 0.1 : 0.19);
           const t = Math.max(
             -1,
-            Math.min(1, (y - centers[i]) / (cards[i].offsetHeight * 0.56)),
+            Math.min(1, (y - centers[i]) / durations[i]),
           );
           const pin = atY(centers[i] + range * t);
           el.style.transform =
@@ -172,6 +231,8 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
             (pin.y - centers[i]) +
             "px)";
           el.style.setProperty("--travel", String(t));
+          if (i === 1) diaryPin = pin;
+          if (i === 2) drawHandoff(y, diaryPin, pin);
           words[i].forEach((word, j) => {
             const reveal = 1 - bounded((t + 1.12 - j * 0.055) / 0.55);
             word.style.transform =
@@ -212,6 +273,10 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
         trigger.kill();
         delete host.dataset.ready;
         year?.style.removeProperty("transform");
+        diary.style.removeProperty("--paper-cut");
+        print.style.removeProperty("transform");
+        print.style.removeProperty("visibility");
+        print.style.removeProperty("clip-path");
         figures.forEach((el) => {
           el.style.removeProperty("transform");
           el.style.removeProperty("--travel");
@@ -225,6 +290,9 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
     <div ref={root} className={s.sequence} aria-label="Cestovní vzpomínky">
       <svg className={s.route} aria-hidden="true">
         <defs>
+          <clipPath id="memory-handoff-trail">
+            <rect data-handoff-trail width="100%" height="0" />
+          </clipPath>
           <linearGradient
             id="memory-ink"
             gradientUnits="userSpaceOnUse"
@@ -238,6 +306,13 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
           </linearGradient>
         </defs>
         <path fill="none" stroke="url(#memory-ink)" strokeWidth="2" />
+        <path
+          data-handoff-path
+          clipPath="url(#memory-handoff-trail)"
+          fill="none"
+          stroke="var(--c-yellow)"
+          strokeWidth="2"
+        />
         <circle
           r="5"
           fill="var(--c-yellow)"
@@ -245,30 +320,46 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
           strokeWidth="2"
         />
       </svg>
-      {stops.map((stop, i) => (
-        <article key={stop.label} className={s.stop} data-stop={i}>
-          <figure>
-            <Image
-              src={"/media/placeholders/ph-" + stop.file + ".jpg"}
-              alt={stop.alt}
-              fill
-              sizes="(max-width:767px) 94vw, 48vw"
-            />
-          </figure>
-          <div className={s.copy}>
-            <small>{stop.label}</small>
-            <h2 aria-label={stop.title}>
-              {stop.title.split(" ").map((word, j) => (
-                <span key={j} aria-hidden="true">
-                  <i data-word>{word}</i>
-                </span>
-              ))}
-            </h2>
-            <p>{stop.copy}</p>
-          </div>
-          {i === 2 && <a href="#historie">K historii Erasmu ↓</a>}
-        </article>
-      ))}
+      {stops.map((stop, i) => {
+        const photo = (
+          <Image
+            src={"/media/placeholders/ph-" + stop.file + ".jpg"}
+            alt={stop.alt}
+            fill
+            sizes="(max-width:767px) 94vw, 48vw"
+          />
+        );
+        return (
+          <article key={stop.label} className={s.stop} data-stop={i}>
+            <figure>
+              {i === 0 && photo}
+              {i === 1 && (
+                <>
+                  <div className={s.paperBacking} aria-hidden="true" />
+                  <div className={s.paper}>{photo}</div>
+                </>
+              )}
+              {i === 2 && (
+                <div className={s.returnPrint} data-return-print>
+                  {photo}
+                </div>
+              )}
+            </figure>
+            <div className={s.copy}>
+              <small>{stop.label}</small>
+              <h2 aria-label={stop.title}>
+                {stop.title.split(" ").map((word, j) => (
+                  <span key={j} aria-hidden="true">
+                    <i data-word>{word}</i>
+                  </span>
+                ))}
+              </h2>
+              <p>{stop.copy}</p>
+            </div>
+            {i === 2 && <a href="#historie">K historii Erasmu ↓</a>}
+          </article>
+        );
+      })}
     </div>
   );
 }
