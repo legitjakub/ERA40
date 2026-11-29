@@ -33,7 +33,7 @@ export default function HomePage() {
       <StoryProvider>
         <Hero />
         <PeopleIntro />
-        <TravelingMemories />
+        <TravelingMemories historyId="historie" />
         <SceneHandoffs>
           <HistoryTimeline />
           <JourneySequence>
