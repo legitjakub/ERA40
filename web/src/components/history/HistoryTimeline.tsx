@@ -142,7 +142,7 @@ function FortyStrip({
             }
             aria-hidden="true"
           >
-            {label}
+            <span data-memory-year={label === FIRST ? "" : undefined} style={{ display: "inline-block" }}>{label}</span>
           </span>
         ))}
         <input
@@ -550,7 +550,7 @@ export function HistoryTimeline() {
                     aria-current={active === i ? "step" : undefined}
                     aria-label={station.date + ", " + station.title}
                   >
-                    {station.year}
+                    <span data-memory-year={i === 0 ? "" : undefined} style={{ display: "inline-block" }}>{station.year}</span>
                   </button>
                 </li>
               ))}
