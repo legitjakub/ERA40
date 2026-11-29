@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ERA40 — topografie Trasy, návrh 017</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="topo-field.js" defer></script>
+  <script src="scene.js" defer></script>
+</head>
+<body>
+  <header class="intro">
+    <a class="brand" href="http://127.0.0.1:3000/">ERA40 <span>1987–2027</span></a>
+    <div>
+      <p>Izolovaný návrh 017 ke společné revizi. Do webu se zatím nic nepřidává.</p>
+      <h1>Cesta se otiskne do krajiny.</h1>
+    </div>
+    <button id="reduce" type="button" aria-pressed="false">Omezit pohyb</button>
+  </header>
+
+  <main>
+    <div class="choices" role="group" aria-label="Varianta vrstevnic">
+      <button type="button" data-mode="route" aria-pressed="true">Trasa krajinou</button>
+      <button type="button" data-mode="impact" aria-pressed="false">Zkušenost pokračuje</button>
+    </div>
+
+    <section id="track" class="track" aria-label="Ukázka vrstevnic podél Trasy">
+      <div id="stage" class="stage" data-mode="route">
+        <canvas id="topo" aria-hidden="true"></canvas>
+        <svg id="route" class="route" aria-hidden="true" focusable="false">
+          <path id="routeAhead" class="ahead" d="" />
+          <path id="routeDone" class="done" d="" pathLength="1" />
+          <g id="dot" class="dot"><circle r="7" class="ring" /><circle r="5" class="core" /></g>
+        </svg>
+
+        <div class="copy">
+          <div class="copy-route">
+            <h2>Odjezd</h2>
+            <p>Krajina se změní teprve tam, kudy člověk opravdu projel. Vrstevnice ustoupí Trase a za žlutým bodem zůstává údolí.</p>
+          </div>
+          <div class="copy-impact" hidden>
+            <h2>Zkušenost pokračuje</h2>
+            <p>Kdo se vrátí, mění své okolí: třídu, firmu, rodinu. Klepněte do krajiny a sledujte, jak se změna šíří od místa návratu.</p>
+            <button id="addSource" type="button">Přidat místo návratu</button>
+          </div>
+        </div>
+
+        <div class="review">
+          <label for="progress">Průběh</label>
+          <input id="progress" type="range" min="0" max="1000" value="0">
+          <button id="play" type="button">Přehrát</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="notes">
+      <h2>Co se ověřuje</h2>
+      <ul>
+        <li>Vrstevnice jsou skutečné izolinie výškového pole. Trasa do pole vyhloubí údolí jen v ujeté části, takže krajina čte čas cesty.</li>
+        <li>Kurzor na desktopu a prst na telefonu krajinu lokálně zvednou. Reakce je pomalá a sotva viditelná, nesmí soupeřit s fotografií.</li>
+        <li>Telefon má vlastní svislou geometrii Trasy, hrubší mřížku a méně vrstevnic.</li>
+        <li>Omezený pohyb vykreslí jeden hotový snímek: celá Trasa a údolí, žádný drift ani reakce na kurzor.</li>
+      </ul>
+      <p>Návrh specifikace a navržená místa použití: <code>docs/era40-ai/motion/specs/017-topografie-trasy.md</code>.</p>
+    </section>
+  </main>
+</body>
+</html>
