@@ -102,7 +102,7 @@ function FortyStrip({
     <div className={styles.forty}>
       <div className={styles.fortyInner}>
         <svg viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
-          <path className={styles.fortyRail} d="M0 6H400" />
+          <path data-memory-rail className={styles.fortyRail} d="M0 6H400" />
           <path
             className={styles.fortyEu}
             d="M0 6H400"
@@ -494,7 +494,7 @@ export function HistoryTimeline() {
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path className={styles.rail} d={geometry.eu} />
+              <path data-memory-rail className={styles.rail} d={geometry.eu} />
               <path
                 className={styles.rail}
                 d={geometry.approach + geometry.track.replace(/^M[^H]+/, "")}
