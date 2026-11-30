@@ -12,6 +12,8 @@ Pohyb fotografií řídí existující ScrollTrigger. Šikmé hrany papíru se p
 |---|---|
 | Build, typecheck, lint | Exit 0 u všech tří příkazů |
 | Cílený test předávky na desktopu a mobilu | Exit 0. Geometrie do 1 px, přesný návrat fotografií i pozadí, rychlý skok, klávesnice a reduced motion. |
+| Living Route a návaznosti | Exit 0. Living Route 46/46, kontrola předávek 6/6. |
+| Matice osmi šířek × dva pohybové režimy | Exit 0. Čtyři kontrolní polohy, žádné přetečení, chyby stránky ani konzole. |
 | Vizuální kontrola | Šest snímků ve 1440 × 900 a 390 × 844. Oba MP4 záznamy mají 12 s a končí u roku 1987. |
 
 Orientační měření stejného průjezdu v Chromiu ukázalo na desktopu 58,5 a 60,0 FPS. Na emulovaném mobilu s CPU 4× vyšlo 49,3 a 58,5 FPS. Trvalých 60 FPS na telefonu nebylo ověřeno.
