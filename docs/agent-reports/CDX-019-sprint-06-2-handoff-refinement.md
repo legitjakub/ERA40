@@ -1,5 +1,23 @@
 # Report CDX-019
 
+## Navazující revize · Pohyblivé pozadí
+
+Na žádost Jakuba o výraznější změnu nyní všechny tři zastávky sdílejí jedno fotografické pozadí přes celou šířku. Nástupiště se posouvá do strany, v Zápisu se přes něj šikmo odkrývá mapa se špendlíky a v Návratu se otevírá světlá pražská ulice směrem k roku 1987. Všechny tři fotografie mají zdroj v katalogu médií projektu.
+
+Pohyb fotografií řídí existující ScrollTrigger. Šikmé hrany papíru se pohybují přirozeně s kapitolami. Při zpětném průjezdu se skládají ve stejných polohách. Mobil zachovává nativní scroll, omezený pohyb statické kapitoly. Změna využívá CSS kompozici a stávající Next Image. Balíčky ani WebGL nepřibyly.
+
+**Aktuální záznamy** · [ERA40-motion-desktop.mp4](https://chatgpt.com/library?file_id=libfile_0524ccb3d2688191a534041f14ee46b0&account_id=personal) · [ERA40-motion-mobil.mp4](https://chatgpt.com/library?file_id=libfile_047b44f35bcc81918647bbd48cce2d8a&account_id=personal) · [ERA40-motion-screenshoty.zip](https://chatgpt.com/library?file_id=libfile_2751fda0a9248191aa04299b0f1fcfea&account_id=personal)
+
+| Ověření této revize | Výsledek |
+|---|---|
+| Build, typecheck, lint | Exit 0 u všech tří příkazů |
+| Cílený test předávky na desktopu a mobilu | Exit 0. Geometrie do 1 px, přesný návrat fotografií i pozadí, rychlý skok, klávesnice a reduced motion. |
+| Vizuální kontrola | Šest snímků ve 1440 × 900 a 390 × 844. Oba MP4 záznamy mají 12 s a končí u roku 1987. |
+
+Orientační měření stejného průjezdu v Chromiu ukázalo na desktopu 58,5 a 60,0 FPS. Na emulovaném mobilu s CPU 4× vyšlo 49,3 a 58,5 FPS. Trvalých 60 FPS na telefonu nebylo ověřeno.
+
+Následující část dokumentuje výchozí předávku Sprintu 06.2 před doplněním pozadí.
+
 ## Výchozí stav
 
 Základ `2a472e1c3a74f988ea79fd7937415a3594b9bb9a` (PR #4). Izolovaný worktree `/workspace/scratch/10867fb8d564/era40`, větev `creative/sprint-06-2-handoff`. Brief je na `creative/017-topografie-trasy` v commitu `72dc750`; tato větev je cílem draft PR. Implementační větev vychází přímo ze zadaného SHA.

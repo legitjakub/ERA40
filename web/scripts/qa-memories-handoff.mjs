@@ -35,6 +35,7 @@ async function inspect(page) {
     const path = host.querySelector("path");
     const dot = host.querySelector("circle");
     const print = host.querySelector("[data-return-print]");
+    const backgrounds = [...host.querySelectorAll("[data-background-print]")];
     const figures = [...host.querySelectorAll("figure")];
     const root = host.getBoundingClientRect();
     const length = path.getTotalLength();
@@ -58,6 +59,7 @@ async function inspect(page) {
       point: [dot.cx.baseVal.value, dot.cy.baseVal.value],
       errors: [error(dot.cx.baseVal.value, dot.cy.baseVal.value), ...figures.map(locate), locate(print)],
       transforms: figures.map((el) => el.style.transform),
+      backgrounds: backgrounds.map((plate) => plate.style.transform),
       cut: figures[1].style.getPropertyValue("--paper-cut"),
       flight: print.style.transform,
       aperture: print.style.clipPath,
@@ -121,6 +123,7 @@ try {
       assert.deepEqual(sample.point, reference.point, `${name} baseline traveller`);
       assert.deepEqual(sample.transforms, reference.transforms, `${name} baseline figure origins`);
     }
+    assert.notDeepEqual(forward.get(0).backgrounds, forward.get(1).backgrounds);
     assert.equal(forward.get(0).visibility, "hidden");
     assert.equal(forward.get(0.19).visibility, "visible");
     assert.ok(parseFloat(forward.get(0.19).cut) > 0 && parseFloat(forward.get(0.19).cut) < 100);
@@ -134,7 +137,7 @@ try {
       await jump(page, phase);
       const assets = label === "navrat" ? [2] : label === "predavka" ? [1, 2] : [1];
       for (const index of assets) {
-        await page.locator(`${hostSelector} [data-stop="${index}"] img`).evaluate((image) => image.decode());
+        await page.locator(`${hostSelector} [data-stop="${index}"] figure img`).evaluate((image) => image.decode());
       }
       await page.screenshot({ path: resolve(values.out, `ERA40-062-${name}-${label}.png`) });
     }
@@ -151,6 +154,7 @@ try {
       const state = await inspect(page);
       assert.equal(state.overflow, 0);
       assert.equal(state.visibility, "visible");
+      assert.ok(state.backgrounds.every((transform) => transform === ""));
       assert.equal(state.cut, "");
       assert.equal(state.flight, "");
       assert.equal(state.aperture, "");

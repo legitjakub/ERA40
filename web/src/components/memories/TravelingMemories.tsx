@@ -12,6 +12,7 @@ const stops = [
     label: "Odjezd",
     title: "Pohled z okna.",
     file: "train-window-woman",
+    background: "ph-prague-station",
     alt: "Cestující u okna vlaku",
     copy: "Krajina za sklem se mění. Který okamžik si budeš pamatovat ještě za rok?",
   },
@@ -19,6 +20,7 @@ const stops = [
     label: "Zápis",
     title: "Mezi stránkami.",
     file: "diary",
+    background: "ph-map-pins",
     alt: "Otevřený deník s fotografiemi a mapou",
     copy: "Jízdenka, fotografie, poznámka na okraji mapy. Co sis schoval, aby ses k té chvíli mohl vrátit?",
   },
@@ -26,6 +28,7 @@ const stops = [
     label: "Návrat",
     title: "Z ruky do ruky.",
     file: "workshop",
+    background: "ph-prague-street",
     alt: "Dva lidé při práci v dílně",
     copy: "V dílně ti někdo ukázal nový postup. Doma ho poprvé ukážeš dalšímu člověku.",
   },
@@ -48,6 +51,7 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
       const dot = host.querySelector("circle")!;
       const cards = Array.from(host.querySelectorAll("article"));
       const figures = cards.map((card) => card.querySelector("figure")!);
+      const plates = cards.map((card) => card.querySelector<HTMLElement>("[data-background-print]")!);
       const diary = figures[1];
       const diaryCopy = cards[1].querySelector<HTMLElement>(`.${s.copy}`)!;
       let copyCenter = 0;
@@ -231,6 +235,16 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
             (pin.y - centers[i]) +
             "px)";
           el.style.setProperty("--travel", String(t));
+          // Only the print moves. The paper edge and tint ride with the chapter.
+          const drift = (mobile ? 4 : 8) * t;
+          const backgroundTransform = i === 0
+            ? `translateX(${-drift}%) scale(1.2)`
+            : i === 1
+              ? `translateY(${drift}%) scale(1.2)`
+              : `scale(${1.1 - drift / 100})`;
+          if (plates[i].style.transform !== backgroundTransform) {
+            plates[i].style.transform = backgroundTransform;
+          }
           if (i === 1) diaryPin = pin;
           if (i === 2) drawHandoff(y, diaryPin, pin);
           words[i].forEach((word, j) => {
@@ -272,6 +286,7 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
       return () => {
         trigger.kill();
         delete host.dataset.ready;
+        plates.forEach((plate) => plate.style.removeProperty("transform"));
         year?.style.removeProperty("transform");
         diary.style.removeProperty("--paper-cut");
         print.style.removeProperty("transform");
@@ -331,6 +346,11 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
         );
         return (
           <article key={stop.label} className={s.stop} data-stop={i}>
+            <div className={s.plate} aria-hidden="true">
+              <div className={s.backgroundPrint} data-background-print>
+                <Image src={`/media/placeholders/${stop.background}.jpg`} alt="" fill sizes="100vw" />
+              </div>
+            </div>
             <figure>
               {i === 0 && photo}
               {i === 1 && (

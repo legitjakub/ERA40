@@ -291,3 +291,64 @@
     width: 88%;
   }
 }
+
+/* Each sheet shares a diagonal cut with the next chapter. Native scrolling
+   carries the edge through the screen while the photograph moves inside it. */
+.plate {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  background: var(--c-eu-blue);
+}
+.backgroundPrint {
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+}
+.plate img {
+  object-fit: cover;
+}
+.stop[data-stop="0"] .plate img {
+  transform: none;
+  object-position: 45% 56%;
+}
+.stop[data-stop="1"] .plate {
+  background: var(--c-ink);
+}
+.stop[data-stop="1"] .backgroundPrint {
+  opacity: 0.37;
+}
+.stop[data-stop="2"] .plate {
+  background: var(--c-sky);
+}
+.stop[data-stop="2"] .backgroundPrint {
+  opacity: 0.23;
+}
+.stop[data-stop="2"] .plate img {
+  object-position: center 64%;
+}
+.stop[data-stop="1"]::before,
+.stop[data-stop="2"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: clamp(32px, 9svh, 96px);
+  pointer-events: none;
+  clip-path: polygon(42% 100%, 100% 0, 100% 100%);
+  background: var(--c-ink);
+}
+.stop[data-stop="2"]::before {
+  background: var(--c-sky);
+}
+.stop .copy {
+  position: relative;
+}
+@media (max-width: 767px) {
+  .sequence[data-ready] .stop[data-stop="1"] .copy,
+  .sequence[data-ready] .stop[data-stop="2"] .copy {
+    background: transparent;
+  }
+}
