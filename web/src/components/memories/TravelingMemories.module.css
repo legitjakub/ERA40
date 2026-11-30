@@ -152,20 +152,91 @@
 .stop[data-stop="0"] img {
   transform: scale(1.1) translateX(calc(var(--travel) * -3%));
 }
+.paper,
+.paperBacking,
+.returnPrint {
+  position: absolute;
+  inset: 0;
+}
+
 .stop[data-stop="1"] figure {
-  border: 10px solid white;
-  border-bottom-width: 28px;
-  box-shadow:
-    5px 6px 0 #96afc6,
-    10px 12px 0 #dce8f1;
+  --paper-cut: 0%;
+  --paper-edge: 10px;
+  --paper-foot: 28px;
+  border: 0;
+  overflow: visible;
 }
-.stop[data-stop="1"] img {
-  transform: scale(calc(1.11 - var(--travel) * 0.09));
-  object-position: center;
+
+.paper,
+.paperBacking {
+  clip-path: polygon(
+    min(100%, var(--paper-cut)) 0,
+    100% 0,
+    100% 100%,
+    max(0%, calc(var(--paper-cut) - 14%)) 100%
+  );
 }
-.stop[data-stop="2"] img {
-  transform: scale(1.09) translateX(calc(var(--travel) * 3%));
+
+.paperBacking {
+  background: #dce8f1;
+  transform: translate(3px, 5px) translateX(calc(var(--travel) * 9px));
 }
+
+.paper {
+  background: var(--c-white);
+  border: solid var(--c-white);
+  border-width: var(--paper-edge) var(--paper-edge) var(--paper-foot);
+  overflow: hidden;
+}
+
+.paper img {
+  transform: scale(1.09) translate(
+    calc(var(--travel) * -2%),
+    calc(var(--travel) * 2%)
+  );
+}
+
+.stop[data-stop="2"] figure {
+  border: 0;
+  overflow: visible;
+}
+
+.returnPrint {
+  overflow: hidden;
+  transform-origin: left center;
+}
+
+.returnPrint img {
+  transform: scale(calc(1.04 - var(--travel) * 0.04));
+}
+
+/* The return print can pass under the diary leaf across the chapter seam. */
+.sequence[data-ready] .stop:is([data-stop="1"], [data-stop="2"]) {
+  isolation: auto;
+  overflow: visible;
+}
+
+.sequence[data-ready] .stop[data-stop="1"] figure {
+  z-index: 2;
+}
+
+.sequence[data-ready] .stop[data-stop="2"] figure {
+  z-index: 1;
+}
+
+.sequence[data-ready] .route {
+  z-index: 4;
+}
+
+.sequence[data-ready] .copy,
+.sequence[data-ready] .stop a {
+  z-index: 3;
+}
+
+.sequence[data-ready] .copy {
+  position: relative;
+}
+
 @media (max-width: 767px) {
   .stop {
     min-height: 79svh;
@@ -184,8 +255,17 @@
     border-radius: 12% / 19%;
   }
   .stop[data-stop="1"] figure {
-    border-width: 6px;
-    border-bottom-width: 16px;
+    --paper-edge: 6px;
+    --paper-foot: 16px;
+  }
+  .paperBacking {
+    transform: translate(2px, 4px) translateX(calc(var(--travel) * 4px));
+  }
+  .sequence[data-ready] .stop[data-stop="1"] .copy {
+    background: var(--c-ink);
+  }
+  .sequence[data-ready] .stop[data-stop="2"] .copy {
+    background: var(--c-sky);
   }
   .copy {
     padding-left: 9%;
@@ -209,5 +289,66 @@
   }
   .stop[data-stop="1"] figure {
     width: 88%;
+  }
+}
+
+/* Each sheet shares a diagonal cut with the next chapter. Native scrolling
+   carries the edge through the screen while the photograph moves inside it. */
+.plate {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  background: var(--c-eu-blue);
+}
+.backgroundPrint {
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+}
+.plate img {
+  object-fit: cover;
+}
+.stop[data-stop="0"] .plate img {
+  transform: none;
+  object-position: 45% 56%;
+}
+.stop[data-stop="1"] .plate {
+  background: var(--c-ink);
+}
+.stop[data-stop="1"] .backgroundPrint {
+  opacity: 0.37;
+}
+.stop[data-stop="2"] .plate {
+  background: var(--c-sky);
+}
+.stop[data-stop="2"] .backgroundPrint {
+  opacity: 0.23;
+}
+.stop[data-stop="2"] .plate img {
+  object-position: center 64%;
+}
+.stop[data-stop="1"]::before,
+.stop[data-stop="2"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: clamp(32px, 9svh, 96px);
+  pointer-events: none;
+  clip-path: polygon(42% 100%, 100% 0, 100% 100%);
+  background: var(--c-ink);
+}
+.stop[data-stop="2"]::before {
+  background: var(--c-sky);
+}
+.stop .copy {
+  position: relative;
+}
+@media (max-width: 767px) {
+  .sequence[data-ready] .stop[data-stop="1"] .copy,
+  .sequence[data-ready] .stop[data-stop="2"] .copy {
+    background: transparent;
   }
 }
