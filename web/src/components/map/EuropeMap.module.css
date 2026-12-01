@@ -1,13 +1,9 @@
-/*
- * 05 „Blíž, než se zdá“ — night map (Jakub 15. 11.: the boxed blue-on-blue
- * map with a white tab card felt ugly). Ink chapter, Europe as one EU-blue
- * silhouette, routes in white, the yellow dot only for „you are here“. No
- * frame and no card: the map is the stage, the story is plain white type.
- */
+/* 05 „Blíž, než se zdá“ — a white Europe on the sky field (spec 020). The
+   routes are blue and the yellow dot only means „you are here“. */
 .section {
   position: relative;
-  background: var(--c-ink);
-  color: var(--c-white);
+  background: var(--f-sky);
+  color: var(--c-ink);
   padding: var(--section-pad) 0;
   overflow: clip;
 }
@@ -33,7 +29,7 @@
 .heading p {
   margin: 0;
   max-width: 34ch;
-  color: var(--c-line);
+  color: var(--c-mute);
   font-size: var(--fs-lead);
   line-height: 1.35;
 }
@@ -58,7 +54,7 @@
   order: 3;
   align-self: flex-start;
 }
-/* The crop dissolves into the night instead of ending in a hard edge. */
+/* The crop dissolves into the field instead of ending in a hard edge. */
 .frame {
   -webkit-mask-image:
     linear-gradient(to right, #000 88%, transparent),
@@ -96,17 +92,17 @@
 }
 .mapNav p > span {
   display: block;
-  color: var(--c-line);
+  color: var(--c-mute);
   font-size: var(--fs-meta);
 }
 .mapNav button {
   width: 44px;
   height: 44px;
   flex: none;
-  border: 1px solid rgb(255 255 255 / 0.35);
+  border: 1px solid var(--c-eu-blue);
   border-radius: 50%;
   background: transparent;
-  color: var(--c-white);
+  color: var(--c-eu-blue);
   font: inherit;
   cursor: pointer;
   transition:
@@ -114,32 +110,32 @@
     border-color var(--dur-xs) var(--ease-out);
 }
 .mapNav button:focus-visible {
-  outline: 3px solid var(--c-white);
+  outline: 3px solid var(--c-eu-blue);
   outline-offset: 3px;
 }
 @media (hover: hover) and (pointer: fine) {
   .mapNav button:hover {
-    background: rgb(255 255 255 / 0.1);
-    border-color: var(--c-white);
+    background: white;
+    border-color: var(--c-eu-blue);
   }
 }
 /* Grammar of the Trasa: all journeys faint, the chosen one solid white. */
 .route {
   fill: none;
-  stroke: var(--c-white);
+  stroke: var(--c-eu-blue);
   stroke-width: 1.25px;
   opacity: 0.32;
   vector-effect: non-scaling-stroke;
 }
 .activeRoute {
   fill: none;
-  stroke: var(--c-white);
+  stroke: var(--c-eu-blue);
   stroke-width: 2.5px;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 .city {
-  fill: var(--c-white);
+  fill: var(--c-eu-blue);
   cursor: pointer;
 }
 .city text,
@@ -147,7 +143,7 @@
   font: var(--wght-ui) 15px var(--font-brand);
   font-size: calc(var(--map-label) * var(--map-unit, 1));
   paint-order: stroke;
-  stroke: var(--c-ink);
+  stroke: var(--c-white);
   stroke-width: calc(4px * var(--map-unit, 1));
   stroke-linejoin: round;
 }
@@ -160,23 +156,23 @@
 }
 /* CDX-011: focus is a white ring, yellow stays reserved for the selected station. */
 .city:focus-visible .hit {
-  stroke: var(--c-white);
+  stroke: var(--c-eu-blue);
   stroke-dasharray: 4 3;
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
 .city[data-active="true"] circle:not(.hit) {
   fill: var(--c-yellow);
-  stroke: var(--c-ink);
+  stroke: var(--c-white);
   stroke-width: 2.5;
 }
 .endpoint {
-  fill: var(--c-white);
+  fill: var(--c-eu-blue);
   pointer-events: none;
 }
 .traveller {
   fill: var(--c-yellow);
-  stroke: var(--c-ink);
+  stroke: var(--c-white);
   stroke-width: 2;
   pointer-events: none;
 }
@@ -185,13 +181,13 @@
   align-items: center;
   min-height: 44px;
   margin-top: 4px;
-  color: var(--c-line);
+  color: var(--c-mute);
   font-size: 0.875rem;
 }
 /* The story: plain type on ink, no card. */
 .panel {
   min-width: 0;
-  color: var(--c-white);
+  color: var(--c-eu-blue);
 }
 /* Destinations as stations: a dot and a name; the chosen one yellow. */
 .selection {
@@ -209,7 +205,7 @@
   padding: 8px 2px;
   border: 0;
   background: none;
-  color: var(--c-line);
+  color: var(--c-mute);
   font: inherit;
   font-size: 0.9375rem;
   font-weight: var(--wght-ui);
@@ -225,19 +221,19 @@
   border-radius: 50%;
 }
 .selection button[aria-pressed="true"] {
-  color: var(--c-white);
+  color: var(--c-eu-blue);
 }
 .selection button[aria-pressed="true"]::before {
-  border-color: var(--c-white);
+  border-color: var(--c-eu-blue);
   background: var(--c-yellow);
 }
 .selection button:focus-visible {
-  outline: 2px solid var(--c-white);
+  outline: 2px solid var(--c-eu-blue);
   outline-offset: 2px;
 }
 @media (hover: hover) and (pointer: fine) {
   .selection button:hover {
-    color: var(--c-white);
+    color: var(--c-eu-blue);
   }
 }
 .photo {
@@ -251,7 +247,7 @@
 }
 .status {
   margin: 16px 0 0;
-  color: var(--c-line);
+  color: var(--c-mute);
   font-size: var(--fs-meta);
 }
 .panel h3 {
@@ -278,13 +274,13 @@
   border: 0;
   border-bottom: 1px solid var(--c-yellow);
   background: none;
-  color: var(--c-white);
+  color: var(--c-eu-blue);
   font: inherit;
   font-weight: var(--wght-ui);
   cursor: pointer;
 }
 .open:focus-visible {
-  outline: 2px solid var(--c-white);
+  outline: 2px solid var(--c-eu-blue);
   outline-offset: 4px;
 }
 @media (max-width: 1023px) {

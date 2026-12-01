@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import { LAYERS, PAPER, blank, cut, types, type Layer, type TypeId } from "@/content/erasmus-types";
+import { LAYERS, blank, types, type Layer, type TypeId } from "@/content/erasmus-types";
 import { gsap } from "@/lib/gsap/setup";
 import s from "./ErasmusQuiz.module.css";
 
@@ -47,7 +47,7 @@ export const PaperFigure = forwardRef<HTMLDivElement, { pieces: Pieces; reveal: 
       <div ref={root} className={s.figure} aria-hidden="true">
         <div ref={inner} className={s.figureIn}>
           {empty && (
-            <svg viewBox="0 0 600 640" data-layer="blank" style={{ transform: "translateZ(-60px) scale(1.054)" }} dangerouslySetInnerHTML={{ __html: PAPER + cut(blank) }} />
+            <svg viewBox="0 0 600 640" data-layer="blank" style={{ transform: "translateZ(-60px) scale(1.054)" }} dangerouslySetInnerHTML={{ __html: blank }} />
           )}
           {LAYERS.map((layer, i) => {
             const id = pieces[layer];
@@ -58,7 +58,7 @@ export const PaperFigure = forwardRef<HTMLDivElement, { pieces: Pieces; reveal: 
                 data-layer={layer}
                 className={reveal && !still ? s.reveal : undefined}
                 style={{ transform: `translateZ(${DEPTH[layer]}px) scale(${1 - DEPTH[layer] / 1100})`, animationDelay: `${i * 70}ms` }}
-                dangerouslySetInnerHTML={{ __html: PAPER + cut(types[id][layer]) }}
+                dangerouslySetInnerHTML={{ __html: types[id][layer] }}
               />
             );
           })}

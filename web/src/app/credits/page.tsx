@@ -1,5 +1,6 @@
 import Link from "next/link";
 import media from "@/content/media.json";
+import sounds from "@/content/sounds.json";
 import { comparisons } from "@/content/comparisons";
 export default function Credits() {
   return (
@@ -19,6 +20,19 @@ export default function Credits() {
         {media.map((m) => (
           <li key={m.id}>
             <a href={m.sourceUrl}>{m.alt}</a> — {m.credit}. {m.license}.
+          </li>
+        ))}
+      </ul>
+      <h2>Zvuky</h2>
+      <p>
+        Nahrávky Josepha Sardina z&nbsp;BigSoundBank, licence{" "}
+        <a href="https://bigsoundbank.com/licenses.html">CC0</a>. Pro web jsou
+        zkrácené, hlasitostně vyrovnané a&nbsp;některé smíchané dohromady.
+      </p>
+      <ul>
+        {sounds.map((sound) => (
+          <li key={sound.url}>
+            <a href={sound.url}>{sound.title}</a>
           </li>
         ))}
       </ul>

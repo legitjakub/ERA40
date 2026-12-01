@@ -1,20 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as Pointer } from "react";
-import { LAYERS, PAPER, cut, questions, result, types, type Layer, type TypeId } from "@/content/erasmus-types";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as Pointer } from "react";
+import { LAYERS, questions, result, types, type Layer, type TypeId } from "@/content/erasmus-types";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
-import { playSound } from "@/lib/sound";
 import { drawSticker } from "@/lib/sticker";
-import { looks, rise } from "@/scenes/landscape";
+import { fields } from "@/content/fields";
+import { wipe } from "@/lib/wipe";
 import { PaperFigure, wholeFigure, type Pieces } from "./PaperFigure";
 import s from "./ErasmusQuiz.module.css";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Step = "intro" | "ask" | "result";
 
-const SCENES = [looks.sky, looks.clay, looks.sage, looks.dusk, looks.sand, looks.sky];
-const CARDS = ["#e9998d", "#5596c4", "#6fae9d", "#e8bd4d"];
+const SCENES = [fields.sky, fields.coral, fields.mint, fields.sky, fields.coral, fields.mint];
 const INTRO: TypeId = "spojovatel";
 const READY = "PNG s průhledným pozadím. Obrázek vzniká jen ve tvém prohlížeči.";
 const bounds = new Map<string, Box>();
@@ -42,7 +41,7 @@ function Piece({ id, layer }: { id: TypeId; layer: Layer }) {
     const { x, y, w, h } = measure(id, layer);
     svg.current?.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
   }, [id, layer]);
-  return <svg ref={svg} dangerouslySetInnerHTML={{ __html: PAPER + cut(types[id][layer]) }} />;
+  return <svg ref={svg} dangerouslySetInnerHTML={{ __html: types[id][layer] }} />;
 }
 
 /*
@@ -76,12 +75,12 @@ export function ErasmusQuiz() {
         : Object.fromEntries(picks.slice(0, at).map((pick, i) => [LAYERS[i], questions[i].a[pick].main]));
 
   const scene = useCallback(
-    (look: (typeof SCENES)[number], instant = false) => air.current && rise(air.current, look, reduced || instant),
+    (colour: string) => air.current && wipe(air.current, colour, reduced),
     [reduced],
   );
   useEffect(() => {
     const host = air.current!;
-    rise(host, looks.sun, true);
+    wipe(host, fields.sun, true);
     return () => host.replaceChildren();
   }, []);
   useEffect(() => {
@@ -95,7 +94,7 @@ export function ErasmusQuiz() {
       let d = (((i - turn.current.v) % n) + n) % n;
       if (d > n / 2) d -= n;
       const away = Math.abs(d), near = Math.min(away, 1), swing = Math.sin((d / n) * Math.PI * 2);
-      card.style.transform = `translate3d(${(swing * w * 0.66).toFixed(1)}px,${(near * w * 0.07).toFixed(1)}px,${(-near * 130 - Math.max(0, away - 1) * 200).toFixed(1)}px) rotateY(${(-d * 16).toFixed(2)}deg) rotateZ(${(swing * 9).toFixed(2)}deg)`;
+      card.style.transform = `translate3d(${(swing * w * 0.66).toFixed(1)}px,${(near * w * 0.07).toFixed(1)}px,${(-near * 130 - Math.max(0, away - 1) * 200).toFixed(1)}px) rotateY(${(-d * 16).toFixed(2)}deg) `;
       card.style.zIndex = String(10 - Math.round(away * 4));
     });
   }, []);
@@ -105,10 +104,7 @@ export function ErasmusQuiz() {
       const next = ((index % n) + n) % n;
       let d = (((next - turn.current.v) % n) + n) % n;
       if (d > n / 2) d -= n; // the short way round
-      setActive((current) => {
-        if (current !== next) playSound("flip");
-        return next;
-      });
+      setActive(next);
       gsap.killTweensOf(turn.current);
       if (reduced) {
         turn.current.v += d;
@@ -166,7 +162,6 @@ export function ErasmusQuiz() {
         { duration: 820, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" },
       )
       .finished.catch(() => {});
-    playSound("land");
     piece.remove();
   }
 
@@ -176,7 +171,6 @@ export function ErasmusQuiz() {
     busy.current = true;
     const chosen = [...picks.slice(0, at), active];
     if (!reduced) {
-      playSound("whoosh");
       await fly(questions[at].a[active].main, LAYERS[at]);
     }
     busy.current = false;
@@ -189,8 +183,7 @@ export function ErasmusQuiz() {
     setStep("result");
     setSticker(null);
     setMessage(READY);
-    scene(types[id].look);
-    playSound("deal");
+    scene(types[id].field);
   }, [scene]);
 
   useEffect(() => {
@@ -266,13 +259,13 @@ export function ErasmusQuiz() {
   const canShare = sticker !== null && Boolean(navigator.canShare?.({ files: [sticker] }));
   return (
     <div className={s.quiz} data-step={step}>
-      <div ref={air} className="landscape" aria-hidden="true" />
+      <div ref={air} className={s.field} aria-hidden="true" />
       <PaperFigure ref={figure} pieces={pieces} still={reduced} reveal={step === "ask" ? "" : winner ?? "intro"} />
 
       {step === "intro" && (
         <section className={s.intro}>
           <h1>Jaký jsi Erasmák?</h1>
-          <p className={s.lead}>Šest otázek složí tvého papírového dvojníka. Nakonec si ho stáhneš jako samolepku.</p>
+          <p className={s.lead}>Šest otázek složí tvého dvojníka. Nakonec si ho stáhneš jako samolepku.</p>
           <button type="button" className={s.primary} onClick={() => show(0, [])}>Začít skládat</button>
           <p className={s.note}>Bez registrace. Odpovědi se neukládají ani neodesílají.</p>
         </section>
@@ -299,7 +292,7 @@ export function ErasmusQuiz() {
               }}
             >
               {questions[at].a.map(({ text, main }, i) => (
-                <label key={text} className={s.card} style={{ "--k": CARDS[(i + at) % 4] } as CSSProperties}>
+                <label key={text} className={s.card}>
                   <input type="radio" name="answer" checked={i === active} onChange={() => select(i)} />
                   <span className={s.art} aria-hidden="true"><Piece id={main} layer={LAYERS[at]} /></span>
                   <span className={s.say}>{text}</span>
@@ -316,7 +309,7 @@ export function ErasmusQuiz() {
                 if (at) return show(at - 1, picks);
                 focus.current = null;
                 setStep("intro");
-                scene(looks.sun);
+                scene(fields.sun);
               }}
             >
               {at ? "Zpět" : "Na úvod"}

@@ -10,14 +10,15 @@ import {
   type ContactPath,
 } from "@/lib/contacts/schema";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { looks, rise } from "@/scenes/landscape";
+import { fields } from "@/content/fields";
+import { wipe } from "@/lib/wipe";
 import { Letter, type LetterHandle, type LetterText } from "./Letter";
 import s from "./JoinForm.module.css";
 
-const scenes: Record<ContactPath, (typeof looks)[keyof typeof looks]> = {
-  pribeh: looks.clay,
-  vyjet: looks.sky,
-  organizace: looks.sage,
+const scenes: Record<ContactPath, string> = {
+  pribeh: fields.coral,
+  vyjet: fields.sky,
+  organizace: fields.mint,
 };
 
 /*
@@ -127,7 +128,7 @@ export function JoinForm() {
 
   useEffect(() => {
     const host = air.current!;
-    rise(host, status === "sent" ? looks.sun : scenes[path], reduced || !landed.current);
+    wipe(host, status === "sent" ? fields.sun : scenes[path], reduced || !landed.current);
     landed.current = true;
   }, [path, status === "sent", reduced]); // eslint-disable-line react-hooks/exhaustive-deps -- only the finished state changes the scene
 
@@ -214,7 +215,7 @@ export function JoinForm() {
     setStatus("sent");
   }
 
-  const landscape = <div ref={air} className="landscape" aria-hidden="true" />;
+  const landscape = <div ref={air} className={s.field} aria-hidden="true" />;
   if (status === "sent")
     return (
       <div className={s.join}>

@@ -207,7 +207,6 @@ export function StoryProvider({ children }: { children: ReactNode }) {
               ref={detailPhoto}
               data-flip-id={`story-photo-${story.id}`}
               className={styles.detailPhoto}
-              data-grain
             >
               <Image
                 src={photo.file}

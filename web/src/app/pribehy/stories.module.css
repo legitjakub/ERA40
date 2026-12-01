@@ -1,0 +1,22 @@
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 48px;
+  padding: 40px var(--side);
+}
+.invite p {
+  max-width: 62ch;
+  margin: 0;
+}
+.invite a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 24px;
+  background: var(--c-eu-blue);
+  color: white;
+  font-weight: var(--wght-ui);
+  text-decoration: none;
+}

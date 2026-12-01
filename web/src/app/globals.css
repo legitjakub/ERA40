@@ -151,16 +151,6 @@ html[data-reduced-motion="true"] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
-/* Archive card photo to story photo (components/archive/SharedPhoto.tsx). */
-::view-transition-group(.story-photo) {
-  animation-duration: 0.42s;
-  animation-timing-function: var(--ease-out);
-}
-::view-transition-old(.story-photo),
-::view-transition-new(.story-photo) {
-  height: 100%;
-  object-fit: cover;
-}
 /* View transitions swap instantly when motion is reduced. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -197,29 +187,8 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
   max-width: 68ch;
 }
 
-/*
- * Documentary grade (DESIGN.md §2 Photography): the illustrative photos come
- * from different stock sources, so one restrained grade and a fine static
- * grain make them read as a single series. The grain is a small tiled SVG
- * noise in soft-light, applied per photo frame (never full-screen).
- */
-[data-grain] img {
-  filter: saturate(0.84) contrast(1.05) brightness(0.98);
-}
-[data-grain]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px;
-  mix-blend-mode: soft-light;
-  opacity: 0.42;
-}
-@media (prefers-contrast: more) {
-  [data-grain]::after {
-    display: none;
-  }
+:where(h1, h2, h3) {
+  color: var(--c-heading);
 }
 
 /* Text for assistive technology only. */

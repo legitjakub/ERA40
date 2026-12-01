@@ -1,0 +1,295 @@
+/* Spec 020: the homepage film, in eight windows. Same ink, same white title,
+   same yellow button as the film. */
+.windows {
+  --open: 0.9s;
+  --wide: 4.6fr;
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--c-ink);
+  color: white;
+}
+.wall {
+  display: grid;
+  grid-template-columns: var(--tracks);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: grid-template-columns var(--open) var(--ease-in-out);
+}
+.wall li {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-left: 1px solid rgb(255 255 255 / 0.28);
+}
+.wall li:first-child {
+  border: 0;
+}
+.window {
+  position: absolute;
+  inset: 0;
+  color: white;
+  text-decoration: none;
+}
+/* The film is always as wide as the screen. Closed windows look at `--focus`. */
+.view {
+  --aim: calc((0.5 - var(--focus)) * 100vw);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(calc(-50% + var(--aim) + var(--lean, 0) * -3vw));
+  transition: translate var(--open) var(--ease-in-out);
+}
+.wall li[data-full] .view {
+  translate: calc(var(--aim) * -1 + var(--lean, 0) * 3vw);
+}
+.view img,
+.view video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.window::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: color-mix(in srgb, var(--c-ink) 46%, transparent);
+  transition: opacity 0.6s var(--ease-out);
+}
+.wall li[data-open] .window::before,
+.windows[data-entering] .window::before {
+  opacity: 0;
+}
+/* As on the homepage film: ink only behind the words. */
+.window::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--c-ink) 78%, transparent) 62%);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+.wall li[data-open] .window::after {
+  opacity: 1;
+}
+.window:focus-visible {
+  outline: 4px solid var(--c-yellow);
+  outline-offset: -8px;
+  box-shadow: none;
+}
+.city {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 40px;
+  font-size: clamp(1.6rem, 2.5vw, 2.6rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  translate: -50% 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+.wall li[data-open] .city,
+.windows[data-entering] .city {
+  opacity: 0;
+}
+/* Fixed width: the words never rewrap while the window opens. */
+.story {
+  position: absolute;
+  z-index: 2;
+  left: clamp(24px, 2.6vw, 44px);
+  bottom: 44px;
+  display: grid;
+  justify-items: start;
+  width: 33vw;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-out);
+}
+.wall li[data-open] .story {
+  opacity: 1;
+  transition: opacity 0.5s 0.4s var(--ease-out);
+}
+.windows[data-entering] :is(.story, .intro, .pause) {
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out);
+}
+.route {
+  font-weight: var(--wght-ui);
+}
+.story strong {
+  margin: max(8px, 0.14em) 0 14px -0.02em;
+  font-size: min(6.6vw, 15svh, 7.6rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  font-weight: var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 0.95;
+}
+.quote {
+  font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+  line-height: 1.35;
+}
+.enter,
+.intro button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  margin-top: 24px;
+  padding: 0 24px;
+  border: 0;
+  background: var(--c-yellow);
+  color: var(--c-ink);
+  font-size: 1rem;
+  font-weight: var(--wght-ui);
+  cursor: pointer;
+}
+.intro {
+  position: absolute;
+  z-index: 3;
+  left: var(--side);
+  top: calc(clamp(64px, 8vh, 80px) + 5svh);
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-out), visibility 0s;
+}
+.intro button {
+  pointer-events: auto;
+}
+.intro h1 {
+  margin: 0 0 0 -0.02em;
+  color: white;
+  font-size: min(13vw, 23svh, 15rem);
+  white-space: nowrap;
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 0.92;
+}
+.intro p {
+  margin: 22px 0 0;
+  font-size: var(--fs-lead);
+  line-height: 1.35;
+}
+.windows[data-active] .intro {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s var(--ease-out), visibility 0s 0.25s;
+}
+.pause {
+  position: absolute;
+  z-index: 3;
+  right: var(--side);
+  top: calc(clamp(64px, 8vh, 80px) + 12px);
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: color-mix(in srgb, var(--c-ink) 72%, transparent);
+  color: white;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .window:hover .enter,
+  .intro button:hover {
+    background: white;
+  }
+}
+/* Phones: the windows become floors of one house. */
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .windows {
+    --wide: 6.2fr;
+  }
+  .wall {
+    grid-template: var(--tracks) / minmax(0, 1fr);
+    box-sizing: border-box;
+    padding-top: 64px;
+    transition: grid-template-rows var(--open) var(--ease-in-out),
+      padding-top var(--open) var(--ease-in-out);
+  }
+  .wall li {
+    border: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.28);
+  }
+  .view {
+    /* Never further than the film reaches past the screen. */
+    --room: calc((max(100vw, 100svh) - 100vw) / 2);
+    --aim: clamp(var(--room) * -1, (0.5 - var(--focus)) * 70svh, var(--room));
+    top: 50%;
+    bottom: auto;
+    width: max(100vw, 100svh);
+    height: 100svh;
+    margin-top: -50svh;
+    transform: translateX(calc(-50% + var(--aim)));
+  }
+  .wall li[data-full] .view {
+    translate: none;
+  }
+  .city {
+    left: var(--side);
+    top: 50%;
+    bottom: auto;
+    font-size: min(7vw, 4svh);
+    writing-mode: horizontal-tb;
+    rotate: none;
+    translate: 0 -50%;
+  }
+  .windows[data-entering] .wall {
+    padding-top: 0;
+  }
+  .story {
+    left: var(--side);
+    right: var(--side);
+    bottom: 20px;
+    width: auto;
+  }
+  .story strong {
+    margin: max(4px, 0.14em) 0 8px;
+    font-size: min(14vw, 8svh);
+  }
+  .quote {
+    font-size: min(1.1rem, 2.5svh);
+  }
+  .enter {
+    min-height: 46px;
+    margin-top: 12px;
+  }
+  .intro {
+    top: auto;
+    bottom: 32px;
+    right: var(--side);
+  }
+  .intro h1 {
+    font-size: min(18.5vw, 12svh);
+  }
+  .intro p {
+    margin-top: 12px;
+    font-size: 1.125rem;
+  }
+  /* The title stands on the wall, so the city names step back behind it. */
+  .windows:not([data-active]) .wall li:nth-child(n + 4) .city {
+    opacity: 0;
+  }
+  .windows:not([data-active]) .wall li:nth-child(n + 4) .window::before {
+    background: color-mix(in srgb, var(--c-ink) 62%, transparent);
+  }
+  .intro button {
+    margin-top: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .windows,
+  .windows * {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}

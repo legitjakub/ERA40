@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { RouteMap } from "@/components/archive/RouteMap";
-import { SharedPhoto } from "@/components/archive/SharedPhoto";
+import { StoryFilm } from "@/components/archive/StoryFilm";
 import { StoryLabel } from "@/components/archive/StoryLabel";
 import { StoryImpact } from "@/components/archive/StoryImpact";
 import { StoryDetailScene } from "@/components/archive/StoryDetailScene";
@@ -17,7 +17,7 @@ import {
   storyKinds,
   storyPhoto,
 } from "@/content/stories";
-import { focalPosition, storyLooks, storyPhotoSizes } from "@/content/story-looks";
+import { storyField } from "@/content/fields";
 import s from "./story.module.css";
 
 export function generateStaticParams() {
@@ -48,8 +48,6 @@ export default function StoryPage({
       <Suspense
         fallback={
           <div className={s.hero} aria-hidden="true">
-            <div className={s.heroText} />
-            <div className={s.photo} />
           </div>
         }
       >
@@ -73,7 +71,6 @@ async function StoryContent({
   const photo = storyPhoto(story);
   const nextPhoto = storyPhoto(next);
   const kind = storyKinds.find((k) => k.id === storyKind(story))?.label;
-  const look = storyLooks[story.id];
   const body = storyDetails[story.id] ?? [];
 
   return (
@@ -81,9 +78,10 @@ async function StoryContent({
       <article>
         <header
           className={s.hero}
-          style={{ "--air": look.sky, "--land": look.land } as CSSProperties}
+          style={{ "--field": storyField(index) } as CSSProperties}
           data-story-hero
         >
+          <StoryFilm id={story.id} alt={photo.alt} />
           <div className={s.heroText}>
             <p className={s.back}>
               <Link href="/pribehy">Všechny příběhy</Link>
@@ -123,18 +121,6 @@ async function StoryContent({
               </p>
             )}
           </div>
-          <SharedPhoto id={story.id}>
-            <figure className={s.photo} data-shared-photo={story.id}>
-              <Image
-                src={photo.file}
-                alt={photo.alt}
-                fill
-                priority
-                sizes={storyPhotoSizes}
-                style={{ objectPosition: focalPosition(look) }}
-              />
-            </figure>
-          </SharedPhoto>
         </header>
 
         {/* P1: the quote gets its own quiet moment, revealed word by word. */}
@@ -198,7 +184,7 @@ async function StoryContent({
         <span className={s.nextRoute}>
           {next.from} <span aria-hidden="true">⟶</span> {next.to}
         </span>
-        <span className={s.nextPhoto} data-grain data-next-photo aria-hidden="true">
+        <span className={s.nextPhoto} data-next-photo aria-hidden="true">
           <Image src={nextPhoto.file} alt="" fill sizes="40vw" />
         </span>
       </Link>
@@ -207,7 +193,7 @@ async function StoryContent({
         <p>Máš podobnou zkušenost?</p>
         <Link href="/zapojte-se#pribeh">Přidat svůj příběh</Link>
       </aside>
-      <StoryDetailScene id={story.id} />
+      <StoryDetailScene />
       <StorySwipe prev={`/pribehy/${prev.id}`} next={`/pribehy/${next.id}`} />
     </>
   );

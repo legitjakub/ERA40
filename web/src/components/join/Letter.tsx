@@ -2,7 +2,6 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { gsap } from "@/lib/gsap/setup";
-import { playSound } from "@/lib/sound";
 import s from "./Letter.module.css";
 
 export type LetterText = { from: string; to: string; year: string; body: string; name: string; ask: string };
@@ -24,7 +23,6 @@ export const Letter = forwardRef<LetterHandle, { text: LetterText; still: boolea
       leaving.current = false;
       if (still) return;
       const context = gsap.context(() => {
-        gsap.set(letter, { rotation: -2.5 });
         gsap.set(first, { rotationX: -14 });
         gsap.set(third, { rotationX: 18 });
       });
@@ -52,7 +50,6 @@ export const Letter = forwardRef<LetterHandle, { text: LetterText; still: boolea
       if (still || leaving.current || !sheet.current) return;
       if (shown.current !== turn) {
         shown.current = turn;
-        playSound("flip");
         gsap.fromTo(sheet.current, { rotationY: 0 }, { rotationY: 360, duration: 1.1, ease: "power3.inOut", onComplete: () => { if (sheet.current) gsap.set(sheet.current, { rotationY: 0 }); } });
       } else gsap.fromTo(sheet.current, { z: -22 }, { z: 0, duration: 0.5, ease: "power3.out", overwrite: "auto" });
     }, [content, turn, still]);
@@ -81,12 +78,9 @@ export const Letter = forwardRef<LetterHandle, { text: LetterText; still: boolea
         gsap.killTweensOf(letter);
         await gsap.timeline({ defaults: { ease: "power2.inOut" } })
           .to(letter, { z: 40, rotationX: 18, rotationY: 0, rotation: 0, duration: 0.45 })
-          .call(() => playSound("fold"), [], 0.3)
           .to(third, { rotationX: 179, duration: 0.6 }, 0.25)
-          .call(() => playSound("fold"), [], 0.7)
           .to(first, { rotationX: -178, z: 2, duration: 0.6 }, 0.62)
           .to(letter, { scale: 0.42, duration: 0.9 }, 1.15)
-          .call(() => playSound("whoosh"), [], 1.35)
           .to(trip, {
             t: 1, duration: 1.7, ease: "power2.in",
             onUpdate() {

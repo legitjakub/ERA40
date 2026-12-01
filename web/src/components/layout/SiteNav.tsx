@@ -12,7 +12,7 @@ import {
   setReduceMotionPreference,
   usePrefersReducedMotion,
 } from "@/hooks/usePrefersReducedMotion";
-import { playSound, setSound, setSoundPlace, useSound, watchSound } from "@/lib/sound";
+import { setPlace, setSound, soundState, useSound, watchSound } from "@/lib/sound";
 import styles from "./SiteNav.module.css";
 
 const pages = [
@@ -40,15 +40,25 @@ export function SiteNav() {
   ));
   const sound = useSound();
 
-  useEffect(() => watchSound(), []);
-  useEffect(() => setSoundPlace(home ? 0 : here + 1), [home, here]);
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_ERA_QA === "1" || process.env.NODE_ENV === "development")
+      Object.assign(window, { __sound: soundState });
+    return watchSound();
+  }, []);
+  // A film fills the top of these pages; the header lies over it.
+  const film = home || pathname.startsWith("/pribehy");
+  useEffect(() => {
+    const story = pathname.match(/^\/pribehy\/([\w-]+)$/)?.[1];
+    setPlace(pathname === "/40-let" ? "roky" : story ?? null);
+  }, [pathname]);
+  // Sound belongs to the places and the years. Elsewhere there is none to turn on.
+  const audible = pathname === "/40-let" || pathname.startsWith("/pribehy");
 
   useEffect(() => {
     const bar = header.current;
     if (!bar) return;
     let frame = 0;
     let measureFrame = 0;
-    let lastY = window.scrollY;
     let lastChapter = -1;
     let maxScroll = 1;
     let openingEnd = 0;
@@ -67,14 +77,7 @@ export function SiteNav() {
           setActive(next);
         }
       }
-      bar.dataset.light = String(!home || y > openingEnd);
-      if (Math.abs(y - lastY) > 5 || y < 40) {
-        bar.dataset.hidden = String(
-          home && y > viewport * 0.5 && y > lastY &&
-          !bar.contains(document.activeElement),
-        );
-        lastY = y;
-      }
+      bar.dataset.light = String(!film || y > openingEnd);
       progress.current?.style.setProperty(
         "--progress", String(Math.min(1, y / maxScroll)),
       );
@@ -126,9 +129,8 @@ export function SiteNav() {
       if (ready) ScrollTrigger.removeEventListener("refresh", scheduleMeasure);
       observer.disconnect();
       delete bar.dataset.light;
-      delete bar.dataset.hidden;
     };
-  }, [pathname, home, ready]);
+  }, [pathname, home, film, ready]);
 
   function close() {
     dialog.current?.close();
@@ -169,7 +171,7 @@ export function SiteNav() {
   const prefix = home ? "" : "/";
   return (
     <>
-      <header className={styles.header} ref={header} data-other={!home} data-film={home} data-hero={home && active === 0}>
+      <header className={styles.header} ref={header} data-other={!film} data-film={film} data-hero={home && active === 0}>
         <div className={styles.lockup}>
           <Link className={styles.brand} href="/" aria-label="Erasmus+ navždy – domů" onClick={toTop}>
             <span className={styles.wordmark} />
@@ -183,13 +185,6 @@ export function SiteNav() {
           </p>
         </div>
         <div className={styles.right}>
-          {home && (
-            <span className={styles.chapter} aria-label={`Kapitola ${active + 1} z 8: ${chapters[active].label}`}>
-              <span className={styles.chapterNumber}>{String(active + 1).padStart(2, "0")} / 08</span>
-              <span className={styles.chapterName}>{chapters[active].label}</span>
-            </span>
-          )}
-          {home && <span id="current-chapter" className="visually-hidden">Kapitola {active + 1} z 8: {chapters[active].label}</span>}
           <nav className={styles.links} aria-label="Hlavní">
             {pages.slice(0, 3).map(({ href, label }) => (
               <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
@@ -198,12 +193,11 @@ export function SiteNav() {
           <Link href="/zapojte-se" className={styles.cta} aria-current={pathname === "/zapojte-se" ? "page" : undefined}>
             Sdílet příběh
           </Link>
-          <button className={styles.sound} type="button" aria-pressed={sound} aria-label="Zvuk" title={sound ? "Vypnout zvuk" : "Zapnout zvuk"} onClick={() => setSound(!sound)}>
+          {audible && <button className={styles.sound} type="button" aria-pressed={sound} aria-label="Zvuk" title={sound ? "Vypnout zvuk" : "Zapnout zvuk"} onClick={() => setSound(!sound)}>
             <span aria-hidden="true"><i /><i /><i /><i /></span>
-          </button>
-          <button className={styles.menu} type="button" aria-label={home ? `Menu ${String(active + 1).padStart(2, "0")} / 08` : "Menu"} aria-describedby={home ? "current-chapter" : undefined} data-home={home} aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls="chapter-menu" onClick={open}>
+          </button>}
+          <button className={styles.menu} type="button" aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls="chapter-menu" onClick={open}>
             <span className={styles.menuLabel}>Menu</span>
-            {home && <span className={styles.mobileCounter} aria-hidden="true">{String(active + 1).padStart(2, "0")} / 08</span>}
             <span className={styles.menuIcon} aria-hidden="true" />
           </button>
         </div>
@@ -225,7 +219,7 @@ export function SiteNav() {
               <ul>
                 {pages.map(({ href, label }, i) => (
                   <li key={href}>
-                    <Link href={href} onClick={close} onFocus={() => setPreview(i)} onPointerEnter={() => { setPreview(i); playSound("tick"); }} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
+                    <Link href={href} onClick={close} onFocus={() => setPreview(i)} onPointerEnter={() => { setPreview(i); }} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
                   </li>
                 ))}
               </ul>

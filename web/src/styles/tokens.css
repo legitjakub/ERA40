@@ -2,19 +2,23 @@
    Identity: Erasmus+ visual guidelines 2021–27. Do not add colours outside this file. */
 :root {
   /* Colour */
-  --c-eu-blue: #004494; /* EU emblem blue: links, buttons, the Trasa. Headings are ink */
+  --c-eu-blue: #004494; /* EU emblem blue: titles, links, buttons, the Trasa */
   --c-eplus: #007fc7; /* Erasmus+ blue: large text ≥24px, graphics. Not small text on white (4.3:1) */
   --c-eplus-ink: #006ba8; /* links / small text on white (5.7:1) */
   --c-yellow: #ffed00; /* EU yellow: accent only, on blue/ink. Never text on white */
   --c-ink: #0b1b33;
   --c-paper: #ffffff;
   --c-sky: #eaf1f7;
-  --c-sand: #f4efe6; /* warm paper: menu, footer, page change */
+  --c-heading: var(--c-eu-blue); /* every title and large figure on light */
+  /* Flat fields, same values as content/fields.ts (spec 020) */
+  --f-sun: #ffe36e;
+  --f-mint: #b5e2cd;
+  --f-coral: #ffbfa8;
+  --f-sky: #cfe4f5;
   --c-white: #ffffff;
-  --c-mute: #4f5b6e;
+  --c-mute: #3a475d;
   --c-line: #c9d6e3;
   --c-field-line: #7d8a9c; /* form field borders: 3.5:1 on white (WCAG 1.4.11) */
-  --map-land: #0a468f; /* 05 night map silhouette (D-023); baked into europe-land-night.svg */
   --c-scrim: rgb(11 27 51 / 0.45);
   --c-focus-inner: #ffed00; /* focus ring, inner (on blue/ink) */
   --c-focus-outer: #0b1b33; /* focus ring, outer (on white/sky) */
@@ -35,14 +39,15 @@
   /* Roboto Flex: four weight roles and two widths. Use these, not raw numbers. */
   --wght-text: 400; /* body, lead, form input */
   --wght-ui: 600; /* meta, labels, buttons, navigation */
-  --wght-heading: 620; /* subheadings, emphasis, small titles */
-  --wght-display: 590; /* display headings and large figures */
-  --wdth-display: 96; /* calm, nearly normal width; tracking does the work */
-  --wdth-figure: 96;
-  --ls-display: -0.044em; /* every display heading and large figure */
+  --wght-heading: 740; /* subheadings, emphasis, small titles */
+  --wght-display: 820; /* display headings and large figures */
+  --wdth-display: 58; /* condensed, the voice of the film title */
+  --wdth-figure: 58;
+  --ls-display: -0.018em; /* every display heading and large figure */
 
   /* Layout */
   --max-w: 1440px;
+  --side: clamp(20px, 6vw, 92px); /* one page edge for the header and every chapter */
   --gutter: 24px;
   --cols: 12;
   --section-pad: clamp(96px, 14vh, 200px);

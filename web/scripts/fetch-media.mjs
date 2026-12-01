@@ -13,6 +13,8 @@ const media = JSON.parse(
 );
 let failures = 0;
 for (const item of media) {
+  // Film frames are made from the story films, there is nothing to download.
+  if (!item.download) continue;
   const target = join(
     root,
     item.kind === "video" ? "node_modules/.cache/era40-media" : "public",

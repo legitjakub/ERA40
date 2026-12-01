@@ -18,7 +18,7 @@
 }
 .section h2 {
   margin: 0;
-  color: var(--c-ink);
+  color: var(--c-heading);
   font-size: clamp(1.8rem, 3vw, 3rem);
   font-variation-settings:
     "wdth" var(--wdth-display),
@@ -63,7 +63,7 @@
   border-top: 2px solid var(--c-eu-blue);
 }
 .facts strong {
-  color: var(--c-ink);
+  color: var(--c-heading);
   font-size: clamp(3rem, 6vw, 6rem);
   font-variation-settings:
     "wdth" var(--wdth-display),

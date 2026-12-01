@@ -211,7 +211,6 @@ export function ThenNow() {
             <div
               ref={comparison}
               className={s.comparison}
-              data-grain
               style={{ "--divider": position + "%", "--dnes": (100 - position) / 100 } as CSSProperties}
             >
               <Image

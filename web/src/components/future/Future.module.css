@@ -1,4 +1,4 @@
-.section { background: linear-gradient(var(--c-sky), #d6e4ef); color: var(--c-ink); overflow: clip; }
+.section { background: var(--f-sky); color: var(--c-ink); overflow: clip; }
 .inner { max-width: 1440px; padding: clamp(80px, 12vh, 160px) clamp(24px, 6vw, 92px) 56px; margin: auto; }
 .title {
   font-size: clamp(3.25rem, 8.5vw, 8rem);
@@ -51,11 +51,11 @@
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   align-items: center; gap: clamp(32px, 6vw, 96px); margin: 0;
   padding: clamp(56px, 9vw, 132px) max(6vw, calc((100vw - 1280px) / 2));
-  background: var(--c-sand); color: var(--c-ink);
+  background: var(--f-sun); color: var(--c-ink);
 }
 .print { position: relative; aspect-ratio: 5 / 4; overflow: hidden; }
 .print img { object-fit: cover; }
-.hushText blockquote { margin: 0; font-size: clamp(2rem, 3.9vw, 4.5rem); letter-spacing: var(--ls-display); line-height: 1.08; text-wrap: balance; }
+.hushText blockquote { margin: 0; color: var(--c-heading); font-size: clamp(2rem, 3.9vw, 4.5rem); letter-spacing: var(--ls-display); line-height: 1.08; text-wrap: balance; }
 .hushText p { border-left: 3px solid var(--c-eu-blue); padding-left: .9rem; margin: 2rem 0 0; line-height: 1.5; }
 @media (max-width: 767px) {
   .hush { grid-template-columns: 1fr; gap: 28px; padding: 48px 24px; }

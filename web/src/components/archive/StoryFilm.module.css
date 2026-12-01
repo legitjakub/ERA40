@@ -1,0 +1,54 @@
+.film {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c-ink);
+}
+.film img,
+.film video,
+.film canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Same recipe as the homepage film: ink only behind the words. */
+.film::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(color-mix(in srgb, var(--c-ink) 66%, transparent) 130px, transparent 230px),
+    linear-gradient(transparent 35%, color-mix(in srgb, var(--c-ink) 78%, transparent) 88%);
+}
+/* The same cut as in the story windows, so the film does not jump on the way in. */
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .film :is(img, video, canvas) {
+    inset: 0 auto 0 50% !important;
+    width: max(100vw, 100svh) !important;
+    max-width: none;
+    height: 100%;
+    --room: calc((max(100vw, 100svh) - 100vw) / 2);
+    transform: translateX(calc(-50% + clamp(var(--room) * -1, (0.5 - var(--focus)) * 70svh, var(--room))));
+  }
+}
+.toggle {
+  position: absolute;
+  z-index: 3;
+  right: var(--side);
+  bottom: 40px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: color-mix(in srgb, var(--c-ink) 72%, transparent);
+  color: white;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.toggle[hidden] {
+  display: none;
+}

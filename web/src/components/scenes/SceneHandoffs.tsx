@@ -265,7 +265,7 @@ export function SceneHandoffs({ children }: { children: ReactNode }) {
     <div ref={root} className={s.sequence}>
       {children}
       <div ref={historyOverlay} className={s.overlay} data-history-handoff aria-hidden="true">
-        <div ref={crop} className={s.frame} data-grain>
+        <div ref={crop} className={s.frame}>
           {/* Decoded originals are reused as visual copies; source content stays in its section. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={archiveImage} className={s.image} alt="" decoding="async" />

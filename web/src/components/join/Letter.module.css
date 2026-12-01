@@ -41,31 +41,30 @@
   top: 66.6%;
   transform-origin: 50% 0;
 }
-/* Each third catches the light differently, so the creases show. */
+/* Three flat tones, so the folds show without shadows. */
 .face,
 .back {
   position: absolute;
   inset: 0;
   overflow: hidden;
   backface-visibility: hidden;
-  box-shadow: 0 22px 46px rgb(11 27 51 / 0.15);
 }
 .face {
   padding: 7% 8%;
-  background: #fffdf8;
+  background: white;
 }
 .fold:nth-child(1) .face {
-  background: linear-gradient(#fffefb 70%, #f2ece0);
+  background: #f1f6fb;
 }
 .fold:nth-child(2) .face {
   padding-block: 2%;
-  background: linear-gradient(#fffdf8, #faf6ec);
+  background: white;
 }
 .fold:nth-child(3) .face {
-  background: linear-gradient(#efe8da, #fffdf8 24%);
+  background: #e6eff8;
 }
 .back {
-  background: linear-gradient(120deg, #f1e4c8, #e2cfa6);
+  background: var(--c-eu-blue);
   transform: rotateY(180deg);
 }
 .route {
@@ -98,6 +97,7 @@
   vector-effect: non-scaling-stroke;
 }
 .year {
+  color: var(--c-heading);
   margin-top: 0.12em !important;
   font-size: 3.8em;
   font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
@@ -145,13 +145,11 @@
   font-size: 1.35em;
   font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-heading);
   letter-spacing: var(--ls-display);
-  rotate: -7deg;
-  box-shadow: 0 3px 8px rgb(11 27 51 / 0.2);
 }
 .back .stamp {
   right: calc(50% - 1.7em);
   bottom: calc(50% - 1.7em);
-  rotate: 173deg;
+  rotate: 180deg;
 }
 .post[data-leaving] {
   z-index: 5;

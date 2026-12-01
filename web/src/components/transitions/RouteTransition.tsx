@@ -2,11 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { playSound } from "@/lib/sound";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { fields } from "@/content/fields";
 import s from "./RouteTransition.module.css";
 
 const route = (path: string) => path.replace(/\/+$/, "") || "/";
+const pageField = (path: string) =>
+  ({ "/40-let": fields.sky, "/tvoje-era": fields.sun, "/zapojte-se": fields.coral, "/o-projektu": fields.mint, "/pribehy": "#0b1b33" })[path] ?? "#ffffff";
 const storyRoute = (path: string) => /^\/pribehy(?:\/[^/]+)?$/.test(path);
 const milliseconds = (value: string) =>
   parseFloat(value) * (value.trim().endsWith("ms") ? 1 : 1000);
@@ -71,7 +73,8 @@ export function RouteTransition() {
       root.dataset.state = "fade";
       track([main.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: fade, easing })]);
     };
-    const full = () => {
+    const full = (to: string) => {
+      under.style.backgroundColor = pageField(to);
       if (!panel.animate) return;
       // non-scaling-stroke dashes use screen pixels. A normalized pathLength
       // makes the accent disappear on small viewports; measure once per run.
@@ -84,7 +87,6 @@ export function RouteTransition() {
       root.dataset.state = "full";
       root.setAttribute("data-active", "");
       document.documentElement.classList.add(s.routing);
-      playSound("whoosh");
       track([
         // Two sheets: the coloured one leads and leaves last.
         panel.animate([
@@ -138,7 +140,7 @@ export function RouteTransition() {
         if (committed && (reduced || !document.startViewTransition || !sharedPhoto)) quiet();
       } else if (!committed || !armed) {
         clear();
-        full();
+        full(to);
       }
     };
     run.current = transition;

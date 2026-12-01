@@ -1,7 +1,7 @@
 /* Czech 404 and error states, always with a way back. */
 .page {
   min-height: 100svh;
-  background: var(--c-sand);
+  background: var(--f-mint);
 }
 .actions {
   display: flex;

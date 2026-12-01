@@ -1,5 +1,4 @@
 .page {
-  --side: clamp(20px, 5.6vw, 104px);
   color: var(--c-ink);
   overflow: clip;
 }
@@ -39,9 +38,7 @@
 }
 .party {
   position: relative;
-  color: white;
-  background: linear-gradient(90deg, rgb(11 27 51 / 0.82), rgb(11 27 51 / 0.62)),
-    url("/media/placeholders/ph-celebration.jpg") 50% 38% / cover;
+  background: var(--f-sun);
 }
 .party .lead + p {
   margin: 14px 0 18px;
@@ -51,7 +48,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  color: white;
+  color: var(--c-eu-blue);
   font-weight: var(--wght-ui);
 }
 @media (max-width: 1023px) {

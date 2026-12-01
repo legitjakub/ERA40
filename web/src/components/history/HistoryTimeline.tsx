@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type CSSProperties } from "react";
 import { useScene as useGSAP } from "@/lib/gsap/useScene";
 import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { yearField } from "@/content/fields";
 import { milestones } from "@/content/milestones";
 import media from "@/content/media-images.json";
 import styles from "./HistoryTimeline.module.css";
@@ -425,7 +426,7 @@ export function HistoryTimeline() {
       <h2 id="history-title" className={styles.srTitle}>
         Dvě linie, jedna cesta
       </h2>
-      <div data-stage className={styles.stage}>
+      <div data-stage className={styles.stage} style={{ "--field": yearField(active) } as CSSProperties}>
         <div className={styles.stageInner}>
           <p className={styles.title} aria-hidden="true" data-history-copy>
             Dvě linie, jedna cesta
@@ -472,7 +473,7 @@ export function HistoryTimeline() {
               </div>
             </div>
             <figure className={styles.figure}>
-              <div className={styles.stack} data-grain data-history-frame>
+              <div className={styles.stack} data-history-frame>
                 {stations.map((station, i) => (
                   <div
                     key={station.year}
@@ -566,11 +567,12 @@ export function HistoryTimeline() {
             <li
               key={station.year}
               data-index={i}
+              style={{ background: yearField(i) }}
               aria-current={staticActive === i ? "step" : undefined}
             >
               <div className={styles.staticInner}>
                 <figure className={styles.figure}>
-                  <div className={styles.stack} data-grain>
+                  <div className={styles.stack}>
                     <Photo station={station} />
                   </div>
                 </figure>

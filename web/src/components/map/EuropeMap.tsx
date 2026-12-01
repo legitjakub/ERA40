@@ -262,7 +262,7 @@ export function EuropeMap({ land }: { land: ReactNode }) {
                 </button>
               ))}
             </div>
-            <div className={s.photo} data-grain data-map-photo data-flip-id={"story-photo-" + selected.id}>
+            <div className={s.photo} data-map-photo data-flip-id={"story-photo-" + selected.id}>
               <Image
                 src={photo.file}
                 alt={photo.alt}

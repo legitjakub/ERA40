@@ -1,5 +1,7 @@
 # 019 · Společná hlavička, výročí, kvíz a dopis
 
+> **Odmítnuto po nasazení (D-031).** Vzhled, roky a zvuk v nové verzi nahrazuje spec 020, viz [spec 020](020-okna-a-kolo-casu.md).
+
 **Stav: V PRODUKČNÍM KÓDU.** Jakub integraci i výjimky z §5 schválil 1. 12. 2026 („Ano, přímo do webu“). Navazuje na spec 018. Původní prototyp je v historii (`7b3515a`).
 
 ## 0. Co se po schválení změnilo

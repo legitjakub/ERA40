@@ -22,7 +22,8 @@
   align-content: center;
   height: 100svh;
   color: var(--c-ink);
-  background: linear-gradient(white, var(--c-sky));
+  background: var(--field);
+  transition: background-color 0.6s var(--ease-out);
 }
 .stageInner {
   width: 100%;
@@ -33,7 +34,7 @@
 }
 .title,
 .staticTitle {
-  color: inherit;
+  color: var(--c-heading);
   margin: 0;
   font-size: clamp(2rem, 3.3vw, 3.2rem);
   font-weight: var(--wght-heading);
@@ -66,6 +67,7 @@
 }
 .date > span:first-child,
 .staticDate {
+  color: var(--c-heading);
   font-size: clamp(6.8rem, min(13vw, 20vh), 12.7rem);
   font-weight: var(--wght-display);
   font-variation-settings:
@@ -94,7 +96,7 @@
 .staticText h3 {
   font-size: clamp(1.6rem, 2.7vw, 3rem);
   line-height: 1.08;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--ls-display);
   font-weight: var(--wght-heading);
   font-variation-settings:
     "wdth" var(--wdth-display),
@@ -192,7 +194,7 @@
 }
 .lineLabel[data-line="cz"] {
   top: -12px;
-  color: var(--c-eplus-ink, #006ba8);
+  color: var(--c-heading);
 }
 /* 015 A: stations sit at their year on a 40-year scale (left set inline). */
 .stops {

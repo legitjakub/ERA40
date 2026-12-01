@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "@/styles/fonts.css";
 import "@/styles/tokens.css";
-import "@/styles/landscape.css";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter, siteName } from "@/components/layout/SiteFooter";

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { gsap } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -14,22 +13,8 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
  * - "Kdo pokračuje dál" opens its photo as it comes into view (touch too).
  * Reduced motion: nothing runs; the static page is complete.
  */
-let left = { id: "", at: -Infinity };
-
-/** The story the reader is coming back from, if they left it just now. */
-export function storyJustLeft() {
-  return performance.now() - left.at < 1500 ? left.id : "";
-}
-
-export function StoryDetailScene({ id }: { id: string }) {
+export function StoryDetailScene() {
   const reduced = usePrefersReducedMotion();
-
-  useEffect(
-    () => () => {
-      left = { id, at: performance.now() };
-    },
-    [id],
-  );
 
   useScene(
     () => {
@@ -37,7 +22,7 @@ export function StoryDetailScene({ id }: { id: string }) {
       const main = document.querySelector<HTMLElement>("main");
       if (!main) return;
 
-      const photo = main.querySelector<HTMLElement>("[data-shared-photo] img");
+      const photo = main.querySelector<HTMLElement>("[data-story-film]");
       if (photo) {
         // Scale 1 at the top: the archive photo lands on exactly this picture.
         gsap.to(photo, {

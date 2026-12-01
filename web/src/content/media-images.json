@@ -178,5 +178,45 @@
     "id": "ph-campus-group",
     "file": "/media/placeholders/ph-campus-group.jpg",
     "alt": "Studenti s batohy se zdraví v parku"
+  },
+  {
+    "id": "st-valencie",
+    "file": "/media/stories/valencie.jpg",
+    "alt": "Přátelé u společné večeře"
+  },
+  {
+    "id": "st-lipsko",
+    "file": "/media/stories/lipsko.jpg",
+    "alt": "Dva lidé pracují nad plány v kanceláři"
+  },
+  {
+    "id": "st-praha-in",
+    "file": "/media/stories/praha-in.jpg",
+    "alt": "Barevná ulička v Praze"
+  },
+  {
+    "id": "st-porto-sos",
+    "file": "/media/stories/porto-sos.jpg",
+    "alt": "Řemeslník pracuje v dílně"
+  },
+  {
+    "id": "st-ucitelka",
+    "file": "/media/stories/ucitelka.jpg",
+    "alt": "Učitelka s dětmi při výuce venku"
+  },
+  {
+    "id": "st-vymena",
+    "file": "/media/stories/vymena.jpg",
+    "alt": "Lidé při natáčení filmu"
+  },
+  {
+    "id": "st-kariera",
+    "file": "/media/stories/kariera.jpg",
+    "alt": "Chodci a cyklisté na rušné ulici"
+  },
+  {
+    "id": "st-pratelstvi",
+    "file": "/media/stories/pratelstvi.jpg",
+    "alt": "Dvě přítelkyně u kávy"
   }
 ]

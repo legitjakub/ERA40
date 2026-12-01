@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
-import { playSound } from "@/lib/sound";
 import s from "./PrintStack.module.css";
 
 export type Print = { src: string; alt: string };
@@ -39,10 +38,7 @@ export function PrintStack({ prints }: { prints: Print[] }) {
         type="button"
         className={s.pile}
         aria-label={`Další fotografie. Teď: ${prints[front].alt}`}
-        onClick={() => {
-          playSound("flip");
-          setFront((front + 1) % prints.length);
-        }}
+        onClick={() => setFront((front + 1) % prints.length)}
       >
         {prints.map(({ src }, i) => (
           <span key={src} className={s.print} style={{ "--o": (i - front + prints.length) % prints.length } as CSSProperties}>

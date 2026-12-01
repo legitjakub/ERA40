@@ -616,5 +616,85 @@
     "license": "Pexels License (free use)",
     "sourceUrl": "https://www.pexels.com/photo/7683685/",
     "download": "https://images.pexels.com/photos/7683685/pexels-photo-7683685.jpeg?auto=compress&cs=tinysrgb&w=1800"
+  },
+  {
+    "id": "st-valencie",
+    "file": "/media/stories/valencie.jpg",
+    "alt": "Přátelé u společné večeře",
+    "kind": "image",
+    "status": "illustrative",
+    "credit": "Pexels (záběr z videa)",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/5866464/"
+  },
+  {
+    "id": "st-lipsko",
+    "file": "/media/stories/lipsko.jpg",
+    "alt": "Dva lidé pracují nad plány v kanceláři",
+    "kind": "image",
+    "status": "illustrative",
+    "credit": "Pexels (záběr z videa)",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/5583720/"
+  },
+  {
+    "id": "st-praha-in",
+    "file": "/media/stories/praha-in.jpg",
+    "alt": "Barevná ulička v Praze",
+    "kind": "image",
+    "status": "illustrative",
+    "credit": "Pexels (záběr z videa)",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/6158421/"
+  },
+  {
+    "id": "st-porto-sos",
+    "file": "/media/stories/porto-sos.jpg",
+    "alt": "Řemeslník pracuje v dílně",
+    "kind": "image",
+    "status": "illustrative",
+    "credit": "Pexels (záběr z videa)",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/4941454/"
+  },
+  {
+    "id": "st-ucitelka",
+    "file": "/media/stories/ucitelka.jpg",
+    "alt": "Učitelka s dětmi při výuce venku",
+    "kind": "image",
+    "status": "illustrative",
+    "credit": "Pexels (záběr z videa)",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/8924608/"
+  },
+  {
+    "id": "st-vymena",
+    "file": "/media/stories/vymena.jpg",
+    "alt": "Lidé při natáčení filmu",
+    "kind": "image",
+    "status": "illustrative",
+    "credit": "Pexels (záběr z videa)",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/37903880/"
+  },
+  {
+    "id": "st-kariera",
+    "file": "/media/stories/kariera.jpg",
+    "alt": "Chodci a cyklisté na rušné ulici",
+    "kind": "image",
+    "status": "illustrative",
+    "credit": "Pexels (záběr z videa)",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/32413901/"
+  },
+  {
+    "id": "st-pratelstvi",
+    "file": "/media/stories/pratelstvi.jpg",
+    "alt": "Dvě přítelkyně u kávy",
+    "kind": "image",
+    "status": "illustrative",
+    "credit": "Pexels (záběr z videa)",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/9808504/"
   }
 ]

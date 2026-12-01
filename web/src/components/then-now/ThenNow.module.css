@@ -21,7 +21,7 @@
 }
 .title {
   margin: 0;
-  color: var(--c-ink);
+  color: var(--c-heading);
   font-size: clamp(3.4rem, 7.8vw, 8rem);
   font-variation-settings:
     "wdth" var(--wdth-display),
@@ -251,7 +251,7 @@
   justify-items: start;
   gap: 0.9rem;
   padding: clamp(3.5rem, 6vw, 4rem) clamp(1.25rem, 4vw, 4rem) clamp(1.5rem, 4vw, 4rem) calc(50% + clamp(1rem, 3vw, 3rem));
-  background: linear-gradient(120deg, #fffdf8, #ecdfc8);
+  background: var(--f-coral);
   color: var(--c-ink);
 }
 /* The text lives in the right half; show it only once the "Teď" side has room. */
@@ -359,7 +359,7 @@
     display: grid;
     gap: 0.5rem;
     padding: 1rem;
-    background: var(--c-sand);
+    background: var(--f-coral);
     color: var(--c-ink);
   }
   .nowBelow .nowText {

@@ -1,5 +1,7 @@
 # 018 · Prostorový archiv: let po Trase a otevření příběhu
 
+> **Odmítnuto po nasazení (D-031).** Archiv v nové verzi nahradila okna, viz [spec 020](020-okna-a-kolo-casu.md).
+
 **Stav: V PRODUKČNÍM KÓDU.** Jakub integraci i výjimky schválil 1. 12. 2026 („Ano, přímo do webu“). Kód: `web/src/components/archive/SpatialArchive.tsx`, `web/src/scenes/archiveScene.js` a `archiveWorld.js`. Prototyp byl po převodu smazán a zůstává v historii (`7b3515a`).
 
 **Změny při převodu (platí místo popisu níže):** vlastní okno detailu odpadlo. Fotka doletí na místo, kde ji má stránka `/pribehy/[id]`, a ta na ni naváže. Při návratu se fotka vrátí na svou zastávku. Místo plochých kopců tvoří krajinu rozostřené světlo z otevřené fotky, fotky mají okraj a stín. §6 popisuje původní prototyp; aktuální testy jsou v `web/scripts/qa-site.mjs`.

@@ -35,18 +35,20 @@ Implementation: SVG `path` + DrawSVGPlugin (or `stroke-dashoffset`), 2 px stroke
 --c-ink:       #0B1B33; /* body text, darkest surface */
 --c-paper:     #FFFFFF; /* main light surface: clean white (warm cream is a known AI-default tell — avoid) */
 --c-sky:       #EAF1F7; /* alternate light surface, a 8 % tint of Erasmus+ blue */
---c-sand:      #F4EFE6; /* warm paper: menu, footer, page change */
+--f-sun:       #FFE36E; /* fields: one flat colour per story or year (src/content/fields.ts) */
+--f-mint:      #B5E2CD;
+--f-coral:     #FFBFA8;
+--f-sky:       #CFE4F5;
 --c-white:     #FFFFFF;
---c-mute:      #4F5B6E; /* secondary text on white/sky (≥6:1) */
+--c-mute:      #3A475D; /* secondary text on white/sky (≥6:1) */
 --c-line:      #C9D6E3; /* hairlines, used sparingly */
---map-land:    #0A468F; /* 05 night map only: Europe silhouette on ink (in public/media/europe-land-night.svg) */
 ```
-**Since 1 Dec 2026 (Jakub, spec 019):** headings and large figures are ink. EU blue is for links, buttons, focus and the Trasa; yellow is for "you are here" and hover. Flat full-screen blue surfaces are gone, and so are the coloured key words (`.hl`). Surfaces are white, `--c-sky`, `--c-sand` (warm paper, an explicit exception to the cream rule) and lit paper landscapes (`src/styles/landscape.css`, colours in `src/scenes/landscape.ts`). Two more kinds of light are allowed: the blurred light of the photograph being shown (Archive, years) and a soft sheen on paper. Both must come from the content. Decorative aurora blobs stay banned. The night map (D-023) keeps its ink surface, and the hero film keeps its scrims. Text contrast must hold on the worst frame.
+**Spec 020 (approved 2 Dec 2026; replaces the spec 019 look Jakub rejected as too AI):** every scene is one straight photo or film, one flat field colour, a condensed blue title and the thin Trasa. A story or year keeps its field colour across the site. No decorative gradients, shadows, paper texture, blurred photo light, waves, or tilted or framed photos. Allowed: ink scrims under text and the header on film, and the map's edge mask. The map is a white Europe on sky. Text contrast must hold on the worst frame.
 
 ### Typography
 - **Identity = Erasmus+ (not DZS).** DZS appears only as the publisher: its logo is in the footer and in the "Vydává DZS" line. The type follows the Erasmus+ visual guidelines, which allow EC Square Sans Pro inside the Commission charter and Roboto outside it. **No serif fonts.**
 - **Roboto Flex** (variable, self-hosted via `@fontsource-variable/roboto-flex`) is used for everything. It belongs to the Roboto family, so it stays within the guidelines, and its `wght` (100–1000) and `wdth` (25–151) axes give us kinetic typography without needing another typeface:
-  - Display (since 1 Dec 2026): `--wght-display` 590, `--wdth-display` 96, `--ls-display` −0.044em, in ink. Always use the tokens. The earlier condensed 840/56 setting is retired.
+  - Display (spec 020): `--wght-display` 820, `--wdth-display` 58, `--ls-display` −0.018em, in `--c-heading` (EU blue), white on film. Always use the tokens. Condensed type makes `ch` widths very narrow, so set line breaks by hand.
   - Text: `wght 400`, `wdth 100`.
   - Kinetic moves animate `font-variation-settings` (e.g. a year widens from `wdth 25` to `100` as it activates). This is cheap and does not reflow if the element is fixed-width.
 - If the EC Square Sans Pro licence and files are supplied, put them in `public/fonts/` and switch only the `--font-brand` token. Fallback stack: `"Roboto Flex", Roboto, Arial, sans-serif`.
@@ -62,7 +64,7 @@ Implementation: SVG `path` + DrawSVGPlugin (or `stroke-dashoffset`), 2 px stroke
 ### Layout & spacing
 - 12-col grid, max 1440 px, gutters 24 px (desktop) / 16 px (mobile). Section padding: clamp(96 px, 14vh, 200 px).
 - Compositions are editorial: asymmetric, with large images bleeding off-grid, text blocks of 5–6 columns and generous negative space.
-- Radius: images 0, controls 2 px, story overlay/media frames may use 4 px. Soft shadows only where paper or a print really lies above something (spec 019). Hairline rules only where they separate information (not newspaper-style everywhere).
+- Radius: images 0, controls 2 px, story overlay/media frames may use 4 px. No shadows (spec 020). Hairline rules only where they separate information (not newspaper-style everywhere).
 
 ### Photography & video
 Documentary, natural light, real places: nádraží, vlak, kampus, knihovna, kolej, evropské ulice, Praha. Real people and moments, slightly desaturated with a fine grain.

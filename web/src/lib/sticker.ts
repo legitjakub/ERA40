@@ -1,4 +1,4 @@
-import { LAYERS, PAPER, cut, types, type TypeId } from "@/content/erasmus-types";
+import { LAYERS, types, type TypeId } from "@/content/erasmus-types";
 
 const W = 1080;
 const H = 1350;
@@ -15,7 +15,7 @@ export async function drawSticker(id: TypeId): Promise<File> {
   const type = types[id];
   const family = getComputedStyle(document.body).fontFamily.split(",")[0];
   const [art, c] = canvas();
-  const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1024" viewBox="0 0 600 640">${PAPER}${LAYERS.map((layer) => cut(type[layer])).join("")}</svg>`;
+  const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1024" viewBox="0 0 600 640">${LAYERS.map((layer) => type[layer]).join("")}</svg>`;
   const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" }));
   try {
     const image = new Image();

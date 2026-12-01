@@ -20,7 +20,7 @@ const models = [
     quote: "Poprvé jsem musela říct nahlas, co si myslím, a\u00a0v\u00a0cizím jazyce.",
     excerpt:
       "Semestr architektury ve Valencii. Ateliér, kde se kritizuje otevřeně, a\u00a0kuchyně na koleji, kde se vařilo v\u00a0pěti jazycích.",
-    mediaId: "ph-dorm",
+    mediaId: "st-valencie",
   },
   {
     id: "lipsko",
@@ -35,7 +35,7 @@ const models = [
     quote: "Za tři měsíce jsem se naučil víc němčiny než za šest let ve škole.",
     excerpt:
       "Stáž v\u00a0projekční kanceláři. Brzká rána, porady v\u00a0němčině a\u00a0první pracovní reference ze zahraničí.",
-    mediaId: "ph-group",
+    mediaId: "st-lipsko",
   },
   {
     id: "praha-in",
@@ -50,7 +50,7 @@ const models = [
     quote: "Praha pro mě nebyla zastávka. Stala se z\u00a0ní adresa.",
     excerpt:
       "Přijela na jeden semestr a\u00a0zůstala na magisterské studium. Dnes provází nové zahraniční studenty.",
-    mediaId: "ph-prague-street",
+    mediaId: "st-praha-in",
   },
   {
     id: "porto-sos",
@@ -65,7 +65,7 @@ const models = [
     quote: "Mistr v\u00a0dílně mluvil rukama. Rozuměli jsme si od prvního dne.",
     excerpt:
       "Tři týdny praxe v\u00a0portugalské dílně. Poprvé letěl letadlem a\u00a0poprvé pracoval na zakázce pro skutečného zákazníka.",
-    mediaId: "ph-workshop",
+    mediaId: "st-porto-sos",
   },
   {
     id: "ucitelka",
@@ -80,7 +80,7 @@ const models = [
     quote: "Vrátila jsem se s\u00a0jedinou otázkou: proč děti u\u00a0nás tolik sedí?",
     excerpt:
       "Týden ve finské škole změnil její hodiny. Dnes učí venku každý pátek.",
-    mediaId: "ph-classroom",
+    mediaId: "st-ucitelka",
   },
   {
     id: "vymena",
@@ -95,7 +95,7 @@ const models = [
     quote: "Deset dní, šest zemí, jeden společný film.",
     excerpt:
       "Výměna o\u00a0médiích a\u00a0dezinformacích. Z\u00a0workshopu vznikl krátký dokument a\u00a0skupina, která si píše dodnes.",
-    mediaId: "ph-youth",
+    mediaId: "st-vymena",
   },
   {
     id: "kariera",
@@ -110,7 +110,7 @@ const models = [
     quote: "Na pohovoru se mě nikdo neptal na známky. Ptali se na Lyon.",
     excerpt:
       "Erasmus v\u00a0roce 2008, dnes vede mezinárodní tým. Říká, že nejdůležitější dovednost získal v\u00a0čekárně francouzského úřadu.",
-    mediaId: "ph-library",
+    mediaId: "st-kariera",
   },
   {
     id: "pratelstvi",
@@ -126,7 +126,7 @@ const models = [
       "Potkaly jsme se ve frontě na kolej. O\u00a0deset let později jsme si byly za svědkyně.",
     excerpt:
       "Jedna z\u00a0Plzně, druhá z\u00a0Valencie. Erasmus v\u00a0Boloni, přátelství na celý život.",
-    mediaId: "ph-friends-evening",
+    mediaId: "st-pratelstvi",
   },
 ];
 

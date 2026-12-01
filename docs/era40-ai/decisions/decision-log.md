@@ -104,6 +104,7 @@ Tři rozvržení spreadu (photo-left, photo-right, plate) místo dvou. Je to jen
 | D-029 | 16. 11. 2026 | Ostřejší mastery stažené s Jakubovým souhlasem: `x-campus-walk` ve 4K a `x-dinner-home` v 1080p (oba Mixkit Free). Film přegenerován. U `x-lecture`, `x-dinner-garden`, `x-lab` a `x-meadow` zjištěna Mixkit **Restricted** licence (jen osobní použití): katalog opraven, zapsáno jako blokátor spuštění v `MISSING_INPUTS.md`. Vyšší rozlišení těchto čtyř Mixkit veřejně nenabízí. | Stránky klipů na mixkit.co, 16. 11. | Jakub: „Ano, stáhnout“ |
 
 | D-030 | 1. 12. 2026 | Archiv (018), 40 let v pohybu, kvíz, dopis, nová podoba hlavičky, menu a přechodů (019) jdou přímo do produkčního kódu, výjimky z DESIGN.md jsou schválené. Světlé plochy, klidnější inkoustové nadpisy, papír se světlem a stínem, fotky z Pexels a volitelný zvuk. Kód, který to nahradilo, i prototyp jsou smazané. | Jakub: „Ano, přímo do webu“; prototyp působil „jak nějaká omalovánka“, chtěl modernější vzhled, lepší fotky a zvuk, ne nutně celé 3D | specs 018 a 019 |
+| D-031 | 1. 12. 2026 | Vzhled z D-030 (papír, světlo, stíny) a syntetické zvuky jsou odmítnuté. Návrh náhrady: osm živých filmových oken na `/pribehy`, kolo času na `/40-let`, společné ploché barvy a skutečné nahrávky. Jakub nasazení schválil 2. 12. 2026. | Jakub: „moc ai“, „jak 2 weby v jednom“, „ty zvuky jsou divny“, příběhy a historie „vypadaji stejne“ | spec 020 |
 
 ### Poučení z převodu 018 + 019 · 1. 12. 2026
 

@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
-import { SpatialArchive } from "@/components/archive/SpatialArchive";
+import Link from "next/link";
+import { StoryWindows } from "@/components/archive/StoryWindows";
+import s from "./stories.module.css";
 
 export const metadata: Metadata = {
   title: "Příběhy",
   description:
-    "Archiv cest: studium, stáže, výuka a výměny mládeže. Modelové příběhy k 40 letům Erasmu.",
+    "Osm živých oken do Evropy: studium, stáže, výuka a výměny mládeže. Modelové příběhy k 40 letům Erasmu.",
 };
 
 export default function StoriesPage() {
   return (
     <main id="main">
-      <SpatialArchive />
+      <StoryWindows />
+      <aside className={s.invite}>
+        <p>
+          Příběhy jsou modelové. Záběry jsou z&nbsp;fotobanky a&nbsp;zvuky
+          z&nbsp;různých míst. Jen dokreslují atmosféru.
+        </p>
+        <Link href="/zapojte-se#pribeh">Přidat svůj příběh</Link>
+      </aside>
     </main>
   );
 }

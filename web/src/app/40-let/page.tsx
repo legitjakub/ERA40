@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SectorRoutes } from "@/components/years/SectorRoutes";
-import { YearsJourney } from "@/components/years/YearsJourney";
+import { YearsWheel } from "@/components/years/YearsWheel";
 import { participationPeriod, participationSource, stats } from "@/content/stats";
 import s from "./years.module.css";
 
@@ -16,7 +16,7 @@ const total = stats.find(({ id }) => id === "outgoing-cz")!.value;
 export default function YearsPage() {
   return (
     <main id="main" className={s.page}>
-      <YearsJourney />
+      <YearsWheel />
       <section className={s.around} id="kolem-nas" aria-labelledby="around-title">
         <div className={s.head}>
           <h2 id="around-title">{new Intl.NumberFormat("cs-CZ").format(total)} účastníků vyjelo z&nbsp;Česka</h2>

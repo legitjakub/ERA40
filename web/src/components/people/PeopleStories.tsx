@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene as useGSAP } from "@/lib/gsap/useScene";
 import { gsap, registerGsap } from "@/lib/gsap/setup";
@@ -11,6 +11,7 @@ import { stories, storyPhoto } from "@/content/stories";
 import { storyImpact } from "@/content/story-impact";
 import { StoryStatus, useOpenStory } from "./StoryDialog";
 import { StoryDistortion } from "./StoryDistortion";
+import { storyField } from "@/content/fields";
 import { useJourney } from "./JourneySequence";
 import s from "./PeopleStories.module.css";
 
@@ -180,6 +181,7 @@ export function PeopleStories() {
       id="pribehy"
       ref={root}
       data-section="pribehy"
+      style={{ "--field": storyField(active) } as CSSProperties}
       data-reduced={reduced}
       aria-labelledby="stories-title"
       className={s.section}
@@ -222,7 +224,6 @@ export function PeopleStories() {
                 <div
                   className={s.photo}
                   data-photo-wipe
-                  data-grain
                   data-flip-id={"story-photo-" + story.id}
                   // Touch: the photo opens the story too (the button stays the
                   // keyboard and screen-reader path).

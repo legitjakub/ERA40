@@ -1,14 +1,16 @@
 /* Spec 019: fields on one side, the letter they write on the other. */
 .join {
-  --side: clamp(20px, 5.6vw, 104px);
   --head: clamp(64px, 8vh, 80px);
   position: relative;
   min-height: 100svh;
   color: var(--c-ink);
   overflow: clip;
 }
-.join > :global(.landscape) {
+.field {
   position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 .form,
 .done {

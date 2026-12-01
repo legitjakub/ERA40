@@ -18,11 +18,7 @@
 .print {
   position: absolute;
   inset: 0;
-  border: 12px solid #fdfcf9;
-  background: #fdfcf9;
-  box-shadow: 0 24px 54px rgb(11 27 51 / 0.26);
-  transform: translate3d(calc(var(--o) * 11%), calc(var(--o) * -5%), calc(var(--o) * -90px))
-    rotate(calc(-4deg + var(--o) * 6deg));
+  transform: translate3d(calc(var(--o) * 13%), calc(var(--o) * -6%), calc(var(--o) * -110px));
   transition: transform 0.8s var(--ease-out);
 }
 .print img {
@@ -31,9 +27,6 @@
 @media (max-width: 767px) {
   .stage {
     width: min(100%, 40svh);
-  }
-  .print {
-    border-width: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

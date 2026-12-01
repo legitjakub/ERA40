@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Browser QA of the whole site (specs 018 and 019), with the installed Chrome.
+/* Browser QA of the whole site (spec 020), with the installed Chrome.
  *   NEXT_PUBLIC_ERA_QA=1 npm run build && npx next start -p 3051
  *   node scripts/qa-site.mjs [origin] [output folder]
  * The contact API is always mocked, so no record is ever written. */
@@ -92,184 +92,165 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
   for (let i = 0; i <= 22; i++) {
     await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), Math.round((max * i) / 22));
     await wait(1000);
-    const found = await page.evaluate(async () => (await window.axe.run(document.querySelector("main"), { runOnly: ["color-contrast"] })).violations.flatMap((v) => v.nodes.map((n) => [n.target.join(" "), n.any[0]?.data?.contrastRatio, n.any[0]?.data?.fgColor, n.any[0]?.data?.bgColor])));
+    const found = await page.evaluate(async () => (await window.axe.run(document.querySelector("main"), { runOnly: ["color-contrast"] })).violations.flatMap((v) => v.nodes.filter((n) => {
+      // Copy on its way out in a chapter handover is meant to fade.
+      const copy = document.querySelector(n.target[0])?.closest("[data-handoff-copy]");
+      return !copy || getComputedStyle(copy).opacity === "1";
+    }).map((n) => [n.target.join(" "), n.any[0]?.data?.contrastRatio, n.any[0]?.data?.fgColor, n.any[0]?.data?.bgColor])));
     for (const f of found) bad.set(f[0], [...f, i]);
   }
   check(`/ ${w}: contrast holds in every chapter`, !bad.size, [...bad.values()]);
   await context.close();
 }
 
-/* ---- Archive ---- */
+/* ---- Story windows ---- */
+const windows = "main ol a";
+// The header covers the top of the first window on phones, so tap the lower edge.
+const lowEdge = async (page, i) => ({ x: 30, y: (await page.locator(windows).nth(i).boundingBox()).height - 12 });
 for (const [w, h, touch] of SIZES) {
   const { context, page } = await open("/pribehy", w, h, { touch });
+  let bad = await collide(page, ["header[data-film]", "#windows-title", "#windows-title ~ p", "#windows-title ~ button", "main section > button"]);
+  check(`windows ${w}x${h}: opening is clear`, !bad.length, bad);
+  await page.screenshot({ path: `${out}/okna-${w}-0.png` });
   const problems = [];
-  for (let n = 0; n <= 8; n++) {
-    await page.evaluate((v) => { __archive.jump(v); }, n);
-    await wait(1000);
-    const bad = await collide(page, ["header[data-film]", "[class*=stage] [data-on=true] :is(h1, h2, p, button, a)", "[class*=dock]"]);
-    const photo = await page.evaluate((k) => {
-      if (!k) return { on: Boolean(document.querySelector("[class*=opening][data-on=true]")) };
-      const a = window.__archive;
-      const q = a.world.quad(a.order()[k - 1]);
-      const p = [Math.min(...q.map((c) => c[0])), Math.min(...q.map((c) => c[1])), Math.max(...q.map((c) => c[0])), Math.max(...q.map((c) => c[1]))];
-      const dot = a.world.point(a.state);
-      const words = [...document.querySelectorAll("[class*=story][data-on=true] :is(h2, p, a)")].map((e) => {
-        const g = document.createRange();
-        g.selectNodeContents(e);
-        return (e.matches("a") ? e : g).getBoundingClientRect();
-      });
-      return {
-        on: words.length > 2,
-        covers: words.some((r) => r.left < p[2] - 2 && r.right > p[0] + 2 && r.top < p[3] - 2 && r.bottom > p[1] + 2),
-        dot: dot && words.some((r) => r.left < dot[0] + 13 && r.right > dot[0] - 13 && r.top < dot[1] + 13 && r.bottom > dot[1] - 13),
-        header: p[1] < document.querySelector("header").getBoundingClientRect().bottom - 1,
-      };
-    }, n);
-    if (bad.length || !photo.on || photo.covers || photo.dot || photo.header) problems.push({ n, bad, photo });
-    if (n === 0 || n === 3) await page.screenshot({ path: `${out}/archiv-${w}-${n}.png` });
+  for (const i of [0, 3, 7]) {
+    if (touch) await page.locator(windows).nth(i).tap({ position: await lowEdge(page, i) });
+    else await page.locator(windows).nth(i).hover();
+    await wait(1500);
+    bad = await collide(page, ["header[data-film]", "li[data-open] strong", "li[data-open] [class*=route]", "li[data-open] [class*=quote]", "li[data-open] [class*=enter]"]);
+    const fit = await page.evaluate(() => {
+      const open = document.querySelector("li[data-open]"), r = open.getBoundingClientRect();
+      const inside = [...open.querySelectorAll("strong, [class*=quote], [class*=enter], [class*=route]")].every((e) => { const g = document.createRange(); g.selectNodeContents(e); const x = g.getBoundingClientRect(); return x.left >= r.left && x.right <= r.right + 1 && x.top >= r.top && x.bottom <= r.bottom + 1; });
+      const view = open.querySelector("[class*=view]").getBoundingClientRect();
+      return { index: [...open.parentElement.children].indexOf(open), inside, covered: view.left <= r.left + 1 && view.right >= r.right - 1 && view.top <= r.top + 1 && view.bottom >= r.bottom - 1 };
+    });
+    if (bad.length || fit.index !== i || !fit.inside || !fit.covered) problems.push({ i, bad, fit });
+    if (i === 3) { await page.screenshot({ path: `${out}/okna-${w}-otevrene.png` }); if (deep(w)) await a11y(page, `windows open ${w}`); }
   }
-  check(`archive ${w}x${h}: words clear of photo, dot and controls`, !problems.length, problems);
+  check(`windows ${w}x${h}: an open window holds its words and film`, !problems.length, problems);
+  const gaps = await page.evaluate(() => [...document.querySelectorAll("main ol > li")].filter((li) => { const r = li.getBoundingClientRect(), v = li.querySelector("[class*=view]").getBoundingClientRect(); return v.left > r.left + 1 || v.right < r.right - 1 || v.top > r.top + 1 || v.bottom < r.bottom - 1; }).length);
+  check(`windows ${w}x${h}: every film covers its window`, !gaps, gaps);
   await context.close();
 }
 {
   const { context, page, errors } = await open("/pribehy");
-  await page.evaluate(() => { __archive.jump(1); }); await wait(1100);
-  await page.keyboard.press("ArrowRight"); await wait(2000);
-  check("archive: arrow key flies on", (await page.evaluate(() => __archive.status().current)) === 1);
-  const y = await page.evaluate(() => scrollY);
-  await page.mouse.move(1000, 620); await page.mouse.down(); await page.mouse.move(700, 620, { steps: 8 }); await page.mouse.up(); await wait(1300);
-  check("archive: mouse drag travels and opens nothing", (await page.evaluate(() => scrollY)) > y + 400 && page.url().endsWith("/pribehy"), page.url());
-  await page.evaluate(() => { __archive.jump(3); }); await wait(1300);
-  const centre = await page.evaluate(() => { const q = __archive.world.quad(2); return [0, 1].map((k) => q.reduce((sum, p) => sum + p[k], 0) / 4); });
-  await page.mouse.click(...centre);
-  await page.waitForURL("**/pribehy/praha-in"); await wait(1200);
-  check("archive: the photo opens its story page", (await page.textContent("main h1")).includes("Inês"), await page.textContent("main h1"));
-  await page.goBack(); await page.waitForURL(/pribehy$/); await wait(2400);
-  const back = await page.evaluate(() => ({ ...__archive.status(), open: __archive.state.open, canvases: document.querySelectorAll("main canvas").length }));
-  check("archive: Back lands at the same station", back.current === 2 && !back.busy && !back.open && back.canvases === 1, back);
-  await page.selectOption("main select", "skoly"); await wait(2300);
-  check("archive: filter re-deals the photos", await page.evaluate(() => __archive.order().length === 1 && document.querySelectorAll("nav[aria-label^=Zast] button").length === 1));
-  await page.getByRole("button", { name: "Seznam" }).click(); await wait(600);
-  check("archive: the list keeps the filter", (await page.locator("main section ul li:visible").count()) === 1, await page.locator("main section ul li:visible").count());
-  await page.selectOption("main select", "all"); await wait(300);
-  await page.locator("main section ul li a").nth(3).click();
-  await page.waitForURL("**/pribehy/porto-sos"); await wait(1000);
-  check("archive: the list opens a story", (await page.textContent("main h1")).includes("Jakub"));
-  check("archive: console clean", !errors.length, errors);
-  await context.close();
-}
-{ // The flying photo and the story page must show the same picture.
-  for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
-    const { context, page } = await open("/pribehy", w, h, { touch });
-    await page.evaluate(() => { __archive.jump(4); }); await wait(1400);
-    await page.route("**/pribehy/porto-sos**", (route) => route.abort());
-    const rect = w >= 1024 ? { x: w / 2.05, y: 0, width: (w * 1.05) / 2.05, height: h } : { x: 0, y: 0, width: w, height: h * 0.56 };
-    const clip = { x: Math.ceil(rect.x) + 12, y: 100, width: Math.floor(rect.width) - 24, height: Math.floor(rect.height) - 130 };
-    const shots = [];
-    await page.evaluate(() => { void __archive.open(3); }); await wait(1900);
-    await page.addStyleTag({ content: "header, [class*=dock] { visibility: hidden !important }" });
-    shots.push(await page.screenshot({ clip }));
-    await page.unroute("**/pribehy/porto-sos**");
-    await page.goto(origin + "/pribehy/porto-sos"); await wait(1800);
-    await page.addStyleTag({ content: "header[data-film] { visibility: hidden !important }" });
-    shots.push(await page.screenshot({ clip }));
-    const [a, b] = await Promise.all(shots.map((s) => sharp(s).greyscale().blur(1).raw().toBuffer()));
-    let best = [0, 0, Infinity];
-    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
-      let sum = 0, count = 0;
-      for (let yy = 8; yy < clip.height - 8; yy += 5) for (let xx = 8; xx < clip.width - 8; xx += 5) { sum += Math.abs(a[yy * clip.width + xx] - b[(yy + dy) * clip.width + xx + dx]); count++; }
-      if (sum / count < best[2]) best = [dx, dy, sum / count];
-    }
-    check(`archive ${w}: photo meets the story page within 1 px`, Math.abs(best[0]) <= 1 && Math.abs(best[1]) <= 1 && best[2] < 8, best);
-    await context.close();
-  }
-}
-// No empty frame between the canvas and the page that takes over.
-for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
-  const { context, page } = await open("/pribehy", w, h, { touch });
-  await page.evaluate(() => { __archive.jump(4); }); await wait(2500);
-  const cdp = await context.newCDPSession(page);
-  const frames = [];
-  cdp.on("Page.screencastFrame", (frame) => {
-    frames.push(frame);
-    cdp.send("Page.screencastFrameAck", { sessionId: frame.sessionId }).catch(() => {});
-  });
-  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 60, maxWidth: 480, maxHeight: 480, everyNthFrame: 1 });
-  await page.locator("main a[aria-label^=Otev]").click();
-  await page.waitForURL("**/pribehy/porto-sos"); await wait(1500);
-  await cdp.send("Page.stopScreencast");
-  const detail = [];
-  for (const frame of frames.filter((f) => f.metadata.timestamp - frames[0].metadata.timestamp > 0.9)) {
-    const image = sharp(Buffer.from(frame.data, "base64")), { width, height } = await image.metadata();
-    const area = touch ? [0.2, 0.15, 0.6, 0.3] : [0.62, 0.3, 0.3, 0.4];
-    const [left, top, aw, ah] = area.map((v, i) => Math.round(v * (i % 2 ? height : width)));
-    detail.push((await image.extract({ left, top, width: aw, height: ah }).greyscale().stats()).channels[0].stdev);
-  }
-  check(`archive ${w}: the photo never blinks on the way to its page`, detail.length > 10 && Math.min(...detail) > detail.at(-1) * 0.6, { frames: detail.length, lowest: Math.min(...detail), typical: detail.at(-1) });
+  const moving = () => page.evaluate(() => [...document.querySelectorAll("main ol video")].filter((v) => !v.paused && v.readyState > 2).length);
+  check("windows: eight films play", (await moving()) === 8, await moving());
+  await page.locator(windows).nth(2).hover(); await wait(500);
+  check("windows: an open window plays alone", (await page.evaluate(() => [...document.querySelectorAll("main ol video")].map((v) => +!v.paused).join(""))) === "00100000");
+  await page.mouse.move(700, 899); await page.locator("header[data-film]").hover(); await wait(1600);
+  check("windows: after closing, all eight play again", (await moving()) === 8, await moving());
+  await page.getByRole("button", { name: "Zastavit záběry" }).click(); await wait(400);
+  check("windows: the films can be stopped", (await moving()) === 0);
+  await page.getByRole("button", { name: "Pustit záběry" }).click(); await wait(500);
+  check("windows: and started again", (await moving()) === 8, await moving());
+  await page.locator(windows).first().focus(); await page.keyboard.press("ArrowRight"); await page.keyboard.press("ArrowRight"); await wait(1200);
+  check("windows: arrow keys open the next window", await page.evaluate(() => document.querySelectorAll("main ol > li")[2].hasAttribute("data-open") && document.activeElement.getAttribute("href") === "/pribehy/praha-in"));
+  await page.keyboard.press("Enter"); await page.waitForURL("**/pribehy/praha-in"); await wait(1200);
+  check("windows: Enter goes into the story", (await page.textContent("main h1")).includes("Inês"));
+  await page.goBack(); await page.waitForURL(/pribehy$/); await wait(1500);
+  check("windows: Back finds the wall closed and playing", await page.evaluate(() => !document.querySelector("li[data-open], [data-entering]")) && (await moving()) === 8, await moving());
+  check("windows: console clean", !errors.length, errors);
   await context.close();
 }
 {
   const { context, page } = await open("/pribehy", 390, 844, { touch: true });
-  await page.evaluate(() => { __archive.jump(2); }); await wait(1300);
+  await page.locator(windows).nth(4).tap({ position: { x: 100, y: 20 } }); await wait(1300);
+  check("windows: the first tap opens, only that film plays", page.url().endsWith("/pribehy") && (await page.evaluate(() => [...document.querySelectorAll("main ol video")].map((v) => !v.paused).join())) === "false,false,false,false,true,false,false,false");
+  await page.locator(windows).nth(4).tap(); await page.waitForURL("**/pribehy/ucitelka", { timeout: 6000 }).catch(() => {});
+  check("windows: the second tap goes in", page.url().endsWith("/pribehy/ucitelka"), page.url());
+  await context.close();
+}
+// The film runs on through the door: no empty frame, no jump back in time.
+for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
+  const { context, page } = await open("/pribehy", w, h, { touch });
+  if (touch) await page.locator(windows).nth(5).tap({ position: { x: 100, y: 20 } });
+  else await page.locator(windows).nth(5).hover();
+  await wait(2500);
   const cdp = await context.newCDPSession(page);
-  const send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
-  await send("touchStart", [{ x: 250, y: 260 }]);
-  for (const x of [235, 210, 180, 150, 120]) { await send("touchMove", [{ x, y: 261 }]); await wait(40); }
-  await wait(200);
-  const turned = await page.evaluate(() => __archive.state.slots[1].twist);
-  await send("touchEnd", []); await wait(1500);
-  check("archive: a finger turns the print and lets go", Math.abs(turned) > 0.2 && Math.abs(await page.evaluate(() => __archive.state.slots[1].twist)) < 0.01, turned);
-  await page.touchscreen.tap(190, 260);
-  await page.waitForURL("**/pribehy/lipsko", { timeout: 6000 }).catch(() => {});
-  check("archive: a tap opens the story", page.url().endsWith("/pribehy/lipsko"), page.url());
+  const frames = [];
+  cdp.on("Page.screencastFrame", (frame) => { frames.push(frame); cdp.send("Page.screencastFrameAck", { sessionId: frame.sessionId }).catch(() => {}); });
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 60, maxWidth: 480, maxHeight: 480, everyNthFrame: 1 });
+  const before = await page.evaluate(() => document.querySelectorAll("main ol video")[5].currentTime);
+  if (touch) await page.locator(windows).nth(5).tap(); else await page.locator(windows).nth(5).click();
+  await page.waitForURL("**/pribehy/vymena"); await wait(1800);
+  await cdp.send("Page.stopScreencast");
+  const after = await page.evaluate(() => { const v = document.querySelector("[data-story-film] video"); return { time: v.currentTime, paused: v.paused, length: v.duration, frame: document.querySelectorAll("[data-story-film] canvas").length }; });
+  const detail = [];
+  for (const frame of frames) {
+    const image = sharp(Buffer.from(frame.data, "base64")), { width, height } = await image.metadata();
+    detail.push((await image.extract({ left: Math.round(width * 0.55), top: Math.round(height * 0.25), width: Math.round(width * 0.3), height: Math.round(height * 0.3) }).greyscale().stats()).channels[0].stdev);
+  }
+  const passed = (after.time - before + after.length) % after.length;
+  check(`film ${w}: never blinks on the way in`, frames.length > 20 && Math.min(...detail) > 12, { frames: frames.length, lowest: Math.min(...detail) });
+  check(`film ${w}: keeps its place and plays on`, !after.paused && !after.frame && passed > 1.5 && passed < 5.5, { before, ...after, passed });
   await context.close();
 }
-for (const [name, options] of [["reduced", { reduced: true }], ["no WebGL", { init: () => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type === "webgl2" ? null : get.call(this, type, ...rest); }; } }]]) {
-  const { context, page, errors } = await open("/pribehy", 390, 844, { touch: true, ...options });
-  check(`archive ${name}: a plain list of eight links`, (await page.locator("main section ul li a:visible").count()) === 8 && !(await page.getByRole("button", { name: "Cesta" }).isVisible()));
-  check(`archive ${name}: console clean`, !errors.length, errors);
-  await context.close();
-}
-{
-  const { context, page } = await open("/pribehy");
-  await page.evaluate(() => { document.querySelector("main canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext(); });
-  await wait(700);
-  check("archive: lost WebGL falls back to the list", (await page.locator("main section ul li a:visible").count()) === 8);
+for (const id of ["valencie", "pratelstvi"]) for (const [w, h, touch] of [[1440, 900], [1280, 640], [390, 844, true], [320, 568, true]]) {
+  const { context, page, errors } = await open(`/pribehy/${id}`, w, h, { touch });
+  const bad = await collide(page, ["header[data-film]", "[data-story-hero] p", "[data-story-hero] h1", "[data-story-hero] > button"]);
+  check(`story ${id} ${w}: opening is clear`, !bad.length && !errors.length, [bad, errors]);
+  if (id === "valencie") await page.screenshot({ path: `${out}/pribeh-${w}.png` });
   await context.close();
 }
 
-/* ---- Years ---- */
+/* ---- The wheel ---- */
 for (const [w, h, touch] of SIZES) {
   const { context, page } = await open("/40-let", w, h, { touch });
-  let bad = await collide(page, ["header[data-film]", "[class*=opening] :is(h1, p, button)", "nav[aria-label=Milníky]"]);
-  check(`years ${w}x${h}: opening is clear`, !bad.length, bad);
-  await page.screenshot({ path: `${out}/roky-${w}-0.png` });
   const problems = [];
-  for (let n = 1; n <= 7; n++) {
-    await page.evaluate((k) => { __time.go(k); }, n);
-    await wait(1300);
-    bad = await collide(page, ["header[data-film]", "article[data-on=true] :is(p, h2)", "nav[aria-label=Milníky]"]);
-    const card = await page.evaluate(() => {
-      const t = window.__time, c = t.sheets[t.stops[Math.round(t.state.u) - 1]].el.getBoundingClientRect();
-      const words = [...document.querySelectorAll("article[data-on=true] :is(p, h2)")];
-      return {
-        on: words.length >= 4 || (innerWidth < 360 && words.length >= 3),
-        hits: words.filter((e) => { const g = document.createRange(); g.selectNodeContents(e); const r = e.matches("[class*=year], h2") ? e.getBoundingClientRect() : g.getBoundingClientRect(); const left = Math.max(r.left, g.getBoundingClientRect().left); return c.left < r.right - 2 && c.right > left + 2 && c.top < r.bottom - 2 && c.bottom > r.top + 2; }).length,
-        top: c.top - document.querySelector("header").getBoundingClientRect().bottom,
-        left: c.left,
-      };
+  for (const year of [0, 6, 11, 17, 20, 27, 34, 40]) {
+    await page.evaluate((y) => { __wheel.go(y); }, year);
+    await wait(700);
+    const bad = await collide(page, ["header[data-film]", "#years-title", "p[class*=year]", "[class*=moment] h2", "[class*=moment] p", "[class*=buttons] button"]);
+    const state = await page.evaluate(() => {
+      const disc = document.querySelector("[role=slider]").getBoundingClientRect();
+      const cx = disc.left + disc.width / 2, cy = disc.top + disc.height / 2, r = disc.width / 2;
+      const words = [...document.querySelectorAll("[class*=moment] p, [class*=moment] h2, p[class*=year], [class*=buttons] button")];
+      const low = words.filter((e) => { const g = document.createRange(); g.selectNodeContents(e); const b = e.matches("button, [class*=year]") ? e.getBoundingClientRect() : g.getBoundingClientRect(); const x = Math.max(b.left, Math.min(cx, b.right)); return Math.hypot(x - cx, b.bottom - cy) < r + 8; }).map((e) => e.className || e.tagName);
+      return { low, now: document.querySelector("[role=slider]").getAttribute("aria-valuenow"), shown: document.querySelector("p[class*=year]").textContent };
     });
-    if (bad.length || !card.on || card.hits || card.top < 0 || card.left < 0) problems.push({ n, bad, card });
-    if (n === 2 || n === 6) {
-      await page.screenshot({ path: `${out}/roky-${w}-${n}.png` });
-      if (deep(w)) await a11y(page, `years ${w}, stop ${n}`);
-    }
+    if (bad.length || state.low.length || +state.now !== 1987 + year || +state.shown !== 1987 + year) problems.push({ year, bad, state });
+    if (year === 6 || year === 11) await page.screenshot({ path: `${out}/kolo-${w}-${year}.png` });
+    if (year === 11 && deep(w)) await a11y(page, `wheel ${w}`);
   }
-  check(`years ${w}x${h}: every milestone is clear`, !problems.length, problems);
+  check(`wheel ${w}x${h}: words stay clear of the wheel`, !problems.length, problems);
   await page.evaluate(() => document.getElementById("kolem-nas").scrollIntoView()); await wait(2500);
   const wide = await page.evaluate(() => [...document.querySelectorAll("#kolem-nas li span")].map((e) => e.getBoundingClientRect().right - innerWidth).filter((x) => x > 0));
   check(`years ${w}x${h}: every value fits`, !wide.length, wide);
-  await page.screenshot({ path: `${out}/roky-${w}-cisla.png` });
+  await context.close();
+}
+{
+  const { context, page, errors } = await open("/40-let");
+  const now = () => page.evaluate(() => +document.querySelector("[role=slider]").getAttribute("aria-valuenow"));
+  const pictures = () => page.evaluate(() => [...document.querySelectorAll("[data-wedge]")].map((e, i) => (e.style.visibility === "visible" ? i : "")).join(""));
+  check("wheel: starts in 1987", (await now()) === 1987, await now());
+  await page.mouse.move(900, 700); await page.mouse.down(); await page.mouse.move(620, 690, { steps: 14 }); await wait(150); await page.mouse.up(); await wait(1300);
+  const dragged = await now();
+  check("wheel: the hand turns it forward and it stops on a year", dragged > 1989 && dragged < 1996 && (await page.evaluate(() => Math.abs(__wheel.value() - Math.round(__wheel.value())) < 0.001)), dragged);
+  check("wheel: between milestones two pictures share the wheel", (await pictures()) === "01", await pictures());
+  await page.focus("[role=slider]"); await page.keyboard.press("Home"); await wait(2800); await page.keyboard.press("ArrowRight"); await wait(500);
+  check("wheel: Home and arrows", (await now()) === 1988, await now());
+  await page.keyboard.press("PageUp"); await wait(2200);
+  check("wheel: PageUp goes to the next milestone and says it", (await now()) === 1998 && (await page.getAttribute("[role=slider]", "aria-valuetext")).includes("Česko se připojuje"));
+  await page.getByRole("button", { name: "Další milník" }).click(); await wait(1800);
+  check("wheel: the button does the same", (await now()) === 2004, await now());
+  await page.keyboard.press("Escape"); await page.focus("[role=slider]"); await page.keyboard.press("End"); await wait(3000);
+  check("wheel: ends in 2027", (await now()) === 2027 && (await page.getByRole("button", { name: "Další milník" }).isDisabled()));
+  const y = await page.evaluate(() => scrollY);
+  await page.mouse.move(700, 700); await page.mouse.wheel(0, 500); await wait(600);
+  check("wheel: the page keeps its own scroll", (await page.evaluate(() => scrollY)) > y + 300 && (await now()) === 2027);
+  check("wheel: console clean", !errors.length, errors);
+  await context.close();
+}
+{
+  const { context, page } = await open("/40-let", 390, 844, { touch: true });
+  const cdp = await context.newCDPSession(page);
+  const send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await send("touchStart", [{ x: 320, y: 720 }]);
+  for (const x of [300, 270, 230, 190, 150, 110]) { await send("touchMove", [{ x, y: 720 }]); await wait(30); }
+  await send("touchEnd", []); await wait(1800);
+  const year = await page.evaluate(() => +document.querySelector("[role=slider]").getAttribute("aria-valuenow"));
+  check("wheel: a finger turns it", year > 1988, year);
   await context.close();
 }
 
@@ -407,16 +388,33 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true], [320, 568, true]]) {
   await context.close();
 }
 {
+  const files = [];
   const { context, page, errors } = await open("/", 1440, 900, { init: () => { const Real = window.AudioContext; window.__audio = []; window.AudioContext = class extends Real { constructor() { super(); window.__audio.push(this); } }; } });
-  await page.mouse.click(700, 500); await wait(300);
-  check("sound: silent until asked", (await page.evaluate(() => window.__audio.length)) === 0);
-  const button = page.getByRole("button", { name: "Zvuk" });
-  await button.click(); await wait(900);
-  check("sound: starts after the click", (await button.getAttribute("aria-pressed")) === "true" && (await page.evaluate(() => window.__audio[0]?.state)) === "running", await page.evaluate(() => window.__audio.map((a) => a.state)));
-  await page.click('header a[href="/zapojte-se"]'); await page.waitForURL("**/zapojte-se"); await wait(1500);
-  check("sound: stays on across pages with one context", (await button.getAttribute("aria-pressed")) === "true" && (await page.evaluate(() => window.__audio.length)) === 1);
-  await button.click(); await wait(300);
-  check("sound: turns off and remembers it", (await button.getAttribute("aria-pressed")) === "false" && (await page.evaluate(() => localStorage.getItem("era40-sound"))) === "0");
+  page.on("response", (r) => r.url().includes("/media/sound/") && files.push([r.status(), r.url().split("/").pop()]));
+  const heard = async (name) => { await page.waitForFunction((n) => window.__sound().playing === n, name, { timeout: 5000 }).catch(() => {}); return (await page.evaluate(() => window.__sound().playing)) === name; };
+  await page.mouse.click(700, 500); await wait(400);
+  check("sound: silent, and nothing downloaded, until asked", (await page.evaluate(() => window.__audio.length)) === 0 && !files.length, files);
+  const button = page.getByRole("button", { name: "Zvuk", exact: true });
+  check("sound: none on the homepage, so no switch either", (await button.count()) === 0 && (await page.evaluate(() => window.__sound().wanted)) === null);
+  await page.click('header a[href="/pribehy"]'); await page.waitForURL("**/pribehy"); await wait(1500);
+  await button.click();
+  check("sound: the closed wall is quiet", await heard(null), await page.evaluate(() => window.__sound()));
+  for (const [i, id] of [[3, "porto-sos"], [4, "ucitelka"]]) {
+    await page.locator(windows).nth(i).hover();
+    check(`sound: the open window plays ${id}`, await heard(id), await page.evaluate(() => window.__sound()));
+  }
+  await wait(900); await page.locator(windows).nth(4).click(); await page.waitForURL("**/pribehy/ucitelka"); await wait(800);
+  check("sound: the place stays through the door", await heard("ucitelka"), await page.evaluate(() => window.__sound()));
+  await page.click('header a[href="/40-let"]'); await page.waitForURL("**/40-let"); await wait(2500);
+  check("sound: the projector plays at the wheel", await heard("roky"), await page.evaluate(() => window.__sound()));
+  await page.focus("[role=slider]"); await page.keyboard.press("ArrowRight"); await wait(600); await page.keyboard.press("End"); await wait(3200);
+  check("sound: slides click and 2027 gets its applause", ["dia.m4a", "dia-dlouhe.m4a", "potlesk.m4a"].every((name) => files.some(([status, file]) => status < 400 && file === name)), files);
+  check("sound: one audio context for the whole visit", (await page.evaluate(() => window.__audio.length)) === 1);
+  await page.click('header a[href="/zapojte-se"]'); await page.waitForURL("**/zapojte-se"); await wait(1800);
+  check("sound: goes quiet where it does not belong", (await heard(null)) && (await button.count()) === 0, await page.evaluate(() => window.__sound()));
+  await page.click('header a[href="/40-let"]'); await page.waitForURL("**/40-let"); await wait(1500);
+  await button.click(); await wait(500);
+  check("sound: turns off and remembers it", (await button.getAttribute("aria-pressed")) === "false" && (await page.evaluate(() => window.__sound().playing === null && localStorage.getItem("era40-sound") === "0")));
   check("sound: console clean", !errors.length, errors);
   await context.close();
 }
@@ -432,12 +430,16 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true], [320, 568, true]]) {
     const end = await page.evaluate(() => ({ state: document.querySelector("[data-route-transition]").dataset.state, y: scrollY }));
     check(`page change to ${path}: plays, clears, starts at the top`, mid === "full" && end.state === "idle" && end.y < 4, { mid, ...end });
   }
-  check("page changes: one canvas, console clean", (await page.locator("main canvas:visible").count()) === 1 && !errors.length, errors);
+  check("page changes: console clean", !errors.length, errors);
   await context.close();
 }
-for (const path of ["/40-let", "/tvoje-era", "/zapojte-se", "/o-projektu"]) {
+for (const path of ["/pribehy", "/pribehy/valencie", "/40-let", "/tvoje-era", "/zapojte-se", "/o-projektu"]) {
   const { context, page, errors } = await open(path, 390, 844, { touch: true, reduced: true });
-  if (path === "/40-let") check("reduced years: a plain list of seven", (await page.locator("main ol > li:has(h2):visible").count()) === 7, await page.locator("main ol > li:has(h2):visible").count());
+  check(`reduced ${path}: no film plays`, (await page.evaluate(() => [...document.querySelectorAll("main video")].filter((v) => !v.paused).length)) === 0);
+  if (path === "/40-let") {
+    await page.getByRole("button", { name: "Další milník" }).click(); await wait(200);
+    check("reduced wheel: answers at once", (await page.getAttribute("[role=slider]", "aria-valuenow")) === "1998");
+  }
   if (path === "/tvoje-era") {
     await page.getByRole("button", { name: "Začít skládat" }).click(); await page.click(submit); await wait(250);
     check("reduced quiz: answers at once", (await page.textContent("[data-count]")) === "2 ze 6");
@@ -463,7 +465,7 @@ const measure = (page, distance) => page.evaluate(async (d) => {
     const now = performance.now();
     times.push(now - last);
     last = now;
-    scrollTo(0, (d * (now - start)) / 6000);
+    if (d) scrollTo(0, (d * (now - start)) / 6000);
   }
   times.sort((x, y) => x - y);
   return { frames: times.length, median: +times[times.length >> 1].toFixed(1), p95: +times[Math.floor(times.length * 0.95)].toFixed(1), worst: +times.at(-1).toFixed(1) };
@@ -472,11 +474,14 @@ const empty = await browser.newPage();
 const base = await measure(empty, 0);
 await empty.close();
 console.log("frames, empty page", JSON.stringify(base));
-for (const [path, height] of [["/pribehy", () => document.documentElement.scrollHeight], ["/40-let", () => document.querySelector("main > section").offsetHeight]]) {
+for (const [name, path, work] of [
+  ["opening windows over eight films", "/pribehy", async (page) => { for (const i of [1, 6, 3, 7, 0, 5]) { await page.locator(windows).nth(i).hover(); await wait(950); } }],
+  ["turning the wheel", "/40-let", async (page) => { await page.focus("[role=slider]"); await page.keyboard.press("End"); await wait(2900); await page.keyboard.press("Home"); await wait(2900); }],
+]) {
   const { context, page } = await open(path);
-  const frames = await measure(page, (await page.evaluate(height)) - 900);
+  const [frames] = await Promise.all([measure(page, 0), work(page)]);
   console.log("frames", path, JSON.stringify(frames));
-  check(`${path}: scrolls as smoothly as an empty page (this machine)`, frames.p95 < Math.max(20, base.p95 * 1.15), { frames, base });
+  check(`${name} is as smooth as an empty page (this machine)`, frames.p95 < Math.max(21, base.p95 * 1.2), { frames, base });
   await context.close();
 }
 

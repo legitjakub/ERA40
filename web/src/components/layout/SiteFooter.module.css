@@ -1,7 +1,7 @@
 .footer {
-  background: var(--c-sand);
+  background: white;
   color: var(--c-ink);
-  padding: 72px clamp(20px, 5.6vw, 104px) 25px;
+  padding: 72px var(--side) 25px;
 }
 .inner {
   max-width: 1280px;

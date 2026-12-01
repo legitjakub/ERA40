@@ -85,7 +85,6 @@
   .stop figure {
     height: 38svh;
     min-height: 170px;
-    border-block: 3px solid currentColor;
   }
   .copy h2 {
     font-size: clamp(47px, 12vw, 82px);
@@ -124,18 +123,8 @@
   height: 57svh;
   --travel: 0;
 }
-.stop[data-stop="0"] figure {
-  border-radius: clamp(36px, 7vw, 120px) / clamp(32px, 5vw, 95px);
-  border: 5px solid white;
-  box-shadow: 0 26px 60px rgb(11 27 51 / 0.24);
-}
 .stop[data-stop="0"] img {
   transform: scale(1.1) translateX(calc(var(--travel) * -3%));
-}
-.stop[data-stop="1"] figure {
-  border: 10px solid white;
-  border-bottom-width: 28px;
-  box-shadow: 0 26px 60px rgb(11 27 51 / 0.26);
 }
 .stop[data-stop="1"] img {
   transform: scale(calc(1.11 - var(--travel) * 0.09));
@@ -157,14 +146,6 @@
     left: 0;
     width: 100%;
   }
-  .stop[data-stop="0"] figure {
-    border-width: 3px;
-    border-radius: 12% / 19%;
-  }
-  .stop[data-stop="1"] figure {
-    border-width: 6px;
-    border-bottom-width: 16px;
-  }
   .copy {
     padding-left: 9%;
   }
@@ -176,13 +157,13 @@
   overflow-x: clip;
 }
 .stop[data-stop="0"] {
-  background: linear-gradient(120deg, #eef2ee, #d8e3dd);
+  background: var(--f-mint);
 }
 .stop[data-stop="1"] {
-  background: linear-gradient(120deg, #f8ece5, #edd6c8);
+  background: var(--f-coral);
 }
 .stop[data-stop="2"] {
-  background: linear-gradient(120deg, #eaf1f7, #d3e1ec);
+  background: var(--f-sky);
 }
 @media (min-width: 768px) {
   .stop figure {

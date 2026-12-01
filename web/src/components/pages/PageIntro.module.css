@@ -5,7 +5,8 @@
   gap: 5vw;
   overflow: clip;
   padding: calc(clamp(64px, 8vh, 80px) + clamp(56px, 10vh, 120px))
-    clamp(20px, 5.6vw, 104px) clamp(72px, 13vh, 150px);
+    var(--side) clamp(72px, 13vh, 150px);
+  background: var(--f-mint);
   color: var(--c-ink);
 }
 .intro[data-tall] {
