@@ -28,26 +28,25 @@ Implementation: SVG `path` + DrawSVGPlugin (or `stroke-dashoffset`), 2 px stroke
 
 ### Colour (Erasmus+ visual guidelines 2021–27)
 ```css
---c-eu-blue:   #004494; /* EU emblem blue — primary dark surface, headings on light */
+--c-eu-blue:   #004494; /* EU emblem blue — links, buttons, focus, the Trasa */
 --c-eplus:     #007FC7; /* Erasmus+ blue — large text ≥24px, graphics, fills. NOT small text on white (4.3:1) */
 --c-eplus-ink: #006BA8; /* darker Erasmus+ blue for links/small text on white (5.7:1) */
 --c-yellow:    #FFED00; /* EU yellow — "you are here" + text highlights on blue/ink backgrounds (7.7:1 on #004494). Never text on white */
 --c-ink:       #0B1B33; /* body text, darkest surface */
 --c-paper:     #FFFFFF; /* main light surface: clean white (warm cream is a known AI-default tell — avoid) */
---c-sky:       #EAF3FA; /* alternate light surface, a 8 % tint of Erasmus+ blue */
+--c-sky:       #EAF1F7; /* alternate light surface, a 8 % tint of Erasmus+ blue */
+--c-sand:      #F4EFE6; /* warm paper: menu, footer, page change */
 --c-white:     #FFFFFF;
 --c-mute:      #4F5B6E; /* secondary text on white/sky (≥6:1) */
 --c-line:      #C9D6E3; /* hairlines, used sparingly */
 --map-land:    #0A468F; /* 05 night map only: Europe silhouette on ink (in public/media/europe-land-night.svg) */
 ```
-Text highlights (P0b, Jakub 15. 11. 2026, overrides "yellow only for you-are-here"): one or two key words per block may carry a brand colour via `.hl` (Erasmus+ blue `--c-eplus`, large text ≥ 24 px only, ≥ 3:1 on white/sky; small text uses `--c-eplus-ink`) or `.hl-dark` (EU yellow, only on EU-blue/ink surfaces or behind the hero scrim). Never whole sentences, no animation under reduced motion.
-
-Rules: about 60 % white/sky, 30 % EU-blue and Erasmus+-blue surfaces (the site should read unmistakably as Erasmus+ blue), under 5 % yellow. Ink is a chapter surface for exactly two chapters, 05 Evropa (night map, D-023) and 07 statistics where specified; never more, so blue stays dominant. No gradients between brand colours. Exception (D-023): the 05 map silhouette may dissolve into the ink surface at its crop edges (mask fade, land → ink), never between two blues. A photo overlay may only use a flat `rgba(11,27,51,.35–.55)` ink scrim. Exception (Jakub, 15. 11. 2026): the hero film may use an ink-to-transparent gradient only behind its text, and the transparent header over the hero may use an ink-to-transparent gradient at the top edge. Both must keep text contrast ≥ 4.5:1 on the worst frame.
+**Since 1 Dec 2026 (Jakub, spec 019):** headings and large figures are ink. EU blue is for links, buttons, focus and the Trasa; yellow is for "you are here" and hover. Flat full-screen blue surfaces are gone, and so are the coloured key words (`.hl`). Surfaces are white, `--c-sky`, `--c-sand` (warm paper, an explicit exception to the cream rule) and lit paper landscapes (`src/styles/landscape.css`, colours in `src/scenes/landscape.ts`). Two more kinds of light are allowed: the blurred light of the photograph being shown (Archive, years) and a soft sheen on paper. Both must come from the content. Decorative aurora blobs stay banned. The night map (D-023) keeps its ink surface, and the hero film keeps its scrims. Text contrast must hold on the worst frame.
 
 ### Typography
 - **Identity = Erasmus+ (not DZS).** DZS appears only as the publisher: its logo is in the footer and in the "Vydává DZS" line. The type follows the Erasmus+ visual guidelines, which allow EC Square Sans Pro inside the Commission charter and Roboto outside it. **No serif fonts.**
 - **Roboto Flex** (variable, self-hosted via `@fontsource-variable/roboto-flex`) is used for everything. It belongs to the Roboto family, so it stays within the guidelines, and its `wght` (100–1000) and `wdth` (25–151) axes give us kinetic typography without needing another typeface:
-  - Display: `wght 800–900`, `wdth 25–60` (condensed, tall, editorial).
+  - Display (since 1 Dec 2026): `--wght-display` 590, `--wdth-display` 96, `--ls-display` −0.044em, in ink. Always use the tokens. The earlier condensed 840/56 setting is retired.
   - Text: `wght 400`, `wdth 100`.
   - Kinetic moves animate `font-variation-settings` (e.g. a year widens from `wdth 25` to `100` as it activates). This is cheap and does not reflow if the element is fixed-width.
 - If the EC Square Sans Pro licence and files are supplied, put them in `public/fonts/` and switch only the `--font-brand` token. Fallback stack: `"Roboto Flex", Roboto, Arial, sans-serif`.
@@ -63,7 +62,7 @@ Rules: about 60 % white/sky, 30 % EU-blue and Erasmus+-blue surfaces (the site s
 ### Layout & spacing
 - 12-col grid, max 1440 px, gutters 24 px (desktop) / 16 px (mobile). Section padding: clamp(96 px, 14vh, 200 px).
 - Compositions are editorial: asymmetric, with large images bleeding off-grid, text blocks of 5–6 columns and generous negative space.
-- Radius: images 0, controls 2 px, story overlay/media frames may use 4 px. No drop shadows. Hairline rules only where they separate information (not newspaper-style everywhere).
+- Radius: images 0, controls 2 px, story overlay/media frames may use 4 px. Soft shadows only where paper or a print really lies above something (spec 019). Hairline rules only where they separate information (not newspaper-style everywhere).
 
 ### Photography & video
 Documentary, natural light, real places: nádraží, vlak, kampus, knihovna, kolej, evropské ulice, Praha. Real people and moments, slightly desaturated with a fine grain.

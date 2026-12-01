@@ -16,9 +16,8 @@ export default function PrivacyPage() {
   return (
     <main id="main" className={s.page}>
       <PageIntro
-        kicker="Ochrana osobních údajů"
         title="Tvoje údaje, tvoje rozhodnutí."
-        lead="Jak zacházíme s&nbsp;údaji z&nbsp;formuláře Zapoj se."
+        lead="Jak zacházíme s&nbsp;údaji z&nbsp;formuláře Sdílet příběh."
       />
       <div className={s.body}>
         <p className={s.draft} role="note">

@@ -102,3 +102,14 @@ Tři rozvržení spreadu (photo-left, photo-right, plate) místo dvou. Je to jen
 | D-027 | 16. 11. 2026 | Dávka 2 Blueprintu v0.2 integrována: S04 v Prologu, S07 na Zapojte se se statickou tečkovanou Trasou, copy C6–C11, česká 404 a chybová stránka, kredity S04/S07. Formulář před odesláním mluví v budoucím čase a po odeslání v minulém, žádný slib odpovědi. Review `docs/qa/LR-B2-blueprint-batch2-review.md`. | Blueprint §9, §11, §13 | Jakub: „Ano, pokračuj“ |
 | D-028 | 16. 11. 2026 | Hero film přegenerován ve vyšší kvalitě: dřív 0,81 Mb/s (desktop 1080p) a 0,54 Mb/s (mobil 720p), což dávalo viditelné bloky. Nově H.264 CRF 19 (max 6 / 4,5 Mb/s), VP9 CRF 31, škálování lanczos, mobil 1080 × 1920, poster AVIF q58. Soubory 20 / 16 MB (mp4) a 9,5 / 8,4 MB (webm); poster zůstává LCP a video se načítá jen s `preload="metadata"`. Zbývající měkkost: pět záběrů z Mixkitu má zdroj jen 720p. | `scripts/build-hero.sh` | Jakub: „chci mnohem kvalitnější úvodní video, je hrozně rozpixelované“ |
 | D-029 | 16. 11. 2026 | Ostřejší mastery stažené s Jakubovým souhlasem: `x-campus-walk` ve 4K a `x-dinner-home` v 1080p (oba Mixkit Free). Film přegenerován. U `x-lecture`, `x-dinner-garden`, `x-lab` a `x-meadow` zjištěna Mixkit **Restricted** licence (jen osobní použití): katalog opraven, zapsáno jako blokátor spuštění v `MISSING_INPUTS.md`. Vyšší rozlišení těchto čtyř Mixkit veřejně nenabízí. | Stránky klipů na mixkit.co, 16. 11. | Jakub: „Ano, stáhnout“ |
+
+| D-030 | 1. 12. 2026 | Archiv (018), 40 let v pohybu, kvíz, dopis, nová podoba hlavičky, menu a přechodů (019) jdou přímo do produkčního kódu, výjimky z DESIGN.md jsou schválené. Světlé plochy, klidnější inkoustové nadpisy, papír se světlem a stínem, fotky z Pexels a volitelný zvuk. Kód, který to nahradilo, i prototyp jsou smazané. | Jakub: „Ano, přímo do webu“; prototyp působil „jak nějaká omalovánka“, chtěl modernější vzhled, lepší fotky a zvuk, ne nutně celé 3D | specs 018 a 019 |
+
+### Poučení z převodu 018 + 019 · 1. 12. 2026
+
+1. **Plochá ilustrace bez materiálu působí jako omalovánka.** Pomohly skutečné vlastnosti papíru (zrno, světlo na hraně, stín mezi vrstvami) a barvy z fotek, ne další 3D knihovna.
+2. **Filtr SVG nevykreslí tvar s nulovou výškou nebo šířkou.** Úplně rovné čáry musí mít nepatrný sklon.
+3. **Next stránky skrývá a znovu oživuje.** Uvolněný WebGL kontext nejde použít znovu, proto si scéna vytváří plátno při každém spuštění sama.
+4. **Z WebGL rovnou na skutečnou stránku:** když fotka skončí přesně tam, kde ji má cílová stránka, odpadne vlastní okno, historie i správa fokusu.
+5. **Po změně barvy plochy projít celou kapitolu kontrolou kontrastu.** Bílé texty na nově světlé ploše nejsou na malých snímcích vidět.
+6. **Vývojový server Next 16 odmítá spojení z `127.0.0.1`, stránka se pak neprobudí.** Při vývoji testovat přes `localhost`.

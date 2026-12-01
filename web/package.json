@@ -11,6 +11,7 @@
     "qa:shots": "node scripts/qa-shots.mjs",
     "media:fetch": "node scripts/fetch-media.mjs",
     "media:hero": "bash scripts/build-hero.sh",
+    "qa:site": "node scripts/qa-site.mjs",
     "qa:checks": "node scripts/qa-checks.mjs",
     "kontakty:export": "node scripts/export-contacts.mjs"
   },

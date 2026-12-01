@@ -312,7 +312,6 @@ export function HistoryTimeline() {
             if (current !== shown) {
               current = shown;
               setActive(shown);
-              pin.dataset.dark = String(stations[shown].year >= 2004);
             }
           };
           const count = stations.length - 1;
@@ -370,7 +369,6 @@ export function HistoryTimeline() {
           apply();
           return () => {
             delete section.dataset.enhanced;
-            delete pin.dataset.dark;
             ticks.forEach((tick) => delete tick.dataset.past);
             year.style.removeProperty("font-variation-settings");
             trigger.current = null;
@@ -568,7 +566,6 @@ export function HistoryTimeline() {
             <li
               key={station.year}
               data-index={i}
-              data-dark={station.year >= 2004}
               aria-current={staticActive === i ? "step" : undefined}
             >
               <div className={styles.staticInner}>

@@ -1,7 +1,7 @@
 .footer {
-  background: var(--c-eu-blue);
-  color: white;
-  padding: 55px 5vw 25px;
+  background: var(--c-sand);
+  color: var(--c-ink);
+  padding: 72px clamp(20px, 5.6vw, 104px) 25px;
 }
 .inner {
   max-width: 1280px;
@@ -34,7 +34,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: white;
+  color: inherit;
   font-size: 0.94rem;
 }
 .partners {
@@ -44,7 +44,7 @@
   gap: 20px 56px;
   margin-top: 28px;
   padding-top: 28px;
-  border-top: 1px solid #ffffff40;
+  border-top: 1px solid rgb(11 27 51 / 0.18);
 }
 .partners .partner {
   display: flex;
@@ -78,7 +78,7 @@
   align-items: baseline;
   margin-top: 8px;
   padding-top: 20px;
-  border-top: 1px solid #ffffff40;
+  border-top: 1px solid rgb(11 27 51 / 0.18);
   font-size: var(--fs-meta);
 }
 @media (max-width: 600px) {

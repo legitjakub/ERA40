@@ -9,65 +9,73 @@
   contain: layout style paint;
 }
 .overlay[data-active] { visibility: visible; }
-.panel {
+.panel,
+.under {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: var(--c-eu-blue);
-  color: var(--c-white);
+  inset: -16vh -14vw;
+  border-radius: 50% 50% 46% 54% / 14vh 16vh 15vh 13vh;
   transform: translateY(100%);
   pointer-events: none;
 }
-.motif { width: min(1120px, 92vw); height: auto; overflow: visible; }
-.guide {
-  stroke: var(--c-eplus);
-  stroke-width: var(--route-stroke);
-  opacity: 0.32;
-  vector-effect: non-scaling-stroke;
+.under {
+  background: linear-gradient(120deg, #e9b99f, #d8b878);
 }
-.trail {
-  stroke: var(--c-white);
+.panel {
+  display: grid;
+  place-items: center;
+  background: var(--c-sand);
+  color: var(--c-ink);
+  box-shadow: 0 0 60px rgb(11 27 51 / 0.28);
+}
+.motif {
+  position: absolute;
+  inset: 26vh 14vw;
+  width: 100vw;
+  height: 80vh;
+  overflow: visible;
+}
+.guide,
+.trail,
+.head {
+  stroke: var(--c-eu-blue);
   stroke-width: var(--route-stroke);
   stroke-linecap: round;
-  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.guide {
+  opacity: 0.28;
+  stroke-dasharray: 0.1 14;
+}
+.trail {
   stroke-dasharray: 1000;
   stroke-dashoffset: 1000;
-  vector-effect: non-scaling-stroke;
 }
 .head {
   stroke: var(--c-yellow);
-  stroke-width: calc(var(--route-stroke) * 1.35);
-  stroke-linecap: round;
+  stroke-width: calc(var(--route-stroke) * 2);
   stroke-dasharray: 20 980;
   stroke-dashoffset: 20;
-  vector-effect: non-scaling-stroke;
   opacity: 0;
 }
-.type { opacity: 0; }
+.type {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  margin: 0;
+  font-size: min(24vw, 34vh);
+  line-height: 1;
+  opacity: 0;
+}
 .forty {
-  font-family: var(--font-brand);
-  font-size: 160px;
-  font-weight: var(--wght-display);
-  font-variation-settings: "wdth" var(--wdth-display);
-  letter-spacing: -0.055em;
+  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
+  letter-spacing: -0.06em;
 }
 .years {
-  font-family: var(--font-brand);
-  font-size: 44px;
-  font-weight: var(--wght-text);
-  font-variation-settings: "wdth" var(--wdth-figure);
-  letter-spacing: -0.02em;
+  font-size: 0.16em;
+  font-weight: var(--wght-ui);
+  line-height: 1.25;
 }
-.label, .caption {
-  position: absolute;
-  left: max(24px, 5vw);
-  font-family: var(--font-brand);
-  font-size: var(--fs-meta);
-  letter-spacing: 0.01em;
-}
-.label { top: 32px; font-weight: var(--wght-ui); }
-.caption { bottom: 32px; opacity: 0.8; }
 /* Normal route snapshots must not freeze the live SVG or capture clicks for
    its full second. SharedPhoto routes never receive this class. React remains
    the only owner of the native API. */
@@ -75,8 +83,3 @@
 .routing:global(::view-transition-group(root)),
 .routing:global(::view-transition-old(root)),
 .routing:global(::view-transition-new(root)) { animation-duration: 0s; }
-@media (max-width: 760px) {
-  .label, .caption { left: 24px; font-size: 12px; }
-  .label { top: 28px; }
-  .caption { bottom: 28px; }
-}

@@ -106,7 +106,7 @@ export function Future() {
           <Link className={s.primary} href="/zapojte-se#pribeh">Zapsat svůj příběh</Link>
         </div>
         <div className={s.links}>
-          <Link href="/tvoje-era">Jaké je tvoje ERA?</Link>
+          <Link href="/tvoje-era">Jaký jsi Erasmák?</Link>
           <a href="https://www.dzs.cz/program/erasmus">Vyrazit s&nbsp;Erasmus+</a>
           <a href="https://erasmus-plus.ec.europa.eu/">O&nbsp;programu Erasmus+</a>
           <button type="button" onClick={share}>{copied ? "Odkaz zkopírován" : "Sdílet"}</button>

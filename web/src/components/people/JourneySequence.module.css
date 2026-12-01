@@ -22,16 +22,6 @@
   max-width: none;
   transform-origin: 0 0;
 }
-.label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  color: white;
-  background: rgb(11 27 51 / 0.85);
-  padding: 4px 8px;
-  font-size: 0.875rem;
-  line-height: 1.2;
-}
 :global(body:has(dialog[open])) .overlay {
   visibility: hidden;
 }

@@ -21,7 +21,7 @@ await mkdir(out, { recursive: true });
 const results = [];
 const check = (label, ok, detail) => results.push({ label, ok: Boolean(ok), detail });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chrome" });
 
 async function open(width, height, { reduced = false, touch = false } = {}) {
   const context = await browser.newContext({

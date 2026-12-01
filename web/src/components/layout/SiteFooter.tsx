@@ -19,10 +19,11 @@ export function SiteFooter() {
           </p>
         </div>
         <nav aria-label="Závěrečná navigace">
-          <Link href="/pribehy">Všechny příběhy</Link>
-          <Link href="/zapojte-se">Zapoj se</Link>
-          <Link href="/tvoje-era">Jaké je tvoje ERA?</Link>
-          <Link href="/o-projektu">O projektu</Link>
+          <Link href="/pribehy">Příběhy</Link>
+          <Link href="/40-let">40 let v&nbsp;pohybu</Link>
+          <Link href="/tvoje-era">Jaký jsi Erasmák?</Link>
+          <Link href="/zapojte-se">Sdílet příběh</Link>
+          <Link href="/o-projektu">O&nbsp;výročí</Link>
           <Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link>
           <Link href="/placeholders">O příbězích a fotografiích</Link>
           <Link href="/credits">Zdroje a obrazové kredity</Link>

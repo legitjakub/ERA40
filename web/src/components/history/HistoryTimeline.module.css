@@ -1,7 +1,7 @@
 .history {
   position: relative;
   background: var(--c-paper, white);
-  color: var(--c-eu-blue, #004494);
+  color: var(--c-ink);
 }
 .srTitle {
   position: absolute;
@@ -21,13 +21,8 @@
   display: grid;
   align-content: center;
   height: 100svh;
-  color: var(--c-eu-blue, #004494);
-  background: var(--c-paper, white);
-}
-.stage[data-dark="true"],
-.static li[data-dark="true"] {
-  background: var(--c-eu-blue, #004494) !important;
-  color: var(--c-white, white) !important;
+  color: var(--c-ink);
+  background: linear-gradient(white, var(--c-sky));
 }
 .stageInner {
   width: 100%;
@@ -45,7 +40,7 @@
   font-variation-settings:
     "wdth" var(--wdth-display),
     "wght" var(--wght-heading);
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-display);
   line-height: 1;
 }
 .scene {
@@ -76,7 +71,7 @@
   font-variation-settings:
     "wght" var(--wght-display),
     "wdth" var(--wdth-display);
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-display);
   line-height: 0.84;
   font-variant-numeric: tabular-nums;
 }
@@ -117,10 +112,6 @@
   color: var(--c-ink, #0b1b33);
   font-size: clamp(1rem, 1.27vw, 1.2rem);
   line-height: 1.48;
-}
-.stage[data-dark="true"] .caption p,
-.static li[data-dark="true"] p {
-  color: inherit;
 }
 /* 44 px hit area; the negative margin keeps the label where the inline link sat. */
 .source {
@@ -203,12 +194,6 @@
   top: -12px;
   color: var(--c-eplus-ink, #006ba8);
 }
-.stage[data-dark="true"] .lineLabel[data-line="cz"] {
-  color: var(--c-yellow, #ffed00);
-}
-.stage[data-dark="true"] .czTrace {
-  stroke: var(--c-yellow, #ffed00);
-}
 /* 015 A: stations sit at their year on a 40-year scale (left set inline). */
 .stops {
   position: relative;
@@ -249,14 +234,10 @@
   border-radius: 50%;
   background: white;
 }
-.stage[data-dark="true"] .stops button::before {
-  background: var(--c-eu-blue, #004494);
-}
 .stops button[aria-current] {
   font-weight: var(--wght-display);
 }
-.stops button[aria-current]::before,
-.stage[data-dark="true"] .stops button[aria-current]::before {
+.stops button[aria-current]::before {
   background: currentColor;
 }
 .stops button:focus-visible,
@@ -343,13 +324,6 @@
 }
 .mark[data-decade] {
   stroke-width: 2px;
-}
-.stage[data-dark="true"] .mark {
-  stroke: rgb(255 255 255 / 0.38);
-}
-.mark[data-past="true"],
-.stage[data-dark="true"] .mark[data-past="true"] {
-  stroke: currentColor;
 }
 .yearCount {
   flex-basis: 100%;

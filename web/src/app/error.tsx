@@ -9,7 +9,6 @@ export default function RouteError({ reset }: { error: Error; reset: () => void 
   return (
     <main id="main" className={s.page}>
       <PageIntro
-        kicker="Chyba stránky"
         title="Tady se cesta přerušila."
         lead="Stránku se nepodařilo zobrazit."
       >

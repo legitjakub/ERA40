@@ -1,7 +1,8 @@
 # 018 · Prostorový archiv: let po Trase a otevření příběhu
 
-**Stav: NÁVRH s izolovaným prototypem.** Jakub 1. 12. 2026 schválil stavbu prototypu („Ano, prototyp Archivu“). **Integrace do webu schválená není.**
-Prototyp: `docs/era40-ai/prototypes/018-prostorovy-archiv/`. Budoucí místo: `/pribehy` a přechod do `/pribehy/[id]`.
+**Stav: V PRODUKČNÍM KÓDU.** Jakub integraci i výjimky schválil 1. 12. 2026 („Ano, přímo do webu“). Kód: `web/src/components/archive/SpatialArchive.tsx`, `web/src/scenes/archiveScene.js` a `archiveWorld.js`. Prototyp byl po převodu smazán a zůstává v historii (`7b3515a`).
+
+**Změny při převodu (platí místo popisu níže):** vlastní okno detailu odpadlo. Fotka doletí na místo, kde ji má stránka `/pribehy/[id]`, a ta na ni naváže. Při návratu se fotka vrátí na svou zastávku. Místo plochých kopců tvoří krajinu rozostřené světlo z otevřené fotky, fotky mají okraj a stín. §6 popisuje původní prototyp; aktuální testy jsou v `web/scripts/qa-site.mjs`.
 
 ## 1. Koncept
 
@@ -42,7 +43,7 @@ Mobilní chování referencí jsme neprohlíželi. Mobilní choreografie je vlas
 | **MOBILE** | Fotka nahoře, text dole. Scroll letí, tah do strany otáčí, klepnutí otevře. |
 | **REDUCED / bez WebGL** | Přehledný seznam s filtry. Detail se jen prolne, bez prostorového pohybu. |
 
-## 5. Výjimky z DESIGN.md, které by integrace potřebovala (schvaluje Jakub)
+## 5. Výjimky z DESIGN.md (Jakub schválil 1. 12. 2026)
 
 1. **Světlé barvy podle příběhu** mimo paletu značky (plochy, ne gradienty). Text a Trasa zůstávají v barvách Erasmus+, žlutá jen jako bod.
 2. **Samostatné WebGL plátno na `/pribehy`.** Pravidlo jednoho plátna na stránku zůstává.

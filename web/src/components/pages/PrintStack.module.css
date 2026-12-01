@@ -1,0 +1,43 @@
+.stage {
+  perspective: 1200px;
+  justify-self: center;
+  width: min(100%, 60svh, 560px);
+}
+.pile {
+  position: relative;
+  display: block;
+  width: 78%;
+  margin: 0 auto;
+  padding: 0;
+  aspect-ratio: 4 / 5;
+  border: 0;
+  background: none;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+.print {
+  position: absolute;
+  inset: 0;
+  border: 12px solid #fdfcf9;
+  background: #fdfcf9;
+  box-shadow: 0 24px 54px rgb(11 27 51 / 0.26);
+  transform: translate3d(calc(var(--o) * 11%), calc(var(--o) * -5%), calc(var(--o) * -90px))
+    rotate(calc(-4deg + var(--o) * 6deg));
+  transition: transform 0.8s var(--ease-out);
+}
+.print img {
+  object-fit: cover;
+}
+@media (max-width: 767px) {
+  .stage {
+    width: min(100%, 40svh);
+  }
+  .print {
+    border-width: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .print {
+    transition: none;
+  }
+}

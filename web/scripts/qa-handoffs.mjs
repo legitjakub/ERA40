@@ -7,7 +7,7 @@ const { values } = parseArgs({ options: {
   out: { type: "string", default: "/private/tmp/era40-handoffs" },
 } });
 await mkdir(values.out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chrome" });
 const report = [], errors = [];
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 await context.route("**/api/kontakty", (route) => route.abort());

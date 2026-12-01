@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { gsap } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -7,14 +8,28 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 /*
  * P1 (Jakub 11:36): the story page should get under the skin — less UI,
  * more person. One scene, no pin, no second renderer:
- * - the opening photo settles with a slow push-in and drifts on scroll,
+ * - the opening photo slowly comes closer on scroll,
  * - the quote and paragraphs remain readable at full contrast,
  * - the route on the map draws with the reading position,
  * - "Kdo pokračuje dál" opens its photo as it comes into view (touch too).
  * Reduced motion: nothing runs; the static page is complete.
  */
-export function StoryDetailScene() {
+let left = { id: "", at: -Infinity };
+
+/** The story the reader is coming back from, if they left it just now. */
+export function storyJustLeft() {
+  return performance.now() - left.at < 1500 ? left.id : "";
+}
+
+export function StoryDetailScene({ id }: { id: string }) {
   const reduced = usePrefersReducedMotion();
+
+  useEffect(
+    () => () => {
+      left = { id, at: performance.now() };
+    },
+    [id],
+  );
 
   useScene(
     () => {
@@ -24,9 +39,9 @@ export function StoryDetailScene() {
 
       const photo = main.querySelector<HTMLElement>("[data-shared-photo] img");
       if (photo) {
-        gsap.fromTo(photo, { scale: 1.14 }, { scale: 1.04, duration: 3.2, ease: "power2.out" });
+        // Scale 1 at the top: the archive photo lands on exactly this picture.
         gsap.to(photo, {
-          yPercent: 8,
+          scale: 1.12,
           ease: "none",
           scrollTrigger: {
             trigger: photo.closest("header"),

@@ -1,8 +1,7 @@
-/* Blueprint v0.2 C10/C11: Czech 404 and error states in the PageIntro
-   language (EU-blue field, yellow station), with a way back. */
+/* Czech 404 and error states, always with a way back. */
 .page {
   min-height: 100svh;
-  background: var(--c-eu-blue);
+  background: var(--c-sand);
 }
 .actions {
   display: flex;
@@ -17,8 +16,8 @@
   min-height: 48px;
   padding: 12px 22px;
   border: 0;
-  background: var(--c-yellow);
-  color: var(--c-ink);
+  background: var(--c-eu-blue);
+  color: white;
   font: inherit;
   font-size: 1rem;
   font-weight: var(--wght-ui);
@@ -29,7 +28,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: white;
+  color: inherit;
   font-size: 1rem;
   font-weight: var(--wght-ui);
   text-decoration-thickness: 1px;
@@ -37,7 +36,8 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .primary:hover {
-    background: white;
+    background: var(--c-yellow);
+    color: var(--c-ink);
   }
   .secondary:hover {
     text-decoration-thickness: 2px;

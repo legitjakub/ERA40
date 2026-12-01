@@ -29,17 +29,6 @@ export type Story = {
   | { status: "verified"; source: { label: string; url: string } }
 );
 
-export type Milestone = {
-  id: string;
-  year: string;
-  title: string;
-  body: string;
-  status: ContentStatus;
-  sources: SourceRef[];
-  highlight?: boolean;
-  separateTrack?: boolean;
-};
-
 export type Stat = {
   checkedAt: string;
   id: string;

@@ -1,10 +1,9 @@
-.section { background: var(--c-sky); color: var(--c-eu-blue); overflow: clip; }
+.section { background: linear-gradient(var(--c-sky), #d6e4ef); color: var(--c-ink); overflow: clip; }
 .inner { max-width: 1440px; padding: clamp(80px, 12vh, 160px) clamp(24px, 6vw, 92px) 56px; margin: auto; }
-.kicker { margin: 0 0 24px; font-size: 0.9375rem; font-weight: var(--wght-ui); }
 .title {
   font-size: clamp(3.25rem, 8.5vw, 8rem);
   font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  font-weight: var(--wght-display); letter-spacing: -0.025em; line-height: 1.06; margin: 0;
+  font-weight: var(--wght-display); letter-spacing: var(--ls-display); line-height: 1.06; margin: 0;
 }
 .title > span { display: block; }
 .lead { margin: 28px 0 0; max-width: 49ch; color: var(--c-ink); font-size: clamp(1.125rem, 1.7vw, 1.5rem); line-height: 1.45; }
@@ -35,7 +34,6 @@
 }
 @media (max-width: 767px) {
   .inner { padding: 72px 24px 40px; }
-  .kicker { margin-bottom: 20px; }
   .title { font-size: clamp(2.75rem, 10.5vw, 5rem); }
   .lead { margin-top: 24px; }
   .journey { height: 96px; margin: 20px 0 24px; }
@@ -53,12 +51,12 @@
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   align-items: center; gap: clamp(32px, 6vw, 96px); margin: 0;
   padding: clamp(56px, 9vw, 132px) max(6vw, calc((100vw - 1280px) / 2));
-  background: var(--c-eu-blue); color: white;
+  background: var(--c-sand); color: var(--c-ink);
 }
 .print { position: relative; aspect-ratio: 5 / 4; overflow: hidden; }
 .print img { object-fit: cover; }
-.hushText blockquote { margin: 0; font-size: clamp(2rem, 3.9vw, 4.5rem); letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
-.hushText p { border-left: 3px solid var(--c-yellow); padding-left: .9rem; margin: 2rem 0 0; line-height: 1.5; }
+.hushText blockquote { margin: 0; font-size: clamp(2rem, 3.9vw, 4.5rem); letter-spacing: var(--ls-display); line-height: 1.08; text-wrap: balance; }
+.hushText p { border-left: 3px solid var(--c-eu-blue); padding-left: .9rem; margin: 2rem 0 0; line-height: 1.5; }
 @media (max-width: 767px) {
   .hush { grid-template-columns: 1fr; gap: 28px; padding: 48px 24px; }
   .print { aspect-ratio: 3 / 2; }

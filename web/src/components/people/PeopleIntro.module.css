@@ -18,13 +18,11 @@
     "wght" var(--wght-display),
     "wdth" var(--wdth-display);
   line-height: 1.02;
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-display);
 }
 .ending {
   display: inline-block;
   position: relative;
-  /* P0b brand highlight: EU blue holds contrast while the words fade in. */
-  color: var(--c-eu-blue);
 }
 .ending i {
   position: absolute;

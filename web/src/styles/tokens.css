@@ -2,13 +2,14 @@
    Identity: Erasmus+ visual guidelines 2021–27. Do not add colours outside this file. */
 :root {
   /* Colour */
-  --c-eu-blue: #004494; /* EU emblem blue: primary dark surface, headings on light */
+  --c-eu-blue: #004494; /* EU emblem blue: links, buttons, the Trasa. Headings are ink */
   --c-eplus: #007fc7; /* Erasmus+ blue: large text ≥24px, graphics. Not small text on white (4.3:1) */
   --c-eplus-ink: #006ba8; /* links / small text on white (5.7:1) */
   --c-yellow: #ffed00; /* EU yellow: accent only, on blue/ink. Never text on white */
   --c-ink: #0b1b33;
   --c-paper: #ffffff;
-  --c-sky: #eaf3fa;
+  --c-sky: #eaf1f7;
+  --c-sand: #f4efe6; /* warm paper: menu, footer, page change */
   --c-white: #ffffff;
   --c-mute: #4f5b6e;
   --c-line: #c9d6e3;
@@ -34,10 +35,11 @@
   /* Roboto Flex: four weight roles and two widths. Use these, not raw numbers. */
   --wght-text: 400; /* body, lead, form input */
   --wght-ui: 600; /* meta, labels, buttons, navigation */
-  --wght-heading: 750; /* subheadings, emphasis, small titles */
-  --wght-display: 840; /* display headings and large figures */
-  --wdth-display: 56; /* condensed display type, DESIGN.md range 25–60 */
-  --wdth-figure: 78; /* figures and wide subheads, never titles */
+  --wght-heading: 620; /* subheadings, emphasis, small titles */
+  --wght-display: 590; /* display headings and large figures */
+  --wdth-display: 96; /* calm, nearly normal width; tracking does the work */
+  --wdth-figure: 96;
+  --ls-display: -0.044em; /* every display heading and large figure */
 
   /* Layout */
   --max-w: 1440px;

@@ -22,14 +22,13 @@ export default function AboutPage() {
   return (
     <main id="main" className={s.page}>
       <PageIntro
-        kicker="O&nbsp;projektu"
-        title="Čtyřicet let cest."
+        title="Čtyřicet let cest"
         lead="Erasmus+ navždy je digitální výstava ke 40 letům evropského programu Erasmus+ (1987–&#8288;2027). Česko je jeho součástí od roku 1998."
-        image={{
-          src: "/media/placeholders/ph-group.jpg",
-          alt: "Skupina lidí v\u00a0rozhovoru na schodech",
-          position: "25% 50%",
-        }}
+        prints={[
+          { src: "/media/placeholders/ph-arms-up.jpg", alt: "Přátelé se radostně fotí na ulici" },
+          { src: "/media/placeholders/ph-charles-bridge.jpg", alt: "Karlův most v\u00a0Praze nad Vltavou" },
+          { src: "/media/placeholders/ph-pottery.jpg", alt: "Lidé pracují s\u00a0hlínou na venkovním kurzu" },
+        ]}
       />
       <div className={s.body}>
         <ul className={s.facts}>
@@ -96,11 +95,11 @@ export default function AboutPage() {
           <h2>Jak pracujeme s&nbsp;tvými příběhy</h2>
           <div className={s.text}>
             <ul>
-              <li>Každý příběh si přečte redakce výročí.</li>
               <li>
-                Pokud ho chceme zveřejnit, pošleme ti upravený text ke
-                schválení. Bez souhlasu nic nezveřejníme.
+                Kdo příběhy přečte a&nbsp;jak se budou schvalovat, vydavatel
+                teprve potvrdí.
               </li>
+              <li>Bez tvého souhlasu se nic nezveřejní.</li>
               <li>
                 Kontakt použijeme jen k&nbsp;účelu, který jsi ve formuláři
                 vybral(a). Souhlas můžeš kdykoli odvolat.
@@ -108,20 +107,23 @@ export default function AboutPage() {
             </ul>
             <p>
               <Link className={s.cta} href="/zapojte-se">
-                Zapojit se
+                Sdílet příběh
               </Link>
             </p>
           </div>
         </section>
 
         <section className={s.section}>
-          <h2>Kdo za webem stojí</h2>
+          <h2>Kdo za webem stojí a&nbsp;partneři</h2>
           <div className={s.text}>
             <p>
               Program Erasmus+ v&nbsp;Česku zajišťuje{" "}
               <a href="https://www.dzs.cz/">Dům zahraniční spolupráce</a>.
               Vydavatel tohoto webu, jeho financování a&nbsp;kontaktní adresa{" "}
               <span className={s.todo}>čekají na potvrzení</span>.
+            </p>
+            <p>
+              Partneři výročí zatím nejsou potvrzení.
             </p>
             <p>
               Do té doby nám můžeš napsat přes{" "}

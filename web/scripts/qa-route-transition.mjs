@@ -9,7 +9,7 @@ const { values } = parseArgs({options:{
   widths:{type:'string',default:'360,390,430,1920,1440,1280,1024,768,375'},
 }});
 await mkdir(values.out,{recursive:true});
-const browser=await chromium.launch();
+const browser=await chromium.launch({ channel: "chrome" });
 const report={matrix:[],checks:[],limitations:['Headless Chromium, no physical phone or field INP']};
 const heights={360:780,390:844,430:932,375:812,768:1024,1024:768,1280:800,1440:900,1920:1080};
 const errors=[];
@@ -66,12 +66,13 @@ try {
     }catch(error){row.pass=false;row.error=String(error);}
     report.matrix.push(row);await context.close();
   }
-  await check('Archive → detail uses React SharedPhoto, not the blue veil',async()=>{
+  await check('Archive → detail uses React SharedPhoto, not the paper sheets',async()=>{
     const {page,context}=await prepare();await link(page,'/pribehy');await page.waitForURL('**/pribehy');await idle(page);
     await page.evaluate(()=>{window.__blueFrames=[];window.__watch=setInterval(()=>{if(document.querySelector('[data-route-transition]').hasAttribute('data-active'))window.__blueFrames.push(performance.now());},10);});
+    await page.getByRole('button',{name:'Seznam'}).click();
     const card=page.locator('main a[href="/pribehy/praha-in"]').first();await card.focus();await page.keyboard.press('Enter');
     await page.waitForURL('**/pribehy/praha-in');await page.waitForTimeout(600);
-    assert.ok(await page.locator('[data-shared-photo="praha-in"]').isVisible());
+    assert.ok(await page.locator('figure[data-shared-photo="praha-in"]').isVisible());
     const fullFrames=await page.evaluate(()=>{clearInterval(window.__watch);return window.__blueFrames.length;});
     assert.equal(fullFrames,0);await context.close();return {fullFrames};
   });
@@ -92,8 +93,8 @@ try {
     await context.close();return 'menu preference respected during and after animation';
   });
   await check('Menu navigation closes its dialog',async()=>{
-    const {page,context}=await prepare();await page.getByRole('button',{name:'Kapitoly',exact:true}).click();
-    const dialog=page.locator('#chapter-menu');await dialog.getByRole('link',{name:/Zapoj/}).click();
+    const {page,context}=await prepare();await page.locator('[aria-controls=chapter-menu]').click();
+    const dialog=page.locator('#chapter-menu');await dialog.getByRole('link',{name:'Sdílet příběh'}).click();
     await page.waitForURL('**/zapojte-se');await idle(page);assert.equal(await dialog.getAttribute('open'),null);
     await context.close();return 'dialog closed, page accessible';
   });
@@ -102,17 +103,11 @@ try {
     await link(page,'/zapojte-se');await page.waitForURL('**/zapojte-se');await idle(page);
     assert.ok(await page.getByRole('heading',{level:1}).isVisible());
     await link(page,'/pribehy');await page.waitForURL('**/pribehy');await idle(page);
-    await page.locator('main a[href="/pribehy/praha-in"]').first().focus();await page.keyboard.press('Enter');
-    await page.waitForURL('**/pribehy/praha-in');await idle(page);
+    await page.getByRole('button',{name:'Seznam'}).click();await page.locator('main a[href="/pribehy/praha-in"]').first().focus();await page.keyboard.press('Enter');
+    await page.waitForURL('**/pribehy/praha-in');await page.getByRole('heading',{level:1}).waitFor();await idle(page);
     assert.equal(await page.locator('[data-route-transition]').getAttribute('data-active'),null);
     assert.ok(await page.getByRole('heading',{level:1}).isVisible());
     await context.close();return 'DOM/SVG fallback and shared-photo fade on actual Next routes';
-  });
-  await check('Query-only archive ordering does not invoke the full transition',async()=>{
-    const {page,context}=await prepare();await link(page,'/pribehy');await page.waitForURL('**/pribehy');await idle(page);
-    await page.getByRole('combobox',{name:/Řadit/}).selectOption('year');await page.waitForURL('**razeni=rok');
-    assert.equal(await page.locator('[data-route-transition]').getAttribute('data-active'),null);
-    await context.close();return 'archive query and current interaction preserved';
   });
   await check('Without JavaScript, SSR content is visible and the overlay stays hidden',async()=>{
     const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});

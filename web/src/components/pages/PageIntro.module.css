@@ -1,114 +1,38 @@
 .intro {
   position: relative;
-  display: flex;
-  align-items: flex-end;
-  overflow: clip;
-  color: white;
-  background: var(--c-eu-blue);
-}
-.intro[data-tone="photo"] {
-  min-height: min(86svh, 900px);
-  background: var(--c-ink);
-}
-.media {
-  position: absolute;
-  inset: 0;
-  animation: curtain var(--dur-l) var(--ease-out) both;
-}
-.media img {
-  object-fit: cover;
-  animation: settle var(--dur-l) var(--ease-out) both;
-}
-/* Flat ink scrim at the DESIGN.md maximum: white lead text stays ≥ 4.5:1
-   over the brightest photo pixels behind it. */
-.scrim {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: color-mix(in srgb, var(--c-ink) 55%, transparent);
-}
-.inner {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: calc(clamp(58px, 8vh, 80px) + clamp(56px, 10vh, 120px))
-    clamp(24px, 6vw, 92px) clamp(48px, 9vh, 96px);
-}
-.kicker {
-  display: flex;
+  display: grid;
   align-items: center;
-  gap: 12px;
-  margin: 0 0 clamp(16px, 3vh, 30px);
-  font-size: clamp(0.95rem, 1.2vw, 1.15rem);
-  font-weight: var(--wght-ui);
+  gap: 5vw;
+  overflow: clip;
+  padding: calc(clamp(64px, 8vh, 80px) + clamp(56px, 10vh, 120px))
+    clamp(20px, 5.6vw, 104px) clamp(72px, 13vh, 150px);
+  color: var(--c-ink);
 }
-.station {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--c-yellow);
+.intro[data-tall] {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  min-height: 100svh;
+  padding-block: calc(clamp(64px, 8vh, 80px) + 32px) 48px;
+}
+.words {
+  position: relative;
+  min-width: 0;
 }
 .title {
-  margin: 0;
-  max-width: 14ch;
-  font-size: clamp(3.4rem, 9vw, 9.6rem);
-  font-variation-settings:
-    "wdth" var(--wdth-display),
-    "wght" var(--wght-display);
-  letter-spacing: -0.025em;
-  line-height: 1.04;
+  max-width: 13ch;
+  margin: 0 0 0 -0.03em;
+  font-size: clamp(3rem, 7.2vw, 7.8rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
   text-wrap: balance;
-  animation: rise var(--dur-m) 0.15s var(--ease-out) both;
+  animation: rise var(--dur-m) var(--ease-out) both;
 }
 .lead {
-  max-width: 46ch;
+  max-width: 42ch;
   margin: clamp(20px, 3.4vh, 34px) 0 0;
   font-size: var(--fs-lead);
   line-height: 1.35;
-  font-weight: var(--wght-text);
-  animation: rise var(--dur-m) 0.28s var(--ease-out) both;
-}
-.credit {
-  position: absolute;
-  z-index: 2;
-  right: clamp(24px, 6vw, 92px);
-  bottom: clamp(20px, 4vh, 36px);
-  font-size: var(--fs-meta);
-  font-weight: var(--wght-ui);
-  text-shadow: 0 1px 4px #001a34;
-}
-/* The Trasa along the bottom edge, as under the home film. */
-.trasa {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 3px;
-  background: white;
-  transform-origin: left;
-  animation: draw var(--dur-l) 0.3s var(--ease-out) both;
-}
-/* Blueprint v0.2 §11: the open, dotted Trasa is static (no draw). */
-.trasa[data-route="open"] {
-  background: radial-gradient(circle, white 1.5px, transparent 1.75px) 0 50% / 12px 3px
-    repeat-x;
-  animation: none;
-}
-@keyframes curtain {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes settle {
-  from {
-    transform: scale(1.06);
-  }
+  animation: rise var(--dur-m) 0.12s var(--ease-out) both;
 }
 @keyframes rise {
   from {
@@ -116,26 +40,15 @@
     opacity: 0;
   }
 }
-@keyframes draw {
-  from {
-    transform: scaleX(0);
-  }
-}
-@media (max-width: 767px) {
-  .intro[data-tone="photo"] {
-    min-height: 78svh;
-  }
-  .credit {
-    top: calc(clamp(58px, 8vh, 80px) + 12px);
-    bottom: auto;
+@media (max-width: 1023px) {
+  .intro[data-tall] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .media,
-  .media img,
   .title,
-  .lead,
-  .trasa {
+  .lead {
     animation: none;
   }
 }

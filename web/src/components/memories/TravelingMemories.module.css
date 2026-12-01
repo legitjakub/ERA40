@@ -1,6 +1,5 @@
 .sequence {
-  background: var(--c-eu-blue, #004494);
-  color: white;
+  color: var(--c-ink);
   overflow: clip;
 }
 .stop {
@@ -13,23 +12,12 @@
   justify-content: space-between;
   padding: 8svh 5vw;
 }
-.stop:nth-child(2) {
-  background: var(--c-ink, #0b1b33);
-}
-.stop:last-child {
-  background: var(--c-sky, #eaf3fa);
-  color: var(--c-eu-blue, #004494);
-}
 .route {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: -1;
-  color: var(--c-yellow, #ffed00);
-}
-.stop:last-child .route {
-  color: inherit;
 }
 .stop figure {
   position: relative;
@@ -50,16 +38,16 @@
   grid-row: 1;
 }
 .copy small {
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 0.78rem;
+  font-size: var(--fs-meta);
+  font-weight: var(--wght-ui);
 }
 .copy h2 {
   font-size: clamp(58px, 7.5vw, 150px);
-  letter-spacing: -0.07em;
-  line-height: 0.98;
+  letter-spacing: var(--ls-display);
+  line-height: 1;
   margin: 0.22em 0;
-  font-weight: 700;
+  font-weight: var(--wght-display);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
 }
 .copy h2 span {
   display: inline-block;
@@ -117,15 +105,7 @@
 }
 .stop {
   min-height: 80svh;
-  background: var(--c-eu-blue);
   padding-block: 6svh;
-}
-.stop[data-stop="1"] {
-  background: var(--c-eu-blue);
-}
-.stop[data-stop="2"] {
-  background: var(--c-sky);
-  color: var(--c-eu-blue);
 }
 .route {
   display: none;
@@ -146,8 +126,8 @@
 }
 .stop[data-stop="0"] figure {
   border-radius: clamp(36px, 7vw, 120px) / clamp(32px, 5vw, 95px);
-  border: 5px solid #d4e1ec;
-  box-shadow: 0 0 0 2px #6789a9;
+  border: 5px solid white;
+  box-shadow: 0 26px 60px rgb(11 27 51 / 0.24);
 }
 .stop[data-stop="0"] img {
   transform: scale(1.1) translateX(calc(var(--travel) * -3%));
@@ -155,9 +135,7 @@
 .stop[data-stop="1"] figure {
   border: 10px solid white;
   border-bottom-width: 28px;
-  box-shadow:
-    5px 6px 0 #96afc6,
-    10px 12px 0 #dce8f1;
+  box-shadow: 0 26px 60px rgb(11 27 51 / 0.26);
 }
 .stop[data-stop="1"] img {
   transform: scale(calc(1.11 - var(--travel) * 0.09));
@@ -198,10 +176,13 @@
   overflow-x: clip;
 }
 .stop[data-stop="0"] {
-  background: var(--c-eu-blue);
+  background: linear-gradient(120deg, #eef2ee, #d8e3dd);
 }
 .stop[data-stop="1"] {
-  background: var(--c-ink);
+  background: linear-gradient(120deg, #f8ece5, #edd6c8);
+}
+.stop[data-stop="2"] {
+  background: linear-gradient(120deg, #eaf1f7, #d3e1ec);
 }
 @media (min-width: 768px) {
   .stop figure {

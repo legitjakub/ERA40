@@ -21,13 +21,13 @@
 }
 .title {
   margin: 0;
-  color: var(--c-eu-blue);
+  color: var(--c-ink);
   font-size: clamp(3.4rem, 7.8vw, 8rem);
   font-variation-settings:
     "wdth" var(--wdth-display),
     "wght" var(--wght-display);
   font-weight: var(--wght-display);
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-display);
   line-height: 1.04;
 }
 .header p {
@@ -251,19 +251,12 @@
   justify-items: start;
   gap: 0.9rem;
   padding: clamp(3.5rem, 6vw, 4rem) clamp(1.25rem, 4vw, 4rem) clamp(1.5rem, 4vw, 4rem) calc(50% + clamp(1rem, 3vw, 3rem));
-  background: var(--c-eu-blue);
-  color: white;
+  background: linear-gradient(120deg, #fffdf8, #ecdfc8);
+  color: var(--c-ink);
 }
 /* The text lives in the right half; show it only once the "Teď" side has room. */
 .now > * {
   opacity: clamp(0, calc((var(--dnes, 1) - 0.42) * 10), 1);
-}
-.nowLabel {
-  margin: 0;
-  color: var(--c-yellow);
-  font-size: 0.9rem;
-  font-weight: var(--wght-heading);
-  letter-spacing: 0.02em;
 }
 .nowText {
   margin: 0;
@@ -281,7 +274,6 @@
   margin: 0;
   max-width: 34ch;
   padding-left: 1.15em;
-  color: white;
   font-size: clamp(1.05rem, 1.5vw, 1.375rem);
   line-height: 1.38;
   font-weight: var(--wght-ui);
@@ -294,7 +286,7 @@
   width: 0.5em;
   height: 0.5em;
   border-radius: 50%;
-  background: var(--c-yellow);
+  background: var(--c-eu-blue);
 }
 .comparison .divider {
   --handoff-axis-color: white;
@@ -367,8 +359,8 @@
     display: grid;
     gap: 0.5rem;
     padding: 1rem;
-    background: var(--c-eu-blue);
-    color: white;
+    background: var(--c-sand);
+    color: var(--c-ink);
   }
   .nowBelow .nowText {
     max-width: none;

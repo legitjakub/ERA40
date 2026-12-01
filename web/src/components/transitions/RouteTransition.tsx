@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { playSound } from "@/lib/sound";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import s from "./RouteTransition.module.css";
 
@@ -28,9 +29,10 @@ export function RouteTransition() {
     const root = overlay.current;
     if (!root) return;
     const panel = root.querySelector<HTMLElement>("[data-route-panel]")!;
+    const under = root.querySelector<HTMLElement>("[data-route-under]")!;
     const trail = root.querySelector<SVGPathElement>("[data-route-trail]")!;
     const head = root.querySelector<SVGPathElement>("[data-route-head]")!;
-    const type = root.querySelector<SVGGElement>("[data-route-type]")!;
+    const type = root.querySelector<HTMLElement>("[data-route-type]")!;
     const styles = getComputedStyle(root);
     const duration = milliseconds(styles.getPropertyValue("--dur-route"));
     const fade = milliseconds(styles.getPropertyValue("--dur-route-fade"));
@@ -82,11 +84,20 @@ export function RouteTransition() {
       root.dataset.state = "full";
       root.setAttribute("data-active", "");
       document.documentElement.classList.add(s.routing);
+      playSound("whoosh");
       track([
+        // Two sheets: the coloured one leads and leaves last.
         panel.animate([
+          { transform: "translateY(100%)", offset: 0.04, easing },
+          { transform: "translateY(0)", offset: 0.26 },
+          { transform: "translateY(0)", offset: 0.62, easing },
+          { transform: "translateY(-100%)", offset: 0.94 },
+          { transform: "translateY(-100%)", offset: 1 },
+        ], { duration, fill: "both" }),
+        under.animate([
           { transform: "translateY(100%)", offset: 0, easing },
-          { transform: "translateY(0)", offset: 0.16 },
-          { transform: "translateY(0)", offset: 0.7, easing },
+          { transform: "translateY(0)", offset: 0.22 },
+          { transform: "translateY(0)", offset: 0.68, easing },
           { transform: "translateY(-100%)", offset: 1 },
         ], { duration, fill: "both" }),
         trail.animate([
@@ -172,21 +183,20 @@ export function RouteTransition() {
     if (from !== to) run.current?.(from, to, true);
   }, [pathname]);
 
-  const path = "M500 220 C405 90 325 70 245 90 C70 125 90 345 250 350 C350 354 405 300 500 220 C595 140 650 84 750 90 C910 95 930 315 755 350 C675 370 595 350 500 220";
+  const path = "M-40 250C40 250 90 395 300 400S700 440 880 380S990 190 1040 150";
   return (
     <div ref={overlay} className={s.overlay} aria-hidden="true" data-route-transition data-state="idle">
+      <div className={s.under} data-route-under />
       <div className={s.panel} data-route-panel>
-        <span className={s.label}>Erasmus+ navždy</span>
-        <svg className={s.motif} viewBox="0 0 1000 440" fill="none" focusable="false">
+        <svg className={s.motif} viewBox="0 0 1000 440" fill="none" focusable="false" preserveAspectRatio="none">
           <path className={s.guide} d={path} />
           <path className={s.trail} data-route-trail d={path} />
           <path className={s.head} data-route-head d={path} />
-          <g className={s.type} data-route-type fill="currentColor" textAnchor="middle">
-            <text className={s.forty} x="250" y="259">40</text>
-            <text className={s.years} x="750" y="234">1987–2027</text>
-          </g>
         </svg>
-        <span className={s.caption}>Zkušenost pokračuje.</span>
+        <p className={s.type} data-route-type>
+          <span className={s.forty}>40</span>
+          <span className={s.years}>let Erasmu+<br />1987–2027</span>
+        </p>
       </div>
     </div>
   );

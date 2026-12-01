@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { RouteMap } from "@/components/archive/RouteMap";
 import { SharedPhoto } from "@/components/archive/SharedPhoto";
@@ -17,6 +17,7 @@ import {
   storyKinds,
   storyPhoto,
 } from "@/content/stories";
+import { focalPosition, storyLooks, storyPhotoSizes } from "@/content/story-looks";
 import s from "./story.module.css";
 
 export function generateStaticParams() {
@@ -72,12 +73,17 @@ async function StoryContent({
   const photo = storyPhoto(story);
   const nextPhoto = storyPhoto(next);
   const kind = storyKinds.find((k) => k.id === storyKind(story))?.label;
+  const look = storyLooks[story.id];
   const body = storyDetails[story.id] ?? [];
 
   return (
     <>
       <article>
-        <header className={s.hero} data-story-hero>
+        <header
+          className={s.hero}
+          style={{ "--air": look.sky, "--land": look.land } as CSSProperties}
+          data-story-hero
+        >
           <div className={s.heroText}>
             <p className={s.back}>
               <Link href="/pribehy">Všechny příběhy</Link>
@@ -118,13 +124,14 @@ async function StoryContent({
             )}
           </div>
           <SharedPhoto id={story.id}>
-            <figure className={s.photo} data-grain data-shared-photo={story.id}>
+            <figure className={s.photo} data-shared-photo={story.id}>
               <Image
                 src={photo.file}
                 alt={photo.alt}
                 fill
                 priority
-                sizes="(min-width: 1024px) 50vw, 100vw"
+                sizes={storyPhotoSizes}
+                style={{ objectPosition: focalPosition(look) }}
               />
             </figure>
           </SharedPhoto>
@@ -200,7 +207,7 @@ async function StoryContent({
         <p>Máš podobnou zkušenost?</p>
         <Link href="/zapojte-se#pribeh">Přidat svůj příběh</Link>
       </aside>
-      <StoryDetailScene />
+      <StoryDetailScene id={story.id} />
       <StorySwipe prev={`/pribehy/${prev.id}`} next={`/pribehy/${next.id}`} />
     </>
   );

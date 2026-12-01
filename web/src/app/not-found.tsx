@@ -12,7 +12,6 @@ export default function NotFound() {
   return (
     <main id="main" className={s.page}>
       <PageIntro
-        kicker="Stránka nenalezena"
         title="Sem žádná cesta nevede."
         lead="Adresa neexistuje, nebo se změnila."
       >

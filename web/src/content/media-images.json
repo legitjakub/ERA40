@@ -5,21 +5,6 @@
     "alt": "Mladá žena se dívá z okna vlaku"
   },
   {
-    "id": "ph-backpack-station",
-    "file": "/media/placeholders/ph-backpack-station.jpg",
-    "alt": "Mladí cestovatelé s batohy na nádraží"
-  },
-  {
-    "id": "ph-platform-woman",
-    "file": "/media/placeholders/ph-platform-woman.jpg",
-    "alt": "Studentka s batohem a knihou na nástupišti"
-  },
-  {
-    "id": "ph-prague-station",
-    "file": "/media/placeholders/ph-prague-station.jpg",
-    "alt": "Nástupiště pražského hlavního nádraží"
-  },
-  {
     "id": "ph-prague-street",
     "file": "/media/placeholders/ph-prague-street.jpg",
     "alt": "Ulice na Starém Městě v Praze"
@@ -65,23 +50,133 @@
     "alt": "Deník, fotografie, mapa a fotoaparát na stole"
   },
   {
-    "id": "ph-scrapbook",
-    "file": "/media/placeholders/ph-scrapbook.jpg",
-    "alt": "Cestovní deník ve vintage stylu"
-  },
-  {
-    "id": "ph-lisbon-tram",
-    "file": "/media/placeholders/ph-lisbon-tram.jpg",
-    "alt": "Tramvaj v Lisabonu"
-  },
-  {
-    "id": "ph-train-luggage",
-    "file": "/media/placeholders/ph-train-luggage.jpg",
-    "alt": "Cestující ukládají zavazadla ve vlaku"
-  },
-  {
     "id": "ph-map-pins",
     "file": "/media/placeholders/ph-map-pins.jpg",
     "alt": "Špendlíky na mapě Evropy"
+  },
+  {
+    "id": "ph-polaroids",
+    "file": "/media/placeholders/ph-polaroids.jpg",
+    "alt": "Fotoaparáty a polaroidy v cestovním batohu"
+  },
+  {
+    "id": "ph-charles-bridge",
+    "file": "/media/placeholders/ph-charles-bridge.jpg",
+    "alt": "Karlův most v Praze nad Vltavou"
+  },
+  {
+    "id": "ph-eu-flag",
+    "file": "/media/placeholders/ph-eu-flag.jpg",
+    "alt": "Vlajka Evropské unie mezi sloupy oblouku"
+  },
+  {
+    "id": "ph-team-table",
+    "file": "/media/placeholders/ph-team-table.jpg",
+    "alt": "Tři lidé pracují společně u stolu v ateliéru"
+  },
+  {
+    "id": "ph-bridge-friends",
+    "file": "/media/placeholders/ph-bridge-friends.jpg",
+    "alt": "Skupina mladých lidí s batohy na mostě"
+  },
+  {
+    "id": "ph-lisbon-river",
+    "file": "/media/placeholders/ph-lisbon-river.jpg",
+    "alt": "Mladí lidé si povídají u řeky pod mostem v Lisabonu"
+  },
+  {
+    "id": "ph-celebration",
+    "file": "/media/placeholders/ph-celebration.jpg",
+    "alt": "Přátelé s rukama nad hlavou na oslavě s konfetami"
+  },
+  {
+    "id": "ph-friends-wall",
+    "file": "/media/placeholders/ph-friends-wall.jpg",
+    "alt": "Přátelé sedí a povídají si venku u staré zdi"
+  },
+  {
+    "id": "ph-golden-wall",
+    "file": "/media/placeholders/ph-golden-wall.jpg",
+    "alt": "Lidé na slunci u staré zdi nad vodou"
+  },
+  {
+    "id": "ph-golden-street",
+    "file": "/media/placeholders/ph-golden-street.jpg",
+    "alt": "Dva lidé v protisvětle jdou dlážděnou ulicí"
+  },
+  {
+    "id": "ph-lisbon-walk",
+    "file": "/media/placeholders/ph-lisbon-walk.jpg",
+    "alt": "Dva přátelé jdou starou ulicí v Lisabonu"
+  },
+  {
+    "id": "ph-balcony",
+    "file": "/media/placeholders/ph-balcony.jpg",
+    "alt": "Přátelé se opírají o balkon"
+  },
+  {
+    "id": "ph-lookout",
+    "file": "/media/placeholders/ph-lookout.jpg",
+    "alt": "Přátelé se dívají z vyhlídky na západ slunce"
+  },
+  {
+    "id": "ph-arms-up",
+    "file": "/media/placeholders/ph-arms-up.jpg",
+    "alt": "Přátelé se radostně fotí na ulici"
+  },
+  {
+    "id": "ph-bay-backpack",
+    "file": "/media/placeholders/ph-bay-backpack.jpg",
+    "alt": "Člověk s batohem hledí na záliv"
+  },
+  {
+    "id": "ph-prague-sunset",
+    "file": "/media/placeholders/ph-prague-sunset.jpg",
+    "alt": "Praha a její mosty při západu slunce"
+  },
+  {
+    "id": "ph-prague-roofs",
+    "file": "/media/placeholders/ph-prague-roofs.jpg",
+    "alt": "Střechy Prahy v oranžovém světle"
+  },
+  {
+    "id": "ph-fountain",
+    "file": "/media/placeholders/ph-fountain.jpg",
+    "alt": "Přítelkyně se smějí u fontány"
+  },
+  {
+    "id": "ph-study-group",
+    "file": "/media/placeholders/ph-study-group.jpg",
+    "alt": "Studenti pracují společně v knihovně"
+  },
+  {
+    "id": "ph-painting-class",
+    "file": "/media/placeholders/ph-painting-class.jpg",
+    "alt": "Lidé malují na společném kurzu"
+  },
+  {
+    "id": "ph-studio",
+    "file": "/media/placeholders/ph-studio.jpg",
+    "alt": "Dva lidé spolupracují ve výtvarném ateliéru"
+  },
+  {
+    "id": "ph-pottery",
+    "file": "/media/placeholders/ph-pottery.jpg",
+    "alt": "Lidé pracují s hlínou na venkovním kurzu"
+  },
+  {
+    "id": "ph-hills",
+    "file": "/media/placeholders/ph-hills.jpg",
+    "alt": "Dva lidé tančí na zelených kopcích nad mořem"
+  },
+  {
+    "id": "ph-coffee-talk",
+    "file": "/media/placeholders/ph-coffee-talk.jpg",
+    "alt": "Dva lidé si povídají venku u kávy"
+  },
+  {
+    "id": "ph-campus-group",
+    "file": "/media/placeholders/ph-campus-group.jpg",
+    "alt": "Studenti s batohy se zdraví v parku"
   }
 ]

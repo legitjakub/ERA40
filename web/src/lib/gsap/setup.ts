@@ -32,7 +32,6 @@ function loadScrolling() {
 
 let registered = false;
 let flip: Promise<typeof import("gsap/Flip")> | undefined;
-let split: Promise<typeof import("gsap/SplitText")> | undefined;
 
 export function registerGsap() {
   if (registered || typeof window === "undefined") return;
@@ -63,14 +62,6 @@ export function loadFlip() {
     return module;
   });
   return flip;
-}
-
-export function loadSplitText() {
-  split ??= import("gsap/SplitText").then((module) => {
-    gsap.registerPlugin(module.SplitText);
-    return module;
-  });
-  return split;
 }
 
 export { gsap };

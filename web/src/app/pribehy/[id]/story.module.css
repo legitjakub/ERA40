@@ -13,8 +13,12 @@
   justify-content: flex-end;
   padding: calc(clamp(58px, 8vh, 80px) + 48px) clamp(24px, 5vw, 80px)
     clamp(40px, 8vh, 96px);
-  background: var(--c-eu-blue);
-  color: white;
+  background: radial-gradient(
+      120% 90% at 100% 100%,
+      color-mix(in srgb, var(--land, var(--c-sky)) 46%, transparent),
+      transparent 72%
+    ),
+    var(--air, var(--c-sky));
 }
 .back {
   display: flex;
@@ -31,7 +35,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: white;
+  color: inherit;
   text-underline-offset: 5px;
 }
 .title {
@@ -47,8 +51,6 @@
   line-height: 1.35;
   font-size: clamp(1rem, 1.3vw, 1.2rem);
   font-weight: var(--wght-ui);
-  /* I1: yellow is reserved for "you are here"; the route reads as calm text. */
-  color: var(--c-line);
 }
 .route span,
 .nextRoute span {
@@ -61,13 +63,13 @@
   font-variation-settings:
     "wdth" var(--wdth-display),
     "wght" var(--wght-display);
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-display);
   line-height: 1.04;
   animation: rise 0.9s var(--ease-out) both;
 }
 .label {
   margin: 28px 0 0;
-  color: #d5e8ff;
+  color: var(--c-mute);
   font-size: var(--fs-meta);
 }
 .photo {
@@ -76,20 +78,9 @@
   min-height: 60svh;
   overflow: hidden;
   background: var(--c-sky);
-  animation: unveil 1.3s 0.1s var(--ease-out) both;
 }
 .photo img {
   object-fit: cover;
-}
-/* Keeps the transparent header legible over bright photographs. */
-.photo::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0 0 auto;
-  height: 160px;
-  background: linear-gradient(rgb(11 27 51 / 0.55), rgb(11 27 51 / 0));
-  pointer-events: none;
 }
 .photo figcaption {
   position: absolute;
@@ -111,7 +102,7 @@
 .voiceQuote {
   margin: 0;
   max-width: 20ch;
-  color: var(--c-eu-blue);
+  color: var(--c-ink);
   font-size: clamp(2.1rem, 5.4vw, 6rem);
   line-height: 1.06;
   letter-spacing: -0.03em;
@@ -184,7 +175,7 @@
   margin-bottom: 1.4em;
   font-size: var(--fs-lead);
   line-height: 1.35;
-  color: var(--c-eu-blue);
+  color: var(--c-ink);
   font-weight: var(--wght-ui);
 }
 .text .disclaimer {
@@ -217,7 +208,7 @@
   font-variation-settings:
     "wdth" var(--wdth-display),
     "wght" var(--wght-display);
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-display);
   line-height: 1.04;
   transition: transform 0.6s var(--ease-out);
 }
@@ -266,12 +257,12 @@
 }
 .invite p {
   margin: 0;
-  color: var(--c-eu-blue);
+  color: var(--c-ink);
   font-size: clamp(2.2rem, 5vw, 5rem);
   font-variation-settings:
     "wdth" var(--wdth-display),
     "wght" var(--wght-display);
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-display);
   line-height: 1;
 }
 .invite a {
@@ -292,22 +283,16 @@
     opacity: 0;
   }
 }
-@keyframes unveil {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
 @media (max-width: 1023px) {
   .hero {
     grid-template-columns: 1fr;
     min-height: 0;
   }
+  /* Same place as storyPhotoRect() in scenes/archiveScene.js. */
   .photo {
     order: -1;
-    min-height: 56svh;
+    height: 56svh;
+    min-height: 0;
   }
   .heroText {
     padding-top: 40px;
@@ -330,8 +315,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .name,
-  .photo {
+  .name {
     animation: none;
   }
   .nextPhoto,
@@ -352,7 +336,7 @@
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  color: white;
+  color: inherit;
   text-decoration: none;
   font-size: 1.125rem;
   border-radius: 50%;
@@ -360,10 +344,10 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .pagerLink:hover {
-    background: rgb(255 255 255 / 0.12);
+    background: rgb(11 27 51 / 0.08);
   }
 }
 .pagerLink:focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid currentColor;
   outline-offset: 2px;
 }

@@ -9,13 +9,21 @@ import {
   validateContact,
   type ContactPath,
 } from "@/lib/contacts/schema";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { looks, rise } from "@/scenes/landscape";
+import { Letter, type LetterHandle, type LetterText } from "./Letter";
 import s from "./JoinForm.module.css";
 
+const scenes: Record<ContactPath, (typeof looks)[keyof typeof looks]> = {
+  pribeh: looks.clay,
+  vyjet: looks.sky,
+  organizace: looks.sage,
+};
+
 /*
- * One form, three paths. The visitor first says who they are; the fields,
- * the side panel and the thank-you change with it. Former participants see a
- * live summary of their journey, and every path ends with a summary of what
- * was sent.
+ * One form, three paths. The visitor says who they are and a letter writes
+ * itself beside the fields. It folds and leaves along the Trasa only after
+ * the server has accepted the record.
  */
 type Values = Record<string, string | boolean>;
 type Status = "idle" | "sending" | "sent" | "error";
@@ -78,53 +86,29 @@ const doneTitle: Record<ContactPath, string> = {
   organizace: "Děkujeme za zprávu.",
 };
 
-const value = (values: Values, key: string) => String(values[key] ?? "").trim();
+const text = (values: Values, key: string) => String(values[key] ?? "").trim();
 
-/** What the visitor filled in, on EU blue: live while writing a story, and after sending. */
-function Summary({ path, values, live }: { path: ContactPath; values: Values; live?: boolean }) {
-  const rows: [string, string][] =
-    path === "pribeh"
-      ? [["Jméno", value(values, "name")], ["Rok", value(values, "year")], ["Typ pobytu", value(values, "mobility")]]
-      : path === "vyjet"
-        ? [["Jméno", value(values, "name")], ["Kdo jsi", value(values, "audience")], ["Kam by tě to táhlo", value(values, "destination")]]
-        : [["Organizace", value(values, "organisation")], ["Jméno", value(values, "name")], ["Role", value(values, "role")]];
-  if (!live) rows.push(["E-mail", value(values, "email")]);
-  const from = value(values, "from");
-  const to = value(values, "to");
-  return (
-    <div className={s.summary} role="group" aria-label={live ? "Shrnutí tvé cesty" : "Shrnutí odeslaných údajů"}>
-      <p className={s.summaryTop}>{live ? "Tvoje cesta" : "Odeslané údaje"}</p>
-      {path === "pribeh" && (
-        <p className={s.summaryRoute}>
-          <span data-empty={!from || undefined}>{from || "Odkud"}</span>
-          <svg aria-hidden="true">
-            <line x1="0" y1="6" x2="100%" y2="6" />
-            <circle cx="0" cy="6" r="4" />
-            <circle cx="100%" cy="6" r="4" />
-          </svg>
-          <span data-empty={!to || undefined}>{to || "Kam"}</span>
-        </p>
-      )}
-      <dl className={s.summaryFacts}>
-        {rows.map(([label, text]) => (
-          <div key={label} data-wide={label === "E-mail" || undefined}>
-            <dt>{label}</dt>
-            <dd>{text || "—"}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
+function letterFor(path: ContactPath, values: Values): LetterText {
+  const at = (key: string) => text(values, key);
+  if (path === "pribeh")
+    return { from: at("from"), to: at("to"), year: at("year"), body: at("story"), name: at("name"), ask: "Co z\u00a0cesty pokračuje dnes?" };
+  if (path === "vyjet")
+    return { from: "Česko", to: at("destination"), year: "2027", body: "Chci vyjet.", name: at("name"), ask: "" };
+  return { from: "Česko", to: "Evropa", year: "2027", body: [at("organisation"), at("message")].filter(Boolean).join("\n"), name: at("name"), ask: "Co chystáš?" };
 }
 
 export function JoinForm() {
-  const [path, setPath] = useState<ContactPath | null>(null);
+  const [path, setPath] = useState<ContactPath>("pribeh");
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>("idle");
   const [sendError, setSendError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const letter = useRef<LetterHandle>(null);
+  const air = useRef<HTMLDivElement>(null);
+  const reduced = usePrefersReducedMotion();
+  const landed = useRef(false);
   const uid = useId();
 
   // Links such as /zapojte-se#pribeh preselect a path.
@@ -140,6 +124,12 @@ export function JoinForm() {
     window.addEventListener("hashchange", pick);
     return () => window.removeEventListener("hashchange", pick);
   }, []);
+
+  useEffect(() => {
+    const host = air.current!;
+    rise(host, status === "sent" ? looks.sun : scenes[path], reduced || !landed.current);
+    landed.current = true;
+  }, [path, status === "sent", reduced]); // eslint-disable-line react-hooks/exhaustive-deps -- only the finished state changes the scene
 
   useEffect(() => {
     if (status !== "sent") return;
@@ -214,55 +204,52 @@ export function JoinForm() {
         setStatus("error");
         return;
       }
-      setStatus("sent");
     } catch {
       setSendError("Připojení se přerušilo. Tvoje údaje zůstávají vyplněné, zkus to prosím znovu.");
       setStatus("error");
+      return;
     }
+    // Accepted: only now may the letter leave.
+    await letter.current?.send();
+    setStatus("sent");
   }
 
-  if (status === "sent" && path) {
+  const landscape = <div ref={air} className="landscape" aria-hidden="true" />;
+  if (status === "sent")
     return (
-      <div
-        className={s.done}
-        ref={resultRef}
-        tabIndex={-1}
-        aria-live="polite"
-      >
-        <p className={s.doneKicker}>Odesláno</p>
-        <h2 className={s.doneTitle}>{doneTitle[path]}</h2>
-        <div className={s.doneSummary}>
-          <Summary path={path} values={values} />
+      <div className={s.join}>
+        {landscape}
+        <div className={s.done} ref={resultRef} tabIndex={-1} aria-live="polite">
+          <h1 className={s.title}>{doneTitle[path]}</h1>
+          <ul className={s.steps}>
+            {nextSteps[path].map((step) => <li key={step}>{step}</li>)}
+          </ul>
+          <p className={s.doneLinks}>
+            <Link href="/pribehy">Projít příběhy</Link>
+            <button
+              type="button"
+              onClick={() => {
+                setValues(empty);
+                setStatus("idle");
+              }}
+            >
+              Napsat další
+            </button>
+          </p>
         </div>
-        <p className={s.sideTitle}>Co se stane dál</p>
-        <ol className={s.steps}>
-          {nextSteps[path].map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-        <p className={s.doneLinks}>
-          <Link href="/pribehy">Projít příběhy</Link>
-          <button
-            type="button"
-            onClick={() => {
-              setValues(empty);
-              setStatus("idle");
-            }}
-          >
-            Odeslat další
-          </button>
-        </p>
       </div>
     );
-  }
 
   return (
-    <div className={s.layout}>
+    <div className={s.join}>
+      {landscape}
       <form id="zapojeni" ref={formRef} className={s.form} onSubmit={submit} noValidate aria-busy={status === "sending"}>
+        <header className={s.top}>
+          <h1 className={s.title}>Napiš, co z&nbsp;cesty pokračuje</h1>
+          <p className={s.intro}>Dopis se skládá, zatímco píšeš.</p>
+        </header>
         <fieldset className={s.paths} disabled={status === "sending"}>
-          <legend className={s.legend}>
-            <span className={s.stepNo}>1</span> Co je ti nejblíž?
-          </legend>
+          <legend className={s.legend}>Co je ti nejblíž?</legend>
           {contactPaths.map((option) => (
             <label
               key={option.id}
@@ -283,16 +270,14 @@ export function JoinForm() {
                 }}
               />
               <span className={s.pathLabel}>{option.label}</span>
-              <span className={s.pathLead}>{option.lead}</span>
             </label>
           ))}
+          <p className={s.pathLead}>{contactPaths.find(({ id }) => id === path)!.lead}</p>
           {errors.path && <span className={s.error}>{errors.path}</span>}
         </fieldset>
 
-        {path && (
-          <fieldset className={s.fields} key={path} disabled={status === "sending"}>
+          <fieldset className={s.fields} disabled={status === "sending"}>
             <legend className={s.legend}>
-              <span className={s.stepNo}>2</span>
               {path === "pribeh"
                 ? "Tvoje cesta"
                 : path === "vyjet"
@@ -450,6 +435,12 @@ export function JoinForm() {
               </>
             )}
 
+          </fieldset>
+
+          <Letter ref={letter} text={letterFor(path, values)} still={reduced} turn={path} />
+
+          <fieldset className={s.send} disabled={status === "sending"}>
+            <legend className="visually-hidden">Souhlasy a&nbsp;odeslání</legend>
             {/* Honeypot for bots, hidden from people and assistive tech. */}
             <div className={s.trap} aria-hidden="true">
               <label>
@@ -506,7 +497,6 @@ export function JoinForm() {
                 disabled={status === "sending"}
               >
                 {status === "sending" ? "Odesílám…" : "Odeslat"}
-                <span aria-hidden="true">↗</span>
               </button>
               {status === "error" && (
                 <p className={s.error} role="alert">
@@ -514,27 +504,11 @@ export function JoinForm() {
                 </p>
               )}
             </div>
-            <p className={s.prototype}>
-              Prototyp: odpovědi se zatím ukládají jen na tomto počítači. Před
-              spuštěním je napojíme na schválené úložiště vydavatele.
-            </p>
+            <div className={s.prototype}>
+              {plannedSteps[path].map((step) => <p key={step}>{step}</p>)}
+            </div>
           </fieldset>
-        )}
       </form>
-
-      <aside className={s.side} aria-label="Co se stane dál">
-        {path === "pribeh" && <Summary path={path} values={values} live />}
-        <p className={s.sideTitle}>Co se stane dál</p>
-        <ol className={s.steps}>
-          {(path ? plannedSteps[path] : [
-            "Vyber, co je ti nejblíž.",
-            "Vyplň pár údajů. Zabere to dvě minuty.",
-            "V\u00a0tomto náhledu se údaje jen uloží. Automaticky se nikam neodesílají.",
-          ]).map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </aside>
     </div>
   );
 }

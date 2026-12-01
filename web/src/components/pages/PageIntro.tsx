@@ -1,53 +1,31 @@
-import Image from "next/image";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { PrintStack, type Print } from "./PrintStack";
 import s from "./PageIntro.module.css";
 
-/**
- * Opening of every subpage, in the language of the home hero: a full-bleed
- * photograph under an ink scrim (or an EU-blue field), white condensed type
- * bottom-left and the yellow Trasa drawn along the bottom edge.
- */
+/** Opening of the reading pages: lit paper landscape, with a pile of prints if given. */
 export function PageIntro({
-  kicker,
   title,
   lead,
   children,
-  image,
-  route = "travelled",
+  prints,
 }: {
-  kicker: string;
   title: ReactNode;
   lead?: ReactNode;
   children?: ReactNode;
-  image?: { src: string; alt: string; position?: string };
-  /** Trasa grammar: solid = travelled; dotted, static = still to come. */
-  route?: "travelled" | "open";
+  prints?: Print[];
 }) {
+  const light = { "--a": "#f6f1e7", "--b": "#e7dac3", "--c": "#d5bf9b" } as CSSProperties;
   return (
-    <header className={s.intro} data-tone={image ? "photo" : "blue"}>
-      {image && (
-        <div className={s.media} data-grain>
-          <Image
-            src={image.src}
-            alt={image.alt}
-            fill
-            priority
-            sizes="100vw"
-            style={{ objectPosition: image.position ?? "50% 50%" }}
-          />
-          <span className={s.scrim} aria-hidden="true" />
-        </div>
-      )}
-      <div className={s.inner}>
-        <p className={s.kicker}>
-          <span className={s.station} aria-hidden="true" />
-          {kicker}
-        </p>
+    <header className={s.intro} data-tall={Boolean(prints) || undefined}>
+      <div className="landscape" aria-hidden="true">
+        <div className="landscape-sheet" style={light} />
+      </div>
+      <div className={s.words}>
         <h1 className={s.title}>{title}</h1>
         {lead && <p className={s.lead}>{lead}</p>}
         {children}
       </div>
-      <span className={s.trasa} data-route={route} aria-hidden="true" />
+      {prints && <PrintStack prints={prints} />}
     </header>
   );
 }

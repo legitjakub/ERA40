@@ -89,8 +89,8 @@
   font-family: var(--font-brand);
   font-size: var(--ann);
   line-height: 0.8;
-  letter-spacing: -0.025em;
-  font-variation-settings: "wght" 840, "wdth" 78;
+  letter-spacing: var(--ls-display);
+  font-variation-settings: "wght" var(--wght-display), "wdth" var(--wdth-figure);
 }
 .label {
   font-size: calc(var(--ann) * 0.17);
@@ -105,7 +105,7 @@
   font-variation-settings:
     "wdth" var(--wdth-display),
     "wght" var(--wght-display);
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-display);
   line-height: 1.04;
 }
 .title > span {

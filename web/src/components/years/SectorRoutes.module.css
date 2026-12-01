@@ -1,0 +1,97 @@
+.routes {
+  margin: 9vh 0 36px;
+  padding: 0;
+  list-style: none;
+}
+.routes li {
+  display: grid;
+  grid-template-columns: 17rem 1fr;
+  gap: 28px;
+  align-items: center;
+  padding: 14px 0;
+}
+.routes b {
+  font-size: 1.125rem;
+  font-weight: var(--wght-ui);
+  line-height: 1.25;
+}
+.plot {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-right: 11.5rem;
+}
+.bar {
+  flex: none;
+  width: calc(var(--v) * 100%);
+  height: 4px;
+  background: var(--c-eu-blue);
+  transform-origin: left;
+  transition: scale 1.3s var(--ease-in-out) var(--d);
+}
+.plot::after {
+  content: "";
+  order: 1;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border: 3px solid var(--c-eu-blue);
+  border-radius: 50%;
+  background: var(--c-yellow);
+  transition: scale 0.3s var(--ease-out), opacity 0.4s calc(var(--d) + 1s);
+}
+.value {
+  order: 2;
+  padding-left: 16px;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wght-heading);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: opacity 0.4s calc(var(--d) + 1s);
+}
+.value small {
+  display: block;
+  margin-top: 3px;
+  color: var(--c-mute);
+  font-size: var(--fs-meta);
+  font-weight: var(--wght-text);
+  letter-spacing: 0;
+}
+.routes[data-wait] .bar {
+  scale: 0 1;
+}
+.routes[data-wait] :is(.value, .plot::after),
+.routes[data-wait] .plot::after {
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .routes li:hover .plot::after {
+    scale: 1.45;
+  }
+}
+@media (max-width: 1023px) {
+  .routes {
+    margin: 48px 0 28px;
+  }
+  .routes li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding: 8px 0;
+  }
+  .plot {
+    padding-right: 7.6rem;
+  }
+  .value {
+    font-size: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .value,
+  .plot::after {
+    transition: none;
+  }
+}

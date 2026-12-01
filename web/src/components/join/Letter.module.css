@@ -1,0 +1,182 @@
+.post {
+  grid-area: post;
+  position: sticky;
+  top: calc(var(--head) + 16px);
+  height: calc(100svh - var(--head) - 40px);
+  perspective: 1500px;
+}
+.stage {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.letter {
+  --lw: min(34vw, 60svh, 560px);
+  position: relative;
+  width: var(--lw);
+  height: calc(var(--lw) * 1.26);
+  font-size: calc(var(--lw) * 0.046);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.letter p {
+  margin: 0;
+}
+.fold {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 33.4%;
+  transform-style: preserve-3d;
+}
+.fold:nth-child(1) {
+  top: 0;
+  transform-origin: 50% 100%;
+}
+.fold:nth-child(2) {
+  top: 33.3%;
+}
+.fold:nth-child(3) {
+  top: 66.6%;
+  transform-origin: 50% 0;
+}
+/* Each third catches the light differently, so the creases show. */
+.face,
+.back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 22px 46px rgb(11 27 51 / 0.15);
+}
+.face {
+  padding: 7% 8%;
+  background: #fffdf8;
+}
+.fold:nth-child(1) .face {
+  background: linear-gradient(#fffefb 70%, #f2ece0);
+}
+.fold:nth-child(2) .face {
+  padding-block: 2%;
+  background: linear-gradient(#fffdf8, #faf6ec);
+}
+.fold:nth-child(3) .face {
+  background: linear-gradient(#efe8da, #fffdf8 24%);
+}
+.back {
+  background: linear-gradient(120deg, #f1e4c8, #e2cfa6);
+  transform: rotateY(180deg);
+}
+.route {
+  display: grid;
+  grid-template-columns: auto minmax(2em, 1fr) auto;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 1.4em;
+  font-weight: var(--wght-ui);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.route span {
+  max-width: calc(var(--lw) * 0.32);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.route svg {
+  width: 100%;
+  height: 1.3em;
+  overflow: visible;
+}
+.route path,
+.wake path {
+  fill: none;
+  stroke: var(--c-eu-blue);
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.year {
+  margin-top: 0.12em !important;
+  font-size: 3.8em;
+  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
+}
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 1.1em;
+  line-height: 1.42;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+.name {
+  position: absolute;
+  left: 8%;
+  bottom: 16%;
+  display: -webkit-box;
+  max-width: 58%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 1.4em;
+  font-weight: var(--wght-ui);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.letter [data-empty] {
+  color: #646f84;
+}
+.stamp {
+  position: absolute;
+  right: 8%;
+  bottom: 14%;
+  display: grid;
+  place-items: center;
+  width: 3.4em;
+  height: 3.4em;
+  background: var(--c-yellow);
+  color: var(--c-eu-blue);
+  font-size: 1.35em;
+  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-heading);
+  letter-spacing: var(--ls-display);
+  rotate: -7deg;
+  box-shadow: 0 3px 8px rgb(11 27 51 / 0.2);
+}
+.back .stamp {
+  right: calc(50% - 1.7em);
+  bottom: calc(50% - 1.7em);
+  rotate: 173deg;
+}
+.post[data-leaving] {
+  z-index: 5;
+}
+.wake {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.wake path {
+  stroke-width: 5;
+  visibility: hidden;
+}
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .post {
+    position: relative;
+    top: auto;
+    height: auto;
+    padding: 56px 0 44px;
+  }
+  .letter {
+    --lw: min(80vw, 480px);
+  }
+}

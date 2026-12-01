@@ -1,6 +1,21 @@
 # 019 · Společná hlavička, výročí, kvíz a dopis
 
-**Stav:** prototyp k Jakubově revizi (1. 12. 2026). Integrace **není schválená**. Prototyp: `docs/era40-ai/prototypes/018-prostorovy-archiv/`. Navazuje na spec 018.
+**Stav: V PRODUKČNÍM KÓDU.** Jakub integraci i výjimky z §5 schválil 1. 12. 2026 („Ano, přímo do webu“). Navazuje na spec 018. Původní prototyp je v historii (`7b3515a`).
+
+## 0. Co se po schválení změnilo
+Jakub potom napsal, že prototyp působí ploše „jak nějaká omalovánka“ a má být modernější, s lepšími fotkami a zvukem. Nemusí to být celé ve 3D. Má to fungovat jako reference a plnit cíle projektu. Tam, kde se §1–§6 liší, platí tohle:
+
+- **Materiál a světlo:** papír má zrno, osvětlení a měkké stíny. Každý rok a příběh svítí rozostřenými barvami své fotky. Postavy jsou z vrstveného papíru a stejný vzhled má i samolepka. Používáme CSS, SVG a stávající WebGL, **žádnou novou závislost**.
+- **Fotky:** 25 nových z Pexels. 1. 12. 2026 byla zkontrolovaná licence a stránky vybraných snímků. Zdroje jsou v `media.json` a na `/credits`. Milníky mají nové fotky i na úvodní stránce. Pořád jsou současné a ilustrační.
+- **Zvuk:** `web/src/lib/sound.ts` ho vytváří přímo v prohlížeči, bez nahrávek. Je vypnutý, dokud ho návštěvník nezapne v hlavičce. Volba se pamatuje v prohlížeči a ve skrytém panelu se zvuk pozastaví.
+- **Písmo:** nadpisy jsou klidnější, téměř normálně široké a tmavě inkoustové. Pravidla jsou v DESIGN.md.
+- **Úvodní stránka:** film, obsah, kotvy a pohyb kapitol zůstaly. Změnily se barvy, písmo a fotky milníků.
+- **Hlavička a menu:** web už vlastní hlavičku s „40“ a Trasou měl, proto jsme ji rozšířili. Její Trasa nemá 40 dílků. Menu vede na pět stránek a kapitoly úvodu.
+- **Změna stránky:** dva listy papíru s Trasou nahradily modrou plochu. Navazují na stávající `RouteTransition` (spec 014), takže se v Next.js nepoužívá přechod View Transitions mezi HTML dokumenty z prototypu. Mezi Archivem a příběhem se místo listů přenáší fotka.
+- **Dopis** je skutečný formulář (`/api/kontakty`). Odletí až po kladné odpovědi serveru. Při chybě zůstane na místě i s textem.
+- **O výročí, 404, chyba a ochrana údajů** mají světlý úvod. Na O výročí jde procházet hromádku fotek. Zmizel slib, že každý příběh přečte redakce, protože takový postup zatím neexistuje.
+- **Adresy:** `/40-let` je nová. Kvíz „Jaký jsi Erasmák?“ nahradil na `/tvoje-era` původní „Jaké je tvoje ERA?“.
+- „40“ jako výřez do fotky (výjimka 6) se nakonec nepoužilo.
 
 ## 1. Nápad
 Papír a Trasa. Čtyřicet listů složí „40“ a změní se v roky. Papírové díly složí postavu, papír se složí v dopis. Trasa v hlavičce má 40 dílků a žlutý bod na ní ukazuje, kde na stránce právě jsi.
@@ -36,10 +51,10 @@ Papír a Trasa. Čtyřicet listů složí „40“ a změní se v roky. Papírov
 - Fotografie jsou současné a ilustrační a stránka to říká. Na listu s fotkou není rok. Nádraží, vlaky a tramvaj jsou vynechané.
 - Program oslav a partneři nejsou potvrzení. Stránka to říká a nic nedoplňuje.
 - Kvíz nic neukládá ani neodesílá. Samolepka vzniká v prohlížeči. Měření spuštění, dokončení a výsledků chybí.
-- Formulář v prototypu nic neukládá ani neodesílá a říká to před odesláním i po něm.
+- Formulář používá dosavadní lokální úložiště náhledu, není to CRM ani rozesílka. Před odesláním i po něm říká, co se s údaji stane.
 - Oficiální značka Erasmus+ je beze změny. „40 let, 1987–2027“ stojí vedle ní za dělicí čarou. Není to schválené logo výročí, **umístění musí potvrdit DZS**.
 
-## 5. Výjimky z DESIGN.md ke schválení (kromě čtyř ve spec 018)
+## 5. Výjimky z DESIGN.md (Jakub schválil 1. 12. 2026, kromě čtyř ve spec 018)
 1. Na všech podstránkách světlé barevné krajiny, které se při změně scény překryjí. Patří sem i sytější žlutá plocha v závěru roků, na začátku kvízu a po odletu dopisu.
 2. Barevný papír a šest původních ilustrovaných postav s nereálnou barvou pleti.
 3. CSS 3D scéna roků přes 9 výšek obrazovky (na mobilu 8,2). Překračuje limit připnuté scény 250 vh / 100 vh. Scroll zůstává nativní a jde přeskočit na kterýkoli milník.
@@ -56,6 +71,6 @@ Papír a Trasa. Čtyřicet listů složí „40“ a změní se v roky. Papírov
 - Listy se podle hloubky řadí jen tehdy, když má jejich rodič `transform-style: preserve-3d`.
 
 ## 7. Otevřené
-- Jakub: celkový směr, výjimky v §5 a místo kvízu v první verzi webu.
-- DZS: oficiální podoba výročí a umístění „40“ vedle značky, program oslav, partneři, informace o ochraně údajů, postup schvalování příběhů, texty kvízu a podoba samolepky.
-- Technika: skutečný telefon, Safari, Firefox, čtečka obrazovky, sdílení na telefonu, návrh převodu do Next.js.
+- DZS: oficiální podoba výročí a umístění „40“ vedle značky, program oslav, partneři, informace o ochraně údajů, postup schvalování příběhů, texty kvízu a podoba samolepky, skutečné úložiště formuláře.
+- Jakub: poslech zvuků. Testy ověřují jen zapnutí a vypnutí, ne jak zvuky znějí.
+- Technika: skutečný telefon, Safari, Firefox, čtečka obrazovky a sdílení na telefonu.

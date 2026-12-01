@@ -26,7 +26,7 @@ export default function Placeholders() {
       </p>
       <h2>Zapsání příběhu</h2>
       <p>
-        Zprávy odeslané přes Zapoj se se ukládají pro tým výročí. Zveřejnění
+        Zprávy odeslané přes formulář Sdílet příběh se v&nbsp;tomto náhledu jen ukládají. Zveřejnění
         příběhu vyžaduje výslovný souhlas jeho autora.
       </p>
       <Link href="/">Zpět k&nbsp;příběhům</Link>

@@ -18,12 +18,12 @@
 }
 .section h2 {
   margin: 0;
-  color: var(--c-eu-blue);
+  color: var(--c-ink);
   font-size: clamp(1.8rem, 3vw, 3rem);
   font-variation-settings:
     "wdth" var(--wdth-display),
     "wght" var(--wght-display);
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-display);
   line-height: 1.02;
 }
 .text {
@@ -63,7 +63,7 @@
   border-top: 2px solid var(--c-eu-blue);
 }
 .facts strong {
-  color: var(--c-eu-blue);
+  color: var(--c-ink);
   font-size: clamp(3rem, 6vw, 6rem);
   font-variation-settings:
     "wdth" var(--wdth-display),

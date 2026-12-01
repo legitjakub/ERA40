@@ -233,7 +233,7 @@ export function TravelingMemories({ historyId }: { historyId: string }) {
             y1="0"
             y2="1"
           >
-            <stop offset=".999" stopColor="white" />
+            <stop offset=".999" stopColor="var(--c-eu-blue)" />
             <stop offset="1" stopColor="var(--c-eu-blue)" />
           </linearGradient>
         </defs>

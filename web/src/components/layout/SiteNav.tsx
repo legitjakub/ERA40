@@ -12,20 +12,15 @@ import {
   setReduceMotionPreference,
   usePrefersReducedMotion,
 } from "@/hooks/usePrefersReducedMotion";
+import { playSound, setSound, setSoundPlace, useSound, watchSound } from "@/lib/sound";
 import styles from "./SiteNav.module.css";
 
-const darkHeroPages = [
-  "/pribehy",
-  "/zapojte-se",
-  "/o-projektu",
-  "/ochrana-osobnich-udaju",
-  "/tvoje-era",
-];
 const pages = [
-  ["/pribehy", "Všechny příběhy"],
-  ["/zapojte-se", "Zapoj se"],
-  ["/tvoje-era", "Jaké je tvoje ERA?"],
-  ["/o-projektu", "O projektu"],
+  { href: "/pribehy", label: "Příběhy", photo: "ph-friends-wall" },
+  { href: "/40-let", label: "40 let v\u00a0pohybu", photo: "ph-polaroids" },
+  { href: "/tvoje-era", label: "Jaký jsi Erasmák?", photo: "ph-arms-up" },
+  { href: "/zapojte-se", label: "Sdílet příběh", photo: "ph-team-table" },
+  { href: "/o-projektu", label: "O\u00a0výročí", photo: "ph-charles-bridge" },
 ] as const;
 
 export function SiteNav() {
@@ -40,9 +35,13 @@ export function SiteNav() {
   const ready = useMotionReady();
   const pathname = usePathname();
   const home = pathname === "/";
-  const darkTop = home || darkHeroPages.some(
-    (page) => pathname === page || pathname.startsWith(page + "/"),
-  );
+  const here = Math.max(0, pages.findIndex(
+    ({ href }) => pathname === href || pathname.startsWith(href + "/"),
+  ));
+  const sound = useSound();
+
+  useEffect(() => watchSound(), []);
+  useEffect(() => setSoundPlace(home ? 0 : here + 1), [home, here]);
 
   useEffect(() => {
     const bar = header.current;
@@ -68,10 +67,10 @@ export function SiteNav() {
           setActive(next);
         }
       }
-      bar.dataset.light = String(!darkTop || y > openingEnd);
+      bar.dataset.light = String(!home || y > openingEnd);
       if (Math.abs(y - lastY) > 5 || y < 40) {
         bar.dataset.hidden = String(
-          y > viewport * 0.5 && y > lastY &&
+          home && y > viewport * 0.5 && y > lastY &&
           !bar.contains(document.activeElement),
         );
         lastY = y;
@@ -95,30 +94,15 @@ export function SiteNav() {
           ? section.parentElement : section;
         return anchor ? anchor.getBoundingClientRect().top + y : Infinity;
       }) : [];
-      // The header stays transparent only until the first line of the
-      // opening reaches it, so its text never runs over the intro copy.
-      let textTop: number;
-      if (home) {
-        const copy = document.querySelector<HTMLElement>("#hero [data-film-copy]");
-        const heroTop = positions.current[0];
-        textTop = copy && Number.isFinite(heroTop)
-          ? heroTop + copy.offsetTop : Infinity;
-      } else {
-        const opening = document.querySelector<HTMLElement>("main header");
-        textTop = (opening?.getBoundingClientRect().bottom ?? 0) + y;
-        if (opening) {
-          const walker = document.createTreeWalker(opening, NodeFilter.SHOW_TEXT);
-          const range = document.createRange();
-          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-            if (!node.textContent?.trim()) continue;
-            range.selectNodeContents(node);
-            const rect = range.getBoundingClientRect();
-            if (rect.height > 0) textTop = Math.min(textTop, rect.top + y);
-          }
-        }
-      }
+      // Over the film the header stays transparent only until the first line
+      // of the opening reaches it.
+      const copy = home
+        ? document.querySelector<HTMLElement>("#hero [data-film-copy]") : null;
+      const heroTop = positions.current[0];
+      const textTop = copy && Number.isFinite(heroTop)
+        ? heroTop + copy.offsetTop : Infinity;
       openingEnd = Math.max(0, Math.min(
-        home ? viewport * 0.5 : Infinity, textTop - bar!.offsetHeight,
+        viewport * 0.5, textTop - bar!.offsetHeight,
       ));
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewport);
       schedule();
@@ -144,14 +128,14 @@ export function SiteNav() {
       delete bar.dataset.light;
       delete bar.dataset.hidden;
     };
-  }, [pathname, home, darkTop, ready]);
+  }, [pathname, home, ready]);
 
   function close() {
     dialog.current?.close();
     setMenuOpen(false);
   }
   function open() {
-    setPreview(home ? active : 0);
+    setPreview(here);
     dialog.current?.showModal();
     setMenuOpen(true);
   }
@@ -183,10 +167,9 @@ export function SiteNav() {
   }
 
   const prefix = home ? "" : "/";
-  const selected = chapters[preview];
   return (
     <>
-      <header className={styles.header} ref={header} data-other={!darkTop} data-film={home} data-hero={home && active === 0}>
+      <header className={styles.header} ref={header} data-other={!home} data-film={home} data-hero={home && active === 0}>
         <div className={styles.lockup}>
           <Link className={styles.brand} href="/" aria-label="Erasmus+ navždy – domů" onClick={toTop}>
             <span className={styles.wordmark} />
@@ -207,14 +190,19 @@ export function SiteNav() {
             </span>
           )}
           {home && <span id="current-chapter" className="visually-hidden">Kapitola {active + 1} z 8: {chapters[active].label}</span>}
-          <Link className={styles.archiveLink} href="/pribehy" aria-current={pathname === "/pribehy" ? "page" : undefined}>
-            Archiv
-          </Link>
+          <nav className={styles.links} aria-label="Hlavní">
+            {pages.slice(0, 3).map(({ href, label }) => (
+              <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
+            ))}
+          </nav>
           <Link href="/zapojte-se" className={styles.cta} aria-current={pathname === "/zapojte-se" ? "page" : undefined}>
-            Zapoj se
+            Sdílet příběh
           </Link>
-          <button className={styles.menu} type="button" aria-label={home ? `Kapitoly ${String(active + 1).padStart(2, "0")} / 08` : "Kapitoly"} aria-describedby={home ? "current-chapter" : undefined} data-home={home} aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls="chapter-menu" onClick={open}>
-            <span className={styles.menuLabel}>Kapitoly</span>
+          <button className={styles.sound} type="button" aria-pressed={sound} aria-label="Zvuk" title={sound ? "Vypnout zvuk" : "Zapnout zvuk"} onClick={() => setSound(!sound)}>
+            <span aria-hidden="true"><i /><i /><i /><i /></span>
+          </button>
+          <button className={styles.menu} type="button" aria-label={home ? `Menu ${String(active + 1).padStart(2, "0")} / 08` : "Menu"} aria-describedby={home ? "current-chapter" : undefined} data-home={home} aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls="chapter-menu" onClick={open}>
+            <span className={styles.menuLabel}>Menu</span>
             {home && <span className={styles.mobileCounter} aria-hidden="true">{String(active + 1).padStart(2, "0")} / 08</span>}
             <span className={styles.menuIcon} aria-hidden="true" />
           </button>
@@ -227,39 +215,34 @@ export function SiteNav() {
       <dialog id="chapter-menu" ref={dialog} className={styles.dialog} aria-labelledby="index-title" data-lenis-prevent onClose={() => setMenuOpen(false)}>
         <div className={styles.dialogInner}>
           <div className={styles.dialogTop}>
-            <h2 id="index-title">Osm zastavení. Jedna Evropa.</h2>
-            <button className={styles.close} onClick={close} aria-label="Zavřít kapitoly" autoFocus>
+            <h2 id="index-title">Erasmus+, 40 let</h2>
+            <button className={styles.close} onClick={close} aria-label="Zavřít menu" autoFocus>
               <span className={styles.closeText}>Zavřít</span><span aria-hidden="true">×</span>
             </button>
           </div>
           <div className={styles.panel}>
-            <nav aria-label="Index kapitol">
-              <ol>
+            <nav aria-label="Stránky">
+              <ul>
+                {pages.map(({ href, label }, i) => (
+                  <li key={href}>
+                    <Link href={href} onClick={close} onFocus={() => setPreview(i)} onPointerEnter={() => { setPreview(i); playSound("tick"); }} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className={styles.preview} aria-hidden="true">
+              <Image key={preview} src={`/media/placeholders/${pages[preview].photo}.jpg`} alt="" fill sizes="(min-width: 900px) 38vw, 1px" />
+            </div>
+          </div>
+          <div className={styles.dialogBottom}>
+            <nav aria-label="Kapitoly úvodní stránky">
+              <ol className={styles.chapters}>
                 {chapters.map(({ id, label }, i) => (
                   <li key={id}>
-                    <Link href={prefix + "#" + id} onClick={(event) => jump(event, i)} onFocus={() => setPreview(i)} onPointerEnter={() => setPreview(i)} aria-current={home && i === active ? "location" : undefined} data-state={home ? (i < active ? "past" : i === active ? "now" : "future") : undefined}>
-                      <small>{String(i + 1).padStart(2, "0")}</small>
-                      <span>{label}</span>
-                      <span className={styles.chapterArrow} aria-hidden="true">↗</span>
-                    </Link>
+                    <Link href={prefix + "#" + id} onClick={(event) => jump(event, i)} aria-current={home && i === active ? "location" : undefined}>{label}</Link>
                   </li>
                 ))}
               </ol>
-            </nav>
-            <figure className={styles.preview} aria-hidden="true">
-              <Image key={selected.photo} src={`/media/placeholders/${selected.photo}.jpg`} alt="" fill sizes="(min-width: 900px) 38vw, 1px" />
-              <figcaption>
-                <span className={styles.previewTitle}>{String(preview + 1).padStart(2, "0")} / {selected.label}</span>
-              </figcaption>
-            </figure>
-          </div>
-          <div className={styles.dialogBottom}>
-            <nav aria-label="Další stránky">
-              <ul className={styles.pages}>
-                {pages.map(([href, label]) => (
-                  <li key={href} data-cta={href === "/zapojte-se" || undefined}><Link href={href} onClick={close} aria-current={pathname === href ? "page" : undefined}>{label}</Link></li>
-                ))}
-              </ul>
             </nav>
             <label className={styles.pref}>
               <input type="checkbox" checked={reduced} onChange={(event) => setReduceMotionPreference(event.target.checked)} />

@@ -182,8 +182,3 @@ export function storyKind(story: Story): StoryKind {
   if (m.includes("učitel") || m.includes("shadowing")) return "skoly";
   return "studium";
 }
-
-/** Journeys into Czechia are told from the other side of the route. */
-export function isIncoming(story: Story) {
-  return story.toCountry === "Česko";
-}

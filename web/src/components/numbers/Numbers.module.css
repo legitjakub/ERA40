@@ -24,10 +24,10 @@
 }
 .inner h2 {
   margin: 0;
-  color: var(--c-eu-blue);
+  color: var(--c-ink);
   font-size: clamp(2.8rem, 6vw, 6.4rem);
   line-height: 1.02;
-  letter-spacing: -0.025em;
+  letter-spacing: var(--ls-display);
   font-variation-settings:
     "wdth" var(--wdth-display),
     "wght" var(--wght-display);
@@ -89,16 +89,6 @@
   align-content: start;
   gap: 0.6rem;
   padding: 0 2rem 0 0;
-}
-.trunkValue {
-  color: var(--c-eu-blue);
-  font-size: clamp(3.2rem, 6vw, 5.6rem);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  font-variation-settings:
-    "wdth" var(--wdth-display),
-    "wght" var(--wght-display);
 }
 .trunkLabel {
   font-size: var(--fs-lead);
@@ -201,7 +191,7 @@
 }
 .moreValue {
   order: 1;
-  color: var(--c-eu-blue);
+  color: var(--c-ink);
   font-size: clamp(2rem, 3.4vw, 3rem);
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -236,7 +226,7 @@
 .examplePhoto figcaption { position: absolute; bottom: 12px; left: 12px; padding: 3px 8px; font-size: var(--fs-meta); background: var(--c-ink); color: white; }
 .exampleText { min-width: 0; padding: clamp(24px, 4vw, 56px); }
 .exampleLabel { font-size: var(--fs-meta); line-height: 1.5; color: var(--c-mute); margin: 0 0 20px; }
-.exampleText h3 { font-size: clamp(2rem, 4vw, 4.3rem); font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display); letter-spacing: -0.025em; line-height: 1.05; color: var(--c-eu-blue); margin: 0 0 24px; }
+.exampleText h3 { font-size: clamp(2rem, 4vw, 4.3rem); font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display); letter-spacing: var(--ls-display); line-height: 1.05; color: var(--c-ink); margin: 0 0 24px; }
 .exampleText > a { display: inline-flex; gap: 24px; align-items: center; min-height: 44px; font-weight: var(--wght-ui); color: var(--c-eplus-ink); text-underline-offset: 5px; }
 .exampleText:only-child { grid-column: 1 / -1; max-width: 65ch; }
 @keyframes example { from { opacity: 0; } }
