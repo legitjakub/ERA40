@@ -1,7 +1,7 @@
 # Report CDX-018 — ERA kvíz: bezpečný návrat během potvrzení
 
 ## Výchozí stav
-Hlavní checkout `/Users/jakubhrncir/ERA40`, brief od Claude, runtime základ `e87ab26`, aktuální HEAD při ověření `21b46fd`. Zdrojový patch čeká na Claudovo review; commit a push až po něm.
+Hlavní checkout `/Users/jakubhrncir/ERA40`, brief od Claude, runtime základ `e87ab26`, aktuální HEAD při ověření `21b46fd`. Výsledný runtime commit `03362d2`. Claude přijal skutečný diff v `docs/qa/CDX-018-review.md`; push je schválený.
 
 ## Změněné soubory
 - `web/src/components/era/EraQuiz.tsx`: čekající320ms potvrzení je uložené v refu. Zpět, restart a volba nové cesty jej zruší; cleanup jej ruší při unmountu. Ref brání opakovanému naplánování stejné volby.
@@ -38,4 +38,4 @@ SHA256 QA skriptu: `9e1d59fcc3a9b4f22c9e6392f120012eab4042346ae00838a193c0d2e26c
 Unmount cleanup byl zkontrolován v kódu; samostatná simulace React unmountu nebyla provedena. Safari/iOS, VoiceOver a skutečný telefon nebyly ověřeny. Skórovací funkce se neměnila. Žádná data kontaktů se nečetla ani neukládala; API kontaktů v QA blokované. Žádné nové animace, knihovny, placené služby, agenti nebo plánování.
 
 ## Doporučený další krok
-Claude přečte skutečný diff a tento report a dá verdikt do `docs/qa/CDX-018-review.md`. Opakování již proběhlých buildů a celé regresní matice není kvůli tomuto malému interakčnímu patchi potřeba. Poté commit a push jen této ověřené dávky, bez cizích dirty médií.
+Review Claude: PŘIJATO. Runtime commit `03362d2`, bez cizích médií. Po potvrzení push se nebudou bez nové změny opakovat hotové kontroly. Mobilní laboratorní ořez a licence materiálů patří k samostatné mediální frontě, ne k opravě kvízu.

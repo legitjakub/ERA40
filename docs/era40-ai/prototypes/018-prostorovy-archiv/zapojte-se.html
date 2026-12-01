@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<!-- Inline: an external sheet can arrive after Chrome has already decided to skip the transition. -->
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex, nofollow">
+<title>Staňte se součástí příběhu · ERA40 prototyp</title>
+<link rel="preload" href="/assets/fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/roboto-flex-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="expect" href="#obsah" blocking="render">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="zapojte-se.css">
+<script src="/vendor/gsap.min.js" defer></script>
+<script type="module" src="zapojte-se.js"></script>
+</head>
+<body>
+<script src="shell.js"></script>
+<main id="obsah" tabindex="-1" class="join">
+  <div class="layers" id="layers" aria-hidden="true"></div>
+  <form id="form" novalidate autocomplete="off">
+    <div class="top">
+      <h1>Napiš, co z&nbsp;cesty pokračuje</h1>
+      <p class="lead">Dopis se skládá, zatímco píšeš.</p>
+    </div>
+    <div class="fields">
+      <fieldset class="paths">
+        <legend>Co je ti nejblíž?</legend>
+        <label><input type="radio" name="path" value="pribeh" checked><span>Mám za sebou Erasmus</span></label>
+        <label><input type="radio" name="path" value="vyjet"><span>Chci vyjet</span></label>
+        <label><input type="radio" name="path" value="organizace"><span>Za školu nebo organizaci</span></label>
+      </fieldset>
+      <div class="field" data-for="organizace"><label for="organisation">Název školy nebo organizace</label><input id="organisation" name="organisation" maxlength="200" data-need="Doplň název školy nebo organizace."></div>
+      <div class="field"><label for="name">Jméno</label><input id="name" name="name" maxlength="120" data-need="Napiš, jak ti můžeme říkat."></div>
+      <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" inputmode="email" maxlength="200" data-need="Zkontroluj e-mail."></div>
+      <div class="pair">
+        <div class="field" data-for="pribeh"><label for="from">Odkud <small>nepovinné</small></label><input id="from" name="from" maxlength="120"></div>
+        <div class="field" data-for="pribeh"><label for="to">Kam</label><input id="to" name="to" maxlength="120" data-need="Kam vedla tvoje cesta?"></div>
+      </div>
+      <div class="field" data-for="vyjet"><label for="destination">Kam by tě to táhlo? <small>nepovinné</small></label><input id="destination" name="destination" maxlength="160"></div>
+      <div class="field" data-for="pribeh"><label for="year">Rok <small>nepovinné</small></label><input id="year" name="year" inputmode="numeric" maxlength="4" class="short"></div>
+      <div class="field" data-for="pribeh"><label for="story">Co z&nbsp;cesty pokračuje dnes?</label><textarea id="story" name="story" rows="5" maxlength="6000" data-need="Pár vět stačí, alespoň jednu myšlenku."></textarea></div>
+      <div class="field" data-for="organizace"><label for="message">Co chystáš? <small>nepovinné</small></label><textarea id="message" name="message" rows="4" maxlength="3000"></textarea></div>
+    </div>
+    <div class="post" id="post" aria-hidden="true">
+      <div class="letter" id="letter">
+        <div class="fold f1"><div class="face">
+          <p class="l-route"><span id="l-from"></span><svg viewBox="0 0 120 40" preserveAspectRatio="none"><path pathLength="1" d="M2 26C40 26 44 10 70 10S100 20 118 14"/></svg><span id="l-to"></span></p>
+          <p class="l-year" id="l-year"></p>
+        </div><i class="back"><b class="stamp">40</b></i></div>
+        <div class="fold f2"><div class="face"><p id="l-text"></p></div></div>
+        <div class="fold f3"><div class="face"><p class="l-name" id="l-name"></p><b class="stamp">40</b></div><i class="back"></i></div>
+      </div>
+    </div>
+    <div class="send">
+      <label class="check" data-for="pribeh"><input type="checkbox" name="publish"><span>Souhlasím se zveřejněním příběhu po redakční úpravě a&nbsp;mém schválení.</span></label>
+      <label class="check"><input type="checkbox" name="news"><span>Chci dostávat novinky k&nbsp;40 letům Erasmu.</span></label>
+      <div class="field"><label class="check"><input type="checkbox" id="privacy" name="privacy" data-need="Bez souhlasu nejde pokračovat."><span>Souhlasím se zpracováním osobních údajů pro tento účel.</span></label></div>
+      <button type="submit" class="primary" id="send">Vyzkoušet odeslání</button>
+      <p class="note">Tohle je prototyp. Nic se neukládá ani neodesílá. Před spuštěním vydavatel doplní úložiště a&nbsp;informace o&nbsp;ochraně údajů.</p>
+    </div>
+  </form>
+  <svg class="wake" id="wake" aria-hidden="true"><path/></svg>
+  <section class="done" id="done" hidden>
+    <h2 id="done-title" tabindex="-1">Tudy by se příběh vydal dál</h2>
+    <p class="lead">V&nbsp;prototypu se nic neuložilo ani neodeslalo.</p>
+    <p>Na hotovém webu tu bude, kdo příběh přečte a&nbsp;jak probíhá schválení před zveřejněním.</p>
+    <div><a class="primary" href="index.html">Projít příběhy</a> <button type="button" class="again" id="again">Napsat znovu</button></div>
+  </section>
+</main>
+</body>
+</html>

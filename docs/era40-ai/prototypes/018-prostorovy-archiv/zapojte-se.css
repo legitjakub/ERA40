@@ -1,0 +1,71 @@
+/* 019 · The letter: written live, folded in three, gone along the route. */
+.join { position: relative; min-height: 100svh; overflow: clip; outline: none; }
+.join .layers { position: fixed; }
+#form { position: relative; display: grid; grid-template: "top post" auto "fields post" auto "send post" 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 0 6vw; padding: calc(var(--head) + 7vh) var(--side) 10vh; }
+.top { grid-area: top; } .fields { grid-area: fields; } .send { grid-area: send; }
+h1, .done h2 { font-size: min(5.6vw, 6.4rem); margin-left: -.03em; }
+.lead { font-size: clamp(1.15rem, 1.6vw, 1.6rem); line-height: 1.35; margin: 20px 0 0; }
+.fields { margin-top: 44px; display: grid; gap: 24px; }
+.paths { display: flex; flex-wrap: wrap; gap: 8px; }
+legend, .field > label:not(.check) { font-weight: 600; margin-bottom: 8px; display: block; }
+.paths label { position: relative; }
+.paths input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.paths span { display: flex; align-items: center; min-height: 48px; padding: 0 18px; background: #fff; font-weight: 600; transition: background .25s, color .25s; }
+.paths :checked + span { background: var(--blue); color: #fff; }
+.paths :focus-visible + span { outline: 3px solid var(--blue); outline-offset: 4px; }
+@media (hover: hover) { .paths input:hover:not(:checked) + span { background: var(--yellow); } }
+small { font-weight: 400; color: var(--mute); font-size: .875rem; }
+.field input:not([type="checkbox"]), textarea { display: block; width: 100%; min-height: 52px; padding: 12px 14px; border: 0; border-bottom: 2px solid var(--blue); border-radius: 0; background: #fff; }
+textarea { resize: vertical; line-height: 1.5; }
+.field .short { width: 8em; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.pair:not(:has(.field:not([hidden]))) { display: none; }
+[aria-invalid="true"] { border-color: #b3261e !important; }
+.error { display: block; margin-top: 8px; color: #8c1d18; font-weight: 600; font-size: .9375rem; }
+.check { display: flex; gap: 14px; align-items: flex-start; min-height: 44px; padding: 8px 0; cursor: pointer; }
+.check input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--blue); }
+.send { margin-top: 28px; }
+.send .primary { margin-top: 22px; }
+.send .primary:disabled { opacity: .55; cursor: default; }
+
+.post { grid-area: post; position: sticky; top: calc(var(--head) + 16px); height: calc(100svh - var(--head) - 40px); display: grid; place-items: center; perspective: 1500px; }
+.letter { --lw: min(34vw, 60svh, 560px); position: relative; width: var(--lw); height: calc(var(--lw) * 1.26); transform-style: preserve-3d; will-change: transform; font-size: calc(var(--lw) * .046); }
+.fold { position: absolute; left: 0; width: 100%; height: 33.4%; transform-style: preserve-3d; }
+.f1 { top: 0; transform-origin: 50% 100%; } .f2 { top: 33.3%; } .f3 { top: 66.6%; transform-origin: 50% 0; }
+.face { position: absolute; inset: 0; padding: 7% 8%; background: #fff; backface-visibility: hidden; overflow: hidden; }
+.f2 .face { padding-block: 2%; }
+.fold::after { content: ""; position: absolute; inset: 0; background: #0b1b33; opacity: var(--shade, 0); backface-visibility: hidden; pointer-events: none; transform: translateZ(.5px); }
+.back { position: absolute; inset: 0; background: #f4e7c8; transform: rotateY(180deg); backface-visibility: hidden; }
+.l-route { display: grid; grid-template-columns: auto minmax(2em, 1fr) auto; align-items: center; gap: .5em; color: var(--blue); font-size: 1.5em; line-height: 1.1; font-variation-settings: "wght" 840, "wdth" 56; }
+.l-route span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: calc(var(--lw) * .32); }
+.l-route svg { width: 100%; height: 1.3em; overflow: visible; }
+.l-route path { fill: none; stroke: var(--blue); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.l-year { margin-top: .12em; font-size: 4.1em; line-height: 1; letter-spacing: -.03em; color: var(--coral); font-variation-settings: "wght" 840, "wdth" 56; }
+#l-text { font-size: 1.12em; line-height: 1.42; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; overflow-wrap: anywhere; white-space: pre-line; }
+.l-name { position: absolute; left: 8%; bottom: 16%; max-width: 58%; font-size: 1.5em; line-height: 1.1; font-variation-settings: "wght" 700, "wdth" 80; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.letter .is-empty { color: #5d6980; }
+.stamp { position: absolute; right: 8%; bottom: 14%; width: 3.4em; height: 3.4em; display: grid; place-items: center; background: var(--yellow); color: var(--blue); rotate: -7deg; }
+.stamp { font-size: 1.35em; font-variation-settings: "wght" 900, "wdth" 78; }
+.wake { position: fixed; z-index: 1; inset: 0; width: 100vw; height: 100svh; pointer-events: none; overflow: visible; }
+.wake path { fill: none; stroke: var(--blue); stroke-width: 5; stroke-linecap: round; }
+.back .stamp { right: calc(50% - 1.7em); bottom: calc(50% - 1.7em); rotate: 173deg; }
+.wake { z-index: 4; }
+.post.is-flying { z-index: 5; }
+
+.done { position: relative; min-height: 100svh; padding: calc(var(--head) + 24px) var(--side) 60px; display: grid; align-content: center; gap: 18px; justify-items: start; }
+.done h2 { max-width: 12ch; font-size: min(8.4vw, 18svh, 9rem); outline: none; }
+#done-title:focus-visible { outline: none; }
+.done p:not(.lead) { max-width: 46ch; }
+.done div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.again { min-height: 52px; padding: 0 18px; border: 0; background: none; color: var(--blue); font-weight: 600; text-decoration: underline 2px; text-underline-offset: 6px; }
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  #form { grid-template: "top" auto "fields" auto "post" auto "send" auto / minmax(0, 1fr); padding-top: calc(var(--head) + 36px); }
+  h1 { font-size: clamp(2.6rem, 12vw, 5.4rem); }
+  .lead { margin-top: 12px; }
+  .fields { margin-top: 30px; }
+  .paths label { flex: 1 1 100%; }
+  .post { position: relative; top: auto; height: auto; padding: 56px 0 44px; }
+  .letter { --lw: min(80vw, 480px); }
+  .done h2 { font-size: clamp(3.2rem, 15vw, 7rem); }
+}
+@media (max-width: 480px) { .pair { grid-template-columns: 1fr; gap: 24px; } }

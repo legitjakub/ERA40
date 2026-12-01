@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<!-- Inline: an external sheet can arrive after Chrome has already decided to skip the transition. -->
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex, nofollow">
+<title>Jaký jsi Erasmák? · ERA40 prototyp</title>
+<link rel="preload" href="/assets/fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/roboto-flex-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="expect" href="#obsah" blocking="render">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="kviz.css">
+<script src="/vendor/gsap.min.js" defer></script>
+<script type="module" src="kviz.js"></script>
+</head>
+<body>
+<script src="shell.js"></script>
+<main id="obsah" tabindex="-1" class="quiz" data-step="intro">
+  <div class="layers" id="layers" aria-hidden="true"></div>
+  <div class="figure" id="figure" aria-hidden="true"><div class="figure-in" id="figure-in"></div></div>
+  <section class="intro" id="intro">
+    <h1>Jaký jsi Erasmák?</h1>
+    <p class="lead">Šest otázek složí tvého papírového dvojníka. Nakonec si ho stáhneš jako samolepku.</p>
+    <button type="button" class="primary" id="start">Začít skládat</button>
+    <p class="note">Bez registrace. Odpovědi se neukládají ani neodesílají.</p>
+  </section>
+  <form class="ask" id="ask" hidden>
+    <fieldset>
+      <legend><span id="count"></span><strong id="question" tabindex="-1"></strong></legend>
+      <div class="fan" id="fan"></div>
+    </fieldset>
+    <div class="steps">
+      <button type="button" class="plain" id="prev">Zpět</button>
+      <button type="submit" class="primary" id="pick">To jsem já</button>
+    </div>
+  </form>
+  <section class="result" id="result" hidden>
+    <p class="kicker">Jsi</p>
+    <h2 id="name" tabindex="-1"></h2>
+    <p class="lead" id="tag"></p>
+    <p id="text"></p>
+    <div class="steps">
+      <button type="button" class="primary" id="save">Stáhnout samolepku</button>
+      <button type="button" class="plain" id="share" hidden>Sdílet</button>
+      <button type="button" class="plain" id="again">Znovu</button>
+    </div>
+    <p class="note" role="status" id="saved">PNG s&nbsp;průhledným pozadím. Obrázek vzniká jen ve tvém prohlížeči.</p>
+  </section>
+  <noscript><p class="intro">Kvíz potřebuje JavaScript.</p></noscript>
+</main>
+</body>
+</html>
