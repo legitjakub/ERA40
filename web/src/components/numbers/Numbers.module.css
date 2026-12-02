@@ -1,7 +1,7 @@
 /* Spec 009 — 07 Rozvětvení: after the return the experience branches out.
    Light chapter; branch lengths share one linear scale (value / largest). */
 .section {
-  background: var(--c-paper);
+  background: var(--f-mint);
   color: var(--c-ink);
   padding: var(--section-pad) 0;
 }
@@ -18,7 +18,7 @@
 .kicker {
   grid-column: 1 / -1;
   margin: 0;
-  color: var(--c-eplus-ink);
+  color: var(--c-eu-blue);
   font-size: var(--fs-meta);
   font-weight: var(--wght-ui);
 }
@@ -68,7 +68,7 @@
   visibility: hidden;
 }
 .tip {
-  fill: var(--c-paper);
+  fill: var(--f-mint);
   stroke: var(--c-eu-blue);
   stroke-width: 3px;
   transition: fill var(--dur-xs) var(--ease-out);
@@ -161,7 +161,7 @@
   line-height: 1.5;
 }
 .source a {
-  color: var(--c-eplus-ink);
+  color: var(--c-eu-blue);
   text-decoration: underline;
   /* Inline source links: vertical padding enlarges the tap area to ≥ 44 px
      without changing the line box. */
@@ -174,7 +174,7 @@
   gap: 2rem;
   margin: clamp(3rem, 6vw, 5rem) 0 0;
   padding-top: 2rem;
-  border-top: 1px solid var(--c-line);
+  border-top: 1px solid rgb(0 68 148 / 0.3);
 }
 .more div {
   display: grid;
@@ -216,7 +216,7 @@
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   margin-top: clamp(36px, 6vw, 80px);
-  background: var(--c-sky);
+  background: white;
   color: var(--c-ink);
   animation: example var(--dur-xs) var(--ease-out);
 }
@@ -227,7 +227,7 @@
 .exampleText { min-width: 0; padding: clamp(24px, 4vw, 56px); }
 .exampleLabel { font-size: var(--fs-meta); line-height: 1.5; color: var(--c-mute); margin: 0 0 20px; }
 .exampleText h3 { font-size: clamp(2rem, 4vw, 4.3rem); font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display); letter-spacing: var(--ls-display); line-height: 1.05; color: var(--c-heading); margin: 0 0 24px; }
-.exampleText > a { display: inline-flex; gap: 24px; align-items: center; min-height: 44px; font-weight: var(--wght-ui); color: var(--c-eplus-ink); text-underline-offset: 5px; }
+.exampleText > a { display: inline-flex; gap: 24px; align-items: center; min-height: 44px; font-weight: var(--wght-ui); color: var(--c-eu-blue); text-underline-offset: 5px; }
 .exampleText:only-child { grid-column: 1 / -1; max-width: 65ch; }
 @keyframes example { from { opacity: 0; } }
 @media (max-width: 700px) {

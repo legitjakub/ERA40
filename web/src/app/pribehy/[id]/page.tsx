@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
@@ -7,14 +6,13 @@ import { RouteMap } from "@/components/archive/RouteMap";
 import { StoryFilm } from "@/components/archive/StoryFilm";
 import { StoryLabel } from "@/components/archive/StoryLabel";
 import { StoryImpact } from "@/components/archive/StoryImpact";
+import { NextStory } from "@/components/archive/NextStory";
 import { StoryDetailScene } from "@/components/archive/StoryDetailScene";
 import { StorySwipe } from "@/components/archive/StorySwipe";
 import { storyDetails } from "@/content/story-details";
 import {
   getStory,
   stories,
-  storyKind,
-  storyKinds,
   storyPhoto,
 } from "@/content/stories";
 import { storyField } from "@/content/fields";
@@ -69,20 +67,16 @@ async function StoryContent({
   const next = stories[(index + 1) % stories.length];
   const prev = stories[(index - 1 + stories.length) % stories.length];
   const photo = storyPhoto(story);
-  const nextPhoto = storyPhoto(next);
-  const kind = storyKinds.find((k) => k.id === storyKind(story))?.label;
   const body = storyDetails[story.id] ?? [];
 
   return (
     <>
-      <article>
-        <header
-          className={s.hero}
-          style={{ "--field": storyField(index) } as CSSProperties}
-          data-story-hero
-        >
-          <StoryFilm id={story.id} alt={photo.alt} />
-          <div className={s.heroText}>
+      <article style={{ "--field": storyField(index) } as CSSProperties}>
+        <div className={s.inside} data-story-inside>
+        <StoryFilm id={story.id} alt={photo.alt} />
+        <div className={s.flow}>
+        <header className={s.hero} data-story-hero>
+          <div className={s.heroText} data-story-words>
             <p className={s.back}>
               <Link href="/pribehy">Všechny příběhy</Link>
               <span className={s.pager}>
@@ -123,76 +117,43 @@ async function StoryContent({
           </div>
         </header>
 
-        {/* P1: the quote gets its own quiet moment, revealed word by word. */}
-        <section className={s.voice} aria-label={`Slovy: ${story.name}`}>
-          <blockquote className={s.voiceQuote} data-voice>
-            „{story.quote}“
-          </blockquote>
-          <p className={s.voiceBy}>
-            {story.name} · {story.to}, {story.year}
+        <div className={s.text}>
+          <blockquote className={s.quote}>„{story.quote}“</blockquote>
+          <p className={s.lead}>{story.excerpt}</p>
+          {body.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+          ))}
+          <p className={s.disclaimer}>
+            Postava, jméno i&nbsp;citace jsou modelové. Záběry jsou ilustrační a&nbsp;neukazují skutečného účastníka.
           </p>
+        </div>
+        </div>
+        </div>
+
+        <section className={s.journey} aria-labelledby="journey-title">
+          <div className={s.journeyText}>
+            <h2 id="journey-title">{story.to}, {story.toCountry}</h2>
+            <p>{story.mobility}. Obor:&nbsp;{story.field.toLocaleLowerCase("cs")}. Rok&nbsp;{story.year}.</p>
+          </div>
+          <RouteMap story={story} />
         </section>
 
-        <div className={s.body}>
-          <aside className={s.aside}>
-            <dl className={s.facts}>
-              <div>
-                <dt>Typ pobytu</dt>
-                <dd>{story.mobility}</dd>
-              </div>
-              <div>
-                <dt>Obor</dt>
-                <dd>{story.field}</dd>
-              </div>
-              <div>
-                <dt>Rok</dt>
-                <dd>{story.year}</dd>
-              </div>
-              <div>
-                <dt>Cíl</dt>
-                <dd>
-                  {story.to}, {story.toCountry}
-                </dd>
-              </div>
-              {kind && (
-                <div>
-                  <dt>Skupina</dt>
-                  <dd>{kind}</dd>
-                </div>
-              )}
-            </dl>
-            <RouteMap story={story} />
-          </aside>
-          <div className={s.text}>
-            <div data-reveal>
-              <StoryImpact story={story} />
-            </div>
-            <p className={s.lead} data-reveal>{story.excerpt}</p>
-            {body.map((paragraph) => (
-              <p key={paragraph.slice(0, 24)} data-reveal>{paragraph}</p>
-            ))}
-            <p className={s.disclaimer}>
-              Postava, jméno i&nbsp;citace jsou modelové. Fotografie je ilustrační a&nbsp;nezobrazuje skutečného účastníka.
-            </p>
-          </div>
-        </div>
+        <section className={s.after}>
+          <StoryImpact story={story} large />
+          <p className={s.invite}>
+            Máš podobnou zkušenost? <Link href="/zapojte-se#pribeh">Přidat svůj příběh</Link>
+          </p>
+        </section>
       </article>
 
-      <Link href={`/pribehy/${next.id}`} className={s.next}>
-        <span className={s.nextLabel}>Kdo pokračuje dál</span>
-        <span className={s.nextName}>{next.name}</span>
-        <span className={s.nextRoute}>
-          {next.from} <span aria-hidden="true">⟶</span> {next.to}
-        </span>
-        <span className={s.nextPhoto} data-next-photo aria-hidden="true">
-          <Image src={nextPhoto.file} alt="" fill sizes="40vw" />
-        </span>
-      </Link>
-
-      <aside className={s.invite}>
-        <p>Máš podobnou zkušenost?</p>
-        <Link href="/zapojte-se#pribeh">Přidat svůj příběh</Link>
-      </aside>
+      <NextStory
+        key={next.id}
+        id={next.id}
+        name={next.name}
+        from={next.from}
+        to={next.to}
+        field={storyField(index + 1 === stories.length ? 0 : index + 1)}
+      />
       <StoryDetailScene />
       <StorySwipe prev={`/pribehy/${prev.id}`} next={`/pribehy/${next.id}`} />
     </>

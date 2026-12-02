@@ -166,7 +166,7 @@
 .intro button {
   pointer-events: auto;
 }
-.intro h1 {
+.intro :is(h1, h2) {
   margin: 0 0 0 -0.02em;
   color: white;
   font-size: min(13vw, 23svh, 15rem);
@@ -268,7 +268,7 @@
     bottom: 32px;
     right: var(--side);
   }
-  .intro h1 {
+  .intro :is(h1, h2) {
     font-size: min(18.5vw, 12svh);
   }
   .intro p {
@@ -291,5 +291,15 @@
   .windows * {
     transition-duration: 0.01s !important;
     transition-delay: 0s !important;
+  }
+}
+
+/* The homepage title is longer. */
+.windows[data-chapter] .intro h2 {
+  font-size: min(9.4vw, 20svh, 11rem);
+}
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .windows[data-chapter] .intro h2 {
+    font-size: min(11.2vw, 9svh);
   }
 }

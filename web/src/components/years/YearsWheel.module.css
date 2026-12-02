@@ -23,15 +23,15 @@
 .words :is(a, button) {
   pointer-events: auto;
 }
-.words :is(h1, h2, p) {
+.words :is(h1, h2, h3, p) {
   margin: 0;
 }
-.words h1 {
+.words .title {
   grid-area: title;
   font-size: clamp(2rem, 4.1vw, 4.4rem);
   white-space: nowrap;
 }
-.words :is(h1, h2),
+.words :is(h1, h2, h3),
 .year {
   font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
   letter-spacing: var(--ls-display);
@@ -53,7 +53,7 @@
   width: min(100%, 25vw);
   min-width: 250px;
 }
-.words h2 {
+.words .heading {
   margin: 4px 0 10px;
   font-size: clamp(1.5rem, 2.1vw, 2.3rem);
   line-height: 1.04;
@@ -104,9 +104,26 @@
   opacity: 0.35;
   cursor: default;
 }
+.words .buttons .all,
 .words .buttons p {
   margin-left: 8px;
   font-weight: var(--wght-ui);
+}
+
+.buttons .all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-eu-blue);
+  text-underline-offset: 5px;
+}
+/* The homepage chapter: the scroll turns the wheel from milestone to milestone. */
+.track[data-live] {
+  height: 330svh;
+}
+.track[data-live] > .stage {
+  position: sticky;
+  top: 0;
 }
 
 .wheel {
@@ -240,6 +257,13 @@
   }
 }
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .track[data-live] {
+    height: 280svh;
+  }
+  .buttons .all {
+    order: -1;
+    font-size: 0.9375rem;
+  }
   .stage {
     --r: max(88vw, 60svh);
     --rise: 36svh;
@@ -248,11 +272,11 @@
     inset: calc(var(--head) + 16px) var(--side) auto;
     grid-template: "title buttons" auto "year year" auto "moment moment" auto / 1fr auto;
   }
-  .words h1 {
+  .words .title {
     align-self: center;
     font-size: min(7vw, 3.4svh);
   }
-  .words h1 br {
+  .words .title br {
     display: none;
   }
   .words .year {
@@ -267,7 +291,7 @@
     max-width: 60ch;
     min-width: 0;
   }
-  .words h2 {
+  .words .heading {
     margin: 0 0 4px;
     font-size: min(6.4vw, 3.2svh);
   }

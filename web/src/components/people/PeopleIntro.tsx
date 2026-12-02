@@ -4,18 +4,10 @@ import { useEffect, useRef } from "react";
 import { useScene as useGSAP } from "@/lib/gsap/useScene";
 import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import Link from "next/link";
-import { getStory } from "@/content/stories";
 import styles from "./PeopleIntro.module.css";
 
 const opening = "Co se vrací";
 const ending = "spolu s lidmi?";
-const entries = [
-  { id: "ucitelka", title: "Výuka pod širým nebem" },
-  { id: "porto-sos", title: "První zakázka v dílně" },
-  { id: "praha-in", title: "Nový domov v Praze" },
-];
-
 function words(text: string) {
   return text.split(" ").map((word, index) => (
     <span key={index}>
@@ -209,23 +201,7 @@ export function PeopleIntro() {
             </span>
           </span>
         </h2>
-        <div className={styles.index}>
-          <p className={styles.reach} data-note>Tři modelové příběhy ukazují, co může jeden pobyt změnit ve třídě, v práci i mezi lidmi.</p>
-          <ul>
-            {entries.map(({ id, title }) => {
-              const story = getStory(id);
-              if (!story) return null;
-              return (
-                <li key={id}>
-                  <Link href={`/pribehy/${id}`}>
-                    <span>{story.from} – {story.to}</span>
-                    <strong>{title}</strong>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <p className={styles.reach} data-note>Sleduj jednu zkušenost od první chvíle až k lidem, kteří nikam nejeli.</p>
       </div>
     </section>
   );

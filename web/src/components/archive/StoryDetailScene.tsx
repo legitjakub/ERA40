@@ -5,13 +5,9 @@ import { useScene } from "@/lib/gsap/useScene";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /*
- * P1 (Jakub 11:36): the story page should get under the skin — less UI,
- * more person. One scene, no pin, no second renderer:
- * - the opening photo slowly comes closer on scroll,
- * - the quote and paragraphs remain readable at full contrast,
- * - the route on the map draws with the reading position,
- * - "Kdo pokračuje dál" opens its photo as it comes into view (touch too).
- * Reduced motion: nothing runs; the static page is complete.
+ * Spec 021: the film closes back into a window and the text passes it, then
+ * the Trasa draws across the map. Native scroll, no pin; the window is
+ * sticky. Without motion the film simply scrolls away with the opening.
  */
 export function StoryDetailScene() {
   const reduced = usePrefersReducedMotion();
@@ -19,51 +15,36 @@ export function StoryDetailScene() {
   useScene(
     () => {
       if (reduced) return;
-      const main = document.querySelector<HTMLElement>("main");
-      if (!main) return;
+      // Next keeps left pages hidden in the document: take the visible one.
+      const main = [...document.querySelectorAll<HTMLElement>("main")].find((m) => m.checkVisibility());
+      const inside = main?.querySelector<HTMLElement>("[data-story-inside]");
+      const stage = main?.querySelector<HTMLElement>("[data-story-stage]");
+      if (!main || !inside || !stage) return;
+      inside.dataset.live = "";
+      gsap.fromTo(stage, { "--p": 0 }, {
+        "--p": 1,
+        ease: "power1.inOut",
+        scrollTrigger: { trigger: inside, start: "top top", end: () => `+=${innerHeight * 0.85}`, scrub: true, invalidateOnRefresh: true },
+      });
 
-      const photo = main.querySelector<HTMLElement>("[data-story-film]");
-      if (photo) {
-        // Scale 1 at the top: the archive photo lands on exactly this picture.
-        gsap.to(photo, {
-          scale: 1.12,
-          ease: "none",
-          scrollTrigger: {
-            trigger: photo.closest("header"),
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
+      // White words leave before the window closes past them.
+      gsap.fromTo("[data-story-words]", { opacity: 1 }, {
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: { trigger: inside, start: "top top", end: () => `+=${innerHeight * 0.4}`, scrub: true, invalidateOnRefresh: true },
+      });
 
       const route = main.querySelector<SVGPathElement>("[data-route-draw]");
       if (route) {
-        route.style.animation = "none";
-        gsap.fromTo(
-          route,
-          { drawSVG: "0%" },
-          {
-            drawSVG: "100%",
-            ease: "none",
-            scrollTrigger: { trigger: route.closest("figure"), start: "top 85%", end: "bottom 45%", scrub: 0.6 },
-          },
-        );
+        gsap.fromTo(route, { drawSVG: "0%" }, {
+          drawSVG: "100%",
+          ease: "none",
+          scrollTrigger: { trigger: route.closest("figure"), start: "top 60%", end: "bottom 75%", scrub: 0.4 },
+        });
       }
-
-      const next = main.querySelector<HTMLElement>("[data-next-photo]");
-      if (next) {
-        gsap.fromTo(
-          next,
-          { clipPath: "inset(0 0 0 100%)" },
-          {
-            clipPath: "inset(0 0 0 0%)",
-            ease: "none",
-            scrollTrigger: { trigger: next.closest("a"), start: "top 85%", end: "top 35%", scrub: 0.6 },
-          },
-        );
-      }
-
+      return () => {
+        delete inside.dataset.live;
+      };
     },
     { dependencies: [reduced] },
   );

@@ -324,17 +324,3 @@
     transition: none;
   }
 }
-
-/* CDX-011: while the story photo travels in from 04 (JourneySequence overlay,
-   z-index 4), the chapter heading and lead stay above it and readable. */
-.section[data-handoff="true"] .heading {
-  position: relative;
-  z-index: 5;
-}
-/* The lead sits where the photo lands; it waits and fades in once the photo is home. */
-.heading p {
-  transition: opacity var(--dur-s) var(--ease-out);
-}
-.section[data-handoff="true"] .heading p {
-  opacity: 0;
-}

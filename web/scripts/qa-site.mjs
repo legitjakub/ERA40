@@ -95,11 +95,89 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
     const found = await page.evaluate(async () => (await window.axe.run(document.querySelector("main"), { runOnly: ["color-contrast"] })).violations.flatMap((v) => v.nodes.filter((n) => {
       // Copy on its way out in a chapter handover is meant to fade.
       const copy = document.querySelector(n.target[0])?.closest("[data-handoff-copy]");
+      // axe ignores clip paths, so it sees the hidden film behind steps 2–4;
+      // "words never touch the film" below measures those instead.
+      if (document.querySelector(n.target[0])?.closest("[data-chain] li:not(:first-child)")) return false;
       return !copy || getComputedStyle(copy).opacity === "1";
     }).map((n) => [n.target.join(" "), n.any[0]?.data?.contrastRatio, n.any[0]?.data?.fgColor, n.any[0]?.data?.bgColor])));
     for (const f of found) bad.set(f[0], [...f, i]);
   }
   check(`/ ${w}: contrast holds in every chapter`, !bad.size, [...bad.values()]);
+  await context.close();
+}
+
+/* ---- Homepage (spec 022) ---- */
+for (const [w, h, touch] of SIZES) {
+  const { context, page, errors } = await open("/", w, h, { touch });
+  const to = async (sel, f) => { await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + k * Math.max(0, r.height - innerHeight), behavior: "instant" }); }, [sel, f]); await wait(1500); };
+  const problems = [];
+  for (let i = 0; i < 4; i++) {
+    await to("[data-chain]", i / 3);
+    const state = await page.evaluate((k) => {
+      const items = [...document.querySelectorAll("[data-chain] li")], item = items[k];
+      const boxes = [...item.children].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); });
+      const path = getComputedStyle(document.querySelector("[data-chain-film]")).clipPath;
+      const n = path.match(/-?[\d.]+/g).map(Number), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
+      const view = document.querySelector("[data-chain-film] video").getBoundingClientRect();
+      // Five numbers per rectangle: M left top, H right, V bottom, H left.
+      const window = { l: Math.min(...n.filter((_, j) => j % 5 === 0)), r: Math.max(...n.filter((_, j) => j % 5 === 2)) };
+      const whole = path.includes("H") && n.length === 40;
+      return { seen: items.map((e) => +(+getComputedStyle(e).opacity).toFixed(2)), off: boxes.some((b) => b.left < 0 || b.right > innerWidth || b.top < head || b.bottom > innerHeight), cover: !whole || (view.left <= window.l + 1 && view.right >= window.r - 1), path: path.slice(0, 60), whole, window };
+    }, i);
+    if (state.off || !state.whole || !state.cover || state.seen[i] < 0.99 || state.seen.some((v, k) => k !== i && v > 0.01)) problems.push({ i, ...state });
+    if (i === 1 || i === 3) await page.screenshot({ path: `${out}/retez-${w}-${i}.png` });
+  }
+  check(`chain ${w}x${h}: one step at a time, all of it on screen`, !problems.length, problems);
+  const touching = [];
+  for (let k = 0; k <= 60; k++) {
+    await page.evaluate((f) => { const r = document.querySelector("[data-chain]").getBoundingClientRect(); scrollTo({ top: r.top + scrollY + f * (r.height - innerHeight), behavior: "instant" }); }, k / 60);
+    await wait(90);
+    const hit = await page.evaluate(() => {
+      const n = getComputedStyle(document.querySelector("[data-chain-film]")).clipPath.match(/-?[\d.]+/g).map(Number);
+      return [...document.querySelectorAll("[data-chain] li")].slice(1).flatMap((li, i) => +getComputedStyle(li).opacity < 0.05 ? [] : [...li.children].filter((e) => {
+        const g = document.createRange(); g.selectNodeContents(e);
+        // Inside the line box, capitals and accents take about the middle three quarters.
+        return [...g.getClientRects()].some((r) => {
+          const pad = r.height * 0.12;
+          for (let j = 0; j < n.length; j += 5) if (r.left < n[j + 2] && r.right > n[j] && r.top + pad < n[j + 3] && r.bottom - pad > n[j + 1]) return true;
+          return false;
+        });
+      }).map((e) => [i + 2, e.tagName]));
+    });
+    if (hit.length) touching.push([k, hit]);
+  }
+  check(`chain ${w}x${h}: words never touch the film on the way`, !touching.length, touching);
+  const years = [];
+  for (const f of [0, 0.5, 1]) { await to("#historie", f); years.push(await page.evaluate(() => document.querySelector("#historie [role=slider]").getAttribute("aria-valuenow"))); }
+  check(`home wheel ${w}x${h}: the scroll turns it from 1987 to 2027`, years.join() === "1987,2004,2027" || years.join() === "1987,2007,2027", years);
+  await to("#pribehy", 0);
+  const title = await page.evaluate(() => { const e = document.querySelector("#pribehy h2"), g = document.createRange(); g.selectNodeContents(e); return innerWidth - g.getBoundingClientRect().right; });
+  check(`home windows ${w}x${h}: the title fits`, title >= 12, title);
+  await to("[class*=doors]", 0);
+  const doors = await page.evaluate(() => [...document.querySelectorAll("[class*=doors] > a")].map((a) => { const r = a.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(a.lastElementChild); const t = g.getBoundingClientRect(); return t.left >= r.left && t.right <= r.right && t.bottom <= r.bottom; }));
+  check(`home doors ${w}x${h}: both calls fit, no overflow, console clean`, doors.length === 2 && doors.every(Boolean) && (await overflow(page)) <= 0 && !errors.length, { doors, errors });
+  await context.close();
+}
+{
+  const { context, page, errors } = await open("/");
+  await page.evaluate(() => document.querySelector("[data-chain]").scrollIntoView()); await wait(1200);
+  await page.focus("[data-chain] a"); await wait(2600);
+  check("home chain: a focused link is brought into view", await page.evaluate(() => { const a = document.querySelector("[data-chain] a"), r = a.getBoundingClientRect(); return document.activeElement === a && getComputedStyle(a.parentElement).opacity === "1" && r.top > 80 && r.bottom < innerHeight; }));
+  check("home: eight chapters keep their anchors and order", (await page.evaluate(() => ["hero", "pribehy-intro", "historie", "pribehy", "mapa", "tehdy-ted", "cisla", "budoucnost"].map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? NaN).every((y, i, all) => Number.isFinite(y) && (!i || y > all[i - 1])))));
+  await page.evaluate(() => document.getElementById("mapa").scrollIntoView()); await wait(1500);
+  await page.locator("#mapa [data-city]").nth(4).click(); await wait(800);
+  check("home map: a city changes the story and its link", (await page.locator("#mapa a[href^='/pribehy/']").getAttribute("href")) === "/pribehy/ucitelka" && page.url().split("#")[0].endsWith(":3051/"));
+  await page.evaluate(() => document.getElementById("pribehy").scrollIntoView()); await wait(1500);
+  await page.locator("#pribehy ol a").nth(3).hover(); await wait(1300); await page.locator("#pribehy ol a").nth(3).click();
+  await page.waitForURL("**/pribehy/porto-sos", { timeout: 8000 }); await wait(1500);
+  check("home windows: a click walks into the story", (await page.locator("main:visible h1").textContent()).includes("Jakub") && !errors.length, errors);
+  await page.goBack(); await page.waitForURL((url) => url.pathname === "/"); await wait(2000);
+  check("home: Back returns with the windows closed", (await page.locator("#pribehy li[data-open], #pribehy[data-entering]").count()) === 0 && !errors.length, errors);
+  await context.close();
+}
+{
+  const { context, page } = await open("/", 390, 844, { touch: true, reduced: true });
+  check("home reduced: all four steps can be read, no film plays", await page.evaluate(() => [...document.querySelectorAll("[data-chain] li")].every((e) => getComputedStyle(e).opacity === "1" && e.getBoundingClientRect().height > 60) && [...document.querySelectorAll("main video")].every((v) => v.paused)));
   await context.close();
 }
 
@@ -188,9 +266,58 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
 }
 for (const id of ["valencie", "pratelstvi"]) for (const [w, h, touch] of [[1440, 900], [1280, 640], [390, 844, true], [320, 568, true]]) {
   const { context, page, errors } = await open(`/pribehy/${id}`, w, h, { touch });
-  const bad = await collide(page, ["header[data-film]", "[data-story-hero] p", "[data-story-hero] h1", "[data-story-hero] > button"]);
+  const bad = await collide(page, ["header[data-film]", "[data-story-hero] p", "[data-story-hero] h1", "[data-story-stage] > button"]);
   check(`story ${id} ${w}: opening is clear`, !bad.length && !errors.length, [bad, errors]);
   if (id === "valencie") await page.screenshot({ path: `${out}/pribeh-${w}.png` });
+  await context.close();
+}
+
+/* Inside a story: the window beside the text, the map, the next window (spec 021). */
+for (const id of ["valencie", "pratelstvi", "ucitelka"]) for (const [w, h, touch] of SIZES) {
+  const { context, page, errors } = await open(`/pribehy/${id}`, w, h, { touch });
+  const to = async (y) => { await page.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y); await wait(900); };
+  const problems = [];
+  for (const k of [0.9, 1.2, 1.5]) {
+    await to(h * k);
+    const hit = await page.evaluate(() => {
+      const film = document.querySelector("[data-story-film]");
+      // Resolve the CSS lengths with a probe: computed clip paths keep calc().
+      const stage = film.parentElement, probe = stage.appendChild(document.createElement("i"));
+      probe.style.cssText = "position:absolute;inset:var(--top) var(--right) var(--bottom) var(--left)";
+      const { left, right, top, bottom } = probe.getBoundingClientRect();
+      probe.remove();
+      const win = { l: left, r: right, t: top, b: bottom };
+      // On wide screens the text stays beside the window; on phones it passes under it.
+      const text = document.querySelector("blockquote").getBoundingClientRect();
+      const media = film.querySelector("video").getBoundingClientRect();
+      return { beside: innerWidth < 1024 || innerWidth < innerHeight || text.left > win.r + 16, covered: media.left <= win.l + 1 && media.right >= win.r - 1 && media.top <= win.t + 1 && media.bottom >= win.b - 1, win };
+    });
+    if (!hit.beside || !hit.covered) problems.push([k, hit]);
+  }
+  check(`inside ${id} ${w}x${h}: the film fills its window, the text stays clear`, !problems.length, problems);
+  await to(await page.evaluate(() => document.querySelector("[class*=journey]").getBoundingClientRect().top + scrollY));
+  const names = await page.evaluate(() => [...document.querySelectorAll("[class*=journey] text")].map((e) => e.getBoundingClientRect()).filter((r) => r.left < 0 || r.right > innerWidth).length);
+  check(`inside ${id} ${w}x${h}: both places fit on the map`, !names, names);
+  if (id === "valencie" && deep(w)) await a11y(page, `inside ${w}`);
+  await to(await page.evaluate(() => document.querySelector("[data-next-story]").getBoundingClientRect().bottom + scrollY - innerHeight));
+  const open2 = await page.evaluate(() => getComputedStyle(document.querySelector("[data-next-story]")).getPropertyValue("--p"));
+  check(`inside ${id} ${w}x${h}: the next window opens fully, no overflow, console clean`, +open2 > 0.99 && (await overflow(page)) <= 0 && !errors.length, { open2, errors });
+  await context.close();
+}
+{
+  const { context, page, errors } = await open("/pribehy/valencie");
+  await page.evaluate(() => scrollTo({ top: document.querySelector("[data-next-story]").getBoundingClientRect().top + scrollY, behavior: "instant" })); await wait(1500);
+  await page.locator("[data-next-story] a").click(); await page.waitForURL("**/pribehy/lipsko", { timeout: 8000 }); await wait(1800);
+  const state = await page.evaluate(() => { const m = [...document.querySelectorAll("main")].find((e) => e.checkVisibility()); return { y: scrollY, h1: m.querySelector("h1").textContent, plays: !m.querySelector("[data-story-film] video").paused, p: getComputedStyle(m.querySelector("[data-story-stage]")).getPropertyValue("--p") }; });
+  check("inside: the next window leads to the top of the next story, full screen", state.y < 4 && state.h1.includes("Ondřej") && state.plays && +state.p < 0.01 && !errors.length, { ...state, errors });
+  await page.goBack(); await page.waitForURL("**/pribehy/valencie"); await wait(1500);
+  check("inside: Back works", !errors.length && (await page.locator("main:visible h1").textContent()).includes("Tereza"), errors);
+  await context.close();
+}
+{
+  const { context, page } = await open("/pribehy/valencie", 1440, 900, { reduced: true });
+  const y = await page.evaluate(() => { scrollTo(0, 900); return document.querySelector("[data-story-film]").getBoundingClientRect().bottom; });
+  check("inside reduced: the film scrolls away and never covers the text", y <= 1, y);
   await context.close();
 }
 

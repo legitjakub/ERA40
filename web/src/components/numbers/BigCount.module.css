@@ -1,7 +1,7 @@
 .big {
   margin: clamp(2.5rem, 6vw, 5rem) 0 clamp(2rem, 5vw, 4rem);
   padding-bottom: clamp(2rem, 4vw, 3rem);
-  border-bottom: 1px solid var(--c-line);
+  border-bottom: 1px solid rgb(0 68 148 / 0.3);
 }
 .value {
   margin: 0;
@@ -49,7 +49,7 @@
   overflow: hidden;
   border: 3px solid var(--c-paper);
   border-radius: 50%;
-  background: var(--c-sky);
+  background: white;
 }
 .faces li:first-child {
   margin-left: 0;

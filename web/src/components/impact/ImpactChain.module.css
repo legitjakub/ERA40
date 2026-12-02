@@ -1,0 +1,161 @@
+/* Spec 022. Without motion: the film, then four steps under each other. */
+.chain {
+  position: relative;
+  background: var(--f-mint);
+  color: var(--c-ink);
+}
+.film {
+  position: relative;
+  height: 70svh;
+  overflow: hidden;
+  background: var(--c-ink);
+}
+.view {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: max(100vw, 100svh);
+  transform: translateX(-50%);
+}
+.view img,
+.view video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.steps {
+  display: grid;
+  gap: 8svh;
+  margin: 0;
+  padding: 10svh var(--side);
+  list-style: none;
+}
+.steps h3 {
+  margin: 0 0 0.16em -0.03em;
+  color: var(--c-heading);
+  font-size: min(10.5vw, 24svh);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
+}
+.steps p {
+  max-width: 24em;
+  margin: 0;
+  font-size: clamp(1.25rem, 2.1vw, 2.2rem);
+  line-height: 1.28;
+}
+.steps .model {
+  margin-top: 18px;
+  font-size: 0.9375rem;
+}
+.steps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  color: var(--c-eu-blue);
+  font-weight: var(--wght-ui);
+  text-underline-offset: 5px;
+}
+.chain[data-live] {
+  height: 430svh;
+}
+.chain[data-live] .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.chain[data-live] .film {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+/* As on the opening film: ink only behind the words, only full screen. */
+.chain[data-live] .film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 25%, color-mix(in srgb, var(--c-ink) 82%, transparent) 78%);
+  opacity: var(--shade, 1);
+}
+.chain[data-live] .steps {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  pointer-events: none;
+}
+.chain[data-live] li {
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+}
+.chain[data-live] li:nth-child(1) {
+  bottom: 7svh;
+  color: white;
+}
+.chain[data-live] li:nth-child(1) h3 {
+  color: inherit;
+}
+.chain[data-live] li:nth-child(2) {
+  left: 50vw;
+  bottom: 12svh;
+}
+.chain[data-live] li:nth-child(3) {
+  right: 48vw;
+  bottom: 12svh;
+}
+.chain[data-live] li:nth-child(2) h3,
+.chain[data-live] li:nth-child(3) h3 {
+  font-size: min(8.6vw, 24svh);
+}
+.chain[data-live] li:nth-child(4) {
+  display: grid;
+  grid-template: 1fr auto / auto minmax(0, 1fr);
+  align-items: end;
+  column-gap: 4vw;
+  top: 13svh;
+  height: 39svh;
+}
+.chain[data-live] li:nth-child(4) h3 {
+  grid-row: span 2;
+  align-self: end;
+  margin-bottom: 0.1em;
+  font-size: min(15vw, 30svh);
+  line-height: 1;
+}
+.chain[data-live] li[data-on] a {
+  pointer-events: auto;
+}
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .chain[data-live] {
+    height: 360svh;
+  }
+  .steps h3,
+  .chain[data-live] li:nth-child(n) h3 {
+    font-size: min(17.5vw, 13svh);
+    line-height: 1;
+  }
+  .steps p {
+    font-size: min(1.3rem, 3.1svh);
+  }
+  .steps .model {
+    font-size: 0.875rem;
+  }
+  .chain[data-live] li:nth-child(n) {
+    left: var(--side);
+    right: var(--side);
+  }
+  .chain[data-live] li:nth-child(2),
+  .chain[data-live] li:nth-child(3) {
+    top: 56svh;
+    bottom: auto;
+  }
+  .chain[data-live] li:nth-child(4) {
+    display: block;
+    top: 13svh;
+    height: auto;
+  }
+}

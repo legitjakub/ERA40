@@ -30,7 +30,7 @@ export default function AboutPage() {
           { src: "/media/placeholders/ph-pottery.jpg", alt: "Lidé pracují s\u00a0hlínou na venkovním kurzu" },
         ]}
       />
-      <div className={s.body}>
+      <div>
         <ul className={s.facts}>
           <li>
             <strong>1987</strong>
@@ -49,7 +49,9 @@ export default function AboutPage() {
             </small>
           </li>
         </ul>
+      </div>
 
+      <div className={s.body}>
         <section className={s.section}>
           <h2>Proč tento web</h2>
           <div className={s.text}>

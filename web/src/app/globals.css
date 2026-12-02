@@ -49,7 +49,7 @@ input {
   -webkit-tap-highlight-color: transparent;
 }
 a {
-  color: var(--c-eplus-ink);
+  color: var(--c-eu-blue);
   text-underline-offset: 0.2em;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -171,13 +171,14 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
 }
 .document-page h1 {
   font-size: clamp(2.5rem, 6vw, 5rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
   line-height: 1;
-  letter-spacing: -0.05em;
-  color: var(--c-ink);
+  letter-spacing: var(--ls-display);
 }
 .document-page h2 {
   margin-top: 2em;
-  font-size: 1.8rem;
+  font-size: 2rem;
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
   letter-spacing: var(--ls-display);
 }
 .document-page li {

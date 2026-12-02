@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useScene as useGSAP } from "@/lib/gsap/useScene";
 import { gsap, registerGsap } from "@/lib/gsap/setup";
@@ -8,9 +9,8 @@ import { DUR, EASE } from "@/lib/gsap/presets";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { stories, storyPhoto } from "@/content/stories";
 
-import { StoryStatus, useOpenStory } from "@/components/people/StoryDialog";
+import { StoryLabel } from "@/components/archive/StoryLabel";
 import { project, routeArc } from "@/lib/geo/europe";
-import { useJourney } from "@/components/people/JourneySequence";
 import s from "./EuropeMap.module.css";
 
 const destinations = stories.map((story) => ({
@@ -44,11 +44,10 @@ export function EuropeMap({ land }: { land: ReactNode }) {
   }, []);
   const k = Math.max(1, unit / DESIGN_UNIT);
   const hitR = Math.max(23, Math.ceil(HIT_RADIUS_PX * unit));
-  const { mapIndex: active, selectMapStory: setActive } = useJourney();
+  const [active, setActive] = useState(0);
   const activeRoute = useRef<SVGPathElement>(null);
   const traveller = useRef<SVGCircleElement>(null);
   const reduced = usePrefersReducedMotion();
-  const open = useOpenStory();
   const selected = destinations[active].story,
     photo = storyPhoto(selected);
   const from = project(selected.coords.from), to = project(selected.coords.to);
@@ -190,15 +189,12 @@ export function EuropeMap({ land }: { land: ReactNode }) {
                       }
                       onFocus={() => setActive(i)}
                       onPointerEnter={() => setActive(i)}
-                      onClick={(e) => {
-                        setActive(i);
-                        open(story, e.currentTarget);
-                      }}
+                      aria-pressed={active === i}
+                      onClick={() => setActive(i)}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
                           setActive(i);
-                          open(story, e.currentTarget);
                         }
                       }}
                     >
@@ -253,16 +249,13 @@ export function EuropeMap({ land }: { land: ReactNode }) {
                   aria-pressed={active === i}
                   onFocus={() => setActive(i)}
                   onPointerEnter={() => setActive(i)}
-                  onClick={(e) => {
-                    setActive(i);
-                    open(story, e.currentTarget);
-                  }}
+                  onClick={() => setActive(i)}
                 >
                   {story.id === "praha-in" ? "Lisabon → Praha" : story.to}
                 </button>
               ))}
             </div>
-            <div className={s.photo} data-map-photo data-flip-id={"story-photo-" + selected.id}>
+            <div className={s.photo}>
               <Image
                 src={photo.file}
                 alt={photo.alt}
@@ -272,28 +265,16 @@ export function EuropeMap({ land }: { land: ReactNode }) {
             </div>
             {selected.status !== "model-story" && (
               <p className={s.status}>
-                <StoryStatus story={selected} />
+                <StoryLabel story={selected} />
               </p>
             )}
             <h3>
               {selected.from} → {selected.to}
             </h3>
             <p className={s.quote}>„{selected.quote}“</p>
-            <button
-              className={s.open}
-              type="button"
-              onClick={(e) =>
-                open(
-                  selected,
-                  e.currentTarget,
-                  e.currentTarget.parentElement?.querySelector(
-                    "[data-flip-id]",
-                  ),
-                )
-              }
-            >
+            <Link className={s.open} href={`/pribehy/${selected.id}`}>
               Celý příběh: {selected.name}
-            </button>
+            </Link>
           </div>
         </div>
       </div>

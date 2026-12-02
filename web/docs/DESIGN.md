@@ -43,7 +43,7 @@ Implementation: SVG `path` + DrawSVGPlugin (or `stroke-dashoffset`), 2 px stroke
 --c-mute:      #3A475D; /* secondary text on white/sky (≥6:1) */
 --c-line:      #C9D6E3; /* hairlines, used sparingly */
 ```
-**Spec 020 (approved 2 Dec 2026; replaces the spec 019 look Jakub rejected as too AI):** every scene is one straight photo or film, one flat field colour, a condensed blue title and the thin Trasa. A story or year keeps its field colour across the site. No decorative gradients, shadows, paper texture, blurred photo light, waves, or tilted or framed photos. Allowed: ink scrims under text and the header on film, and the map's edge mask. The map is a white Europe on sky. Text contrast must hold on the worst frame.
+**Specs 020–022 (approved 2 Dec 2026; they replace the spec 019 look Jakub rejected as too AI):** the homepage follows one experience from the trip to its impact and then shows, chapter by chapter, what each subpage holds (spec 022). every scene is one straight photo or film, one flat field colour, a condensed blue title and the thin Trasa. A story or year keeps its field colour across the site. No decorative gradients, shadows, paper texture, blurred photo light, waves, or tilted or framed photos. Allowed: ink scrims under text and the header on film, and the map's edge mask. The map is a white Europe on sky. Text contrast must hold on the worst frame.
 
 ### Typography
 - **Identity = Erasmus+ (not DZS).** DZS appears only as the publisher: its logo is in the footer and in the "Vydává DZS" line. The type follows the Erasmus+ visual guidelines, which allow EC Square Sans Pro inside the Commission charter and Roboto outside it. **No serif fonts.**

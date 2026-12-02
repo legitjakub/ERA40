@@ -25,8 +25,27 @@
   display: inline-flex;
   align-items: center;
   gap: 15px;
-  color: var(--c-eplus-ink);
+  color: var(--c-eu-blue);
   font-size: 0.9375rem;
   font-weight: var(--wght-ui);
   text-underline-offset: 5px;
+}
+.impact[data-large] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.impact[data-large] .label {
+  margin-bottom: 20px;
+  font-size: 1rem;
+}
+.impact[data-large] .summary {
+  max-width: 22em;
+  margin-bottom: 28px;
+  color: var(--c-heading);
+  font-size: clamp(2.3rem, 5.4vw, 6rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1.04;
+  text-wrap: balance;
 }

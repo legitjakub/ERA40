@@ -1,17 +1,14 @@
-import { StoryProvider } from "@/components/people/StoryDialog";
 import { Hero } from "@/components/hero/Hero";
 import { PeopleIntro } from "@/components/people/PeopleIntro";
-import { HistoryTimeline } from "@/components/history/HistoryTimeline";
-import { PeopleStories } from "@/components/people/PeopleStories";
+import { ImpactChain } from "@/components/impact/ImpactChain";
+import { YearsChapter } from "@/components/years/YearsChapter";
+import { StoryWindows } from "@/components/archive/StoryWindows";
 import { MapLand } from "@/components/map/MapLand";
 import { EuropeMap } from "@/components/map/EuropeMap";
 import { ThenNow } from "@/components/then-now/ThenNow";
 import { Numbers } from "@/components/numbers/Numbers";
 import { Future } from "@/components/future/Future";
-import { JourneySequence } from "@/components/people/JourneySequence";
 import { SceneHandoffs } from "@/components/scenes/SceneHandoffs";
-
-import { TravelingMemories } from "@/components/memories/TravelingMemories";
 
 export default function HomePage() {
   return (
@@ -30,21 +27,17 @@ export default function HomePage() {
         media="(min-width: 768px)"
         fetchPriority="high"
       />
-      <StoryProvider>
         <Hero />
         <PeopleIntro />
-        <TravelingMemories historyId="historie" />
+        <ImpactChain />
+        <YearsChapter />
+        <StoryWindows chapter />
+        <EuropeMap land={<MapLand />} />
         <SceneHandoffs>
-          <HistoryTimeline />
-          <JourneySequence>
-            <PeopleStories />
-            <EuropeMap land={<MapLand />} />
-          </JourneySequence>
           <ThenNow />
           <Numbers />
         </SceneHandoffs>
         <Future />
-      </StoryProvider>
     </main>
   );
 }

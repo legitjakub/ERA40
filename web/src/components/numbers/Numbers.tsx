@@ -115,7 +115,7 @@ export function Numbers() {
   const root = useRef<HTMLElement>(null);
   const treeRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
-  const [sectorId, setSectorId] = useState("school");
+  const [sectorId, setSectorId] = useState("vet");
   const [exampleOpen, setExampleOpen] = useState(true);
   const compact = useSyncExternalStore(subscribeCompact, compactSnapshot, serverSnapshot);
   const [tree, setTree] = useState<Tree | null>(null);

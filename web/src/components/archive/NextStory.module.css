@@ -1,0 +1,117 @@
+/* --p: 0 a closed window, 1 the opening of the next story. */
+.next {
+  --p: 1;
+  --x: calc((0.5 - var(--focus)) * 100vw);
+  position: relative;
+  height: 190svh;
+  background: var(--field);
+}
+.link {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 100svh;
+  overflow: hidden;
+  color: white;
+  text-decoration: none;
+}
+.film {
+  position: absolute;
+  inset: 0;
+  background: var(--c-ink);
+  clip-path: inset(0 calc((1 - var(--p)) * 41%));
+}
+.view {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc((1 - var(--p)) * var(--x)));
+}
+.film img,
+.film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 35%, color-mix(in srgb, var(--c-ink) 78%, transparent) 88%);
+}
+.label {
+  position: absolute;
+  left: var(--side);
+  top: calc(clamp(64px, 8vh, 80px) + 4vh);
+  color: var(--c-heading);
+  font-size: clamp(2.2rem, 4vw, 4.4rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
+  opacity: calc(1 - var(--p) * 4);
+}
+/* The same place and size as on the story page itself. */
+.words {
+  position: absolute;
+  left: var(--side);
+  right: calc(var(--side) + 72px);
+  bottom: 44px;
+  opacity: calc((var(--p) - 0.7) * 4);
+}
+.route {
+  display: block;
+  margin-bottom: 12px;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  font-weight: var(--wght-ui);
+  line-height: 1.35;
+}
+.route span {
+  margin-inline: 0.45em;
+}
+.name {
+  display: block;
+  font-size: clamp(4.4rem, 9vw, 10rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1.04;
+}
+.link:focus-visible {
+  outline: 4px solid var(--c-yellow);
+  outline-offset: -8px;
+}
+.link:focus-visible .words {
+  opacity: 1;
+}
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .next {
+    height: 160svh;
+  }
+  .film {
+    clip-path: inset(calc((1 - var(--p)) * 36%) 0);
+  }
+  .view {
+    transform: none;
+  }
+  .film :is(img, video) {
+    --room: calc((max(100vw, 100svh) - 100vw) / 2);
+    inset: 0 auto 0 50% !important;
+    width: max(100vw, 100svh) !important;
+    max-width: none;
+    transform: translateX(calc(-50% + clamp(var(--room) * -1, (0.5 - var(--focus)) * 70svh, var(--room))));
+  }
+}
+:global(html[data-reduced-motion="true"]) .next {
+  height: 100svh;
+}
+:global(html[data-reduced-motion="true"]) .label {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .next {
+    height: 100svh;
+  }
+  .label {
+    display: none;
+  }
+}

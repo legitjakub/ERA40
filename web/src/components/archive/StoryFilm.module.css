@@ -1,8 +1,41 @@
+/* Spec 021: the film opens the page full screen. While you scroll it closes
+   back into a window and stays beside the text. The film never changes size,
+   only less of it shows (--p: 0 full screen, 1 window). */
+.stage {
+  --p: 0;
+  --top: 0px;
+  --right: 0px;
+  --bottom: 0px;
+  --left: 0px;
+  --x: 0vw;
+  --y: 0svh;
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  height: 100svh;
+  pointer-events: none;
+}
+[data-live] > .stage {
+  position: sticky;
+  top: 0;
+  --top: calc(clamp(64px, 8vh, 80px) + 4vh);
+  --bottom: 4vh;
+  --left: var(--side);
+  --right: calc(100% - var(--side) - 31vw);
+  /* The point of interest moves to the middle of the window. */
+  --x: calc(var(--side) + 15.5vw - var(--focus) * 100vw);
+}
 .film {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: var(--c-ink);
+  clip-path: inset(calc(var(--top) * var(--p)) calc(var(--right) * var(--p)) calc(var(--bottom) * var(--p)) calc(var(--left) * var(--p)));
+}
+.view {
+  position: absolute;
+  inset: 0;
+  transform: translate(calc(var(--x) * var(--p)), calc(var(--y) * var(--p)));
 }
 .film img,
 .film video,
@@ -22,17 +55,7 @@
   background:
     linear-gradient(color-mix(in srgb, var(--c-ink) 66%, transparent) 130px, transparent 230px),
     linear-gradient(transparent 35%, color-mix(in srgb, var(--c-ink) 78%, transparent) 88%);
-}
-/* The same cut as in the story windows, so the film does not jump on the way in. */
-@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
-  .film :is(img, video, canvas) {
-    inset: 0 auto 0 50% !important;
-    width: max(100vw, 100svh) !important;
-    max-width: none;
-    height: 100%;
-    --room: calc((max(100vw, 100svh) - 100vw) / 2);
-    transform: translateX(calc(-50% + clamp(var(--room) * -1, (0.5 - var(--focus)) * 70svh, var(--room))));
-  }
+  opacity: calc(1 - var(--p));
 }
 .toggle {
   position: absolute;
@@ -48,7 +71,38 @@
   color: white;
   font-size: 1.1rem;
   cursor: pointer;
+  pointer-events: auto;
+}
+/* The pause button follows the corner of the window. */
+[data-live] > .stage .toggle {
+  transform: translate(
+    calc((var(--side) * 2 + 31vw - 100vw) * var(--p)),
+    calc((40px - var(--bottom)) * var(--p))
+  );
 }
 .toggle[hidden] {
   display: none;
+}
+/* The same cut as in the story windows, so the film does not jump on the way in. */
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .film :is(img, video, canvas) {
+    --room: calc((max(100vw, 100svh) - 100vw) / 2);
+    inset: 0 auto 0 50% !important;
+    width: max(100vw, 100svh) !important;
+    max-width: none;
+    height: 100%;
+    transform: translateX(calc(-50% + clamp(var(--room) * -1, (0.5 - var(--focus)) * 70svh, var(--room))));
+  }
+  /* Phones: a strip under the header, the text passes below it. */
+  [data-live] > .stage {
+    --top: 64px;
+    --bottom: calc(100svh - 64px - 34svh);
+    --left: 0px;
+    --right: 0px;
+    --x: 0vw;
+    --y: calc(64px - 25svh);
+  }
+  [data-live] > .stage .toggle {
+    transform: translateY(calc((40px - var(--bottom) - 12px) * var(--p)));
+  }
 }

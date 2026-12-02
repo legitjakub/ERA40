@@ -19,16 +19,20 @@ export function SiteFooter() {
           </p>
         </div>
         <nav aria-label="Závěrečná navigace">
-          <Link href="/pribehy">Příběhy</Link>
-          <Link href="/40-let">40 let v&nbsp;pohybu</Link>
-          <Link href="/tvoje-era">Jaký jsi Erasmák?</Link>
-          <Link href="/zapojte-se">Sdílet příběh</Link>
-          <Link href="/o-projektu">O&nbsp;výročí</Link>
+          <div className={s.pages}>
+            <Link href="/pribehy">Příběhy</Link>
+            <Link href="/40-let">40 let v&nbsp;pohybu</Link>
+            <Link href="/tvoje-era">Jaký jsi Erasmák?</Link>
+            <Link href="/zapojte-se">Sdílet příběh</Link>
+            <Link href="/o-projektu">O&nbsp;výročí</Link>
+          </div>
+          <div>
           <Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link>
           <Link href="/placeholders">O příbězích a fotografiích</Link>
           <Link href="/credits">Zdroje a obrazové kredity</Link>
           <a href="https://www.dzs.cz/">Dům zahraniční spolupráce</a>
           <a href="https://erasmus-plus.ec.europa.eu/">Erasmus+</a>
+          </div>
         </nav>
         <div className={s.partners}>
           <p className={s.partner}>

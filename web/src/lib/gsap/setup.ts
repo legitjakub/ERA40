@@ -31,7 +31,6 @@ function loadScrolling() {
 }
 
 let registered = false;
-let flip: Promise<typeof import("gsap/Flip")> | undefined;
 
 export function registerGsap() {
   if (registered || typeof window === "undefined") return;
@@ -54,14 +53,6 @@ export function registerGsap() {
       },
     });
   }
-}
-
-export function loadFlip() {
-  flip ??= import("gsap/Flip").then((module) => {
-    gsap.registerPlugin(module.Flip);
-    return module;
-  });
-  return flip;
 }
 
 export { gsap };

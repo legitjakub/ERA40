@@ -98,7 +98,7 @@ const state = (page) =>
   await scroll(page, Math.round(0.4 * 1.5 * H));
   const held = await state(page);
   check("focus: CTA held visible", held.copyOpacity === "1" && !held.copyInert, held);
-  await page.focus("#pribehy-intro a");
+  await page.focus("header a[href=\"/pribehy\"]");
   await wait(300);
   const left = await state(page);
   check("focus: released after blur", left.copyOpacity === "0" && left.copyInert, left);

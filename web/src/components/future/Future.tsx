@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { useScene } from "@/lib/gsap/useScene";
@@ -8,12 +7,11 @@ import { gsap } from "@/lib/gsap/setup";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import s from "./Future.module.css";
 import { siteName } from "@/components/layout/SiteFooter";
-import { getStory, storyPhoto } from "@/content/stories";
+import { LAYERS, types } from "@/content/erasmus-types";
 
-// P2 bod 7: the ending is a hush before the call to action — one person's
-// sentence about what came home with her, over a slow photograph.
-const voice = getStory("ucitelka")!;
+const figure = LAYERS.map((layer) => types.spojovatel[layer]).join("");
 
+/** Spec 022: the exhibition ends with two windows, both open to the visitor. */
 export function Future() {
   const root = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
@@ -39,17 +37,6 @@ export function Future() {
         .fromTo(route.querySelector("[data-final-open]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 })
         .fromTo(route.querySelector("[data-future-mask]"), { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.35 });
     });
-    const hush = root.current?.querySelector("[data-hush]");
-    if (hush) {
-      gsap.fromTo(hush.querySelector("img"), { scale: 1.16 }, {
-        scale: 1, ease: "none",
-        scrollTrigger: { trigger: hush, start: "top bottom", end: "bottom top", scrub: true },
-      });
-      gsap.from(hush.querySelectorAll("[data-hush-line]"), {
-        opacity: 0, y: 24, duration: 1.4, ease: "power2.out", stagger: 0.35,
-        scrollTrigger: { trigger: hush, start: "top 45%", once: true },
-      });
-    }
     return () => mm.revert();
   }, { scope: root, dependencies: [reduced] });
 
@@ -69,15 +56,6 @@ export function Future() {
 
   return (
     <section ref={root} id="budoucnost" data-section="budoucnost" aria-labelledby="future-title" className={s.section}>
-      <figure className={s.hush} data-hush>
-        <div className={s.print}><Image src={storyPhoto(voice).file} alt="" fill sizes="(min-width: 768px) 46vw, 100vw" /></div>
-        <figcaption className={s.hushText}>
-          <blockquote data-hush-line>„{voice.quote}“</blockquote>
-          <p data-hush-line>
-            {voice.name} · {voice.from} – {voice.to}<br />Modelový příběh učitelky základní školy.
-          </p>
-        </figcaption>
-      </figure>
       <div className={s.inner}>
 
         <h2 id="future-title" className={s.title}>
@@ -102,11 +80,25 @@ export function Future() {
             <g data-final-open><circle className={s.station} cx="112" cy="28" r="7" /><text x="112" y="72" textAnchor="middle">Tvoje cesta</text></g>
           </svg>
         </div>
-        <div className={s.actions}>
-          <Link className={s.primary} href="/zapojte-se#pribeh">Zapsat svůj příběh</Link>
-        </div>
+      </div>
+      <div className={s.doors}>
+        <Link className={s.door} href="/zapojte-se#pribeh">
+          <span className={s.letter} aria-hidden="true">
+            <span>Odkud</span>
+            <svg viewBox="0 0 120 20"><path d="M2 14C38 -6 72 26 118 6" /></svg>
+            <span>Kam</span>
+            <b>Tvoje cesta</b>
+            <i>40</i>
+          </span>
+          <span className={s.call}>Zapsat svůj příběh</span>
+        </Link>
+        <Link className={s.door} href="/tvoje-era">
+          <svg className={s.figure} viewBox="0 0 600 640" aria-hidden="true" dangerouslySetInnerHTML={{ __html: figure }} />
+          <span className={s.call}>Jaký jsi Erasmák?</span>
+        </Link>
+      </div>
+      <div className={s.more}>
         <div className={s.links}>
-          <Link href="/tvoje-era">Jaký jsi Erasmák?</Link>
           <a href="https://www.dzs.cz/program/erasmus">Vyrazit s&nbsp;Erasmus+</a>
           <a href="https://erasmus-plus.ec.europa.eu/">O&nbsp;programu Erasmus+</a>
           <button type="button" onClick={share}>{copied ? "Odkaz zkopírován" : "Sdílet"}</button>

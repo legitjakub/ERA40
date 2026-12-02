@@ -105,6 +105,7 @@ Tři rozvržení spreadu (photo-left, photo-right, plate) místo dvou. Je to jen
 
 | D-030 | 1. 12. 2026 | Archiv (018), 40 let v pohybu, kvíz, dopis, nová podoba hlavičky, menu a přechodů (019) jdou přímo do produkčního kódu, výjimky z DESIGN.md jsou schválené. Světlé plochy, klidnější inkoustové nadpisy, papír se světlem a stínem, fotky z Pexels a volitelný zvuk. Kód, který to nahradilo, i prototyp jsou smazané. | Jakub: „Ano, přímo do webu“; prototyp působil „jak nějaká omalovánka“, chtěl modernější vzhled, lepší fotky a zvuk, ne nutně celé 3D | specs 018 a 019 |
 | D-031 | 1. 12. 2026 | Vzhled z D-030 (papír, světlo, stíny) a syntetické zvuky jsou odmítnuté. Návrh náhrady: osm živých filmových oken na `/pribehy`, kolo času na `/40-let`, společné ploché barvy a skutečné nahrávky. Jakub nasazení schválil 2. 12. 2026. | Jakub: „moc ai“, „jak 2 weby v jednom“, „ty zvuky jsou divny“, příběhy a historie „vypadaji stejne“ | spec 020 |
+| D-032 | 2. 12. 2026 | Stránky příběhů se otevírají filmem, který se přivře do okna vedle textu, pak velká mapa a okno dalšího příběhu (spec 021). Úvod je cesta jedné zkušenosti: zážitek → zkušenost → změna → dopad, kolo, okna a dvoje dveře (spec 022). Výjimky jsou schválené. Řada příběhů, vzpomínky, starý časový pruh a vyskakovací okno příběhu jsou smazané. | Jakub: „Pribehy super“, podstránky a úvod „udelej lepsi at to sedi“, po náhledu „Jo“ | specs 021, 022 |
 
 ### Poučení z převodu 018 + 019 · 1. 12. 2026
 

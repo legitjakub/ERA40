@@ -1,47 +1,39 @@
 .map {
+  position: relative;
+  display: grid;
+  place-items: center;
   margin: 0;
 }
 .map svg {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: var(--c-sky);
+  width: min(100%, 78svh);
+  aspect-ratio: 1;
+  overflow: visible;
 }
 .route {
   fill: none;
   stroke: var(--c-eu-blue);
   stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: draw 1.6s 0.5s var(--ease-out) forwards;
 }
 .stop circle {
-  fill: white;
+  fill: var(--c-eu-blue);
   stroke: var(--c-eu-blue);
 }
 .stop[data-role="to"] circle {
-  fill: var(--c-eu-blue);
+  fill: var(--c-yellow);
 }
 .stop text {
-  fill: var(--c-eu-blue);
-  font-weight: var(--wght-heading);
-  paint-order: stroke;
-  stroke: var(--c-sky);
-  stroke-width: 3px;
+  fill: var(--c-heading);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
 }
 .map figcaption {
-  margin-top: 8px;
+  position: absolute;
+  right: 0;
+  bottom: 0;
   color: var(--c-mute);
   font-size: var(--fs-meta);
 }
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .route {
-    animation: none;
-    stroke-dashoffset: 0;
-  }
+/* The map data ends here; the same edge mask as on the homepage map. */
+.land {
+  mask-image: linear-gradient(#000 88%, transparent);
 }

@@ -62,7 +62,7 @@ Poslední vizuální kontrola je ve složce `qa/handoff/`. Obsahuje screenshoty 
 
 Next.js App Router, React a TypeScript. Lokální Roboto Flex má zachované osy šířky a váhy a české znaky. Komponenty používají CSS Modules a společné tokeny. GSAP se registruje v `src/lib/gsap/setup.ts`. Hook `useScene` vytváří scény po odloženém načtení ScrollTriggeru a uklízí je při změně breakpointu či preference pohybu.
 
-Flip se načítá při otevření fotografie. Lenis se načítá jen na homepage pro desktop s jemným ukazatelem; čtecí podstránky a formuláře používají nativní scroll. Při klientské navigaci se instance i její animace uklidí. Jemné zkreslení fotografií používá jeden odložený WebGL canvas s plnohodnotným HTML obrazem pod ním. Statická geografie mapy je lokální SVG, interaktivní trasy jsou v DOM. Delší modelové příběhy se načítají při otevření detailu.
+Lenis se načítá jen na homepage pro desktop s jemným ukazatelem; čtecí podstránky a formuláře používají nativní scroll. Při klientské navigaci se instance i její animace uklidí. Statická geografie mapy je lokální SVG, interaktivní trasy jsou v DOM.
 
 ## Opakování kontrol
 
@@ -72,8 +72,10 @@ npm run lint
 npm run typecheck
 npx playwright install chromium
 npm run qa:shots -- --url http://127.0.0.1:3000 --video
-node scripts/qa-interactions.mjs http://127.0.0.1:3000
-node scripts/qa-motion.mjs http://127.0.0.1:3000
+npm run qa:site -- http://127.0.0.1:3000
+node scripts/qa-route-transition.mjs --url http://127.0.0.1:3000
+node scripts/qa-handoffs.mjs --url http://127.0.0.1:3000
+node scripts/qa-living-route.mjs --url http://127.0.0.1:3000
 ```
 
 Pro snímání přesných rozsahů pinů v optimalizované sestavě použijte `NEXT_PUBLIC_ERA_QA=1 npm run build`. Produkční sestava bez této proměnné neexportuje pomocné měřicí rozhraní.

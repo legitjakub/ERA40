@@ -19,7 +19,8 @@ const last = stories.length - 1;
  * film that never changes size, so opening one uncovers more of it. The
  * place under the pointer, finger or focus is the one you hear.
  */
-export function StoryWindows() {
+export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
+  const Title = chapter ? "h2" : "h1";
   const router = useRouter();
   const reduced = usePrefersReducedMotion();
   const sound = useSound();
@@ -39,8 +40,9 @@ export function StoryWindows() {
   }, []);
 
   useEffect(() => {
-    if (entering < 0) setPlace(active < 0 ? null : stories[active].id);
-  }, [active, entering]);
+    // The homepage has no sound (Jakub, 1 Dec 2026).
+    if (!chapter && entering < 0) setPlace(active < 0 ? null : stories[active].id);
+  }, [active, chapter, entering]);
 
   // Films play only while the wall is on screen. The closed wall plays all
   // eight; an open window plays alone, because eight films at once hold the
@@ -132,6 +134,9 @@ export function StoryWindows() {
 
   return (
     <section
+      id={chapter ? "pribehy" : undefined}
+      data-section={chapter ? "lide" : undefined}
+      data-chapter={chapter ? "04" : undefined}
       className={s.windows}
       aria-labelledby="windows-title"
       data-active={active >= 0 || undefined}
@@ -160,7 +165,7 @@ export function StoryWindows() {
                 onClick={(event) => enter(event, i)}
               >
                 <span className={s.view}>
-                  <Image src={film.poster} alt="" fill priority={i < 4} sizes="100vw" />
+                  <Image src={film.poster} alt="" fill priority={!chapter && i < 4} sizes="100vw" />
                   <video src={film.small} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
                 </span>
                 <span className={s.city} aria-hidden="true">{story.to}</span>
@@ -176,9 +181,9 @@ export function StoryWindows() {
         })}
       </ol>
       <div className={s.intro}>
-        <h1 id="windows-title">Osm oken<br />do&nbsp;Evropy</h1>
-        <p>Otevři okno a&nbsp;poslouchej, jak to místo zní.</p>
-        {!sound && (
+        <Title id="windows-title">{chapter ? <>Osm cest.<br />Spousta začátků.</> : <>Osm oken<br />do&nbsp;Evropy</>}</Title>
+        <p>{chapter ? <>Osm modelových příběhů. Otevři okno a&nbsp;vejdi dovnitř.</> : <>Otevři okno a&nbsp;poslouchej, jak to místo zní.</>}</p>
+        {!chapter && !sound && (
           <button type="button" onClick={() => setSound(true)}>
             Zapnout zvuk
           </button>

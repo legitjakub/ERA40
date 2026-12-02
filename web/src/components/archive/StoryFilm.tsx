@@ -7,7 +7,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { takeFilm } from "@/lib/filmHandover";
 import s from "./StoryFilm.module.css";
 
-/** The story's film fills the opening, like the film on the homepage. */
+/** The story's film fills the opening and then keeps the reader company. */
 export function StoryFilm({ id, alt }: { id: string; alt: string }) {
   const film = storyFilm(id);
   const reduced = usePrefersReducedMotion();
@@ -21,7 +21,7 @@ export function StoryFilm({ id, alt }: { id: string; alt: string }) {
     const element = video.current;
     if (!taken || !element || !box.current) return;
     const { frame, time } = taken;
-    box.current.append(frame);
+    box.current.firstElementChild?.append(frame);
     const seek = () => {
       element.currentTime = time % (element.duration || 1);
     };
@@ -59,13 +59,15 @@ export function StoryFilm({ id, alt }: { id: string; alt: string }) {
   }, [reduced, stopped]);
 
   return (
-    <>
-      <div ref={box} className={s.film} style={{ "--focus": film.focus } as CSSProperties} data-story-film>
+    <div className={s.stage} style={{ "--focus": film.focus } as CSSProperties} data-story-stage>
+      <div ref={box} className={s.film} data-story-film>
+        <div className={s.view}>
         <Image src={film.poster} alt={alt} fill priority sizes="100vw" />
         <video ref={video} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}>
           <source src={film.small} media="(max-width: 767px)" type="video/mp4" />
           <source src={film.large} type="video/mp4" />
         </video>
+        </div>
       </div>
       <button
         type="button"
@@ -76,6 +78,6 @@ export function StoryFilm({ id, alt }: { id: string; alt: string }) {
       >
         <span aria-hidden="true">{stopped ? "▶" : "Ⅱ"}</span>
       </button>
-    </>
+    </div>
   );
 }
