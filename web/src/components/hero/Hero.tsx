@@ -364,7 +364,7 @@ export function Hero() {
           </span>
         </h1>
         <div className={styles.actions}>
-          <a className={styles.primary} href="#pribehy">
+          <a className={`${styles.primary} pill pill--yellow`} href="#pribehy">
             Objev příběhy
           </a>
           <a className={styles.history} href="#historie">

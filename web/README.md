@@ -74,7 +74,6 @@ npx playwright install chromium
 npm run qa:shots -- --url http://127.0.0.1:3000 --video
 npm run qa:site -- http://127.0.0.1:3000
 node scripts/qa-route-transition.mjs --url http://127.0.0.1:3000
-node scripts/qa-handoffs.mjs --url http://127.0.0.1:3000
 node scripts/qa-living-route.mjs --url http://127.0.0.1:3000
 ```
 

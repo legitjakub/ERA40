@@ -6,6 +6,7 @@ import { useRef, type CSSProperties } from "react";
 import { yearField } from "@/content/fields";
 import media from "@/content/media-images.json";
 import { milestones } from "@/content/milestones";
+import { photoNote } from "@/content/photo-note";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
@@ -116,7 +117,7 @@ export function YearsFlight() {
               <h3>{milestone.title}</h3>
               <p>{milestone.text}</p>
               <p className={s.note}>
-                Zdroj: <a href={milestone.source.url}>{milestone.source.label}</a>. Fotografie je současná a&nbsp;ilustrační.
+                Zdroj: <a href={milestone.source.url}>{milestone.source.label}</a>. {photoNote(milestone.mediaId)}
               </p>
             </li>
           ))}

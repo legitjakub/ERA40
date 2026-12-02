@@ -162,9 +162,18 @@ for (const [w, h, touch] of SIZES) {
     }));
   }
   check(`home years ${w}x${h}: 1987 to 2027, one milestone at a time, no word under a photo`, flight[0].year === "1987" && flight[2].year === "2027" && +flight[1].year > 1990 && +flight[1].year < 2024 && flight.every((f) => f.here === 1 && !f.covered), flight);
+  // Spec 024: the scenes of 06 and 07 come one at a time; the count ends on 411 400.
+  const scenes = [];
+  for (const id of ["tehdy-ted", "cisla"]) for (const f of [0, 0.2, 0.4, 0.5, 0.6, 0.8, 1]) {
+    await to("#" + id, f);
+    scenes.push(await page.evaluate((q) => [...document.querySelectorAll(`#${q} [data-scene]`)].filter((e) => +getComputedStyle(e).opacity > 0.05).length, id));
+  }
+  await to("#cisla", 0);
+  const count = await page.evaluate(() => [...document.querySelectorAll("#cisla [class*=digit] > span")].map((d) => Math.round(-new DOMMatrix(getComputedStyle(d).transform).m42 / d.getBoundingClientRect().height * 10)).join(""));
+  check(`home scenes ${w}x${h}: never two at once, the count reaches 411 400`, scenes.every((n) => n <= 1) && count === "411400", { scenes, count });
   // Every chapter opens the same way.
   const heads = await page.evaluate(() => ["pribehy-intro", "historie", "pribehy", "mapa", "tehdy-ted", "cisla", "budoucnost"].map((id) => { const c = document.getElementById(id), k = c?.querySelector(".chapter-kicker"), t = c?.querySelector(".chapter-title"); return [id, k?.textContent.slice(0, 2), t ? getComputedStyle(t).fontWeight + "/" + getComputedStyle(t).fontVariationSettings : null]; }));
-  check(`home heads ${w}x${h}: one kicker and one title style in every chapter`, heads.every(([, n, t], i) => n === String(i + 2).padStart(2, "0") && t === heads[0][2]), heads);
+  check(`home heads ${w}x${h}: one kicker in every chapter, one title style outside the scenes`, heads.every(([id, n, t], i) => n === String(i + 2).padStart(2, "0") && (["tehdy-ted", "cisla"].includes(id) || t === heads[0][2])), heads);
   await to("#pribehy", 0);
   const title = await page.evaluate(() => { const e = document.querySelector("#pribehy h2"), g = document.createRange(); g.selectNodeContents(e); return innerWidth - g.getBoundingClientRect().right; });
   check(`home windows ${w}x${h}: the title fits`, title >= 12, title);
@@ -351,63 +360,43 @@ for (const id of ["valencie", "pratelstvi", "ucitelka"]) for (const [w, h, touch
   await context.close();
 }
 
-/* ---- The wheel ---- */
+/* ---- The stack of years (spec 024) ---- */
 for (const [w, h, touch] of SIZES) {
-  const { context, page } = await open("/40-let", w, h, { touch });
+  const { context, page, errors } = await open("/40-let", w, h, { touch });
+  const sec = await page.evaluate(() => { const e = document.querySelector("main section"); return [e.offsetTop, e.offsetHeight]; });
   const problems = [];
-  for (const year of [0, 6, 11, 17, 20, 27, 34, 40]) {
-    await page.evaluate((y) => { __wheel.go(y); }, year);
-    await wait(700);
-    const bad = await collide(page, ["header[data-film]", "#years-title", "p[class*=year]", "[class*=moment] h2", "[class*=moment] p", "[class*=buttons] button"]);
-    const state = await page.evaluate(() => {
-      const disc = document.querySelector("[role=slider]").getBoundingClientRect();
-      const cx = disc.left + disc.width / 2, cy = disc.top + disc.height / 2, r = disc.width / 2;
-      const words = [...document.querySelectorAll("[class*=moment] p, [class*=moment] h2, p[class*=year], [class*=buttons] button")];
-      const low = words.filter((e) => { const g = document.createRange(); g.selectNodeContents(e); const b = e.matches("button, [class*=year]") ? e.getBoundingClientRect() : g.getBoundingClientRect(); const x = Math.max(b.left, Math.min(cx, b.right)); return Math.hypot(x - cx, b.bottom - cy) < r + 8; }).map((e) => e.className || e.tagName);
-      return { low, now: document.querySelector("[role=slider]").getAttribute("aria-valuenow"), shown: document.querySelector("p[class*=year]").textContent };
-    });
-    if (bad.length || state.low.length || +state.now !== 1987 + year || +state.shown !== 1987 + year) problems.push({ year, bad, state });
-    if (year === 6 || year === 11) await page.screenshot({ path: `${out}/kolo-${w}-${year}.png` });
-    if (year === 11 && deep(w)) await a11y(page, `wheel ${w}`);
+  for (let k = 0; k < 7; k++) {
+    await page.evaluate(([top, height, f]) => scrollTo({ top: top + f * (height - innerHeight), behavior: "instant" }), [...sec, k / 6]); await wait(900);
+    const state = await page.evaluate((k) => {
+      const covers = [...document.querySelectorAll("[data-cover]")], front = covers[k], r = front.getBoundingClientRect();
+      const words = [...front.querySelectorAll("h2, p")].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }).filter((b) => b.width && b.height); // a hidden line has no box
+      const head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
+      return { now: document.querySelector("[data-now]").textContent, inside: words.every((b) => b.left >= r.left - 1 && b.right <= r.right + 1 && b.bottom <= r.bottom + 1 && b.bottom <= innerHeight + 1), below: r.top >= head - 1, opacity: +getComputedStyle(front).opacity };
+    }, k);
+    if (!state.now.startsWith(String(k + 1).padStart(2, "0")) || !state.inside || !state.below || state.opacity < 0.99) problems.push({ k, ...state });
+    if (k === 3) { await page.screenshot({ path: `${out}/obalky-${w}.png` }); if (deep(w)) await a11y(page, `stack ${w}`); }
   }
-  check(`wheel ${w}x${h}: words stay clear of the wheel`, !problems.length, problems);
-  await page.evaluate(() => document.getElementById("kolem-nas").scrollIntoView()); await wait(2500);
-  const wide = await page.evaluate(() => [...document.querySelectorAll("#kolem-nas li span")].map((e) => e.getBoundingClientRect().right - innerWidth).filter((x) => x > 0));
-  check(`years ${w}x${h}: every value fits`, !wide.length, wide);
+  check(`years ${w}x${h}: one cover in front at a time, its words inside it`, !problems.length, problems);
+  check(`years ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
   await context.close();
 }
 {
   const { context, page, errors } = await open("/40-let");
-  const now = () => page.evaluate(() => +document.querySelector("[role=slider]").getAttribute("aria-valuenow"));
-  const pictures = () => page.evaluate(() => [...document.querySelectorAll("[data-wedge]")].map((e, i) => (e.style.visibility === "visible" ? i : "")).join(""));
-  check("wheel: starts in 1987", (await now()) === 1987, await now());
-  await page.mouse.move(900, 700); await page.mouse.down(); await page.mouse.move(620, 690, { steps: 14 }); await wait(150); await page.mouse.up(); await wait(1300);
-  const dragged = await now();
-  check("wheel: the hand turns it forward and it stops on a year", dragged > 1989 && dragged < 1996 && (await page.evaluate(() => Math.abs(__wheel.value() - Math.round(__wheel.value())) < 0.001)), dragged);
-  check("wheel: between milestones two pictures share the wheel", (await pictures()) === "01", await pictures());
-  await page.focus("[role=slider]"); await page.keyboard.press("Home"); await wait(2800); await page.keyboard.press("ArrowRight"); await wait(500);
-  check("wheel: Home and arrows", (await now()) === 1988, await now());
-  await page.keyboard.press("PageUp"); await wait(2200);
-  check("wheel: PageUp goes to the next milestone and says it", (await now()) === 1998 && (await page.getAttribute("[role=slider]", "aria-valuetext")).includes("Česko se připojuje"));
-  await page.getByRole("button", { name: "Další milník" }).click(); await wait(1800);
-  check("wheel: the button does the same", (await now()) === 2004, await now());
-  await page.keyboard.press("Escape"); await page.focus("[role=slider]"); await page.keyboard.press("End"); await wait(3000);
-  check("wheel: ends in 2027", (await now()) === 2027 && (await page.getByRole("button", { name: "Další milník" }).isDisabled()));
-  const y = await page.evaluate(() => scrollY);
-  await page.mouse.move(700, 700); await page.mouse.wheel(0, 500); await wait(600);
-  check("wheel: the page keeps its own scroll", (await page.evaluate(() => scrollY)) > y + 300 && (await now()) === 2027);
-  check("wheel: console clean", !errors.length, errors);
+  await page.getByRole("button", { name: "Další milník" }).click(); await wait(1600);
+  await page.getByRole("button", { name: "Další milník" }).click(); await wait(1600);
+  check("years: the arrows move one cover at a time", (await page.textContent("[data-now]")).startsWith("03"), await page.textContent("[data-now]"));
+  check("years: archive photos are credited as such", (await page.locator("[data-cover]").first().textContent()).includes("Dobová fotografie"));
+  check("years: console clean", !errors.length, errors);
   await context.close();
 }
-{
-  const { context, page } = await open("/40-let", 390, 844, { touch: true });
-  const cdp = await context.newCDPSession(page);
-  const send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
-  await send("touchStart", [{ x: 320, y: 720 }]);
-  for (const x of [300, 270, 230, 190, 150, 110]) { await send("touchMove", [{ x, y: 720 }]); await wait(30); }
-  await send("touchEnd", []); await wait(1800);
-  const year = await page.evaluate(() => +document.querySelector("[role=slider]").getAttribute("aria-valuenow"));
-  check("wheel: a finger turns it", year > 1988, year);
+
+/* ---- O výročí: through the zero (spec 024) ---- */
+for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
+  const { context, page, errors } = await open("/o-projektu", w, h, { touch });
+  const height = await page.evaluate(() => document.querySelector("main section").offsetHeight);
+  await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), height - h); await wait(1400);
+  const end = await page.evaluate(() => ({ veil: +getComputedStyle(document.querySelector("[data-veil]")).opacity, words: +getComputedStyle(document.querySelector("[data-words]")).opacity, title: getComputedStyle(document.querySelector("#gate-title")).color }));
+  check(`about ${w}: the flight through the zero ends on the film and its title`, end.veil < 0.05 && end.words > 0.95 && end.title === "rgb(255, 255, 255)" && !errors.length, { ...end, errors });
   await context.close();
 }
 
@@ -535,7 +524,10 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true], [320, 568, true]]) {
   await page.click("[aria-controls=chapter-menu]"); await wait(900);
   const menu = await page.evaluate(() => {
     const d = document.getElementById("chapter-menu");
-    return { fit: [...d.querySelectorAll("a, button")].map((a) => a.getBoundingClientRect()).every((r) => r.left >= 0 && r.right <= innerWidth && r.height >= 24), pages: d.querySelectorAll("nav[aria-label=Stránky] a").length, current: d.querySelectorAll("[aria-current=page]").length, over: d.scrollWidth - d.clientWidth };
+    // The chapter chips are one row that scrolls sideways; the rest must fit.
+    const row = d.querySelector("nav[aria-label='Kapitoly úvodní stránky'] ol");
+    const scrolls = ["auto", "scroll"].includes(getComputedStyle(row).overflowX);
+    return { fit: scrolls && [...d.querySelectorAll("a, button")].filter((a) => !row.contains(a)).map((a) => a.getBoundingClientRect()).every((r) => r.left >= 0 && r.right <= innerWidth && r.height >= 24), pages: d.querySelectorAll("nav[aria-label=Stránky] a").length, current: d.querySelectorAll("[aria-current=page]").length, over: d.scrollWidth - d.clientWidth };
   });
   check(`menu ${w}: five pages, one current, everything fits`, menu.fit && menu.pages === 5 && menu.current === 1 && menu.over <= 0, menu);
   await page.screenshot({ path: `${out}/menu-${w}.png` });
@@ -563,9 +555,7 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true], [320, 568, true]]) {
   await wait(900); await page.locator(windows).nth(4).click(); await page.waitForURL("**/pribehy/ucitelka"); await wait(800);
   check("sound: the place stays through the door", await heard("ucitelka"), await page.evaluate(() => window.__sound()));
   await page.click('header a[href="/40-let"]'); await page.waitForURL("**/40-let"); await wait(2500);
-  check("sound: the projector plays at the wheel", await heard("roky"), await page.evaluate(() => window.__sound()));
-  await page.focus("[role=slider]"); await page.keyboard.press("ArrowRight"); await wait(600); await page.keyboard.press("End"); await wait(3200);
-  check("sound: slides click and 2027 gets its applause", ["dia.m4a", "dia-dlouhe.m4a", "potlesk.m4a"].every((name) => files.some(([status, file]) => status < 400 && file === name)), files);
+  check("sound: the projector plays among the years", await heard("roky"), await page.evaluate(() => window.__sound()));
   check("sound: one audio context for the whole visit", (await page.evaluate(() => window.__audio.length)) === 1);
   await page.click('header a[href="/zapojte-se"]'); await page.waitForURL("**/zapojte-se"); await wait(1800);
   check("sound: goes quiet where it does not belong", (await heard(null)) && (await button.count()) === 0, await page.evaluate(() => window.__sound()));
@@ -593,24 +583,13 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true], [320, 568, true]]) {
 for (const path of ["/pribehy", "/pribehy/valencie", "/40-let", "/tvoje-era", "/zapojte-se", "/o-projektu"]) {
   const { context, page, errors } = await open(path, 390, 844, { touch: true, reduced: true });
   check(`reduced ${path}: no film plays`, (await page.evaluate(() => [...document.querySelectorAll("main video")].filter((v) => !v.paused).length)) === 0);
-  if (path === "/40-let") {
-    await page.getByRole("button", { name: "Další milník" }).click(); await wait(200);
-    check("reduced wheel: answers at once", (await page.getAttribute("[role=slider]", "aria-valuenow")) === "1998");
-  }
+  if (path === "/40-let") check("reduced years: every cover can be read in turn", await page.evaluate(() => [...document.querySelectorAll("[data-cover]")].every((e) => e.getBoundingClientRect().height > 200 && getComputedStyle(e).opacity === "1")));
   if (path === "/tvoje-era") {
     await page.getByRole("button", { name: "Začít skládat" }).click(); await page.click(submit); await wait(250);
     check("reduced quiz: answers at once", (await page.textContent("[data-count]")) === "2 ze 6");
   }
   const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").map((a) => a.animationName ?? a.transitionProperty));
   check(`reduced ${path}: nothing keeps moving, console clean`, !running.length && !errors.length, [running, errors]);
-  await context.close();
-}
-{
-  const { context, page } = await open("/o-projektu");
-  const pile = page.locator("main header button");
-  const first = await pile.getAttribute("aria-label");
-  await pile.focus(); await page.keyboard.press("Enter"); await wait(900);
-  check("about: the keyboard deals the next print", (await pile.getAttribute("aria-label")) !== first);
   await context.close();
 }
 /* Smoothness, against an empty page: a laptop in low power mode caps both at 30 fps. */
@@ -633,7 +612,7 @@ await empty.close();
 console.log("frames, empty page", JSON.stringify(base));
 for (const [name, path, work] of [
   ["opening windows over eight films", "/pribehy", async (page) => { for (const i of [1, 6, 3, 7, 0, 5]) { await page.locator(windows).nth(i).hover(); await wait(950); } }],
-  ["turning the wheel", "/40-let", async (page) => { await page.focus("[role=slider]"); await page.keyboard.press("End"); await wait(2900); await page.keyboard.press("Home"); await wait(2900); }],
+  ["leafing through the years", "/40-let", async (page) => { for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 700); await wait(450); } }],
 ]) {
   const { context, page } = await open(path);
   const [frames] = await Promise.all([measure(page, 0), work(page)]);

@@ -136,7 +136,8 @@ export function renderRich(nodes: RouteNodes, state: RouteState, p: number, film
   const scale = lerp(1, g.scale, t);
   nodes.frame.style.transformOrigin = "0 0";
   nodes.frame.style.transform = `translate(${g.tx * t}px, ${g.ty * t}px) scale(${scale})`;
-  nodes.frame.style.clipPath = `inset(${g.clip * t}px 0px)`;
+  // Spec 024: the window rounds its corners as it closes, on the prologue colour.
+  nodes.frame.style.clipPath = `inset(${g.clip * t}px 0px round ${(28 * t) / Math.max(scale, 0.01)}px)`;
   const parallax = -Math.min(3 * t, ((g.clip * t) / g.H) * 100);
   for (const m of nodes.media) m.style.transform = `translateY(${parallax}%)`;
   nodes.copy.style.opacity = String(1 - clamp(p / 0.15));
@@ -193,9 +194,10 @@ export function renderNative(nodes: RouteNodes, state: RouteState, p: number) {
   state.p = p;
   const reduced = state.mode === "reduced";
   const phone = g.W < 1024;
-  const edge = phone ? 16 : g.xR + 12;
+  // Spec 024: no white margins around the film on phones; it stays full width.
+  const edge = phone ? 0 : g.xR + 12;
   const inset = reduced ? 0 : edge * p;
-  nodes.frame.style.clipPath = reduced ? "" : `inset(0px ${inset}px ${inset}px ${inset}px)`;
+  nodes.frame.style.clipPath = reduced || phone ? "" : `inset(0px ${inset}px ${inset}px ${inset}px round ${p * 28}px)`;
   nodes.bounds.setAttribute("x", String(inset));
   nodes.bounds.setAttribute("y", "0");
   nodes.bounds.setAttribute("width", String(g.W - 2 * inset));

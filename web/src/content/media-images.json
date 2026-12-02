@@ -218,5 +218,30 @@
     "id": "st-pratelstvi",
     "file": "/media/stories/pratelstvi.jpg",
     "alt": "Dvě přítelkyně u kávy"
+  },
+  {
+    "id": "ar-1987-rada",
+    "file": "/media/archive/ar-1987-rada.jpg",
+    "alt": "Brusel, 30. června 1987: zasedání Evropské rady"
+  },
+  {
+    "id": "ar-1987-brusel",
+    "file": "/media/archive/ar-1987-brusel.jpg",
+    "alt": "Brusel, 13. dubna 1987: kruhový objezd Schuman u sídla Evropské komise"
+  },
+  {
+    "id": "ar-2003-podpis",
+    "file": "/media/archive/ar-2003-podpis.jpg",
+    "alt": "Athény, 16. dubna 2003: podpis smlouvy o přistoupení nových členských států k EU"
+  },
+  {
+    "id": "ar-2004-vitejte",
+    "file": "/media/archive/ar-2004-vitejte.jpg",
+    "alt": "Leták vlády ČR k 1. květnu 2004 s podpisem ministra zahraničních věcí Cyrila Svobody"
+  },
+  {
+    "id": "ar-2017-svalbard",
+    "file": "/media/archive/ar-2017-svalbard.jpg",
+    "alt": "Studentka Erasmu na Svalbardu, duben 2017"
   }
 ]

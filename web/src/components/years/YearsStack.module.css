@@ -1,0 +1,230 @@
+/* Spec 024 · /40-let. Without motion: the covers stand under each other. */
+.stack {
+  position: relative;
+  /* White, so that every year colour reads as a cover, sky included. */
+  background: white;
+}
+.stage {
+  padding: calc(clamp(64px, 8vh, 80px) + 6vh) var(--side) 8vh;
+}
+.head {
+  margin-bottom: 5vh;
+}
+.title {
+  margin: 0;
+  color: var(--c-heading);
+  font-size: var(--fs-chapter);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
+}
+.lead {
+  max-width: 22em;
+  margin: 18px 0 0;
+  font-size: var(--fs-lead);
+  line-height: 1.3;
+}
+.controls {
+  display: none;
+}
+.covers {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cover article {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--field);
+  color: var(--c-ink);
+}
+/* The spine: what you see of a cover that is still waiting. */
+.spine {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+  padding: 14px clamp(16px, 2vw, 26px);
+  color: var(--c-heading);
+  font-weight: var(--wght-ui);
+}
+.spine b {
+  font-size: 1.5rem;
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+}
+.picture {
+  position: relative;
+  min-height: 34svh;
+  margin: 0 clamp(10px, 1.2vw, 16px);
+  overflow: hidden;
+  border-radius: calc(var(--radius-card) * 0.6);
+  background: rgb(11 27 51 / 0.1);
+}
+.picture img {
+  object-fit: cover;
+}
+.words {
+  padding: clamp(16px, 2.4vh, 28px) clamp(16px, 2vw, 26px) clamp(18px, 3vh, 30px);
+}
+.words .year {
+  margin: 0;
+  color: var(--c-heading);
+  font-size: min(16vw, 13svh, 8.4rem);
+  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
+  letter-spacing: -0.02em;
+  line-height: 0.86;
+}
+.words h2 {
+  margin: 10px 0 8px;
+  color: var(--c-heading);
+  font-size: clamp(1.5rem, 2.2vw, 2.3rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1.04;
+}
+.words p:not(.year) {
+  max-width: 34em;
+  margin: 0;
+  font-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
+  line-height: 1.45;
+}
+.words .note {
+  margin-top: 10px;
+  font-size: 0.8125rem;
+  opacity: 0.85;
+}
+.note a {
+  color: inherit;
+}
+
+/* ---- Live: one stage; covers fall away towards you, the next slides in. ---- */
+.stack[data-live] {
+  height: calc(var(--n) * 90svh + 100svh);
+}
+.stack[data-live] .stage {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: end;
+  gap: 4vw;
+  height: 100svh;
+  overflow: hidden;
+  padding-bottom: 5vh;
+}
+.stack[data-live] .head {
+  align-self: center;
+  margin: 0;
+}
+.stack[data-live] .controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4vh;
+}
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-eu-blue);
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .arrow:hover { transform: scale(1.08); }
+}
+.arrow:focus-visible {
+  outline: 3px solid var(--c-ink);
+  outline-offset: 3px;
+}
+.now {
+  margin-left: 8px;
+  color: var(--c-heading);
+  font-weight: var(--wght-ui);
+  font-variant-numeric: tabular-nums;
+}
+.stack[data-live] .covers {
+  position: relative;
+  display: block;
+  height: min(80svh, 860px);
+  perspective: 1400px;
+}
+.stack[data-live] .cover {
+  --d: 0;
+  /* Waiting covers (d < 0) stack upwards; the leaving one (0..1) falls forward. */
+  --wait: clamp(0, var(--d) * -1, 5);
+  --gone: clamp(0, var(--d), 1);
+  position: absolute;
+  inset: 0;
+  z-index: calc(20 - var(--i));
+  transform-origin: 50% 100%;
+  transform:
+    translateY(calc(var(--wait) * -7.4% + var(--gone) * 120%))
+    scale(calc(1 - var(--wait) * 0.06))
+    rotateX(calc(var(--gone) * -38deg));
+  opacity: calc(1 - clamp(0, var(--wait) - 3.4, 1) - clamp(0, var(--d) - 0.85, 1) * 6);
+  will-change: transform;
+}
+.stack[data-live] .cover article {
+  height: 100%;
+}
+.stack[data-live] .picture {
+  min-height: 0;
+}
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .stack[data-live] {
+    height: calc(var(--n) * 80svh + 100svh);
+  }
+  .stack[data-live] .stage {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 3vh;
+    padding-top: calc(clamp(64px, 8vh, 80px) + 2vh);
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .stack[data-live] .title {
+    font-size: min(11vw, 7svh);
+  }
+  .stack[data-live] .lead {
+    display: none;
+  }
+  .stack[data-live] .controls {
+    margin-top: 12px;
+  }
+  .arrow {
+    width: 44px;
+    height: 44px;
+  }
+  .stack[data-live] .covers {
+    height: 100%;
+    margin-top: 8svh;
+  }
+  /* The spine already names the year; the phone keeps the photo and the words. */
+  .stack[data-live] .words .year {
+    display: none;
+  }
+  .stack[data-live] .picture {
+    min-height: 0;
+  }
+  .words .year {
+    font-size: min(18vw, 9svh);
+  }
+  .words p:not(.year) {
+    font-size: min(0.9375rem, 2svh);
+  }
+  .words .note {
+    font-size: min(0.8125rem, 1.6svh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack[data-live] .cover { will-change: auto; }
+}

@@ -16,10 +16,10 @@ export default function NotFound() {
         lead="Adresa neexistuje, nebo se změnila."
       >
         <div className={s.actions}>
-          <Link className={s.primary} href="/">
+          <Link className={`${s.primary} pill`} href="/">
             Zpět na výstavu
           </Link>
-          <Link className={s.secondary} href="/pribehy">
+          <Link className={`${s.secondary} pill pill--ghost`} href="/pribehy">
             Všechny příběhy
           </Link>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,11 +16,11 @@ import { setPlace, setSound, soundState, useSound, watchSound } from "@/lib/soun
 import styles from "./SiteNav.module.css";
 
 const pages = [
-  { href: "/pribehy", label: "Příběhy", photo: "ph-friends-wall" },
-  { href: "/40-let", label: "40 let v\u00a0pohybu", photo: "ph-polaroids" },
-  { href: "/tvoje-era", label: "Jaký jsi Erasmák?", photo: "ph-arms-up" },
-  { href: "/zapojte-se", label: "Sdílet příběh", photo: "ph-team-table" },
-  { href: "/o-projektu", label: "O\u00a0výročí", photo: "ph-charles-bridge" },
+  { href: "/pribehy", label: "Příběhy", note: "Osm modelových cest", photo: "ph-friends-wall" },
+  { href: "/40-let", label: "40 let v\u00a0pohybu", note: "Roky od 1987 do 2027", photo: "ph-polaroids" },
+  { href: "/tvoje-era", label: "Jaký jsi Erasmák?", note: "Kvíz o šesti otázkách", photo: "ph-arms-up" },
+  { href: "/zapojte-se", label: "Sdílet příběh", note: "Napiš, co z cesty pokračuje", photo: "ph-team-table" },
+  { href: "/o-projektu", label: "O\u00a0výročí", note: "Co slavíme a proč", photo: "ph-charles-bridge" },
 ] as const;
 
 export function SiteNav() {
@@ -209,20 +209,25 @@ export function SiteNav() {
       <dialog id="chapter-menu" ref={dialog} className={styles.dialog} aria-labelledby="index-title" data-lenis-prevent onClose={() => setMenuOpen(false)}>
         <div className={styles.dialogInner}>
           <div className={styles.dialogTop}>
-            <h2 id="index-title">Erasmus+, 40 let</h2>
+            <h2 id="index-title">Erasmus+ <span>· 40 let · 1987–2027</span></h2>
             <button className={styles.close} onClick={close} aria-label="Zavřít menu" autoFocus>
-              <span className={styles.closeText}>Zavřít</span><span aria-hidden="true">×</span>
+              <span className={styles.closeText}>Zavřít</span><span className={styles.cross} aria-hidden="true" />
             </button>
           </div>
           <div className={styles.panel}>
             <nav aria-label="Stránky">
-              <ul>
-                {pages.map(({ href, label }, i) => (
-                  <li key={href}>
-                    <Link href={href} onClick={close} onFocus={() => setPreview(i)} onPointerEnter={() => { setPreview(i); }} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
+              <ol className={styles.pages}>
+                {pages.map(({ href, label, note }, i) => (
+                  <li key={href} style={{ "--i": i } as CSSProperties}>
+                    <Link href={href} onClick={close} onFocus={() => setPreview(i)} onPointerEnter={() => { setPreview(i); }} aria-current={pathname === href ? "page" : undefined}>
+                      <span className={styles.number} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                      <span className={styles.name}>{label}</span>
+                      <span className={styles.note}>{note}</span>
+                      <span className={styles.go} aria-hidden="true">→</span>
+                    </Link>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </nav>
             <div className={styles.preview} aria-hidden="true">
               <Image key={preview} src={`/media/placeholders/${pages[preview].photo}.jpg`} alt="" fill sizes="(min-width: 900px) 38vw, 1px" />
@@ -230,6 +235,7 @@ export function SiteNav() {
           </div>
           <div className={styles.dialogBottom}>
             <nav aria-label="Kapitoly úvodní stránky">
+              <p className={styles.chaptersTitle} aria-hidden="true">Na úvodní stránce</p>
               <ol className={styles.chapters}>
                 {chapters.map(({ id, label }, i) => (
                   <li key={id}>
@@ -239,7 +245,7 @@ export function SiteNav() {
               </ol>
             </nav>
             <label className={styles.pref}>
-              <input type="checkbox" checked={reduced} onChange={(event) => setReduceMotionPreference(event.target.checked)} />
+              <input type="checkbox" role="switch" checked={reduced} onChange={(event) => setReduceMotionPreference(event.target.checked)} />
               Omezit pohyb
             </label>
           </div>

@@ -25,7 +25,7 @@ export const milestones: TimelineMilestone[] = [
     title: "Začíná Erasmus",
     text: "Na zahraniční pobyt mohou poprvé vyjet vysokoškoláci s\u00a0programem Erasmus. Na začátku se zapojuje jedenáct evropských zemí.",
     source: anniversary,
-    mediaId: "ph-polaroids",
+    mediaId: "ar-1987-rada",
     status: "verified",
   },
   {
@@ -43,7 +43,7 @@ export const milestones: TimelineMilestone[] = [
     title: "Vstup do Evropské unie",
     text: "Česko se stává členem Evropské unie. Studenti z\u00a0českých vysokých škol už mají za sebou první roky zahraničních pobytů.",
     source: infographic,
-    mediaId: "ph-eu-flag",
+    mediaId: "ar-2004-vitejte",
     status: "verified",
   },
   {
@@ -61,7 +61,7 @@ export const milestones: TimelineMilestone[] = [
     title: "Vzniká Erasmus+",
     text: "Erasmus+ spojuje dosavadní vzdělávací programy. Vedle vysokoškoláků se mohou zapojit také školy, učni, pracovníci s\u00a0mládeží nebo sportovní organizace.",
     source: anniversary,
-    mediaId: "ph-bridge-friends",
+    mediaId: "ar-2017-svalbard",
     status: "verified",
   },
   {

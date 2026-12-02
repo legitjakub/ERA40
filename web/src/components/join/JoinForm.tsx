@@ -494,7 +494,7 @@ export function JoinForm() {
             <div className={s.submitRow}>
               <button
                 type="submit"
-                className={s.primary}
+                className={`${s.primary} pill`}
                 disabled={status === "sending"}
               >
                 {status === "sending" ? "Odesílám…" : "Odeslat"}

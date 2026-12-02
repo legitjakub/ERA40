@@ -49,7 +49,8 @@
   font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
   letter-spacing: var(--ls-display);
   line-height: 1;
-  opacity: calc(1 - var(--p) * 4);
+  /* The label hands over to the name; there is never a moment with neither. */
+  opacity: calc(1 - (var(--p) - 0.35) * 4);
 }
 /* The same place and size as on the story page itself. */
 .words {
@@ -57,7 +58,7 @@
   left: var(--side);
   right: calc(var(--side) + 72px);
   bottom: 44px;
-  opacity: calc((var(--p) - 0.7) * 4);
+  opacity: calc((var(--p) - 0.55) * 4);
 }
 .route {
   display: block;

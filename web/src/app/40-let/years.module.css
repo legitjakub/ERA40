@@ -1,68 +1,27 @@
 .page {
-  color: var(--c-ink);
-  overflow: clip;
-}
-:is(.around, .party) :is(h2, p) {
-  margin: 0;
-}
-.around,
-.party {
-  padding: 14vh var(--side) 13vh;
-}
-.around {
+  /* White like the covers' table; flow-root keeps the card's margin inside. */
+  display: flow-root;
   background: white;
+  color: var(--c-ink);
 }
-.head,
+/* Spec 024: the celebrations wait as one big card on the anniversary colour. */
 .party {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 5vw;
-  align-items: end;
-}
-.around h2,
-.party h2 {
-  font-size: min(5.6vw, 6.4rem);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 1.02;
-}
-.lead {
-  max-width: 34ch;
-  font-size: var(--fs-lead);
-  line-height: 1.35;
-}
-.note {
-  max-width: 64ch;
-  color: var(--c-mute);
-  font-size: var(--fs-meta);
-}
-.party {
-  position: relative;
+  margin: 0 var(--side) clamp(48px, 8vh, 96px);
+  padding: clamp(36px, 7vh, 88px) clamp(22px, 4vw, 64px);
+  border-radius: var(--radius-card);
   background: var(--f-sun);
 }
-.party .lead + p {
-  margin: 14px 0 18px;
-  max-width: 42ch;
+.party h2 {
+  margin: 0;
+  color: var(--c-heading);
+  font-size: var(--fs-chapter);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
 }
-.party a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  color: var(--c-eu-blue);
-  font-weight: var(--wght-ui);
-}
-@media (max-width: 1023px) {
-  .around,
-  .party {
-    padding-block: 96px;
-  }
-  .head,
-  .party {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
-  .around h2,
-  .party h2 {
-    font-size: clamp(2.5rem, 10.4vw, 4.8rem);
-  }
+.lead {
+  max-width: 30em;
+  margin: 18px 0 28px;
+  font-size: var(--fs-lead);
+  line-height: 1.35;
 }

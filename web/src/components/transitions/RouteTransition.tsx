@@ -8,7 +8,10 @@ import s from "./RouteTransition.module.css";
 
 const route = (path: string) => path.replace(/\/+$/, "") || "/";
 const pageField = (path: string) =>
-  ({ "/40-let": fields.sky, "/tvoje-era": fields.sun, "/zapojte-se": fields.coral, "/o-projektu": fields.mint, "/pribehy": "#0b1b33" })[path] ?? "#ffffff";
+  ({ "/40-let": "#ffffff", "/tvoje-era": fields.sun, "/zapojte-se": fields.coral, "/o-projektu": fields.mint, "/pribehy": "#0b1b33" })[path] ?? "#ffffff";
+/** Spec 024: the destination's own name arrives with its colour. */
+const pageName = (path: string) =>
+  ({ "/": "Erasmus+ navždy", "/40-let": "40 let v pohybu", "/tvoje-era": "Jaký jsi Erasmák?", "/zapojte-se": "Sdílet příběh", "/o-projektu": "O výročí", "/pribehy": "Příběhy", "/credits": "Zdroje", "/placeholders": "O příbězích", "/ochrana-osobnich-udaju": "Ochrana údajů" })[path] ?? "Erasmus+ navždy";
 const storyRoute = (path: string) => /^\/pribehy(?:\/[^/]+)?$/.test(path);
 const milliseconds = (value: string) =>
   parseFloat(value) * (value.trim().endsWith("ms") ? 1 : 1000);
@@ -32,8 +35,6 @@ export function RouteTransition() {
     if (!root) return;
     const panel = root.querySelector<HTMLElement>("[data-route-panel]")!;
     const under = root.querySelector<HTMLElement>("[data-route-under]")!;
-    const trail = root.querySelector<SVGPathElement>("[data-route-trail]")!;
-    const head = root.querySelector<SVGPathElement>("[data-route-head]")!;
     const type = root.querySelector<HTMLElement>("[data-route-type]")!;
     const styles = getComputedStyle(root);
     const duration = milliseconds(styles.getPropertyValue("--dur-route"));
@@ -74,55 +75,31 @@ export function RouteTransition() {
       track([main.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: fade, easing })]);
     };
     const full = (to: string) => {
-      under.style.backgroundColor = pageField(to);
+      const colour = pageField(to);
+      under.style.backgroundColor = colour;
+      type.textContent = pageName(to);
+      root.toggleAttribute("data-dark", colour === "#0b1b33");
       if (!panel.animate) return;
-      // non-scaling-stroke dashes use screen pixels. A normalized pathLength
-      // makes the accent disappear on small viewports; measure once per run.
-      const matrix = trail.getScreenCTM();
-      if (!matrix) return;
-      const length = trail.getTotalLength() * Math.hypot(matrix.a, matrix.b);
-      const headLength = length * 0.02;
-      trail.style.strokeDasharray = `${length} ${length}`;
-      head.style.strokeDasharray = `${headLength} ${length}`;
       root.dataset.state = "full";
       root.setAttribute("data-active", "");
       document.documentElement.classList.add(s.routing);
       track([
-        // Two sheets: the coloured one leads and leaves last.
-        panel.animate([
-          { transform: "translateY(100%)", offset: 0.04, easing },
-          { transform: "translateY(0)", offset: 0.26 },
-          { transform: "translateY(0)", offset: 0.62, easing },
-          { transform: "translateY(-100%)", offset: 0.94 },
-          { transform: "translateY(-100%)", offset: 1 },
-        ], { duration, fill: "both" }),
+        // One sheet in the destination's colour; its edge is curved while it
+        // moves and straight while it covers the screen.
         under.animate([
-          { transform: "translateY(100%)", offset: 0, easing },
-          { transform: "translateY(0)", offset: 0.22 },
-          { transform: "translateY(0)", offset: 0.68, easing },
-          { transform: "translateY(-100%)", offset: 1 },
+          { transform: "translateY(102%)", borderRadius: "50% 50% 0 0 / 14vh 14vh 0 0", offset: 0, easing },
+          { transform: "translateY(0)", borderRadius: "0 0 0 0 / 0 0 0 0", offset: 0.2 },
+          { transform: "translateY(0)", borderRadius: "0 0 0 0 / 0 0 0 0", offset: 0.62, easing },
+          { transform: "translateY(-102%)", borderRadius: "0 0 50% 50% / 0 0 14vh 14vh", offset: 1 },
         ], { duration, fill: "both" }),
-        trail.animate([
-          { strokeDashoffset: length, offset: 0 },
-          { strokeDashoffset: length, offset: 0.12, easing },
-          { strokeDashoffset: 0, offset: 0.64 },
-          { strokeDashoffset: 0, offset: 1 },
-        ], { duration, fill: "both" }),
-        head.animate([
-          { strokeDashoffset: headLength, opacity: 0, offset: 0 },
-          { strokeDashoffset: headLength, opacity: 0, offset: 0.12, easing },
-          { opacity: 1, offset: 0.2 },
-          { strokeDashoffset: headLength - length, opacity: 1, offset: 0.64 },
-          { opacity: 0, offset: 0.76 },
-          { opacity: 0, offset: 1 },
-        ], { duration, fill: "both" }),
+        panel.animate([{ opacity: 1 }, { opacity: 1 }], { duration, fill: "both" }),
         type.animate([
-          { opacity: 0, offset: 0 },
-          { opacity: 0, offset: 0.2, easing },
-          { opacity: 1, offset: 0.38 },
-          { opacity: 1, offset: 0.74 },
-          { opacity: 0, offset: 0.9 },
-          { opacity: 0, offset: 1 },
+          { transform: "translateY(110%)", offset: 0 },
+          { transform: "translateY(110%)", offset: 0.1, easing },
+          { transform: "translateY(0)", offset: 0.34 },
+          { transform: "translateY(0)", offset: 0.6, easing },
+          { transform: "translateY(-110%)", offset: 0.8 },
+          { transform: "translateY(-110%)", offset: 1 },
         ], { duration, fill: "both" }),
       ]);
     };
@@ -185,19 +162,12 @@ export function RouteTransition() {
     if (from !== to) run.current?.(from, to, true);
   }, [pathname]);
 
-  const path = "M-40 250C40 250 90 395 300 400S700 440 880 380S990 190 1040 150";
   return (
     <div ref={overlay} className={s.overlay} aria-hidden="true" data-route-transition data-state="idle">
       <div className={s.under} data-route-under />
       <div className={s.panel} data-route-panel>
-        <svg className={s.motif} viewBox="0 0 1000 440" fill="none" focusable="false" preserveAspectRatio="none">
-          <path className={s.guide} d={path} />
-          <path className={s.trail} data-route-trail d={path} />
-          <path className={s.head} data-route-head d={path} />
-        </svg>
-        <p className={s.type} data-route-type>
-          <span className={s.forty}>40</span>
-          <span className={s.years}>let Erasmu+<br />1987–2027</span>
+        <p className={s.mask}>
+          <span className={s.type} data-route-type />
         </p>
       </div>
     </div>

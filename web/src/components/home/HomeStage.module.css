@@ -32,7 +32,7 @@
   padding: 0;
   list-style: none;
 }
-/* Solid where you have been, dotted where you are going. */
+/* Strong where you have been, faint where you are going. */
 .track {
   position: absolute;
   left: -1px;
@@ -41,7 +41,7 @@
   width: 2px;
   background:
     linear-gradient(currentColor, currentColor) top / 100% calc(var(--progress, 0) * 100%) no-repeat,
-    radial-gradient(circle, currentColor 0.9px, transparent 1.2px) 0 0 / 2px 8px repeat-y;
+    linear-gradient(color-mix(in srgb, currentColor 26%, transparent), color-mix(in srgb, currentColor 26%, transparent));
 }
 .line li {
   position: absolute;

@@ -1,0 +1,167 @@
+/* Spec 024 · the scenes of chapters 06 and 07. --in comes from Wrapped. */
+.answer {
+  margin-top: 0.12em;
+  color: var(--c-heading);
+}
+.ask {
+  margin: 0 0 4vh;
+  color: var(--c-heading);
+  font-size: min(9vw, 11svh, 6.6rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
+}
+/* Three people, dealt like cards. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cards li {
+  --show: clamp(0, var(--in) * 2.2 - var(--k) * 0.45, 1);
+  opacity: var(--show);
+  transform: translateY(calc((1 - var(--show)) * 30vh)) rotate(calc((1 - var(--show)) * (var(--k) - 1) * 8deg));
+}
+.cards a {
+  display: grid;
+  gap: 8px;
+  color: var(--c-ink);
+  text-decoration: none;
+}
+.photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+.photo img {
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out);
+}
+.who {
+  margin-top: 6px;
+  font-size: var(--fs-meta);
+  font-weight: var(--wght-ui);
+}
+.cards strong {
+  color: var(--c-heading);
+  font-size: clamp(1.05rem, 1.6vw, 1.6rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  line-height: 1.1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cards a:hover img { transform: scale(1.05); }
+}
+/* An odometer: every digit rolls up to its value. */
+.counter {
+  color: var(--c-heading);
+}
+.count {
+  display: inline-flex;
+}
+.digit {
+  display: inline-block;
+  height: 0.92em;
+  overflow: hidden;
+}
+.digit > span {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * var(--in) * -10%));
+}
+.digit > span > span {
+  height: 0.92em;
+  line-height: 0.92;
+}
+.gap {
+  width: 0.18em;
+}
+/* Who travelled: one band per field, as tall as its share. */
+.bands {
+  display: flex;
+  flex-direction: column;
+  height: min(52svh, 520px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  list-style: none;
+}
+.bands li {
+  --grow: clamp(0, var(--in) * 1.8 - var(--k) * 0.16, 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: calc(var(--v) * var(--grow) + 0.0001) 1 0;
+  min-height: calc(var(--grow) * 40px);
+  padding: 0 clamp(14px, 2vw, 28px);
+  overflow: hidden;
+  background: var(--c);
+  font-size: clamp(0.875rem, 1.2vw, 1.1rem);
+  font-weight: var(--wght-ui);
+}
+.bands b {
+  color: var(--c-heading);
+  font-size: 1.35em;
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  white-space: nowrap;
+}
+.bands small {
+  margin-left: 6px;
+  color: var(--c-ink);
+  font-size: 0.66em;
+  font-weight: var(--wght-ui);
+}
+/* 86 %: the figure fills up as the scene arrives. */
+.fill {
+  background: linear-gradient(to top, var(--c-heading) calc(var(--in) * var(--fill) * 100%), color-mix(in srgb, var(--c-heading) 18%, transparent) 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4vh 4vw;
+  align-items: end;
+}
+.pair > div:nth-child(2) {
+  transform: translateY(calc((1 - var(--in)) * 18vh));
+}
+.pair .source {
+  grid-column: 1 / -1;
+}
+.small {
+  margin: 0 0 6px;
+  font-size: var(--fs-meta);
+  font-weight: var(--wght-ui);
+}
+.half {
+  color: var(--c-heading);
+  font-size: min(10vw, 16svh, 9rem);
+}
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .cards {
+    grid-template-columns: repeat(3, 58vw);
+    margin-inline: calc(var(--side) * -1);
+    padding-inline: var(--side);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .cards::-webkit-scrollbar { display: none; }
+  .cards li { scroll-snap-align: start; }
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .half {
+    font-size: min(17vw, 11svh);
+  }
+  .bands {
+    height: 48svh;
+  }
+}

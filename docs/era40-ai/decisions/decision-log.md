@@ -107,6 +107,7 @@ Tři rozvržení spreadu (photo-left, photo-right, plate) místo dvou. Je to jen
 | D-031 | 1. 12. 2026 | Vzhled z D-030 (papír, světlo, stíny) a syntetické zvuky jsou odmítnuté. Návrh náhrady: osm živých filmových oken na `/pribehy`, kolo času na `/40-let`, společné ploché barvy a skutečné nahrávky. Jakub nasazení schválil 2. 12. 2026. | Jakub: „moc ai“, „jak 2 weby v jednom“, „ty zvuky jsou divny“, příběhy a historie „vypadaji stejne“ | spec 020 |
 | D-032 | 2. 12. 2026 | Stránky příběhů se otevírají filmem, který se přivře do okna vedle textu, pak velká mapa a okno dalšího příběhu (spec 021). Úvod je cesta jedné zkušenosti: zážitek → zkušenost → změna → dopad, kolo, okna a dvoje dveře (spec 022). Výjimky jsou schválené. Řada příběhů, vzpomínky, starý časový pruh a vyskakovací okno příběhu jsou smazané. | Jakub: „Pribehy super“, podstránky a úvod „udelej lepsi at to sedi“, po náhledu „Jo“ | specs 021, 022 |
 | D-033 | 2. 12. 2026 | Úvod je jedno prostředí: pevná plocha, Trasa se zastávkami v okraji a stejný začátek všech kapitol. Historie v úvodu je počítadlo let s proplouvajícími fotkami. Příběhy mají na mobilu přehled po celých obrazovkách a do příběhu vede jedno klepnutí. Kolo z úvodu je odstraněné a zůstává na `/40-let`. | Jakub: úvod „neni stejnorode“, příběhy na mobilu „neprakticky“, historie má „pohltit“; „naplanuj zmeny a udelej pak push“ | spec 023 |
+| D-034 | 2. 12. 2026 | Pod mapou je „Wrapped“: jedna scéna na obrazovku a střih plochou barvou (Návrat, Čísla, i na `/40-let`). `/40-let` je stoh obálek s dobovými fotkami z Commons. O výročí otevírá brána „40“, kterou se proletí do filmu. Menu a patička jsou tmavé, tlačítka mají jeden systém `.pill`, film je na mobilu přes celou obrazovku, tečkované čáry jsou pryč. Přechod nese barvu a název cílové stránky. Kolo, pruhy sektorů, ThenNow, Numbers a předávky scén jsou smazané. | Jakub: tečky „hrozne ai prvek“, čísla „odflakle“, O výročí „masakr hrozny“, chce efekt „jako je shopify wrapped“ a historické snímky | spec 024 |
 
 ### Poučení z převodu 018 + 019 · 1. 12. 2026
 
@@ -116,3 +117,20 @@ Tři rozvržení spreadu (photo-left, photo-right, plate) místo dvou. Je to jen
 4. **Z WebGL rovnou na skutečnou stránku:** když fotka skončí přesně tam, kde ji má cílová stránka, odpadne vlastní okno, historie i správa fokusu.
 5. **Po změně barvy plochy projít celou kapitolu kontrolou kontrastu.** Bílé texty na nově světlé ploše nejsou na malých snímcích vidět.
 6. **Vývojový server Next 16 odmítá spojení z `127.0.0.1`, stránka se pak neprobudí.** Při vývoji testovat přes `localhost`.
+
+### QA nálezy · průchod všech stránek 2. 12. 2026 (spec 024)
+Každá stránka nasnímaná po 0,6 obrazovky na 390 × 844 a 1440 × 900, k tomu přechody mezi stránkami. Opraveno:
+1. Na mobilním pásu příběhů v úvodu zakrývalo „Zastavit záběry“ tlačítko „Vstoupit do příběhu“. Teď je to kulatá ikona.
+2. Fotky v historii v úvodu přejížděly přes odkaz „Otoč všech 40 let“. Odkaz má vlastní barevný pruh.
+3. Ve Wrapped se popisek kapitoly překrýval s velkým textem na počítači a na mobilu byl malý. Teď mají scény pruhy postupu, čitelný název a místo pod hlavičkou (`justify-content: safe center`).
+4. Trasa v okraji úvodu vedla i přes patičku. Teď končí před ní.
+5. Obrysové tlačítko v patičce nemělo vidět šipku: `currentColor` v `::after` znamená barvu pseudoprvku, ne tlačítka.
+6. Na mobilu na `/40-let` zakrývala fotka obálky velký rok. Na telefonu teď rok nese jen hřbet a fotka se smí zmenšit. Velký rok měl kvůli `.words p` malé písmo.
+7. Obálky v barvě nebe splývaly s pozadím `/40-let`. Pozadí je bílé, pod kartou oslav nezbývá bílý pruh (`flow-root`).
+8. Bílé karty na O výročí splývaly s pozadím, protože `Prose.page` přebíjelo mátovou. Opraveno zdvojenou třídou.
+9. Název v přechodu se zalamoval a druhý řádek se uřízl. Teď je na jeden řádek.
+10. U dalšího příběhu bylo chvíli vidět jen prázdnou plochu, než se objevilo jméno. Popisek teď přímo předává jménu.
+11. Výzva v patičce se opakovala na formuláři a na stránkách příběhů. Teď se tam skrývá.
+12. Karty v kvízu a volby ve formuláři byly hranaté. Teď jsou zaoblené a vybraná karta má modrý okraj.
+
+Ponecháno: malé odkazy uvnitř odstavců (výjimka WCAG pro odkazy v textu) a body Trasy u levého okraje na mobilu.

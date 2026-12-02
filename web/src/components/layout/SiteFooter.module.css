@@ -1,78 +1,152 @@
+/* Spec 024 · the end of every page, a dark room like the menu. */
 .footer {
-  /* The homepage ends on this colour too. */
+  --ghost-dot: white;
+  --ghost-on: var(--c-ink);
   position: relative;
-  background: var(--f-sky);
-  color: var(--c-ink);
-  padding: clamp(72px, 12vh, 140px) var(--side) 25px;
+  overflow: clip;
+  background: var(--c-ink);
+  color: white;
+}
+.call {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 48px;
+  padding: clamp(72px, 12vh, 140px) var(--side) clamp(40px, 7vh, 80px);
+}
+.ask {
+  max-width: 12em;
+  margin: 0;
+  font-size: clamp(2.6rem, 6.4vw, 7rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
+  text-wrap: balance;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* The journeys of the eight stories run past, slowly, like a departures line. */
+.journeys {
+  overflow: hidden;
+  border-block: 1px solid rgb(255 255 255 / 0.14);
+}
+.journeys p {
+  display: flex;
+  width: max-content;
+  margin: 0;
+  animation: run 60s linear infinite;
+}
+.journeys span {
+  display: flex;
+}
+.journeys b {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 0 18px 24px;
+  color: rgb(255 255 255 / 0.8);
+  font-size: clamp(1.1rem, 1.7vw, 1.6rem);
+  font-weight: var(--wght-ui);
+  white-space: nowrap;
+}
+.journeys b::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-yellow);
+}
+@keyframes run {
+  to {
+    transform: translateX(-50%);
+  }
 }
 .inner {
-  margin: auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-  gap: 30px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px 48px;
+  padding: clamp(48px, 8vh, 96px) var(--side) 24px;
 }
-/* Same lockup as the header: one Medium weight (Erasmus+ guidelines). */
 .brand {
-  --wght-brand: 500;
-  color: var(--c-heading);
-  font-size: clamp(2.5rem, 4vw, 4.2rem);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-brand);
+  margin: 0;
+  font-size: clamp(2rem, 3.2vw, 3.4rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" 500;
   letter-spacing: -0.01em;
   line-height: 1;
-  margin: 0;
 }
 .plus {
   margin-left: -0.02em;
 }
-.inner p {
-  margin: 5px 0;
+.forty {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 18px;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 1rem;
+  font-weight: var(--wght-ui);
+  letter-spacing: 0;
 }
-.inner nav {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 24px 40px;
-}
-.inner nav > div {
-  display: grid;
-  justify-items: start;
-  align-content: start;
-}
-.inner .pages a {
-  min-height: 48px;
-  color: var(--c-heading);
-  font-size: clamp(1.7rem, 2.8vw, 3rem);
+.forty b {
+  color: var(--c-yellow);
+  font-size: 2.4em;
   font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 1.15;
-  text-decoration: none;
+  line-height: 0.9;
 }
-@media (hover: hover) and (pointer: fine) {
-  .inner .pages a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 6px;
-  }
+.pages,
+.info {
+  display: grid;
+  align-content: start;
+  justify-items: start;
 }
-.inner a {
+.pages a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  color: inherit;
-  font-size: 0.94rem;
+  min-height: 46px;
+  color: white;
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  text-decoration: none;
+  transition: color 0.25s var(--ease-out), translate 0.4s var(--ease-out);
+}
+.info a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: rgb(255 255 255 / 0.78);
+  font-size: 0.9375rem;
+  text-underline-offset: 5px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pages a:hover {
+    color: var(--c-yellow);
+    translate: 6px 0;
+  }
+  .info a:hover {
+    color: white;
+  }
+}
+.footer a:focus-visible {
+  outline: 3px solid var(--c-yellow);
+  outline-offset: 3px;
 }
 .partners {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 20px 56px;
-  margin-top: 28px;
+  gap: 16px 40px;
   padding-top: 28px;
-  border-top: 1px solid rgb(11 27 51 / 0.18);
+  border-top: 1px solid rgb(255 255 255 / 0.14);
 }
-.partners .partner {
+.partner {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.3;
@@ -83,38 +157,66 @@
 .plate {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  min-width: 56px;
+  height: 56px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border-radius: 14px;
   background: white;
-  border-radius: var(--radius-control, 2px);
 }
 .flag {
   display: block;
-  height: 45px;
+  height: 36px;
   width: auto;
 }
 .bottom {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 20px;
-  align-items: baseline;
-  margin-top: 8px;
-  padding-top: 20px;
-  border-top: 1px solid rgb(11 27 51 / 0.18);
+  gap: 8px 20px;
+  color: rgb(255 255 255 / 0.62);
   font-size: var(--fs-meta);
+}
+.bottom p {
+  margin: 0;
+}
+.bottom a {
+  display: inline-block;
+  padding: 4px 0;
+  color: inherit;
 }
 @media (max-width: 1023px) {
   .inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .brand {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 600px) {
-  .inner nav {
-    grid-template-columns: 1fr;
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
   }
-  .bottom {
-    flex-direction: column;
-    gap: 10px;
+  .actions {
+    width: 100%;
   }
+  .actions a {
+    flex: 1 1 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journeys p {
+    animation: none;
+  }
+}
+:global(html[data-reduced-motion="true"]) .journeys p {
+  animation: none;
+}
+/* The homepage already ends on its two doors; the footer does not ask twice. */
+/* No second call where the page itself ends on one: the homepage doors,
+   the form and the invitation at the end of every story. */
+:global(main:has(#budoucnost, #zapojeni, #journey-title)) ~ .footer .call {
+  display: none;
 }

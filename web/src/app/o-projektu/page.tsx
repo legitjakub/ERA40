@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageIntro } from "@/components/pages/PageIntro";
+import { FortyGate } from "@/components/pages/FortyGate";
+import a from "./about.module.css";
 import { stats } from "@/content/stats";
 
 import s from "@/components/pages/Prose.module.css";
@@ -20,39 +21,32 @@ const infographic =
 
 export default function AboutPage() {
   return (
-    <main id="main" className={s.page}>
-      <PageIntro
+    <main id="main" className={`${s.page} ${a.page}`}>
+      <FortyGate
         title="Čtyřicet let cest"
         lead="Erasmus+ navždy je digitální výstava ke 40 letům evropského programu Erasmus+ (1987–&#8288;2027). Česko je jeho součástí od roku 1998."
-        prints={[
-          { src: "/media/placeholders/ph-arms-up.jpg", alt: "Přátelé se radostně fotí na ulici" },
-          { src: "/media/placeholders/ph-charles-bridge.jpg", alt: "Karlův most v\u00a0Praze nad Vltavou" },
-          { src: "/media/placeholders/ph-pottery.jpg", alt: "Lidé pracují s\u00a0hlínou na venkovním kurzu" },
-        ]}
       />
-      <div>
-        <ul className={s.facts}>
-          <li>
-            <strong>1987</strong>
-            <span>Evropská komise spouští program Erasmus. Na začátku je v&nbsp;něm jedenáct zemí.</span>
-          </li>
-          <li>
-            <strong>1998</strong>
-            <span>Česko se zapojuje do evropských vzdělávacích programů.</span>
-          </li>
-          <li>
-            <strong>{outgoingCount}</strong>
-            <span>účastníků vyjelo z&nbsp;Česka do zahraničí.</span>
-            <small>
-              Výzvy 1998–&#8288;2023, stav k&nbsp;31.&nbsp;12.&nbsp;2023.{" "}
-              <a href={infographic}>DZS (PDF)</a>
-            </small>
-          </li>
-        </ul>
-      </div>
+      <ul className={a.facts}>
+        <li>
+          <strong>1987</strong>
+          <span>Evropská komise spouští program Erasmus. Na začátku je v&nbsp;něm jedenáct zemí.</span>
+        </li>
+        <li>
+          <strong>1998</strong>
+          <span>Česko se zapojuje do evropských vzdělávacích programů.</span>
+        </li>
+        <li>
+          <strong>{outgoingCount}</strong>
+          <span>účastníků vyjelo z&nbsp;Česka do zahraničí.</span>
+          <small>
+            Výzvy 1998–&#8288;2023, stav k&nbsp;31.&nbsp;12.&nbsp;2023.{" "}
+            <a href={infographic}>DZS (PDF)</a>
+          </small>
+        </li>
+      </ul>
 
-      <div className={s.body}>
-        <section className={s.section}>
+      <div className={a.cards}>
+        <section className={`${s.section} ${a.card}`}>
           <h2>Proč tento web</h2>
           <div className={s.text}>
             <p>
@@ -69,7 +63,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className={s.section}>
+        <section className={`${s.section} ${a.card}`}>
           <h2>Co je ověřené a&nbsp;co modelové</h2>
           <div className={s.text}>
             <p>
@@ -93,7 +87,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className={s.section}>
+        <section className={`${s.section} ${a.card}`}>
           <h2>Jak pracujeme s&nbsp;tvými příběhy</h2>
           <div className={s.text}>
             <ul>
@@ -108,14 +102,14 @@ export default function AboutPage() {
               </li>
             </ul>
             <p>
-              <Link className={s.cta} href="/zapojte-se">
+              <Link className={`${s.cta} pill`} href="/zapojte-se">
                 Sdílet příběh
               </Link>
             </p>
           </div>
         </section>
 
-        <section className={s.section}>
+        <section className={`${s.section} ${a.card}`}>
           <h2>Kdo za webem stojí a&nbsp;partneři</h2>
           <div className={s.text}>
             <p>

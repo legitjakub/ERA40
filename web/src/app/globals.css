@@ -232,3 +232,63 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
   line-height: 1.02;
   text-wrap: balance;
 }
+
+/* Spec 024: one button language. A round pill, and on calls to action the
+   arrow sits in its own circle and leans forward on hover. Doubled class so
+   it wins over the component's own button rule. */
+.pill.pill {
+  --pill-bg: var(--c-eu-blue);
+  --pill-fg: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 54px;
+  padding: 6px 6px 6px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--pill-fg);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: var(--wght-ui);
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
+}
+.pill.pill::after {
+  content: "→";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--pill-fg);
+  color: var(--pill-bg);
+  font-size: 1.1rem;
+  transition: transform 0.45s var(--ease-out);
+}
+.pill--yellow.pill--yellow { --pill-bg: var(--c-yellow); --pill-fg: var(--c-ink); }
+.pill--light.pill--light { --pill-bg: white; --pill-fg: var(--c-eu-blue); }
+.pill--ink.pill--ink { --pill-bg: var(--c-ink); --pill-fg: white; }
+.pill--plain.pill--plain { padding: 0 24px; }
+.pill--plain.pill--plain::after { display: none; }
+.pill--ghost.pill--ghost {
+  --pill-bg: transparent;
+  --pill-fg: currentColor;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: inherit;
+}
+/* The arrow takes the colour the ghost sits on: white on a light page, ink in the dark footer. */
+.pill--ghost.pill--ghost::after { background: var(--ghost-dot, var(--c-eu-blue)); color: var(--ghost-on, white); }
+.pill:disabled { opacity: 0.55; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .pill:not(:disabled):hover::after,
+  a:hover > .pill::after { transform: translateX(4px) rotate(-30deg); }
+}
+.pill:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .pill.pill, .pill.pill::after { transition: none; }
+}

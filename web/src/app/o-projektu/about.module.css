@@ -1,0 +1,68 @@
+/* Spec 024 · O výročí: after the gate, facts and words as big cards. */
+.page.page {
+  background: var(--f-mint);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: clamp(40px, 8vh, 96px) var(--side) 12px;
+  list-style: none;
+}
+.facts li {
+  display: grid;
+  align-content: end;
+  gap: 10px;
+  min-height: clamp(220px, 34svh, 360px);
+  padding: clamp(20px, 2.4vw, 34px);
+  border-radius: var(--radius-card);
+  background: var(--f-sky);
+}
+.facts li:nth-child(2) { background: var(--f-coral); }
+.facts li:nth-child(3) { background: var(--f-sun); }
+.facts strong {
+  color: var(--c-heading);
+  font-size: min(9vw, 15svh, 9rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 0.86;
+  white-space: nowrap;
+}
+.facts span {
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  line-height: 1.35;
+}
+.facts small {
+  font-size: var(--fs-meta);
+}
+.facts a {
+  color: inherit;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 var(--side) clamp(48px, 9vh, 110px);
+}
+.card.card {
+  display: block;
+  padding: clamp(24px, 3.2vw, 48px);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: white;
+}
+.card h2 {
+  margin-bottom: 18px;
+}
+@media (max-width: 900px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .facts strong {
+    font-size: min(22vw, 13svh);
+  }
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -236,13 +236,19 @@
   }
   .flight[data-live] .all {
     grid-row: 6;
-    margin-top: 4px;
+    display: block;
+    justify-self: stretch;
+    box-sizing: border-box;
+    width: auto;
+    margin-top: 0;
+    padding-block: 4px 8px;
   }
   /* The counter and the words keep a band of the field; photos pass between. */
   .flight[data-live] .kicker,
   .flight[data-live] .title,
   .flight[data-live] .counter,
-  .flight[data-live] .moments {
+  .flight[data-live] .moments,
+  .flight[data-live] .all {
     margin-inline: calc(var(--side) * -1);
     padding-inline: var(--side);
     background: var(--now, var(--f-sky));

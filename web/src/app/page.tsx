@@ -6,10 +6,8 @@ import { YearsFlight } from "@/components/years/YearsFlight";
 import { StoryWindows } from "@/components/archive/StoryWindows";
 import { MapLand } from "@/components/map/MapLand";
 import { EuropeMap } from "@/components/map/EuropeMap";
-import { ThenNow } from "@/components/then-now/ThenNow";
-import { Numbers } from "@/components/numbers/Numbers";
+import { NumbersWrapped, ReturnWrapped } from "@/components/wrapped/HomeWrapped";
 import { Future } from "@/components/future/Future";
-import { SceneHandoffs } from "@/components/scenes/SceneHandoffs";
 
 export default function HomePage() {
   return (
@@ -35,10 +33,8 @@ export default function HomePage() {
         <YearsFlight />
         <StoryWindows chapter />
         <EuropeMap land={<MapLand />} />
-        <SceneHandoffs>
-          <ThenNow />
-          <Numbers />
-        </SceneHandoffs>
+        <ReturnWrapped />
+        <NumbersWrapped />
         <Future />
     </main>
   );

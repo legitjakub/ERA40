@@ -27,7 +27,7 @@ async function prepare(width=390,reduced=false,setup) {
   return {page,context};
 }
 async function link(page,path) {
-  const target=page.locator(`footer a[href="${path}"]`);
+  const target=page.locator(`footer a[href="${path}"]`).last();
   await target.focus();await page.keyboard.press('Enter');
 }
 const check=async(name,fn)=>{
@@ -44,8 +44,9 @@ try {
       await link(page,'/zapojte-se');
       await page.waitForURL('**/zapojte-se');
       row.stateAtRouteChange=await page.locator('[data-route-transition]').getAttribute('data-state');
-      row.strokeWidth=await page.locator('[data-route-trail]').evaluate(p=>parseFloat(getComputedStyle(p).strokeWidth));
-      assert.ok(row.strokeWidth >= (width>=1024?5:3.75),'requested bold stroke');
+      // Spec 024: the cover carries the name of the page it opens.
+      row.name=await page.locator('[data-route-type]').textContent();
+      if(!reduced)assert.equal(row.name,'Sdílet příběh','the cover names the destination');
       if(!reduced){
         await page.waitForFunction(()=>document.querySelector('[data-route-transition]').dataset.state==='full');
         if([390,1440].includes(width)){

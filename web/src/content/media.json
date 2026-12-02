@@ -696,5 +696,55 @@
     "credit": "Pexels (záběr z videa)",
     "license": "Pexels License (free use)",
     "sourceUrl": "https://www.pexels.com/video/9808504/"
+  },
+  {
+    "id": "ar-1987-rada",
+    "kind": "image",
+    "file": "/media/archive/ar-1987-rada.jpg",
+    "alt": "Brusel, 30. června 1987: zasedání Evropské rady",
+    "status": "archival",
+    "credit": "Bundesarchiv, B 145 Bild-F075760-0010, foto Arne Schambeck",
+    "license": "CC BY-SA 3.0 DE",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_B_145_Bild-F075760-0010,_Br%C3%BCssel,_Sitzung_des_Europarates.jpg"
+  },
+  {
+    "id": "ar-1987-brusel",
+    "kind": "image",
+    "file": "/media/archive/ar-1987-brusel.jpg",
+    "alt": "Brusel, 13. dubna 1987: kruhový objezd Schuman u sídla Evropské komise",
+    "status": "archival",
+    "credit": "Evropská komise, Audiovizuální služba",
+    "license": "CC BY 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Rond-Point_Schuman_in_Brussels_(P-006539-01-26).jpg"
+  },
+  {
+    "id": "ar-2003-podpis",
+    "kind": "image",
+    "file": "/media/archive/ar-2003-podpis.jpg",
+    "alt": "Athény, 16. dubna 2003: podpis smlouvy o přistoupení nových členských států k EU",
+    "status": "archival",
+    "credit": "Evropská komise, Audiovizuální služba, foto Jan Van de Vel",
+    "license": "CC BY 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Signing_ceremony_of_the_accession_treaty_of_the_New_Member_States_of_the_EU_(P-009815_00-17).jpg"
+  },
+  {
+    "id": "ar-2004-vitejte",
+    "kind": "image",
+    "file": "/media/archive/ar-2004-vitejte.jpg",
+    "alt": "Leták vlády ČR k 1. květnu 2004 s podpisem ministra zahraničních věcí Cyrila Svobody",
+    "status": "archival",
+    "credit": "Vláda České republiky",
+    "license": "Volné dílo (Public domain)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:V%C3%ADtejte_v_EU.jpg"
+  },
+  {
+    "id": "ar-2017-svalbard",
+    "kind": "image",
+    "file": "/media/archive/ar-2017-svalbard.jpg",
+    "alt": "Studentka Erasmu na Svalbardu, duben 2017",
+    "status": "archival",
+    "credit": "Evropská komise, Audiovizuální služba, foto Ingun Alette Mæhlum",
+    "license": "CC BY 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Erasmus_students_in_Svalbard,_Norway_(P-034304-00-33).jpg"
   }
 ]

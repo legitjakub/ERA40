@@ -275,7 +275,7 @@ export function EuropeMap({ land }: { land: ReactNode }) {
               {selected.from} → {selected.to}
             </h3>
             <p className={s.quote}>„{selected.quote}“</p>
-            <Link className={s.open} href={`/pribehy/${selected.id}`}>
+            <Link className={`${s.open} pill`} href={`/pribehy/${selected.id}`}>
               Celý příběh: {selected.name}
             </Link>
           </div>

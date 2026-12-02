@@ -141,7 +141,7 @@ async function StoryContent({
         <section className={s.after}>
           <StoryImpact story={story} large />
           <p className={s.invite}>
-            Máš podobnou zkušenost? <Link href="/zapojte-se#pribeh">Přidat svůj příběh</Link>
+            Máš podobnou zkušenost? <Link className="pill" href="/zapojte-se#pribeh">Přidat svůj příběh</Link>
           </p>
         </section>
       </article>

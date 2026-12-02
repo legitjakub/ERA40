@@ -238,7 +238,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
                   <span className={s.route}>{story.from} → {story.to}, {story.year}</span>
                   <strong>{story.name}</strong>
                   <span className={s.quote}>„{story.quote}“</span>
-                  <span className={s.enter}>Vstoupit do příběhu</span>
+                  <span className={`${s.enter} pill pill--yellow`}>Vstoupit do příběhu</span>
                 </span>
               </Link>
             </li>
@@ -246,16 +246,28 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
         })}
       </ol>
       <div className={s.intro}>
+        {!chapter && (
+          // Phones: the eight places cut one after another behind the title.
+          <span className={s.reel} aria-hidden="true">
+            {stories.map((story, i) => (
+              <span key={story.id} style={{ "--i": i } as CSSProperties}>
+                <Image src={storyFilm(story.id).poster} alt="" fill sizes="100vw" priority={i === 0} />
+                <b>{story.to}</b>
+              </span>
+            ))}
+          </span>
+        )}
         {chapter && <p className={`chapter-kicker ${s.kicker}`}>04 · Příběhy</p>}
         <Title id="windows-title" className={chapter ? "chapter-title" : undefined}>{chapter ? <>Osm cest.<br />Spousta začátků.</> : <>Osm oken<br />do&nbsp;Evropy</>}</Title>
         <p>{chapter ? <>Osm modelových příběhů. {phone ? <>Posuň prstem a&nbsp;klepni na příběh.</> : <>Otevři okno a&nbsp;vejdi dovnitř.</>}</> : <>{phone ? <>Posouvej dolů a&nbsp;poslouchej</> : <>Otevři okno a&nbsp;poslouchej</>}, jak to místo zní.</>}</p>
+        {!chapter && phone && <p className={s.down} aria-hidden="true">Posuň dolů</p>}
         {!chapter && !sound && (
-          <button type="button" onClick={() => setSound(true)}>
+          <button type="button" className="pill pill--yellow pill--plain" onClick={() => setSound(true)}>
             Zapnout zvuk
           </button>
         )}
       </div>
-      <button type="button" className={s.pause} aria-pressed={stopped} onClick={() => setStopped(!stopped)} hidden={reduced}>
+      <button type="button" className={`${s.pause} pill pill--plain`} aria-pressed={stopped} onClick={() => setStopped(!stopped)} hidden={reduced}>
         {stopped ? "Pustit záběry" : "Zastavit záběry"}
       </button>
     </section>

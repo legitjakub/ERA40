@@ -29,14 +29,17 @@ export function HomeStage() {
   useEffect(() => {
     const host = field.current, rail = line.current;
     if (!host || !rail) return;
-    let shown = "", frame = 0, tops: number[] = [], start = 0, end = 1;
+    let shown = "", frame = 0, tops: number[] = [], start = 0, end = 1, foot = Infinity;
     const measure = () => {
       tops = chapters.map(({ id }) => {
         const element = document.getElementById(id);
         return element ? element.getBoundingClientRect().top + scrollY : Infinity;
       });
       start = tops[1];
-      end = document.documentElement.scrollHeight - innerHeight;
+      // The Trasa ends where the footer begins; it never runs over it.
+      const footer = document.querySelector("body > footer, footer");
+      foot = footer ? footer.getBoundingClientRect().top + scrollY : Infinity;
+      end = Math.max(start + 1, Math.min(document.documentElement.scrollHeight, foot) - innerHeight);
       setStops(tops.slice(1).map((top) => Math.min(1, Math.max(0, (top - start) / (end - start)))));
       update();
     };
@@ -47,7 +50,7 @@ export function HomeStage() {
       const at = Math.max(0, tops.findLastIndex((top) => top <= y));
       setHere(at);
       rail.style.setProperty("--progress", String(Math.min(1, Math.max(0, (scrollY - start) / (end - start)))));
-      rail.toggleAttribute("data-shown", scrollY > start - innerHeight * 0.6);
+      rail.toggleAttribute("data-shown", scrollY > start - innerHeight * 0.6 && scrollY + innerHeight < foot + innerHeight * 0.1);
       rail.toggleAttribute("data-dark", chapters[at].id === "pribehy");
       const next = colour[chapters[at].id];
       if (next === shown) return;

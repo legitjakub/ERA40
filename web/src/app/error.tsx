@@ -13,10 +13,10 @@ export default function RouteError({ reset }: { error: Error; reset: () => void 
         lead="Stránku se nepodařilo zobrazit."
       >
         <div className={s.actions}>
-          <button type="button" className={s.primary} onClick={() => reset()}>
+          <button type="button" className={`${s.primary} pill`} onClick={() => reset()}>
             Načíst znovu
           </button>
-          <Link className={s.secondary} href="/">
+          <Link className={`${s.secondary} pill pill--ghost`} href="/">
             Zpět na výstavu
           </Link>
         </div>

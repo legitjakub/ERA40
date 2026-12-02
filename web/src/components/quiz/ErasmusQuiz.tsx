@@ -266,7 +266,7 @@ export function ErasmusQuiz() {
         <section className={s.intro}>
           <h1>Jaký jsi Erasmák?</h1>
           <p className={s.lead}>Šest otázek složí tvého dvojníka. Nakonec si ho stáhneš jako samolepku.</p>
-          <button type="button" className={s.primary} onClick={() => show(0, [])}>Začít skládat</button>
+          <button type="button" className={`${s.primary} pill`} onClick={() => show(0, [])}>Začít skládat</button>
           <p className={s.note}>Bez registrace. Odpovědi se neukládají ani neodesílají.</p>
         </section>
       )}
@@ -314,7 +314,7 @@ export function ErasmusQuiz() {
             >
               {at ? "Zpět" : "Na úvod"}
             </button>
-            <button type="submit" className={s.primary}>To jsem já</button>
+            <button type="submit" className={`${s.primary} pill`}>To jsem já</button>
           </div>
         </form>
       )}
@@ -325,7 +325,7 @@ export function ErasmusQuiz() {
           <p className={s.lead}>{type.tag}</p>
           <p className={s.text}>{type.text}</p>
           <div className={s.steps}>
-            <button type="button" className={s.primary} disabled={!sticker} onClick={save}>Stáhnout samolepku</button>
+            <button type="button" className={`${s.primary} pill`} disabled={!sticker} onClick={save}>Stáhnout samolepku</button>
             {canShare && <button type="button" className={s.plain} onClick={share}>Sdílet</button>}
             <button type="button" className={s.plain} onClick={() => show(0, [])}>Znovu</button>
           </div>
