@@ -204,86 +204,172 @@
     background: white;
   }
 }
-/* Phones: the windows become floors of one house. */
+.count {
+  display: none;
+}
+/* Spec 023, phones: no windows. /pribehy is a feed of eight screens, one
+   story at a time; the homepage is a strip of eight cards. */
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
   .windows {
-    --wide: 6.2fr;
-  }
-  .wall {
-    grid-template: var(--tracks) / minmax(0, 1fr);
-    box-sizing: border-box;
-    padding-top: 64px;
-    transition: grid-template-rows var(--open) var(--ease-in-out),
-      padding-top var(--open) var(--ease-in-out);
-  }
-  .wall li {
-    border: 0;
-    border-top: 1px solid rgb(255 255 255 / 0.28);
-  }
-  .view {
-    /* Never further than the film reaches past the screen. */
-    --room: calc((max(100vw, 100svh) - 100vw) / 2);
-    --aim: clamp(var(--room) * -1, (0.5 - var(--focus)) * 70svh, var(--room));
-    top: 50%;
-    bottom: auto;
-    width: max(100vw, 100svh);
-    height: 100svh;
-    margin-top: -50svh;
-    transform: translateX(calc(-50% + var(--aim)));
-  }
-  .wall li[data-full] .view {
-    translate: none;
-  }
-  .city {
-    left: var(--side);
-    top: 50%;
-    bottom: auto;
-    font-size: min(7vw, 4svh);
-    writing-mode: horizontal-tb;
-    rotate: none;
-    translate: 0 -50%;
-  }
-  .windows[data-entering] .wall {
-    padding-top: 0;
-  }
-  .story {
-    left: var(--side);
-    right: var(--side);
-    bottom: 20px;
-    width: auto;
-  }
-  .story strong {
-    margin: max(4px, 0.14em) 0 8px;
-    font-size: min(14vw, 8svh);
-  }
-  .quote {
-    font-size: min(1.1rem, 2.5svh);
-  }
-  .enter {
-    min-height: 46px;
-    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
   }
   .intro {
-    top: auto;
-    bottom: 32px;
-    right: var(--side);
+    position: relative;
+    order: -1;
+    inset: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 100svh;
+    padding: 96px var(--side) 12svh;
+    scroll-snap-align: start;
   }
   .intro :is(h1, h2) {
     font-size: min(18.5vw, 12svh);
   }
   .intro p {
-    margin-top: 12px;
+    margin-top: 14px;
     font-size: 1.125rem;
   }
-  /* The title stands on the wall, so the city names step back behind it. */
-  .windows:not([data-active]) .wall li:nth-child(n + 4) .city {
-    opacity: 0;
-  }
-  .windows:not([data-active]) .wall li:nth-child(n + 4) .window::before {
-    background: color-mix(in srgb, var(--c-ink) 62%, transparent);
-  }
   .intro button {
+    align-self: flex-start;
+    margin-top: 18px;
+  }
+  .pause {
+    top: calc(clamp(64px, 8vh, 80px) + 12px);
+  }
+  .wall {
+    display: block;
+  }
+  .wall li {
+    height: 100svh;
+    border: 0;
+    scroll-snap-align: start;
+  }
+  .view {
+    /* The same cut as the story page, so going in does not jump. */
+    --room: calc((max(100vw, 100svh) - 100vw) / 2);
+    --aim: clamp(var(--room) * -1, (0.5 - var(--focus)) * 70svh, var(--room));
+    width: max(100vw, 100svh);
+    transform: translateX(calc(-50% + var(--aim)));
+  }
+  .window::before,
+  .city {
+    display: none;
+  }
+  .window::after {
+    inset: 38% 0 0;
+    opacity: 1;
+  }
+  .story,
+  .wall li[data-open] .story {
+    left: var(--side);
+    right: calc(var(--side) + 28px);
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    opacity: 1;
+    transition: none;
+  }
+  .story strong {
+    margin: 6px 0 10px -0.02em;
+    font-size: min(15vw, 9svh);
+  }
+  .quote {
+    font-size: min(1.15rem, 2.7svh);
+  }
+  .enter {
+    min-height: 48px;
     margin-top: 16px;
+  }
+  /* Where you are: the number and a small Trasa of eight stations. */
+  .count {
+    position: absolute;
+    z-index: 2;
+    top: 80px;
+    left: var(--side);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.875rem;
+    font-weight: var(--wght-ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .count i {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 2px;
+    padding-inline: 1px;
+    background: rgb(255 255 255 / 0.5);
+  }
+  .count b {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: white;
+  }
+  .count b[data-here] {
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--c-eu-blue);
+    background: var(--c-yellow);
+  }
+  /* The homepage: one row of cards, a finger moves it one card at a time. */
+  .windows[data-chapter] .intro {
+    min-height: 0;
+    padding: 96px var(--side) 22px;
+  }
+  .windows[data-chapter] .intro :is(h1, h2) {
+    font-size: min(11.2vw, 9svh);
+  }
+  .windows[data-chapter] .wall {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 0 var(--side) 32px;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--side);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .windows[data-chapter] .wall::-webkit-scrollbar {
+    display: none;
+  }
+  .windows[data-chapter] .wall li {
+    flex: none;
+    width: 84vw;
+    height: min(74svh, 640px);
+    scroll-snap-align: start;
+  }
+  .windows[data-chapter] .view {
+    left: 0;
+    width: 100%;
+    transform: none;
+  }
+  .windows[data-chapter] .view :is(img, video) {
+    object-position: calc(var(--focus) * 100%) 40%;
+  }
+  .windows[data-chapter] .count {
+    top: 18px;
+  }
+  .windows[data-chapter] .story strong {
+    font-size: min(13vw, 7svh);
+  }
+  .windows[data-chapter] .pause {
+    top: auto;
+    bottom: 40px;
+    right: calc(var(--side) + 8px);
+  }
+}
+/* The feed stops on one story at a time. */
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  :global(html:has([data-story-feed])) {
+    scroll-snap-type: y proximity;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -298,8 +384,8 @@
 .windows[data-chapter] .intro h2 {
   font-size: min(9.4vw, 20svh, 11rem);
 }
-@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
-  .windows[data-chapter] .intro h2 {
-    font-size: min(11.2vw, 9svh);
-  }
+/* Spec 023: the same chapter head as everywhere, in white over the films. */
+.kicker,
+.windows[data-chapter] .intro h2 {
+  color: white;
 }

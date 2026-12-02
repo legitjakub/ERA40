@@ -147,9 +147,24 @@ for (const [w, h, touch] of SIZES) {
     if (hit.length) touching.push([k, hit]);
   }
   check(`chain ${w}x${h}: words never touch the film on the way`, !touching.length, touching);
-  const years = [];
-  for (const f of [0, 0.5, 1]) { await to("#historie", f); years.push(await page.evaluate(() => document.querySelector("#historie [role=slider]").getAttribute("aria-valuenow"))); }
-  check(`home wheel ${w}x${h}: the scroll turns it from 1987 to 2027`, years.join() === "1987,2004,2027" || years.join() === "1987,2007,2027", years);
+  // Spec 023: the counter runs 1987 → 2027, one milestone's words at a time, and
+  // the passing photos never cover a word.
+  const flight = [];
+  for (const f of [0, 0.5, 1]) {
+    await to("#historie", f);
+    flight.push(await page.evaluate(() => {
+      const year = [...document.querySelectorAll("#historie [data-digit]")].map((d) => Math.round(-new DOMMatrix(getComputedStyle(d).transform).m42 / d.getBoundingClientRect().height * 11) % 10).join("");
+      const here = [...document.querySelectorAll("#historie [data-moment]")].filter((e) => getComputedStyle(e).opacity > 0.5);
+      const words = [...document.querySelectorAll("#historie h2, #historie [data-moment][data-here] :is(h3, p), #historie p[aria-hidden]")].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); });
+      const phone = innerWidth < 1024 || innerWidth < innerHeight;
+      const covered = phone ? 0 : [...document.querySelectorAll("#historie [data-print]")].map((e) => e.getBoundingClientRect()).filter((p) => words.some((b) => b.left < p.right && b.right > p.left && b.top < p.bottom && b.bottom > p.top)).length;
+      return { year, here: here.length, covered };
+    }));
+  }
+  check(`home years ${w}x${h}: 1987 to 2027, one milestone at a time, no word under a photo`, flight[0].year === "1987" && flight[2].year === "2027" && +flight[1].year > 1990 && +flight[1].year < 2024 && flight.every((f) => f.here === 1 && !f.covered), flight);
+  // Every chapter opens the same way.
+  const heads = await page.evaluate(() => ["pribehy-intro", "historie", "pribehy", "mapa", "tehdy-ted", "cisla", "budoucnost"].map((id) => { const c = document.getElementById(id), k = c?.querySelector(".chapter-kicker"), t = c?.querySelector(".chapter-title"); return [id, k?.textContent.slice(0, 2), t ? getComputedStyle(t).fontWeight + "/" + getComputedStyle(t).fontVariationSettings : null]; }));
+  check(`home heads ${w}x${h}: one kicker and one title style in every chapter`, heads.every(([, n, t], i) => n === String(i + 2).padStart(2, "0") && t === heads[0][2]), heads);
   await to("#pribehy", 0);
   const title = await page.evaluate(() => { const e = document.querySelector("#pribehy h2"), g = document.createRange(); g.selectNodeContents(e); return innerWidth - g.getBoundingClientRect().right; });
   check(`home windows ${w}x${h}: the title fits`, title >= 12, title);
@@ -173,6 +188,20 @@ for (const [w, h, touch] of SIZES) {
   check("home windows: a click walks into the story", (await page.locator("main:visible h1").textContent()).includes("Jakub") && !errors.length, errors);
   await page.goBack(); await page.waitForURL((url) => url.pathname === "/"); await wait(2000);
   check("home: Back returns with the windows closed", (await page.locator("#pribehy li[data-open], #pribehy[data-entering]").count()) === 0 && !errors.length, errors);
+  // The Trasa in the margin: seven stations, the click takes you to the chapter.
+  await page.evaluate(() => scrollTo({ top: document.getElementById("pribehy-intro").offsetTop + 200, behavior: "instant" })); await wait(900);
+  await page.locator("nav[aria-label='Kapitoly úvodu'] a[href='#mapa']").click(); await wait(2200);
+  check("home Trasa: seven stations, a click goes to its chapter", (await page.locator("nav[aria-label='Kapitoly úvodu'] a").count()) === 7 && Math.abs(await page.evaluate(() => document.getElementById("mapa").getBoundingClientRect().top)) < 90 && (await page.locator("nav[aria-label='Kapitoly úvodu'] a[aria-current]").getAttribute("href")) === "#mapa");
+  await context.close();
+}
+{
+  const { context, page, errors } = await open("/", 390, 844, { touch: true });
+  await page.evaluate(() => document.getElementById("pribehy").scrollIntoView()); await wait(1500);
+  const strip = page.locator("#pribehy ol");
+  await strip.evaluate((e) => e.scrollTo({ left: e.children[2].offsetLeft - 20, behavior: "instant" })); await wait(1300);
+  check("home phone stories: a strip of cards, the one in view plays", (await page.evaluate(() => [...document.querySelectorAll("#pribehy ol video")].map((v) => +!v.paused).join(""))) === "00100000" && (await overflow(page)) <= 0);
+  await page.locator("#pribehy ol a").nth(2).tap(); await page.waitForURL("**/pribehy/praha-in", { timeout: 8000 }).catch(() => {});
+  check("home phone stories: one tap goes in", page.url().endsWith("/pribehy/praha-in") && !errors.length, [page.url(), errors]);
   await context.close();
 }
 {
@@ -183,16 +212,16 @@ for (const [w, h, touch] of SIZES) {
 
 /* ---- Story windows ---- */
 const windows = "main ol a";
-// The header covers the top of the first window on phones, so tap the lower edge.
-const lowEdge = async (page, i) => ({ x: 30, y: (await page.locator(windows).nth(i).boundingBox()).height - 12 });
 for (const [w, h, touch] of SIZES) {
   const { context, page } = await open("/pribehy", w, h, { touch });
   let bad = await collide(page, ["header[data-film]", "#windows-title", "#windows-title ~ p", "#windows-title ~ button", "main section > button"]);
   check(`windows ${w}x${h}: opening is clear`, !bad.length, bad);
   await page.screenshot({ path: `${out}/okna-${w}-0.png` });
   const problems = [];
+  const feed = await page.evaluate(() => innerWidth < 1024 || innerWidth < innerHeight);
   for (const i of [0, 3, 7]) {
-    if (touch) await page.locator(windows).nth(i).tap({ position: await lowEdge(page, i) });
+    // Phones scroll a feed of whole screens; wider screens open a window.
+    if (feed) await page.locator("main ol > li").nth(i).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: "instant" }));
     else await page.locator(windows).nth(i).hover();
     await wait(1500);
     bad = await collide(page, ["header[data-film]", "li[data-open] strong", "li[data-open] [class*=route]", "li[data-open] [class*=quote]", "li[data-open] [class*=enter]"]);
@@ -202,7 +231,8 @@ for (const [w, h, touch] of SIZES) {
       const view = open.querySelector("[class*=view]").getBoundingClientRect();
       return { index: [...open.parentElement.children].indexOf(open), inside, covered: view.left <= r.left + 1 && view.right >= r.right - 1 && view.top <= r.top + 1 && view.bottom >= r.bottom - 1 };
     });
-    if (bad.length || fit.index !== i || !fit.inside || !fit.covered) problems.push({ i, bad, fit });
+    const alone = await page.evaluate(() => [...document.querySelectorAll("main ol video")].filter((v) => !v.paused).length);
+    if (bad.length || fit.index !== i || !fit.inside || !fit.covered || (feed && alone !== 1)) problems.push({ i, bad, fit, alone });
     if (i === 3) { await page.screenshot({ path: `${out}/okna-${w}-otevrene.png` }); if (deep(w)) await a11y(page, `windows open ${w}`); }
   }
   check(`windows ${w}x${h}: an open window holds its words and film`, !problems.length, problems);
@@ -233,16 +263,16 @@ for (const [w, h, touch] of SIZES) {
 }
 {
   const { context, page } = await open("/pribehy", 390, 844, { touch: true });
-  await page.locator(windows).nth(4).tap({ position: { x: 100, y: 20 } }); await wait(1300);
-  check("windows: the first tap opens, only that film plays", page.url().endsWith("/pribehy") && (await page.evaluate(() => [...document.querySelectorAll("main ol video")].map((v) => !v.paused).join())) === "false,false,false,false,true,false,false,false");
+  await page.locator("main ol > li").nth(4).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: "instant" })); await wait(1300);
+  check("feed: the story on screen plays alone, the count says where", (await page.evaluate(() => [...document.querySelectorAll("main ol video")].map((v) => +!v.paused).join(""))) === "00001000" && (await page.locator("main ol > li").nth(4).locator("[class*=count]").textContent()).startsWith("05 / 08"));
   await page.locator(windows).nth(4).tap(); await page.waitForURL("**/pribehy/ucitelka", { timeout: 6000 }).catch(() => {});
-  check("windows: the second tap goes in", page.url().endsWith("/pribehy/ucitelka"), page.url());
+  check("feed: one tap goes in", page.url().endsWith("/pribehy/ucitelka"), page.url());
   await context.close();
 }
 // The film runs on through the door: no empty frame, no jump back in time.
 for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
   const { context, page } = await open("/pribehy", w, h, { touch });
-  if (touch) await page.locator(windows).nth(5).tap({ position: { x: 100, y: 20 } });
+  if (touch) await page.locator("main ol > li").nth(5).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: "instant" }));
   else await page.locator(windows).nth(5).hover();
   await wait(2500);
   const cdp = await context.newCDPSession(page);

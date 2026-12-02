@@ -1,7 +1,8 @@
 import { Hero } from "@/components/hero/Hero";
+import { HomeStage } from "@/components/home/HomeStage";
 import { PeopleIntro } from "@/components/people/PeopleIntro";
 import { ImpactChain } from "@/components/impact/ImpactChain";
-import { YearsChapter } from "@/components/years/YearsChapter";
+import { YearsFlight } from "@/components/years/YearsFlight";
 import { StoryWindows } from "@/components/archive/StoryWindows";
 import { MapLand } from "@/components/map/MapLand";
 import { EuropeMap } from "@/components/map/EuropeMap";
@@ -28,9 +29,10 @@ export default function HomePage() {
         fetchPriority="high"
       />
         <Hero />
+        <HomeStage />
         <PeopleIntro />
         <ImpactChain />
-        <YearsChapter />
+        <YearsFlight />
         <StoryWindows chapter />
         <EuropeMap land={<MapLand />} />
         <SceneHandoffs>

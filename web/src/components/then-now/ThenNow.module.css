@@ -1,16 +1,13 @@
 .section {
-  background: var(--f-coral);
   color: var(--c-ink);
   position: relative;
   font-family: var(--font-brand, "Roboto Flex", Roboto, Arial, sans-serif);
 }
 .scene {
-  background: var(--f-coral);
   padding: clamp(4rem, 8vw, 8rem) 0;
 }
 .inner {
-  width: min(91%, 1320px);
-  margin: auto;
+  padding-inline: var(--side);
 }
 .header {
   display: flex;
@@ -21,14 +18,6 @@
 }
 .title {
   margin: 0;
-  color: var(--c-heading);
-  font-size: clamp(3.4rem, 7.8vw, 8rem);
-  font-variation-settings:
-    "wdth" var(--wdth-display),
-    "wght" var(--wght-display);
-  font-weight: var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 1.04;
 }
 .header p {
   max-width: 27rem;

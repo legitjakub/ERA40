@@ -111,7 +111,10 @@ export function EuropeMap({ land }: { land: ReactNode }) {
     >
       <div className={s.inner}>
         <header className={s.heading}>
-          <h2 id="map-title">Blíž, než se&nbsp;zdá.</h2>
+          <div>
+            <p className="chapter-kicker">05 · Mapa Evropy</p>
+            <h2 id="map-title" className="chapter-title">Blíž, než se&nbsp;zdá.</h2>
+          </div>
           <p>
             Cesty ven. Cesty k nám.
             <br />

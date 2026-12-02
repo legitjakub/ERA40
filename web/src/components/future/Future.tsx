@@ -58,7 +58,8 @@ export function Future() {
     <section ref={root} id="budoucnost" data-section="budoucnost" aria-labelledby="future-title" className={s.section}>
       <div className={s.inner}>
 
-        <h2 id="future-title" className={s.title}>
+        <p className="chapter-kicker">08 · Pokračování</p>
+        <h2 id="future-title" className={`chapter-title ${s.title}`}>
           <span>Co přinesla</span><span>tvoje cesta?</span>
         </h2>
         <p className={s.lead}>Vzpomeneš si na okamžik z Erasmu, který tě provází dodnes? Zapiš ho do výroční sbírky.</p>

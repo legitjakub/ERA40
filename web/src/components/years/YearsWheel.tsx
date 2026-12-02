@@ -1,14 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { yearField } from "@/content/fields";
 import media from "@/content/media-images.json";
 import { milestones } from "@/content/milestones";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { gsap, ScrollTrigger } from "@/lib/gsap/setup";
-import { useScene } from "@/lib/gsap/useScene";
+import { gsap } from "@/lib/gsap/setup";
 import { playSound } from "@/lib/sound";
 import s from "./YearsWheel.module.css";
 
@@ -24,12 +22,8 @@ const clamp = (value: number) => Math.min(SPAN, Math.max(0, value));
  * Spec 020: forty years as one wheel. You turn it by hand, year by year, and
  * each year clicks like a slide projector. The picture changes with the same
  * turn. The page keeps its own scroll; the wheel never takes it.
- * As a homepage chapter it also turns with the scroll, from one milestone
- * to the next, and stays silent (spec 022).
  */
-export function YearsWheel({ chapter = false }: { chapter?: boolean }) {
-  const Title = chapter ? "h2" : "h1";
-  const Moment = chapter ? "h3" : "h2";
+export function YearsWheel() {
   const reduced = usePrefersReducedMotion();
   const stage = useRef<HTMLDivElement>(null);
   const wheel = useRef<HTMLDivElement>(null);
@@ -55,10 +49,9 @@ export function YearsWheel({ chapter = false }: { chapter?: boolean }) {
     if (now === clicked.current) return;
     clicked.current = now;
     setYear(now);
-    if (chapter) return;
     void playSound(stops.includes(now) ? "dia-dlouhe" : "dia");
     if (now === SPAN) void playSound("potlesk");
-  }, [chapter]);
+  }, []);
 
   const go = useCallback(
     (target: number, duration = 0.5) => {
@@ -79,37 +72,14 @@ export function YearsWheel({ chapter = false }: { chapter?: boolean }) {
 
   useEffect(() => {
     const position = turn.current;
-    if (reduced || chapter) render();
+    if (reduced) render();
     else gsap.fromTo(position, { value: 9 }, { value: 0, duration: 1.8, ease: "power3.out", onUpdate: render });
     if (process.env.NEXT_PUBLIC_ERA_QA === "1" || process.env.NODE_ENV === "development")
       Object.assign(window, { __wheel: { go: (value: number) => go(value, 0.2), value: () => position.value, stops } });
     return () => {
       gsap.killTweensOf(position);
     };
-  }, [chapter, go, reduced, render]);
-
-  useScene(
-    () => {
-      const track = stage.current?.closest<HTMLElement>("[data-wheel-track]");
-      if (!chapter || reduced || !track) return;
-      track.dataset.live = "";
-      let last = 0;
-      const trigger = ScrollTrigger.create({
-        trigger: track, start: "top top", end: "bottom bottom",
-        onUpdate: (self) => {
-          const at = Math.round(self.progress * (stops.length - 1));
-          if (at === last) return;
-          last = at;
-          go(stops[at], 0.9);
-        },
-      });
-      return () => {
-        trigger.kill();
-        delete track.dataset.live;
-      };
-    },
-    { dependencies: [chapter, go, reduced] },
-  );
+  }, [go, reduced, render]);
 
   // The hand moves the rim: the angle is measured from the wheel's centre.
   useEffect(() => {
@@ -179,13 +149,13 @@ export function YearsWheel({ chapter = false }: { chapter?: boolean }) {
   return (
     <section ref={stage} className={s.stage} style={{ "--field": yearField(at), "--step": `${STEP}deg` } as CSSProperties} aria-labelledby="years-title">
       <div className={s.words}>
-        <Title id="years-title" className={s.title}>40 let <br />v&nbsp;pohybu</Title>
+        <h1 id="years-title" className={s.title}>40 let <br />v&nbsp;pohybu</h1>
         <p className={s.year} aria-hidden="true">{START + year}</p>
         <div className={s.moment}>
           {exact ? (
             <>
               {milestones[at].endYear && <p className={s.range}>{label(at)}</p>}
-              <Moment className={s.heading}>{title}</Moment>
+              <h2 className={s.heading}>{title}</h2>
               <p>{text}</p>
               <p className={s.note}>
                 Zdroj: <a href={source.url}>{source.label}</a>. Fotografie je současná a&nbsp;ilustrační.
@@ -202,7 +172,7 @@ export function YearsWheel({ chapter = false }: { chapter?: boolean }) {
           <button type="button" disabled={next === undefined} onClick={() => next !== undefined && travel(next)} aria-label="Další milník">
             <span aria-hidden="true">→</span>
           </button>
-          {chapter ? <Link className={s.all} href="/40-let">Všech 40 let</Link> : <p aria-hidden="true">Otoč kolem</p>}
+          <p aria-hidden="true">Otoč kolem</p>
         </div>
       </div>
 
@@ -222,7 +192,7 @@ export function YearsWheel({ chapter = false }: { chapter?: boolean }) {
           {photos.map((photo, i) => (
             <span key={photo.id} data-wedge className={s.wedge} style={{ visibility: i ? "hidden" : "visible" }}>
               <span className={s.picture}>
-                <Image src={photo.file} alt="" fill priority={i === 0 && !chapter} sizes="100vw" />
+                <Image src={photo.file} alt="" fill priority={i === 0} sizes="100vw" />
               </span>
             </span>
           ))}

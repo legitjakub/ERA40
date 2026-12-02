@@ -334,8 +334,8 @@ export function Numbers() {
     >
       <div className={s.inner}>
         <header className={s.head}>
-          <p className={s.kicker}>Rozvětvení</p>
-          <h2 id="numbers-title">Po návratu se zkušenost větví.</h2>
+          <p className={`chapter-kicker ${s.kicker}`}>07 · Rozvětvení</p>
+          <h2 id="numbers-title" className="chapter-title">Po návratu se zkušenost větví.</h2>
           <p className={s.lead}>
             Každá oblast vzdělávání je jedna větev. Vyber ji a podívej se,
             jak může zkušenost pokračovat dál. Příklady lidí jsou modelové,

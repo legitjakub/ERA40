@@ -192,7 +192,9 @@ export function PeopleIntro() {
         <circle r="5" />
       </svg>
       <div className={styles.body}>
-        <h2 id="people-intro-title" aria-label={opening + " " + ending}>
+        <div>
+          <p className="chapter-kicker">02 · Prolog</p>
+        <h2 id="people-intro-title" className="chapter-title" aria-label={opening + " " + ending}>
           <span aria-hidden="true">
             {words(opening)}
             <span className={styles.ending}>
@@ -201,6 +203,7 @@ export function PeopleIntro() {
             </span>
           </span>
         </h2>
+        </div>
         <p className={styles.reach} data-note>Sleduj jednu zkušenost od první chvíle až k lidem, kteří nikam nejeli.</p>
       </div>
     </section>

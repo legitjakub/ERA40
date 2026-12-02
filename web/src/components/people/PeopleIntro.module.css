@@ -1,7 +1,6 @@
 .prolog {
   position: relative;
   color: var(--c-ink, #0b1b33);
-  background: var(--c-paper, white);
   padding: clamp(5rem, 15vh, 12rem) 0 0;
 }
 .body {
@@ -10,15 +9,7 @@
   padding-inline: clamp(24px, 6vw, 92px);
 }
 .body h2 {
-  margin: 0;
   max-width: 19ch;
-  font-size: clamp(3.35rem, 6.8vw, 7rem);
-  font-weight: var(--wght-display);
-  font-variation-settings:
-    "wght" var(--wght-display),
-    "wdth" var(--wdth-display);
-  line-height: 1.02;
-  letter-spacing: var(--ls-display);
 }
 .ending {
   display: inline-block;
@@ -75,11 +66,10 @@
 }
 .prolog { padding-block: clamp(76px, 13vh, 152px); }
 .body { position: relative; display: grid; grid-template-columns: 1.18fr 1fr; align-items: start; gap: clamp(36px, 6vw, 100px); }
-.body h2 { font-size: clamp(4rem, 7.9vw, 8rem); line-height: .98; letter-spacing: -.045em; }
+
 .ending { display: block; width: fit-content; }
 .reach { align-self: end; margin: 0; max-width: 34ch; font-size: clamp(1.2rem, 1.8vw, 1.7rem); line-height: 1.35; }
 @media (max-width: 860px) {
   .body { grid-template-columns: 1fr; padding-inline: clamp(24px, 6vw, 48px); }
-  .body h2 { font-size: clamp(3.25rem, 10vw, 5rem); }
   .reach { margin-bottom: 1.3rem; }
 }

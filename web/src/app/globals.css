@@ -204,3 +204,31 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
   white-space: nowrap;
   border: 0;
 }
+
+/* Spec 023: every homepage chapter opens the same way. */
+.chapter-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  color: var(--c-eu-blue);
+  font-size: var(--fs-meta);
+  font-weight: var(--wght-ui);
+  font-variant-numeric: tabular-nums;
+}
+.chapter-kicker::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.chapter-title {
+  margin: 0;
+  color: var(--c-heading);
+  font-size: var(--fs-chapter);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1.02;
+  text-wrap: balance;
+}

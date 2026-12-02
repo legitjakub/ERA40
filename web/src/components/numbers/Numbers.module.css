@@ -1,13 +1,11 @@
 /* Spec 009 — 07 Rozvětvení: after the return the experience branches out.
    Light chapter; branch lengths share one linear scale (value / largest). */
 .section {
-  background: var(--f-mint);
   color: var(--c-ink);
   padding: var(--section-pad) 0;
 }
 .inner {
-  width: min(91%, 1320px);
-  margin: auto;
+  padding-inline: var(--side);
 }
 .head {
   display: grid;
@@ -18,19 +16,8 @@
 .kicker {
   grid-column: 1 / -1;
   margin: 0;
-  color: var(--c-eu-blue);
-  font-size: var(--fs-meta);
-  font-weight: var(--wght-ui);
 }
 .inner h2 {
-  margin: 0;
-  color: var(--c-heading);
-  font-size: clamp(2.8rem, 6vw, 6.4rem);
-  line-height: 1.02;
-  letter-spacing: var(--ls-display);
-  font-variation-settings:
-    "wdth" var(--wdth-display),
-    "wght" var(--wght-display);
   max-width: 13ch;
 }
 .lead {
@@ -216,7 +203,8 @@
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   margin-top: clamp(36px, 6vw, 80px);
-  background: white;
+  background: transparent;
+  border-top: 2px solid var(--c-eu-blue);
   color: var(--c-ink);
   animation: example var(--dur-xs) var(--ease-out);
 }

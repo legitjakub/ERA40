@@ -1,11 +1,6 @@
-.section { background: var(--f-sky); color: var(--c-ink); overflow: clip; }
+.section { color: var(--c-ink); overflow: clip; }
 .inner { padding: clamp(80px, 14vh, 180px) var(--side) 0; }
 .more { padding: 20px var(--side) 0; }
-.title {
-  font-size: clamp(3.4rem, 11vw, 13rem);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  font-weight: var(--wght-display); letter-spacing: var(--ls-display); line-height: 1; margin: 0;
-}
 .title > span { display: block; }
 .lead { margin: 28px 0 0; max-width: 49ch; color: var(--c-ink); font-size: clamp(1.125rem, 1.7vw, 1.5rem); line-height: 1.45; }
 .journey { height: 100px; margin: 32px calc(var(--side) * -1) 28px; overflow: clip; }

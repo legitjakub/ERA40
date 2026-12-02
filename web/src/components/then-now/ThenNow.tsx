@@ -177,9 +177,12 @@ export function ThenNow() {
       <div className={s.scene} data-handoff-stage>
         <div className={s.inner}>
           <header className={s.header} data-handoff-copy>
-            <h2 id="then-now-title" className={s.title}>
+            <div>
+            <p className="chapter-kicker">06 · Návrat</p>
+            <h2 id="then-now-title" className={`chapter-title ${s.title}`}>
               Po návratu.
             </h2>
+            </div>
             <p>
               Pobyt skončil. To, co si lidé přivezli, dnes dostávají další: žáci,
               kolegové, noví studenti. Tři modelové příběhy ukazují, jak.

@@ -1,0 +1,133 @@
+/* Spec 023 · one field behind the homepage and the Trasa in the margin. */
+.field {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: var(--f-mint);
+}
+.line {
+  --x: calc(var(--side) * 0.42);
+  --top: calc(clamp(64px, 8vh, 80px) + 3vh);
+  --bottom: 4vh;
+  position: fixed;
+  z-index: 30;
+  left: var(--x);
+  top: var(--top);
+  bottom: var(--bottom);
+  width: 0;
+  color: var(--c-eu-blue);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out), color 0.4s var(--ease-out);
+  pointer-events: none;
+}
+.line[data-shown] {
+  opacity: 1;
+}
+.line[data-dark] {
+  color: white;
+}
+.line ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Solid where you have been, dotted where you are going. */
+.track {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background:
+    linear-gradient(currentColor, currentColor) top / 100% calc(var(--progress, 0) * 100%) no-repeat,
+    radial-gradient(circle, currentColor 0.9px, transparent 1.2px) 0 0 / 2px 8px repeat-y;
+}
+.line li {
+  position: absolute;
+  left: 0;
+}
+.line a {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  color: inherit;
+  pointer-events: auto;
+}
+.line a::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* The name only on hover or focus, so it never sits on the chapters' words. */
+.line a span {
+  position: absolute;
+  left: 24px;
+  padding: 5px 9px;
+  background: var(--c-eu-blue);
+  color: white;
+  font-size: 0.8125rem;
+  font-weight: var(--wght-ui);
+  white-space: nowrap;
+  opacity: 0;
+  translate: -6px 0;
+  transition: opacity 0.2s var(--ease-out), translate 0.2s var(--ease-out);
+  pointer-events: none;
+}
+.line a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 0;
+  border-radius: 50%;
+}
+.line a:focus-visible span {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .line a:hover span {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.now {
+  position: absolute;
+  left: 0;
+  top: calc(var(--progress, 0) * 100%);
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid var(--c-eu-blue);
+  border-radius: 50%;
+  background: var(--c-yellow);
+  box-sizing: border-box;
+}
+@media (max-width: 767px) {
+  .line {
+    --x: 9px;
+  }
+  .line a {
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+  }
+  .line a::before {
+    width: 6px;
+    height: 6px;
+  }
+  .now {
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .line a span {
+    transition: none;
+  }
+}

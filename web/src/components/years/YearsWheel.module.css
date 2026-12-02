@@ -104,26 +104,9 @@
   opacity: 0.35;
   cursor: default;
 }
-.words .buttons .all,
 .words .buttons p {
   margin-left: 8px;
   font-weight: var(--wght-ui);
-}
-
-.buttons .all {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--c-eu-blue);
-  text-underline-offset: 5px;
-}
-/* The homepage chapter: the scroll turns the wheel from milestone to milestone. */
-.track[data-live] {
-  height: 330svh;
-}
-.track[data-live] > .stage {
-  position: sticky;
-  top: 0;
 }
 
 .wheel {
@@ -257,13 +240,6 @@
   }
 }
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
-  .track[data-live] {
-    height: 280svh;
-  }
-  .buttons .all {
-    order: -1;
-    font-size: 0.9375rem;
-  }
   .stage {
     --r: max(88vw, 60svh);
     --rise: 36svh;

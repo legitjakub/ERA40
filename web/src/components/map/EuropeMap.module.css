@@ -2,29 +2,18 @@
    routes are blue and the yellow dot only means „you are here“. */
 .section {
   position: relative;
-  background: var(--f-sky);
   color: var(--c-ink);
   padding: var(--section-pad) 0;
   overflow: clip;
 }
 .inner {
-  width: min(91%, 1320px);
-  margin: auto;
+  padding-inline: var(--side);
 }
 .heading {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 1rem 3rem;
   align-items: end;
-}
-.heading h2 {
-  margin: 0;
-  font-size: clamp(2.8rem, 6vw, 6.4rem);
-  line-height: 1.02;
-  letter-spacing: var(--ls-display);
-  font-variation-settings:
-    "wdth" var(--wdth-display),
-    "wght" var(--wght-display);
 }
 .heading p {
   margin: 0;
