@@ -47,12 +47,12 @@ export function SiteNav() {
   }, []);
   // A film fills the top of these pages; the header lies over it.
   const film = home || pathname.startsWith("/pribehy");
+  // The stories set their own place (StoryWindows, StoryFilm); everywhere else is quiet.
   useEffect(() => {
-    const story = pathname.match(/^\/pribehy\/([\w-]+)$/)?.[1];
-    setPlace(pathname === "/40-let" ? "roky" : story ?? null);
+    if (!pathname.startsWith("/pribehy")) setPlace(null);
   }, [pathname]);
-  // Sound belongs to the places and the years. Elsewhere there is none to turn on.
-  const audible = pathname === "/40-let" || pathname.startsWith("/pribehy");
+  // Sound belongs to the stories only; history lost it (Jakub, 2 Dec 2026).
+  const audible = pathname.startsWith("/pribehy");
 
   useEffect(() => {
     const bar = header.current;

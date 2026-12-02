@@ -554,12 +554,15 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true], [320, 568, true]]) {
   }
   await wait(900); await page.locator(windows).nth(4).click(); await page.waitForURL("**/pribehy/ucitelka"); await wait(800);
   check("sound: the place stays through the door", await heard("ucitelka"), await page.evaluate(() => window.__sound()));
+  // Jakub, 2 Dec 2026: the story sounds only with its opening film.
+  await page.evaluate(() => scrollTo({ top: innerHeight * 1.6, behavior: "instant" })); await wait(900);
+  check("sound: quiet once the opening film scrolls away", await heard(null), await page.evaluate(() => window.__sound()));
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await wait(900);
+  check("sound: back with the film at the top", await heard("ucitelka"), await page.evaluate(() => window.__sound()));
   await page.click('header a[href="/40-let"]'); await page.waitForURL("**/40-let"); await wait(2500);
-  check("sound: the projector plays among the years", await heard("roky"), await page.evaluate(() => window.__sound()));
+  check("sound: history is silent, with no switch", (await heard(null)) && (await button.count()) === 0, await page.evaluate(() => window.__sound()));
   check("sound: one audio context for the whole visit", (await page.evaluate(() => window.__audio.length)) === 1);
-  await page.click('header a[href="/zapojte-se"]'); await page.waitForURL("**/zapojte-se"); await wait(1800);
-  check("sound: goes quiet where it does not belong", (await heard(null)) && (await button.count()) === 0, await page.evaluate(() => window.__sound()));
-  await page.click('header a[href="/40-let"]'); await page.waitForURL("**/40-let"); await wait(1500);
+  await page.click('header a[href="/pribehy"]'); await page.waitForURL("**/pribehy"); await wait(1500);
   await button.click(); await wait(500);
   check("sound: turns off and remembers it", (await button.getAttribute("aria-pressed")) === "false" && (await page.evaluate(() => window.__sound().playing === null && localStorage.getItem("era40-sound") === "0")));
   check("sound: console clean", !errors.length, errors);

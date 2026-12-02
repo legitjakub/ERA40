@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { storyFilm } from "@/content/story-films";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { takeFilm } from "@/lib/filmHandover";
+import { setPlace } from "@/lib/sound";
 import s from "./StoryFilm.module.css";
 
 /** The story's film fills the opening and then keeps the reader company. */
@@ -57,6 +58,25 @@ export function StoryFilm({ id, alt }: { id: string; alt: string }) {
       document.removeEventListener("visibilitychange", update);
     };
   }, [reduced, stopped]);
+
+  // The place sounds only with its opening film (Jakub, 2 Dec 2026): once
+  // the opening scrolls away, or the film is stopped, the page goes quiet.
+  useEffect(() => {
+    const opening = box.current?.closest("[data-story-inside]")?.querySelector("[data-story-hero]");
+    if (!opening || stopped) {
+      setPlace(null);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setPlace(entry.intersectionRatio >= 0.4 ? id : null),
+      { threshold: [0, 0.4, 1] },
+    );
+    observer.observe(opening);
+    return () => {
+      observer.disconnect();
+      setPlace(null);
+    };
+  }, [id, stopped]);
 
   return (
     <div className={s.stage} style={{ "--focus": film.focus } as CSSProperties} data-story-stage>
