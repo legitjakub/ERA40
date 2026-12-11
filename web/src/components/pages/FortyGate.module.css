@@ -28,6 +28,12 @@
   font-variation-settings: "wdth" 58, "wght" 820;
   letter-spacing: -0.02em;
 }
+/* Portrait: the view box is fitted to the width, so the figure may grow. */
+@media (max-aspect-ratio: 1/1) {
+  .figure {
+    font-size: 740px;
+  }
+}
 .hint {
   position: absolute;
   left: 0;

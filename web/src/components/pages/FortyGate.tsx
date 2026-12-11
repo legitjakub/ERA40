@@ -1,10 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import s from "./FortyGate.module.css";
+
+const PORTRAIT = "(max-aspect-ratio: 1/1)";
+const isPortrait = () => matchMedia(PORTRAIT).matches;
+const subscribePortrait = (change: () => void) => {
+  const query = matchMedia(PORTRAIT);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+};
 
 /*
  * Spec 024 · O výročí: forty is a number, the journeys go on. A field with
@@ -16,6 +24,10 @@ export function FortyGate({ title, lead }: { title: string; lead: string }) {
   const root = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
   const film = useRef<HTMLVideoElement>(null);
+  // On a portrait screen "slice" cut both figures at the edges: there the
+  // square of the "40" is fitted to the width instead, and the field still
+  // covers the screen (its rectangle reaches far past the view box).
+  const portrait = useSyncExternalStore(subscribePortrait, isPortrait, () => false);
   useEffect(() => {
     const video = film.current;
     if (!video) return;
@@ -54,7 +66,7 @@ export function FortyGate({ title, lead }: { title: string; lead: string }) {
         gsap.set([veil, words, hint], { clearProps: "all" });
       };
     },
-    { dependencies: [reduced], scope: root },
+    { dependencies: [reduced, portrait], scope: root },
   );
 
   return (
@@ -64,7 +76,7 @@ export function FortyGate({ title, lead }: { title: string; lead: string }) {
           <source src="/media/hero/hero-mobile.mp4" media="(max-width: 767px)" type="video/mp4" />
           <source src="/media/hero/hero-desktop.mp4" type="video/mp4" />
         </video>
-        <svg className={s.veil} data-veil viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <svg className={s.veil} data-veil viewBox="0 0 1000 1000" preserveAspectRatio={portrait ? "xMidYMid meet" : "xMidYMid slice"} aria-hidden="true">
           <defs>
             <mask id="forty-hole" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000">
               <rect x="-2000" y="-2000" width="5000" height="5000" fill="white" />

@@ -106,23 +106,13 @@
   background: var(--c-yellow);
   box-sizing: border-box;
 }
+/* Phones (11. 12. 2026): the margin is too narrow for a second Trasa. It lay
+   over full-bleed films and card strips, and its 24 px stations were too
+   small to tap. The Trasa in the header shows where you are; the chapters are
+   chips in the menu. */
 @media (max-width: 767px) {
   .line {
-    --x: 9px;
-  }
-  .line a {
-    width: 24px;
-    height: 24px;
-    margin: -12px 0 0 -12px;
-  }
-  .line a::before {
-    width: 6px;
-    height: 6px;
-  }
-  .now {
-    width: 12px;
-    height: 12px;
-    margin: -6px 0 0 -6px;
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

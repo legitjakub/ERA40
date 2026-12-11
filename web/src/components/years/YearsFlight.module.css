@@ -207,18 +207,26 @@
     grid-template-rows: auto auto auto 1fr auto auto;
     padding: 76px var(--side) calc(18px + env(safe-area-inset-bottom, 0px));
   }
+  /* Bands run edge to edge: stretched, not width 100 % (that, with the
+     negative margins below, left a strip open on the right). */
   .flight[data-live] .kicker {
     justify-content: center;
-    width: 100%;
-    margin: 0;
+    justify-self: stretch;
+    /* Its band reaches up under the header, so no photo shows above it. */
+    margin: -76px 0 0;
+    padding-top: 76px;
     padding-bottom: 8px;
   }
   .flight[data-live] .title {
-    width: 100%;
+    justify-self: stretch;
     font-size: min(10vw, 6svh);
   }
+  /* The band runs edge to edge: a band only as wide as the digits let the
+     passing photos peek out beside the year as stray white blocks. */
   .flight[data-live] .counter {
     align-self: start;
+    justify-self: stretch;
+    justify-content: center;
     font-size: min(30vw, 17svh);
   }
   .flight[data-live] .moments {
@@ -232,7 +240,7 @@
     font-size: min(0.95rem, 2.1svh);
   }
   .flight[data-live] .moments .note {
-    font-size: min(0.8125rem, 1.7svh);
+    font-size: max(0.75rem, min(0.8125rem, 1.7svh));
   }
   .flight[data-live] .all {
     grid-row: 6;
@@ -241,7 +249,9 @@
     box-sizing: border-box;
     width: auto;
     margin-top: 0;
-    padding-block: 4px 8px;
+    /* Down to the screen's edge, like the kicker's band at the top. */
+    margin-bottom: calc(-18px - env(safe-area-inset-bottom, 0px));
+    padding-block: 4px calc(26px + env(safe-area-inset-bottom, 0px));
   }
   /* The counter and the words keep a band of the field; photos pass between. */
   .flight[data-live] .kicker,

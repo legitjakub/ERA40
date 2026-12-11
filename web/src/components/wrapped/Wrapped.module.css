@@ -121,6 +121,13 @@
   from { stroke-dashoffset: 960; }
   to { stroke-dashoffset: 0; }
 }
+/* On a phone the same strokes cross the big words; quieter, they stay background. */
+@media (max-width: 767px) {
+  .journeys path {
+    stroke-width: 1.1;
+    stroke-opacity: 0.38;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .journeys path { animation: none; }
 }

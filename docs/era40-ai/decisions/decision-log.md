@@ -109,6 +109,7 @@ Tři rozvržení spreadu (photo-left, photo-right, plate) místo dvou. Je to jen
 | D-033 | 2. 12. 2026 | Úvod je jedno prostředí: pevná plocha, Trasa se zastávkami v okraji a stejný začátek všech kapitol. Historie v úvodu je počítadlo let s proplouvajícími fotkami. Příběhy mají na mobilu přehled po celých obrazovkách a do příběhu vede jedno klepnutí. Kolo z úvodu je odstraněné a zůstává na `/40-let`. | Jakub: úvod „neni stejnorode“, příběhy na mobilu „neprakticky“, historie má „pohltit“; „naplanuj zmeny a udelej pak push“ | spec 023 |
 | D-034 | 2. 12. 2026 | Pod mapou je „Wrapped“: jedna scéna na obrazovku a střih plochou barvou (Návrat, Čísla, i na `/40-let`). `/40-let` je stoh obálek s dobovými fotkami z Commons. O výročí otevírá brána „40“, kterou se proletí do filmu. Menu a patička jsou tmavé, tlačítka mají jeden systém `.pill`, film je na mobilu přes celou obrazovku, tečkované čáry jsou pryč. Přechod nese barvu a název cílové stránky. Kolo, pruhy sektorů, ThenNow, Numbers a předávky scén jsou smazané. | Jakub: tečky „hrozne ai prvek“, čísla „odflakle“, O výročí „masakr hrozny“, chce efekt „jako je shopify wrapped“ a historické snímky | spec 024 |
 | D-035 | 2. 12. 2026 | Zvuk zůstává jen u příběhů. Historie (`/40-let`) je tichá a nemá přepínač. Stránka příběhu zní jen s úvodním filmem: když úvod zmizí z obrazovky nebo se film zastaví, zvuk se ztlumí. Na stěně příběhů hraje jen příběh na obrazovce. | Jakub: „zvuk u histire je divnej to dej pryc. u pribehu ten zvuk muze byt jen u toho videa pak kdyzs swipuju nize uz nemusi byt“ | `StoryFilm.tsx`, `SiteNav.tsx` |
+| D-036 | 11. 12. 2026 | Mobilní oprava živé verze bez změny obsahu a choreografie: boční Trasa úvodu se pod 768 px nezobrazuje (polohu nese Trasa v hlavičce, kapitoly čipy v menu), Historie má na výšku pruhy přes celou šířku, karty Návratu mají okraj, pauza pásu příběhů je kulatá ikona v hlavě kapitoly a brána „40“ se na výšku vejde celá. | Jakub o živé verzi na telefonu: „neni uplne ok a ani responzivni… udelej lepe“. Ruší výjimku „body Trasy u levého okraje na mobilu“ z QA 2. 12. | Jakub / Claude |
 
 ### Poučení z převodu 018 + 019 · 1. 12. 2026
 
@@ -135,3 +136,16 @@ Každá stránka nasnímaná po 0,6 obrazovky na 390 × 844 a 1440 × 900, k tom
 12. Karty v kvízu a volby ve formuláři byly hranaté. Teď jsou zaoblené a vybraná karta má modrý okraj.
 
 Ponecháno: malé odkazy uvnitř odstavců (výjimka WCAG pro odkazy v textu) a body Trasy u levého okraje na mobilu.
+
+
+### QA nálezy · mobil 11. 12. 2026 (D-036)
+Živá verze `e2ee6a8` sestavená lokálně a nasnímaná po 0,8 obrazovky na 390 × 844, 375 × 667, 360 × 740, 768 × 1024 a 1440 × 900. Opraveno:
+1. **Boční Trasa úvodu na telefonu** ležela přes filmy a pás karet v 9 px od okraje a její zastávky měly 24 px. Pod 768 px skrytá, Trasa v hlavičce zůstává.
+2. **Historie na výšku:** pruh za letopočtem byl jen tak široký jako číslice, takže fotky vedle něj vykukovaly jako bílé obdélníky. Pruhy jsou přes celou šířku (`justify-self: stretch`, ne `width: 100%` se záporným okrajem). Pruh s nadpisem sahá pod hlavičku a pruh s odkazem k dolnímu okraji, fotka je vidět jen v okně mezi nimi. Poznámka se zdrojem má aspoň 12 px.
+3. **Karty „Komu se to vrátilo?“** začínaly na hraně displeje i s textem. Snap `start` bez `scroll-padding-inline` ignoruje vnitřní okraj posuvného pásu. Fotka na nízkém telefonu ustoupí (`max-height: 36svh`).
+4. **Pauza pásu příběhů v úvodu** byla modrá elipsa 44 × 54 přes roh karty a dvě čárky splynuly v jednu. Příčiny: `.pill` přidává `min-height: 54px`, `gap` a `justify-content: space-between`; u `::before` s `box-sizing: border-box` šířka 4 px pohltila okraje. Teď kruh 44 px v řádku popisku kapitoly.
+5. **Brána „40“ na O výročí** měla na výšku obě číslice uříznuté (`slice`). Na výšku `meet` a větší písmo, pole pod maskou pokrývá obrazovku dál.
+6. Linky cest ve Wrapped jsou na telefonu tlumenější, aby nepůsobily jako škrábance přes velká čísla.
+
+Ponecháno: přechod mezi Návratem a Čísly sdílí žlutou plochu (dva připnuté úseky za sebou), film Zkušenosti a Změny na telefonu záměrně sahá k jedné hraně.
+Znovu potvrzeno poučení 4: restartovat server podle PID, `pkill -f "next start"` proces `next-server` nenajde.

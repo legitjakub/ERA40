@@ -360,22 +360,32 @@
   .windows[data-chapter] .story strong {
     font-size: min(13vw, 7svh);
   }
-  /* On the strip the pause is a round icon, clear of the card's button. */
+  /* On the strip the pause is a round icon in the chapter head, on the line
+     of the kicker: clear of the cards and their buttons. (It sat on the
+     corner of the first card, 44 × 54 px, and its bars merged into one.) */
   .windows[data-chapter] .pause {
-    top: auto;
-    bottom: 40px;
-    right: calc(var(--side) + 8px);
+    top: 98px;
+    bottom: auto;
+    right: var(--side);
     display: grid;
+    place-content: center;
     place-items: center;
+    gap: 0;
     width: 44px;
+    height: 44px;
+    min-height: 44px;
     padding: 0;
     border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+    color: white;
     font-size: 0;
   }
   .windows[data-chapter] .pause::before {
     content: "";
-    width: 4px;
-    height: 13px;
+    box-sizing: border-box;
+    width: 12px;
+    height: 14px;
     border-inline: 4px solid currentColor;
   }
   .windows[data-chapter] .pause[aria-pressed="true"]::before {

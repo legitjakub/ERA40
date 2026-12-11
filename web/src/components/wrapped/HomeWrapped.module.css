@@ -145,16 +145,27 @@
   font-size: min(10vw, 16svh, 9rem);
 }
 @media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  /* A swipe strip with the page's margin: without scroll-padding the snap
+     pulled the first card, and its words, to the very edge of the screen. */
   .cards {
-    grid-template-columns: repeat(3, 58vw);
+    grid-template-columns: repeat(3, min(64vw, 340px));
     margin-inline: calc(var(--side) * -1);
     padding-inline: var(--side);
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--side);
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
   .cards::-webkit-scrollbar { display: none; }
   .cards li { scroll-snap-align: start; }
+  .cards strong {
+    font-size: clamp(1rem, 4.4vw, 1.25rem);
+  }
+  /* Short phones: the photo gives way so the words stay on the stage. */
+  .photo {
+    max-height: 36svh;
+  }
   .pair {
     grid-template-columns: minmax(0, 1fr);
   }
