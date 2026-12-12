@@ -38,9 +38,31 @@ export function YearsFlight() {
       const field = host.querySelector<HTMLElement>("[data-field]")!;
       const prints = [...host.querySelectorAll<HTMLElement>("[data-print]")];
       const smooth = gsap.parseEase("power2.inOut");
+      const phone = matchMedia("(max-width: 1023px), (max-aspect-ratio: 1/1)");
+      const counter = host.querySelector<HTMLElement>(`.${s.counter}`);
+      const words = host.querySelector<HTMLElement>(`.${s.moments}`);
       let shown = -1;
       let wipe: Animation | undefined;
+      // Phones: the photos pass behind the year's band and the words' band and are seen
+      // only in the window between. A photo surfaces as it enters that window and sinks
+      // as it leaves, so no thin strip of it is left along a band's edge.
+      const surface = () => {
+        if (!phone.matches || !counter || !words) {
+          prints.forEach((print) => print.style.removeProperty("opacity"));
+          return;
+        }
+        const top = counter.getBoundingClientRect().bottom, bottom = words.getBoundingClientRect().top;
+        // A window this low (iPhone SE with Safari's bars) shows only strips: no photos then.
+        const room = bottom - top >= innerHeight * 0.18;
+        prints.forEach((print) => {
+          if (!room) return void (print.style.opacity = "0");
+          const r = print.getBoundingClientRect();
+          const seen = Math.max(0, Math.min(r.bottom, bottom) - Math.max(r.top, top)) / Math.max(1, Math.min(r.height, bottom - top));
+          print.style.opacity = gsap.utils.clamp(0, 1, (seen - 0.35) / 0.3).toFixed(3);
+        });
+      };
       const draw = () => {
+        surface();
         // A milestone is "here" while its photo crosses the middle of the screen.
         const mid = innerHeight / 2;
         const centres = prints.map((print) => { const r = print.getBoundingClientRect(); return r.top + r.height / 2; });
@@ -92,6 +114,7 @@ export function YearsFlight() {
         delete host.dataset.live;
         moments.forEach((moment) => moment.removeAttribute("data-here"));
         digits.forEach((digit) => digit.removeAttribute("style"));
+        prints.forEach((print) => print.style.removeProperty("opacity"));
       };
     },
     { dependencies: [reduced], scope: root },

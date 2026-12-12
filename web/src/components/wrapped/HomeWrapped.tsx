@@ -10,6 +10,8 @@ import w from "./Wrapped.module.css";
 
 const stat = (id: string) => stats.find((item) => item.id === id)!;
 const format = (n: number) => new Intl.NumberFormat("cs-CZ").format(n).replace(/\s/g, " ");
+// Shares with a Czech decimal comma (43,4 %); the % sign stays a separate, non-breaking unit.
+const share = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1 });
 // Model stories and what came home with them (spec 009 wording, unchanged).
 const returns = [
   { id: "ucitelka", reach: "Dostává se to k jejím žákům." },
@@ -116,7 +118,7 @@ export function NumbersWrapped({ id = "cisla", chapter = "07", label = "Rozvětv
                 {sectorBreakdown.map((sector, k) => (
                   <li key={sector.id} style={{ "--v": sector.value / total, "--k": k, "--c": bandColour[k] } as CSSProperties}>
                     <span>{sector.label}</span>
-                    <b>{format(sector.value)} <small>{Math.round((sector.value / total) * 1000) / 10}&nbsp;%</small></b>
+                    <b>{format(sector.value)} <small>{share.format(Math.round((sector.value / total) * 1000) / 10)}&nbsp;%</small></b>
                   </li>
                 ))}
               </ul>

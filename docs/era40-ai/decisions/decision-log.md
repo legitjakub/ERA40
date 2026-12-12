@@ -157,3 +157,12 @@ Znovu potvrzeno poučení 4: restartovat server podle PID, `pkill -f "next start
 3. Ovládání ve WebKitu na iPhonu 15 i SE prošlo 18/18: tlačítko v úvodu, připnutá hlavička, posun pásu příběhů, menu a jeho odkazy, kvíz až k samolepce, formulář (při výpadku hláška, údaje zůstanou), šipky na `/40-let`, omezený pohyb.
 
 Neověřeno: skutečný iPhone (dynamické lišty Safari, úsporný režim blokující autoplay, přehrávání H.264 – linuxový WebKit kodeky nemá), plynulost scrollu na telefonu.
+
+### Řemeslná revize mobilu · 12. 12. 2026
+Úvod, `/40-let`, O výročí a příběh nasnímané po 0,3 obrazovky na 393 × 659 (iPhone 15 i s lištami Safari) a 375 × 553 (iPhone SE). Test plakátu: každý zastavený snímek má být čitelná kompozice. Opraveno:
+1. **Historie:** fotky nechávaly u pruhu s letopočtem a u pruhu s textem tenké proužky (zhruba 40 % snímků kapitoly). Teď se v okně plynule vynoří a zmizí. Na iPhonu SE je okno tak nízké, že fotky vynechává. Text kapitoly má na nízkých telefonech aspoň 13 px.
+2. **O výročí:** průlet „40“ míjel film a končil na prázdné mátové obrazovce (díra nuly je plocha, film prosvítá jen tahy). Kamera teď míří do levého tahu nuly (22 % / 49 % jejího rámečku, změřeno z pixelů na 393, 768 a 1440 px). Prázdný snímek zmizel i na počítači.
+3. **`/40-let` na telefonu:** spodek obálky vyčníval pod obrazovku. Výška stohu teď počítá s místem pro čekající obálky. Text obálek má aspoň 13 px, zdroj aspoň 12 px.
+4. **Čísla:** podíly v „Kdo všechno jel?“ měly desetinnou tečku (43.4 %). Teď je tam česká čárka (43,4 %).
+
+Návrhy k Jakubovu rozhodnutí (beze změny): Čísla začínají stejnou žlutou, jakou končí Návrat, takže hranice kapitol na telefonu splývá. Výměna scén vede na zlomek vteřiny přes šedý text (crossfade), což DESIGN nedoporučuje jako hlavní prostředek. Na stránce příběhu probleskne jméno přes zmenšující se film.

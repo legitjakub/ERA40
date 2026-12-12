@@ -237,7 +237,7 @@
     font-size: min(7vw, 3.6svh);
   }
   .flight[data-live] .moments p {
-    font-size: min(0.95rem, 2.1svh);
+    font-size: max(0.8125rem, min(0.95rem, 2.1svh));
   }
   .flight[data-live] .moments .note {
     font-size: max(0.75rem, min(0.8125rem, 1.7svh));

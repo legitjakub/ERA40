@@ -204,8 +204,10 @@
     width: 44px;
     height: 44px;
   }
+  /* Room above for the waiting covers, taken from the height: with 100 % plus the
+     margin the cover's foot fell below a phone's screen (Safari, 393 × 659). */
   .stack[data-live] .covers {
-    height: 100%;
+    height: calc(100% - 8svh);
     margin-top: 8svh;
   }
   /* The spine already names the year; the phone keeps the photo and the words. */
@@ -219,10 +221,10 @@
     font-size: min(18vw, 9svh);
   }
   .words p:not(.year) {
-    font-size: min(0.9375rem, 2svh);
+    font-size: max(0.8125rem, min(0.9375rem, 2svh));
   }
   .words .note {
-    font-size: min(0.8125rem, 1.6svh);
+    font-size: max(0.75rem, min(0.8125rem, 1.6svh));
   }
 }
 @media (prefers-reduced-motion: reduce) {

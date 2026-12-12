@@ -45,9 +45,12 @@ export function FortyGate({ title, lead }: { title: string; lead: string }) {
       const words = host.querySelector<HTMLElement>("[data-words]")!;
       const hint = host.querySelector<HTMLElement>("[data-hint]")!;
       const aim = () => {
-        // Fly into the middle of the zero's hole, wherever the layout put it.
+        // Fly into the zero's left stroke, where the film shows through. The hole is
+        // part of the mint field: flying into it left a blank mint screen mid-flight.
+        // 0.22 / 0.49 = centre of the stroke within the zero's box, measured from
+        // pixels at 393, 768 and 1440 px (the same glyph and axes everywhere).
         const box = zero.getBoundingClientRect(), frame = veil.getBoundingClientRect();
-        veil.style.transformOrigin = `${box.left + box.width / 2 - frame.left}px ${box.top + box.height * 0.52 - frame.top}px`;
+        veil.style.transformOrigin = `${box.left + box.width * 0.22 - frame.left}px ${box.top + box.height * 0.49 - frame.top}px`;
       };
       aim();
       const flight = gsap.timeline({
