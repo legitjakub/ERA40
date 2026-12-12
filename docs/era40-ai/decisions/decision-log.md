@@ -149,3 +149,11 @@ Ponecháno: malé odkazy uvnitř odstavců (výjimka WCAG pro odkazy v textu) a 
 
 Ponecháno: přechod mezi Návratem a Čísly sdílí žlutou plochu (dva připnuté úseky za sebou), film Zkušenosti a Změny na telefonu záměrně sahá k jedné hraně.
 Znovu potvrzeno poučení 4: restartovat server podle PID, `pkill -f "next start"` proces `next-server` nenajde.
+
+### QA nálezy · iPhone a Safari engine 12. 12. 2026
+Živý web `954506f` ve WebKitu (engine Safari, Playwright 1.65 ve Vercel Sandboxu) jako iPhone 15 a iPhone SE proti Chromu se stejným výřezem: 17 stránek včetně všech osmi příběhů a 404, posun po 0,6 obrazovky. K tomu lokální průchod v Chromu s výřezem iPhonu 15 i s lištami Safari (393 × 659).
+1. Ve WebKitu žádná chyba v konzoli, nic mimo obrazovku, žádné ořezané texty, výška stránek shodná do pár pixelů. Rozdíly jsou jen v zalomení řádků (WebKit měří variabilní Roboto Flex o pár pixelů jinak).
+2. **Opraveno:** v patičce se „Dům zahraniční spolupráce“ v Safari lámalo na dva řádky (flex položka o 2 px užší než tučný text). `white-space: nowrap`, na 320 px pořád končí 41 px před okrajem.
+3. Ovládání ve WebKitu na iPhonu 15 i SE prošlo 18/18: tlačítko v úvodu, připnutá hlavička, posun pásu příběhů, menu a jeho odkazy, kvíz až k samolepce, formulář (při výpadku hláška, údaje zůstanou), šipky na `/40-let`, omezený pohyb.
+
+Neověřeno: skutečný iPhone (dynamické lišty Safari, úsporný režim blokující autoplay, přehrávání H.264 – linuxový WebKit kodeky nemá), plynulost scrollu na telefonu.

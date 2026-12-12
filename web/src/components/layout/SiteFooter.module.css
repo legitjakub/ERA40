@@ -153,6 +153,9 @@
 }
 .partner strong {
   font-weight: var(--wght-ui);
+  /* Safari measured the line 2 px short of the bold name and broke
+     "spolupráce" onto a line of its own. */
+  white-space: nowrap;
 }
 .plate {
   display: grid;
