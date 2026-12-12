@@ -21,10 +21,12 @@ export function StoryDetailScene() {
       const stage = main?.querySelector<HTMLElement>("[data-story-stage]");
       if (!main || !inside || !stage) return;
       inside.dataset.live = "";
+      const phone = matchMedia("(max-width: 1023px), (max-aspect-ratio: 1/1)").matches;
+      // On a phone the window is shut before the quote reaches it (0.6, not 0.85).
       gsap.fromTo(stage, { "--p": 0 }, {
         "--p": 1,
         ease: "power1.inOut",
-        scrollTrigger: { trigger: inside, start: "top top", end: () => `+=${innerHeight * 0.85}`, scrub: true, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: inside, start: "top top", end: () => `+=${innerHeight * (phone ? 0.6 : 0.85)}`, scrub: true, invalidateOnRefresh: true },
       });
 
       // White words leave, lifting a little, before the window starts to close
@@ -37,6 +39,21 @@ export function StoryDetailScene() {
       });
 
       const route = main.querySelector<SVGPathElement>("[data-route-draw]");
+      // Phones: the film closes into a strip under the header (34svh). It used to stay
+      // there while you read and hid nearly half of an iPhone's screen. Now, once the
+      // quote reaches the strip, the strip leaves with the text, 1:1 with the scroll,
+      // as if it had stopped being pinned; scrolling back brings it down again.
+      const quote = main.querySelector<HTMLElement>("[data-story-text] blockquote");
+      if (quote && phone) {
+        const strip = () => 64 + stage.offsetHeight * 0.34;
+        gsap.fromTo(stage, { y: 0 }, {
+          y: () => -strip(),
+          ease: "none",
+          immediateRender: false,
+          scrollTrigger: { trigger: quote, start: () => `top ${strip()}px`, end: () => `+=${strip()}`, scrub: true, invalidateOnRefresh: true },
+        });
+      }
+
       if (route) {
         gsap.fromTo(route, { drawSVG: "0%" }, {
           drawSVG: "100%",

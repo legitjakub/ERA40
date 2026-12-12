@@ -169,3 +169,10 @@ Tři návrhy Jakub nechal na Claudovi („poraď si s tím“) a jsou provedené
 5. **Hranice Návrat → Čísla:** Čísla začínají nebesky modrou (411 400) a 86 % je žluté. Kapitoly se teď potkávají střihem barvy a čtyři scény Čísel mají čtyři různé plochy (sky, mint, sun, coral). Na mátové zůstává „Kdo všechno jel?“, kde se s plochou kryje jen nejmenší pruh (2,2 %).
 6. **Výměna scén ve Wrapped:** průhlednost se mění jen v první a poslední třetině kroku a odcházející scéna se zvedne o 5vh. Nová barva projede v 0,25–0,55 kroku, tedy po odchodu starého textu a před příjezdem nového. Šedý průsvitný text je vidět zhruba třikrát kratší dobu. U 450 000 / 103 mil. € se na telefonu posouvá zdroj spolu s přijíždějící částkou, jinak se na chvíli překrývaly.
 7. **Otevření příběhu:** jméno a cesta odejdou za 22 % výšky obrazovky (dřív 40 %) s posunem nahoru, takže jsou pryč dřív, než se film znatelně zmenší.
+
+### Průchod všech stránek · 12. 12. 2026 večer
+Jakub: „scroluj dolů u každé podstránky… co nám vadí, opravuj“. Všechny stránky po 0,3–0,6 obrazovky na 393 × 659 a 1440 × 900. Opraveno:
+1. **Příběh na telefonu:** film se zavřel do pruhu pod hlavičkou (34svh) a zůstal tam po celou dobu čtení. Zakrýval asi 45 % obrazovky iPhonu a citát i odstavce pod ním podjížděly. Na telefonu se teď okno zavře do 0,6 výšky obrazovky (dřív 0,85). Jakmile k pruhu dojede citát, pruh odjede nahoru s textem 1:1, takže čtení má celou obrazovku. Při posunu zpět se pruh vrátí. Na počítači beze změny.
+2. **Zapojte se:** náhled dopisu dělil souhlasy. Souhlas se zveřejněním byl nad dopisem, ostatní dva pod ním. Všechny souhlasy jsou teď pohromadě nad Odeslat, i na počítači.
+
+Zkontrolováno bez nálezu: `/pribehy`, ostatní příběhy, `/40-let` (obálky se vejdou i na počítači 1280–1920), O výročí, kvíz, ochrana údajů (poznámka o návrhu je jen jednou), kredity, 404.

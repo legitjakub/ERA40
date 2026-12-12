@@ -117,7 +117,7 @@ async function StoryContent({
           </div>
         </header>
 
-        <div className={s.text}>
+        <div className={s.text} data-story-text>
           <blockquote className={s.quote}>„{story.quote}“</blockquote>
           <p className={s.lead}>{story.excerpt}</p>
           {body.map((paragraph) => (

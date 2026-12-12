@@ -381,17 +381,6 @@ export function JoinForm() {
                   </span>
                   {error("story")}
                 </div>
-                <label className={s.check}>
-                  <input
-                    type="checkbox"
-                    name="publishConsent"
-                    checked={Boolean(values.publishConsent)}
-                    onChange={(e) => set("publishConsent", e.target.checked)}
-                  />
-                  <span>
-                    Souhlasím se zveřejněním příběhu po redakční úpravě a&nbsp;mém schválení.
-                  </span>
-                </label>
               </>
             )}
 
@@ -456,7 +445,22 @@ export function JoinForm() {
               </label>
             </div>
 
+            {/* All consents together, after the letter: on a phone the letter used
+                to split the publishing consent from the other two. */}
             <div className={s.consents}>
+              {path === "pribeh" && (
+                <label className={s.check}>
+                  <input
+                    type="checkbox"
+                    name="publishConsent"
+                    checked={Boolean(values.publishConsent)}
+                    onChange={(e) => set("publishConsent", e.target.checked)}
+                  />
+                  <span>
+                    Souhlasím se zveřejněním příběhu po redakční úpravě a&nbsp;mém schválení.
+                  </span>
+                </label>
+              )}
               <label className={s.check}>
                 <input
                   type="checkbox"
