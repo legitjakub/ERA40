@@ -38,9 +38,10 @@ export function Wrapped({ id, chapter, label, title, scenes }: Props) {
           item.style.setProperty("--t", t.toFixed(4));
           item.toggleAttribute("data-here", t > 0 && t < 2);
         });
-        // The next colour rises between two scenes.
-        const i = Math.max(0, Math.min(scenes.length - 2, Math.floor(at - 0.3)));
-        const edge = Math.max(0, Math.min(1, (at - i - 0.3) / 0.4)) * 100;
+        // The next colour rises between two scenes: after the old words have gone
+        // (0.2–0.3 of the step) and before the new ones arrive (from 0.5).
+        const i = Math.max(0, Math.min(scenes.length - 2, Math.floor(at - 0.25)));
+        const edge = Math.max(0, Math.min(1, (at - i - 0.25) / 0.3)) * 100;
         stage.style.background = `linear-gradient(to top, ${scenes[i + 1].field} ${edge}%, ${scenes[i].field} ${edge}%)`;
         stage.toggleAttribute("data-dark", Boolean(scenes[Math.round(at)]?.dark));
       };

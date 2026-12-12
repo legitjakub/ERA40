@@ -165,4 +165,7 @@ Neověřeno: skutečný iPhone (dynamické lišty Safari, úsporný režim bloku
 3. **`/40-let` na telefonu:** spodek obálky vyčníval pod obrazovku. Výška stohu teď počítá s místem pro čekající obálky. Text obálek má aspoň 13 px, zdroj aspoň 12 px.
 4. **Čísla:** podíly v „Kdo všechno jel?“ měly desetinnou tečku (43.4 %). Teď je tam česká čárka (43,4 %).
 
-Návrhy k Jakubovu rozhodnutí (beze změny): Čísla začínají stejnou žlutou, jakou končí Návrat, takže hranice kapitol na telefonu splývá. Výměna scén vede na zlomek vteřiny přes šedý text (crossfade), což DESIGN nedoporučuje jako hlavní prostředek. Na stránce příběhu probleskne jméno přes zmenšující se film.
+Tři návrhy Jakub nechal na Claudovi („poraď si s tím“) a jsou provedené:
+5. **Hranice Návrat → Čísla:** Čísla začínají nebesky modrou (411 400) a 86 % je žluté. Kapitoly se teď potkávají střihem barvy a čtyři scény Čísel mají čtyři různé plochy (sky, mint, sun, coral). Na mátové zůstává „Kdo všechno jel?“, kde se s plochou kryje jen nejmenší pruh (2,2 %).
+6. **Výměna scén ve Wrapped:** průhlednost se mění jen v první a poslední třetině kroku a odcházející scéna se zvedne o 5vh. Nová barva projede v 0,25–0,55 kroku, tedy po odchodu starého textu a před příjezdem nového. Šedý průsvitný text je vidět zhruba třikrát kratší dobu. U 450 000 / 103 mil. € se na telefonu posouvá zdroj spolu s přijíždějící částkou, jinak se na chvíli překrývaly.
+7. **Otevření příběhu:** jméno a cesta odejdou za 22 % výšky obrazovky (dřív 40 %) s posunem nahoru, takže jsou pryč dřív, než se film znatelně zmenší.

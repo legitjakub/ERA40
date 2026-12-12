@@ -98,9 +98,10 @@ export function NumbersWrapped({ id = "cisla", chapter = "07", label = "Rozvětv
       chapter={chapter}
       label={label}
       title={title}
+      // Sky after Návrat's sun, so the two chapters meet at a cut, not one yellow.
       scenes={[
         {
-          field: fields.sun,
+          field: fields.sky,
           body: (
             <>
               <p className={`${w.big} ${s.counter}`}><Count value={stat("outgoing-cz").value} /></p>
@@ -127,7 +128,7 @@ export function NumbersWrapped({ id = "cisla", chapter = "07", label = "Rozvětv
           ),
         },
         {
-          field: fields.sky,
+          field: fields.sun,
           body: (
             <>
               <p className={`${w.big} ${s.fill}`} style={{ "--fill": satisfaction.value / 100 } as CSSProperties}>{satisfaction.value}&nbsp;%</p>

@@ -132,8 +132,15 @@
 .pair > div:nth-child(2) {
   transform: translateY(calc((1 - var(--in)) * 18vh));
 }
-.pair .source {
+/* The source line (Wrapped's own class, so matched by position). */
+.pair > p:last-child {
   grid-column: 1 / -1;
+}
+/* Stacked on a phone, the arriving figure would pass over its source: they travel together. */
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .pair > p:last-child {
+    transform: translateY(calc((1 - var(--in)) * 18vh));
+  }
 }
 .small {
   margin: 0 0 6px;

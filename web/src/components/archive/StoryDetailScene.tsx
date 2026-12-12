@@ -27,11 +27,13 @@ export function StoryDetailScene() {
         scrollTrigger: { trigger: inside, start: "top top", end: () => `+=${innerHeight * 0.85}`, scrub: true, invalidateOnRefresh: true },
       });
 
-      // White words leave before the window closes past them.
-      gsap.fromTo("[data-story-words]", { opacity: 1 }, {
+      // White words leave, lifting a little, before the window starts to close
+      // (it eases in), so the name never hangs half-faded over a shrinking film.
+      gsap.fromTo("[data-story-words]", { opacity: 1, y: 0 }, {
         opacity: 0,
-        ease: "none",
-        scrollTrigger: { trigger: inside, start: "top top", end: () => `+=${innerHeight * 0.4}`, scrub: true, invalidateOnRefresh: true },
+        y: () => -innerHeight * 0.04,
+        ease: "power1.in",
+        scrollTrigger: { trigger: inside, start: "top top", end: () => `+=${innerHeight * 0.22}`, scrub: true, invalidateOnRefresh: true },
       });
 
       const route = main.querySelector<SVGPathElement>("[data-route-draw]");
