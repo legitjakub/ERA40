@@ -93,16 +93,11 @@
     height: 100%;
     transform: translateX(calc(-50% + clamp(var(--room) * -1, (0.5 - var(--focus)) * 70svh, var(--room))));
   }
-  /* Phones: a strip under the header, the text passes below it. */
+  /* Phones (Jakub 17. 12.): no strip. The opening scrolls away with the page. */
   [data-live] > .stage {
-    --top: 64px;
-    --bottom: calc(100svh - 64px - 34svh);
-    --left: 0px;
-    --right: 0px;
-    --x: 0vw;
-    --y: calc(64px - 25svh);
+    position: relative;
   }
   [data-live] > .stage .toggle {
-    transform: translateY(calc((40px - var(--bottom) - 12px) * var(--p)));
+    transform: none;
   }
 }

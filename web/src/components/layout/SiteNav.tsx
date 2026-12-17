@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { chapters } from "@/content/chapters";
@@ -15,12 +14,12 @@ import {
 import { setPlace, setSound, soundState, useSound, watchSound } from "@/lib/sound";
 import styles from "./SiteNav.module.css";
 
+// The key pages only; "Sdílet příběh" is the button under them.
 const pages = [
-  { href: "/pribehy", label: "Příběhy", note: "Osm modelových cest", photo: "ph-friends-wall" },
-  { href: "/40-let", label: "40 let v\u00a0pohybu", note: "Roky od 1987 do 2027", photo: "ph-polaroids" },
-  { href: "/tvoje-era", label: "Jaký jsi Erasmák?", note: "Kvíz o šesti otázkách", photo: "ph-arms-up" },
-  { href: "/zapojte-se", label: "Sdílet příběh", note: "Napiš, co z cesty pokračuje", photo: "ph-team-table" },
-  { href: "/o-projektu", label: "O\u00a0výročí", note: "Co slavíme a proč", photo: "ph-charles-bridge" },
+  { href: "/pribehy", label: "Příběhy" },
+  { href: "/40-let", label: "40 let v\u00a0pohybu" },
+  { href: "/tvoje-era", label: "Jaký jsi Erasmák?" },
+  { href: "/o-projektu", label: "O\u00a0výročí" },
 ] as const;
 
 export function SiteNav() {
@@ -29,15 +28,11 @@ export function SiteNav() {
   const progress = useRef<HTMLDivElement>(null);
   const positions = useRef<number[]>([]);
   const [active, setActive] = useState(0);
-  const [preview, setPreview] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const reduced = usePrefersReducedMotion();
   const ready = useMotionReady();
   const pathname = usePathname();
   const home = pathname === "/";
-  const here = Math.max(0, pages.findIndex(
-    ({ href }) => pathname === href || pathname.startsWith(href + "/"),
-  ));
   const sound = useSound();
 
   useEffect(() => {
@@ -107,6 +102,12 @@ export function SiteNav() {
       openingEnd = Math.max(0, Math.min(
         viewport * 0.5, textTop - bar!.offsetHeight,
       ));
+      // The story feed is film from the first screen to the last (Jakub
+      // 17. 12.: like Reels, nothing white across the top of a story).
+      const feed = pathname === "/pribehy"
+        ? [...document.querySelectorAll<HTMLElement>("section[data-story-feed]")].find((e) => e.checkVisibility())
+        : undefined;
+      if (feed) openingEnd = feed.getBoundingClientRect().bottom + y - bar!.offsetHeight;
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewport);
       schedule();
     }
@@ -137,7 +138,6 @@ export function SiteNav() {
     setMenuOpen(false);
   }
   function open() {
-    setPreview(here);
     dialog.current?.showModal();
     setMenuOpen(true);
   }
@@ -207,43 +207,42 @@ export function SiteNav() {
         </div>
       </header>
       <dialog id="chapter-menu" ref={dialog} className={styles.dialog} aria-labelledby="index-title" data-lenis-prevent onClose={() => setMenuOpen(false)}>
+        {/* Jakub 17. 12.: no numbers, notes or arrows. The pages, then the
+            homepage as the Trasa you travel: solid behind you, the yellow
+            station where you are, dotted ahead. */}
         <div className={styles.dialogInner}>
           <div className={styles.dialogTop}>
-            <h2 id="index-title">Erasmus+ <span>· 40 let · 1987–2027</span></h2>
+            <h2 id="index-title" className={styles.dialogTitle}>
+              <span className={styles.wordmark} aria-hidden="true" />
+              <span className="visually-hidden">Erasmus+ · 40 let · menu</span>
+            </h2>
             <button className={styles.close} onClick={close} aria-label="Zavřít menu" autoFocus>
               <span className={styles.closeText}>Zavřít</span><span className={styles.cross} aria-hidden="true" />
             </button>
           </div>
           <div className={styles.panel}>
-            <nav aria-label="Stránky">
-              <ol className={styles.pages}>
-                {pages.map(({ href, label, note }, i) => (
-                  <li key={href} style={{ "--i": i } as CSSProperties}>
-                    <Link href={href} onClick={close} onFocus={() => setPreview(i)} onPointerEnter={() => { setPreview(i); }} aria-current={pathname === href ? "page" : undefined}>
-                      <span className={styles.number} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                      <span className={styles.name}>{label}</span>
-                      <span className={styles.note}>{note}</span>
-                      <span className={styles.go} aria-hidden="true">→</span>
-                    </Link>
+            <nav aria-label="Stránky" className={styles.pagesNav}>
+              <ul className={styles.pages}>
+                {pages.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link href={href} onClick={close} aria-current={pathname === href || pathname.startsWith(href + "/") ? "page" : undefined}>{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <nav aria-labelledby="route-title" className={styles.route}>
+              <p id="route-title" className={styles.routeTitle}>Úvodní stránka</p>
+              <ol className={styles.stops} data-home={home || undefined}>
+                {chapters.map(({ id, menu }, i) => (
+                  <li key={id} data-state={!home ? undefined : i < active ? "past" : i === active ? "now" : "next"}>
+                    <Link href={prefix + "#" + id} onClick={(event) => jump(event, i)} aria-current={home && i === active ? "location" : undefined}>{menu}</Link>
                   </li>
                 ))}
               </ol>
             </nav>
-            <div className={styles.preview} aria-hidden="true">
-              <Image key={preview} src={`/media/placeholders/${pages[preview].photo}.jpg`} alt="" fill sizes="(min-width: 900px) 38vw, 1px" />
-            </div>
           </div>
           <div className={styles.dialogBottom}>
-            <nav aria-label="Kapitoly úvodní stránky">
-              <p className={styles.chaptersTitle} aria-hidden="true">Na úvodní stránce</p>
-              <ol className={styles.chapters}>
-                {chapters.map(({ id, label }, i) => (
-                  <li key={id}>
-                    <Link href={prefix + "#" + id} onClick={(event) => jump(event, i)} aria-current={home && i === active ? "location" : undefined}>{label}</Link>
-                  </li>
-                ))}
-              </ol>
-            </nav>
+            <Link href="/zapojte-se" onClick={close} className={styles.share} aria-current={pathname === "/zapojte-se" ? "page" : undefined}>Sdílet svůj příběh</Link>
             <label className={styles.pref}>
               <input type="checkbox" role="switch" checked={reduced} onChange={(event) => setReduceMotionPreference(event.target.checked)} />
               Omezit pohyb

@@ -43,6 +43,18 @@ export function YearsFlight() {
       const words = host.querySelector<HTMLElement>(`.${s.moments}`);
       let shown = -1;
       let wipe: Animation | undefined;
+      let roll: gsap.core.Tween | undefined;
+      const wheel = { year: milestones[0].year };
+      // An odometer: a wheel turns only while every wheel to its right passes from 9 to 0.
+      const turn = (year: number) => {
+        digits.forEach((digit, d) => {
+          const unit = 10 ** (digits.length - 1 - d);
+          const below = year % unit;
+          const carry = unit === 1 ? below % 1 : Math.max(0, below - (unit - 1));
+          const value = (Math.floor(year / unit) % 10) + carry;
+          digit.style.transform = `translateY(${(-value * (100 / 11)).toFixed(3)}%)`;
+        });
+      };
       // Phones: the photos pass behind the year's band and the words' band and are seen
       // only in the window between. A photo surfaces as it enters that window and sinks
       // as it leaves, so no thin strip of it is left along a band's edge.
@@ -71,23 +83,26 @@ export function YearsFlight() {
         if (i < 0) i = 0;
         else if (i < centres.length - 1) t = smooth(gsap.utils.clamp(0, 1, (mid - centres[i]) / (centres[i + 1] - centres[i]) * 1.6 - 0.3));
         const year = i < milestones.length - 1 ? milestones[i].year + (milestones[i + 1].year - milestones[i].year) * t : milestones[i].year;
-        // An odometer: a wheel turns only while every wheel to its right passes from 9 to 0.
-        digits.forEach((digit, d) => {
-          const unit = 10 ** (digits.length - 1 - d);
-          const below = year % unit;
-          const carry = unit === 1 ? below % 1 : Math.max(0, below - (unit - 1));
-          const value = (Math.floor(year / unit) % 10) + carry;
-          digit.style.transform = `translateY(${(-value * (100 / 11)).toFixed(3)}%)`;
-        });
         const now = t > 0.5 ? i + 1 : i;
+        // Phones (Jakub 17. 12.): the counter never rests half-turned. It rolls
+        // to the milestone's year by itself once the milestone is reached.
+        if (!phone.matches) {
+          roll?.kill();
+          wheel.year = year;
+          turn(year);
+        }
         if (now !== shown) {
+          const first = shown < 0;
           shown = now;
           moments.forEach((moment, k) => moment.toggleAttribute("data-here", k === now));
-          // Phones keep bands behind the words, so field and bands change together.
-          if (matchMedia("(max-width: 1023px), (max-aspect-ratio: 1/1)").matches) {
-            host.style.setProperty("--now", yearField(now));
+          // Phones: one colour for the whole chapter; the year is the only thing that changes.
+          if (phone.matches) {
+            roll?.kill();
+            if (first) turn((wheel.year = milestones[now].year));
+            else roll = gsap.to(wheel, { year: milestones[now].year, duration: 0.9, ease: "power2.inOut", onUpdate: () => turn(wheel.year) });
             return;
           }
+          if (first) return void host.style.setProperty("--now", yearField(now));
           field.style.setProperty("--next", yearField(now));
           wipe?.cancel();
           const rise = (wipe = field.animate([{ clipPath: "inset(100% 0 0)" }, { clipPath: "inset(0)" }], { duration: 750, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards", pseudoElement: "::after" }));
@@ -110,6 +125,7 @@ export function YearsFlight() {
       return () => {
         trigger.kill();
         wipe?.cancel();
+        roll?.kill();
         host.style.removeProperty("--now");
         delete host.dataset.live;
         moments.forEach((moment) => moment.removeAttribute("data-here"));

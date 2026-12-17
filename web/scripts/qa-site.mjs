@@ -162,9 +162,9 @@ for (const [w, h, touch] of SIZES) {
     }));
   }
   check(`home years ${w}x${h}: 1987 to 2027, one milestone at a time, no word under a photo`, flight[0].year === "1987" && flight[2].year === "2027" && +flight[1].year > 1990 && +flight[1].year < 2024 && flight.every((f) => f.here === 1 && !f.covered), flight);
-  // Spec 024: the scenes of 06 and 07 come one at a time; the count ends on 411 400.
+  // Spec 024: the number scenes come one at a time; the count ends on 411 400.
   const scenes = [];
-  for (const id of ["tehdy-ted", "cisla"]) for (const f of [0, 0.2, 0.4, 0.5, 0.6, 0.8, 1]) {
+  for (const id of ["cisla"]) for (const f of [0, 0.2, 0.4, 0.5, 0.6, 0.8, 1]) {
     await to("#" + id, f);
     scenes.push(await page.evaluate((q) => [...document.querySelectorAll(`#${q} [data-scene]`)].filter((e) => +getComputedStyle(e).opacity > 0.05).length, id));
   }
@@ -172,8 +172,8 @@ for (const [w, h, touch] of SIZES) {
   const count = await page.evaluate(() => [...document.querySelectorAll("#cisla [class*=digit] > span")].map((d) => Math.round(-new DOMMatrix(getComputedStyle(d).transform).m42 / d.getBoundingClientRect().height * 10)).join(""));
   check(`home scenes ${w}x${h}: never two at once, the count reaches 411 400`, scenes.every((n) => n <= 1) && count === "411400", { scenes, count });
   // Every chapter opens the same way.
-  const heads = await page.evaluate(() => ["pribehy-intro", "historie", "pribehy", "mapa", "tehdy-ted", "cisla", "budoucnost"].map((id) => { const c = document.getElementById(id), k = c?.querySelector(".chapter-kicker"), t = c?.querySelector(".chapter-title"); return [id, k?.textContent.slice(0, 2), t ? getComputedStyle(t).fontWeight + "/" + getComputedStyle(t).fontVariationSettings : null]; }));
-  check(`home heads ${w}x${h}: one kicker in every chapter, one title style outside the scenes`, heads.every(([id, n, t], i) => n === String(i + 2).padStart(2, "0") && (["tehdy-ted", "cisla"].includes(id) || t === heads[0][2])), heads);
+  const heads = await page.evaluate(() => ["pribehy-intro", "historie", "pribehy", "mapa", "cisla", "budoucnost"].map((id) => { const c = document.getElementById(id), k = c?.querySelector(".chapter-kicker"), t = c?.querySelector(".chapter-title"); return [id, k?.textContent.slice(0, 2), t ? getComputedStyle(t).fontWeight + "/" + getComputedStyle(t).fontVariationSettings : null]; }));
+  check(`home heads ${w}x${h}: one kicker in every chapter, one title style outside the scenes`, heads.every(([id, n, t], i) => n === String(i + 2).padStart(2, "0") && (id === "cisla" || t === heads[0][2])), heads);
   await to("#pribehy", 0);
   const title = await page.evaluate(() => { const e = document.querySelector("#pribehy h2"), g = document.createRange(); g.selectNodeContents(e); return innerWidth - g.getBoundingClientRect().right; });
   check(`home windows ${w}x${h}: the title fits`, title >= 12, title);
@@ -187,7 +187,8 @@ for (const [w, h, touch] of SIZES) {
   await page.evaluate(() => document.querySelector("[data-chain]").scrollIntoView()); await wait(1200);
   await page.focus("[data-chain] a"); await wait(2600);
   check("home chain: a focused link is brought into view", await page.evaluate(() => { const a = document.querySelector("[data-chain] a"), r = a.getBoundingClientRect(); return document.activeElement === a && getComputedStyle(a.parentElement).opacity === "1" && r.top > 80 && r.bottom < innerHeight; }));
-  check("home: eight chapters keep their anchors and order", (await page.evaluate(() => ["hero", "pribehy-intro", "historie", "pribehy", "mapa", "tehdy-ted", "cisla", "budoucnost"].map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? NaN).every((y, i, all) => Number.isFinite(y) && (!i || y > all[i - 1])))));
+  // Jakub 17. 12. 2026: seven chapters; the removed Návrat's anchor still lands on the numbers.
+  check("home: seven chapters keep their anchors and order, #tehdy-ted still lands", (await page.evaluate(() => ["hero", "pribehy-intro", "historie", "pribehy", "mapa", "cisla", "budoucnost"].map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? NaN).every((y, i, all) => Number.isFinite(y) && (!i || y > all[i - 1])) && Math.abs(document.getElementById("tehdy-ted").getBoundingClientRect().top - document.getElementById("cisla").getBoundingClientRect().top) < 2)));
   await page.evaluate(() => document.getElementById("mapa").scrollIntoView()); await wait(1500);
   await page.locator("#mapa [data-city]").nth(4).click(); await wait(800);
   check("home map: a city changes the story and its link", (await page.locator("#mapa a[href^='/pribehy/']").getAttribute("href")) === "/pribehy/ucitelka" && page.url().split("#")[0].endsWith(":3051/"));
@@ -197,10 +198,10 @@ for (const [w, h, touch] of SIZES) {
   check("home windows: a click walks into the story", (await page.locator("main:visible h1").textContent()).includes("Jakub") && !errors.length, errors);
   await page.goBack(); await page.waitForURL((url) => url.pathname === "/"); await wait(2000);
   check("home: Back returns with the windows closed", (await page.locator("#pribehy li[data-open], #pribehy[data-entering]").count()) === 0 && !errors.length, errors);
-  // The Trasa in the margin: seven stations, the click takes you to the chapter.
+  // The Trasa in the margin: six stations (seven chapters since 17. 12.), the click takes you to the chapter.
   await page.evaluate(() => scrollTo({ top: document.getElementById("pribehy-intro").offsetTop + 200, behavior: "instant" })); await wait(900);
   await page.locator("nav[aria-label='Kapitoly úvodu'] a[href='#mapa']").click(); await wait(2200);
-  check("home Trasa: seven stations, a click goes to its chapter", (await page.locator("nav[aria-label='Kapitoly úvodu'] a").count()) === 7 && Math.abs(await page.evaluate(() => document.getElementById("mapa").getBoundingClientRect().top)) < 90 && (await page.locator("nav[aria-label='Kapitoly úvodu'] a[aria-current]").getAttribute("href")) === "#mapa");
+  check("home Trasa: six stations, a click goes to its chapter", (await page.locator("nav[aria-label='Kapitoly úvodu'] a").count()) === 6 && Math.abs(await page.evaluate(() => document.getElementById("mapa").getBoundingClientRect().top)) < 90 && (await page.locator("nav[aria-label='Kapitoly úvodu'] a[aria-current]").getAttribute("href")) === "#mapa");
   await context.close();
 }
 {
@@ -524,12 +525,11 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true], [320, 568, true]]) {
   await page.click("[aria-controls=chapter-menu]"); await wait(900);
   const menu = await page.evaluate(() => {
     const d = document.getElementById("chapter-menu");
-    // The chapter chips are one row that scrolls sideways; the rest must fit.
-    const row = d.querySelector("nav[aria-label='Kapitoly úvodní stránky'] ol");
-    const scrolls = ["auto", "scroll"].includes(getComputedStyle(row).overflowX);
-    return { fit: scrolls && [...d.querySelectorAll("a, button")].filter((a) => !row.contains(a)).map((a) => a.getBoundingClientRect()).every((r) => r.left >= 0 && r.right <= innerWidth && r.height >= 24), pages: d.querySelectorAll("nav[aria-label=Stránky] a").length, current: d.querySelectorAll("[aria-current=page]").length, over: d.scrollWidth - d.clientWidth };
+    // Jakub 17. 12.: four pages, the homepage as a route, one button; no numbers anywhere.
+    const links = [...d.querySelectorAll("a, button")];
+    return { fit: links.map((a) => a.getBoundingClientRect()).every((r) => r.left >= 0 && r.right <= innerWidth && r.height >= 24), pages: d.querySelectorAll("nav[aria-label=Stránky] a").length, stops: d.querySelectorAll("[aria-labelledby=route-title] a").length, current: d.querySelectorAll("[aria-current=page]").length, digits: /\d/.test([...d.querySelectorAll("nav")].map((n) => n.textContent).join("").replace(/40 let/g, "")), over: d.scrollWidth - d.clientWidth };
   });
-  check(`menu ${w}: five pages, one current, everything fits`, menu.fit && menu.pages === 5 && menu.current === 1 && menu.over <= 0, menu);
+  check(`menu ${w}: four pages, seven stops, one current, no numbers, everything fits`, menu.fit && menu.pages === 4 && menu.stops === 7 && menu.current === 1 && !menu.digits && menu.over <= 0, menu);
   await page.screenshot({ path: `${out}/menu-${w}.png` });
   if (deep(w)) await a11y(page, `menu ${w}`);
   await page.keyboard.press("Escape"); await wait(400);

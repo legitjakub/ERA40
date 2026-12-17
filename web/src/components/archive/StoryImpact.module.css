@@ -32,8 +32,8 @@
 }
 .impact[data-large] {
   margin: 0;
-  padding: 0;
-  border: 0;
+  padding: 24px 0 0;
+  border-top: 2px solid var(--c-heading);
 }
 .impact[data-large] .label {
   margin-bottom: 20px;
@@ -43,9 +43,9 @@
   max-width: 22em;
   margin-bottom: 28px;
   color: var(--c-heading);
-  font-size: clamp(2.3rem, 5.4vw, 6rem);
+  font-size: clamp(1.6rem, 2.7vw, 2.8rem);
   font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
   letter-spacing: var(--ls-display);
-  line-height: 1.04;
+  line-height: 1.12;
   text-wrap: balance;
 }

@@ -10,6 +10,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { scrollToPosition } from "@/lib/motion/scroll";
+import { sceneSteps } from "@/lib/motion/steps";
 import s from "./YearsStack.module.css";
 
 const label = (i: number) => (milestones[i].endYear ? `${milestones[i].year}–${milestones[i].endYear}` : String(milestones[i].year));
@@ -38,12 +39,15 @@ export function YearsStack() {
         covers.forEach((cover, i) => cover.style.setProperty("--d", (at - i).toFixed(4)));
         counter.textContent = `${String(Math.round(at) + 1).padStart(2, "0")} / ${String(covers.length).padStart(2, "0")}`;
       };
+      // Phones: the scroll picks the cover, it then falls away in time (lib/motion/steps).
+      const steps = sceneSteps(covers.length, draw, 0.8);
       const trigger = ScrollTrigger.create({
         trigger: host, start: "top top", end: "bottom bottom",
-        onUpdate: (self) => draw(self.progress), onRefresh: (self) => draw(self.progress),
+        onUpdate: (self) => steps.update(self.progress), onRefresh: (self) => steps.update(self.progress),
       });
-      draw(trigger.progress);
+      steps.update(trigger.progress);
       return () => {
+        steps.kill();
         trigger.kill();
         delete host.dataset.live;
         covers.forEach((cover) => cover.style.removeProperty("--d"));
@@ -102,6 +106,7 @@ export function YearsStack() {
           })}
         </ol>
       </div>
+      {milestones.map((milestone, k) => <i key={milestone.year} className={s.snap} data-snap aria-hidden="true" style={{ "--k": k } as CSSProperties} />)}
     </section>
   );
 }

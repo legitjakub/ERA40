@@ -105,6 +105,14 @@
 .stack[data-live] {
   height: calc(var(--n) * 90svh + 100svh);
 }
+/* Where each cover lies whole in front (phones rest there, globals.css). */
+.snap {
+  display: none;
+}
+.stack[data-live] .snap {
+  display: block;
+  top: calc(var(--k) * (100% - 100svh) / (var(--n) - 1));
+}
 .stack[data-live] .stage {
   position: sticky;
   top: 0;

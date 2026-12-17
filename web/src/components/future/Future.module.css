@@ -114,10 +114,11 @@
   .door:hover :is(.letter, .figure) { transform: translateY(-5svh); }
 }
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
-  .doors, .doors:has(.door) { grid-template: 1fr 1fr / 1fr; height: 130svh; }
-  .call { top: 5svh; width: 5.6em; font-size: min(13vw, 7.5svh); }
-  .figure { right: -4%; width: min(68vw, 46svh); }
-  .letter { right: var(--side); width: min(50vw, 34svh); font-size: min(3.6vw, 1.1rem); }
+  /* Jakub 17. 12.: both doors on one screen, not one screen each. */
+  .doors, .doors:has(.door) { grid-template: 1fr 1fr / 1fr; height: 92svh; min-height: 520px; }
+  .call { top: 4svh; width: 5.6em; font-size: min(12vw, 6.4svh); }
+  .figure { right: -2%; width: min(54vw, 34svh); }
+  .letter { right: var(--side); width: min(44vw, 25svh); font-size: min(3.4vw, 1rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .doors, .figure, .letter { transition: none; }

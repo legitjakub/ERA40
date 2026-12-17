@@ -8,13 +8,12 @@ import { storyFilm } from "@/content/story-films";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { leaveFilm } from "@/lib/filmHandover";
 import { gsap } from "@/lib/gsap/setup";
-import { useScene } from "@/lib/gsap/useScene";
 import s from "./NextStory.module.css";
 
-type Props = { id: string; name: string; from: string; to: string; field: string };
+type Props = { id: string; name: string; from: string; to: string };
 
-/** Spec 021: the next window opens as you reach it, and you walk in. */
-export function NextStory({ id, name, from, to, field }: Props) {
+/** Spec 021, calmed 17. 12. 2026: the next story waits as one screen of film; you walk in. */
+export function NextStory({ id, name, from, to }: Props) {
   const film = storyFilm(id);
   const href = `/pribehy/${id}`;
   const router = useRouter();
@@ -23,18 +22,11 @@ export function NextStory({ id, name, from, to, field }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const leaving = useRef(false);
 
-  useScene(
-    () => {
-      if (reduced || !root.current) return;
-      leaving.current = false;
-      gsap.fromTo(root.current, { "--p": 0 }, {
-        "--p": 1,
-        ease: "none",
-        scrollTrigger: { trigger: root.current, start: "top 55%", end: "bottom bottom", scrub: 0.3 },
-      });
-    },
-    { dependencies: [reduced], scope: root },
-  );
+  // Jakub 17. 12.: no scrubbed opening any more. The next story is one calm
+  // screen of film on ink; a tap still walks you in from the frame you see.
+  useEffect(() => {
+    leaving.current = false;
+  }, [id]);
 
   useEffect(() => {
     const element = video.current;
@@ -72,19 +64,14 @@ export function NextStory({ id, name, from, to, field }: Props) {
       ease: "power2.inOut",
       onUpdate: () => scrollTo({ top: start.y, behavior: "instant" }),
       onComplete: () => {
-        gsap.to(element, {
-          "--p": 1, duration: 0.25, overwrite: true,
-          onComplete: () => {
-            if (video.current) leaveFilm(id, video.current);
-            router.push(href);
-          },
-        });
+        if (video.current) leaveFilm(id, video.current);
+        router.push(href);
       },
     });
   }
 
   return (
-    <section ref={root} className={s.next} style={{ "--field": field, "--focus": film.focus } as CSSProperties} aria-label="Další příběh" data-next-story>
+    <section ref={root} className={s.next} style={{ "--focus": film.focus } as CSSProperties} aria-label="Další příběh" data-next-story>
       <Link href={href} className={s.link} onClick={enter}>
         <span className={s.film}>
           <span className={s.view}>

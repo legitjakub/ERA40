@@ -142,7 +142,7 @@
 .journeyText h2 {
   margin: 0 0 20px;
   color: var(--c-heading);
-  font-size: clamp(2.8rem, 5.4vw, 6rem);
+  font-size: clamp(2.4rem, 4.2vw, 4.8rem);
   font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
   letter-spacing: var(--ls-display);
   line-height: 1;
@@ -153,12 +153,14 @@
   font-size: var(--fs-lead);
   line-height: 1.35;
 }
+/* Jakub 17. 12.: the story ends on its own colour, without a white band
+   and without a fourth headline the size of the quote. */
 .after {
-  padding: 18svh var(--side);
-  background: white;
+  padding: 4svh var(--side) 16svh;
+  background: var(--field);
 }
 .after .invite {
-  margin: 12svh 0 0;
+  margin: 7svh 0 0;
   font-size: var(--fs-lead);
 }
 .invite a {
@@ -199,7 +201,7 @@
     min-height: 0;
   }
   .after {
-    padding-block: 12svh;
+    padding-block: 2svh 12svh;
   }
   .invite a {
     margin: 16px 0 0;

@@ -6,7 +6,7 @@ import { YearsFlight } from "@/components/years/YearsFlight";
 import { StoryWindows } from "@/components/archive/StoryWindows";
 import { MapLand } from "@/components/map/MapLand";
 import { EuropeMap } from "@/components/map/EuropeMap";
-import { NumbersWrapped, ReturnWrapped } from "@/components/wrapped/HomeWrapped";
+import { NumbersWrapped } from "@/components/wrapped/HomeWrapped";
 import { Future } from "@/components/future/Future";
 
 export default function HomePage() {
@@ -33,7 +33,8 @@ export default function HomePage() {
         <YearsFlight />
         <StoryWindows chapter />
         <EuropeMap land={<MapLand />} />
-        <ReturnWrapped />
+        {/* Návrat (#tehdy-ted) was removed on 17. 12. 2026; old links land here. */}
+        <span id="tehdy-ted" aria-hidden="true" />
         <NumbersWrapped />
         <Future />
     </main>

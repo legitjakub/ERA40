@@ -1,22 +1,13 @@
+/* Jakub 17. 12.: the feed ends in the same ink as its films and the footer.
+   One quiet note; the footer under it already asks for your story. */
 .invite {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px 48px;
-  padding: 40px var(--side);
+  padding: 40px var(--side) 8px;
+  background: var(--c-ink);
+  color: rgb(255 255 255 / 0.78);
 }
 .invite p {
   max-width: 62ch;
   margin: 0;
-}
-.invite a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 52px;
-  padding: 0 24px;
-  background: var(--c-eu-blue);
-  color: white;
-  font-weight: var(--wght-ui);
-  text-decoration: none;
+  font-size: var(--fs-meta);
+  line-height: 1.5;
 }

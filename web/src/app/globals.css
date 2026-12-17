@@ -292,3 +292,22 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
 @media (prefers-reduced-motion: reduce) {
   .pill.pill, .pill.pill::after { transition: none; }
 }
+
+/* Jakub 17. 12. 2026: on phones a scroll story comes to rest on a whole
+   scene, never halfway between two. Scenes mark their rests with [data-snap];
+   proximity keeps every other part of the page free to stop anywhere. */
+[data-snap] {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  scroll-snap-align: start;
+}
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  /* Only a live scene's markers count: a page Next keeps hidden has none. */
+  html:has([data-live] > [data-snap]) {
+    scroll-snap-type: y proximity;
+  }
+}

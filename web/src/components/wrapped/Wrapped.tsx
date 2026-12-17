@@ -4,6 +4,7 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
+import { sceneSteps } from "@/lib/motion/steps";
 import s from "./Wrapped.module.css";
 
 export type Scene = { field: string; dark?: boolean; body: ReactNode };
@@ -45,12 +46,15 @@ export function Wrapped({ id, chapter, label, title, scenes }: Props) {
         stage.style.background = `linear-gradient(to top, ${scenes[i + 1].field} ${edge}%, ${scenes[i].field} ${edge}%)`;
         stage.toggleAttribute("data-dark", Boolean(scenes[Math.round(at)]?.dark));
       };
+      // Phones: the scroll picks the scene, the change plays in time (lib/motion/steps).
+      const steps = sceneSteps(scenes.length, draw, 1.1);
       const trigger = ScrollTrigger.create({
         trigger: host, start: "top top", end: "bottom bottom",
-        onUpdate: (self) => draw(self.progress), onRefresh: (self) => draw(self.progress),
+        onUpdate: (self) => steps.update(self.progress), onRefresh: (self) => steps.update(self.progress),
       });
-      draw(trigger.progress);
+      steps.update(trigger.progress);
       return () => {
+        steps.kill();
         trigger.kill();
         delete host.dataset.live;
         host.style.removeProperty("--at");
@@ -84,6 +88,7 @@ export function Wrapped({ id, chapter, label, title, scenes }: Props) {
           </div>
         ))}
       </div>
+      {scenes.map((_, k) => <i key={k} className={s.snap} data-snap aria-hidden="true" style={{ "--k": k } as CSSProperties} />)}
     </section>
   );
 }

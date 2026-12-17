@@ -110,69 +110,11 @@ Tři rozvržení spreadu (photo-left, photo-right, plate) místo dvou. Je to jen
 | D-034 | 2. 12. 2026 | Pod mapou je „Wrapped“: jedna scéna na obrazovku a střih plochou barvou (Návrat, Čísla, i na `/40-let`). `/40-let` je stoh obálek s dobovými fotkami z Commons. O výročí otevírá brána „40“, kterou se proletí do filmu. Menu a patička jsou tmavé, tlačítka mají jeden systém `.pill`, film je na mobilu přes celou obrazovku, tečkované čáry jsou pryč. Přechod nese barvu a název cílové stránky. Kolo, pruhy sektorů, ThenNow, Numbers a předávky scén jsou smazané. | Jakub: tečky „hrozne ai prvek“, čísla „odflakle“, O výročí „masakr hrozny“, chce efekt „jako je shopify wrapped“ a historické snímky | spec 024 |
 | D-035 | 2. 12. 2026 | Zvuk zůstává jen u příběhů. Historie (`/40-let`) je tichá a nemá přepínač. Stránka příběhu zní jen s úvodním filmem: když úvod zmizí z obrazovky nebo se film zastaví, zvuk se ztlumí. Na stěně příběhů hraje jen příběh na obrazovce. | Jakub: „zvuk u histire je divnej to dej pryc. u pribehu ten zvuk muze byt jen u toho videa pak kdyzs swipuju nize uz nemusi byt“ | `StoryFilm.tsx`, `SiteNav.tsx` |
 | D-036 | 11. 12. 2026 | Mobilní oprava živé verze bez změny obsahu a choreografie: boční Trasa úvodu se pod 768 px nezobrazuje (polohu nese Trasa v hlavičce, kapitoly čipy v menu), Historie má na výšku pruhy přes celou šířku, karty Návratu mají okraj, pauza pásu příběhů je kulatá ikona v hlavě kapitoly a brána „40“ se na výšku vejde celá. | Jakub o živé verzi na telefonu: „neni uplne ok a ani responzivni… udelej lepe“. Ruší výjimku „body Trasy u levého okraje na mobilu“ z QA 2. 12. | Jakub / Claude |
+| D-037 | 17. 12. 2026 | Úvod má sedm kapitol: Návrat (`#tehdy-ted`) je odstraněný, protože opakoval Prolog. Jeho kotva přistane na Číslech. Scroll scény na telefonu přecházejí mezi celými scénami v čase a mají klidová místa (`proximity`). `/pribehy` na telefonu snapuje po jednom příběhu jako Reels, na počítači jedno gesto kolečka otevře jedno okno. Příběh je bez pruhu a končí jednou barvou a jednou obrazovkou dalšího filmu. Menu je modrá Trasa bez čísel. Ruší pravidlo „zachovej osm sekcí“ v `AGENTS.md`. | Jakub: Příběhy „jako… reelska“, příběh „zasekany… preplacany“, menu „klasicky hrozne ai… ty cisla“, úvod „chaoticky… nektere sekce jsou tam zbytecne… usud sam“ | spec 025 |
 
-### Poučení z převodu 018 + 019 · 1. 12. 2026
-
-1. **Plochá ilustrace bez materiálu působí jako omalovánka.** Pomohly skutečné vlastnosti papíru (zrno, světlo na hraně, stín mezi vrstvami) a barvy z fotek, ne další 3D knihovna.
-2. **Filtr SVG nevykreslí tvar s nulovou výškou nebo šířkou.** Úplně rovné čáry musí mít nepatrný sklon.
-3. **Next stránky skrývá a znovu oživuje.** Uvolněný WebGL kontext nejde použít znovu, proto si scéna vytváří plátno při každém spuštění sama.
-4. **Z WebGL rovnou na skutečnou stránku:** když fotka skončí přesně tam, kde ji má cílová stránka, odpadne vlastní okno, historie i správa fokusu.
-5. **Po změně barvy plochy projít celou kapitolu kontrolou kontrastu.** Bílé texty na nově světlé ploše nejsou na malých snímcích vidět.
-6. **Vývojový server Next 16 odmítá spojení z `127.0.0.1`, stránka se pak neprobudí.** Při vývoji testovat přes `localhost`.
-
-### QA nálezy · průchod všech stránek 2. 12. 2026 (spec 024)
-Každá stránka nasnímaná po 0,6 obrazovky na 390 × 844 a 1440 × 900, k tomu přechody mezi stránkami. Opraveno:
-1. Na mobilním pásu příběhů v úvodu zakrývalo „Zastavit záběry“ tlačítko „Vstoupit do příběhu“. Teď je to kulatá ikona.
-2. Fotky v historii v úvodu přejížděly přes odkaz „Otoč všech 40 let“. Odkaz má vlastní barevný pruh.
-3. Ve Wrapped se popisek kapitoly překrýval s velkým textem na počítači a na mobilu byl malý. Teď mají scény pruhy postupu, čitelný název a místo pod hlavičkou (`justify-content: safe center`).
-4. Trasa v okraji úvodu vedla i přes patičku. Teď končí před ní.
-5. Obrysové tlačítko v patičce nemělo vidět šipku: `currentColor` v `::after` znamená barvu pseudoprvku, ne tlačítka.
-6. Na mobilu na `/40-let` zakrývala fotka obálky velký rok. Na telefonu teď rok nese jen hřbet a fotka se smí zmenšit. Velký rok měl kvůli `.words p` malé písmo.
-7. Obálky v barvě nebe splývaly s pozadím `/40-let`. Pozadí je bílé, pod kartou oslav nezbývá bílý pruh (`flow-root`).
-8. Bílé karty na O výročí splývaly s pozadím, protože `Prose.page` přebíjelo mátovou. Opraveno zdvojenou třídou.
-9. Název v přechodu se zalamoval a druhý řádek se uřízl. Teď je na jeden řádek.
-10. U dalšího příběhu bylo chvíli vidět jen prázdnou plochu, než se objevilo jméno. Popisek teď přímo předává jménu.
-11. Výzva v patičce se opakovala na formuláři a na stránkách příběhů. Teď se tam skrývá.
-12. Karty v kvízu a volby ve formuláři byly hranaté. Teď jsou zaoblené a vybraná karta má modrý okraj.
-
-Ponecháno: malé odkazy uvnitř odstavců (výjimka WCAG pro odkazy v textu) a body Trasy u levého okraje na mobilu.
-
-
-### QA nálezy · mobil 11. 12. 2026 (D-036)
-Živá verze `e2ee6a8` sestavená lokálně a nasnímaná po 0,8 obrazovky na 390 × 844, 375 × 667, 360 × 740, 768 × 1024 a 1440 × 900. Opraveno:
-1. **Boční Trasa úvodu na telefonu** ležela přes filmy a pás karet v 9 px od okraje a její zastávky měly 24 px. Pod 768 px skrytá, Trasa v hlavičce zůstává.
-2. **Historie na výšku:** pruh za letopočtem byl jen tak široký jako číslice, takže fotky vedle něj vykukovaly jako bílé obdélníky. Pruhy jsou přes celou šířku (`justify-self: stretch`, ne `width: 100%` se záporným okrajem). Pruh s nadpisem sahá pod hlavičku a pruh s odkazem k dolnímu okraji, fotka je vidět jen v okně mezi nimi. Poznámka se zdrojem má aspoň 12 px.
-3. **Karty „Komu se to vrátilo?“** začínaly na hraně displeje i s textem. Snap `start` bez `scroll-padding-inline` ignoruje vnitřní okraj posuvného pásu. Fotka na nízkém telefonu ustoupí (`max-height: 36svh`).
-4. **Pauza pásu příběhů v úvodu** byla modrá elipsa 44 × 54 přes roh karty a dvě čárky splynuly v jednu. Příčiny: `.pill` přidává `min-height: 54px`, `gap` a `justify-content: space-between`; u `::before` s `box-sizing: border-box` šířka 4 px pohltila okraje. Teď kruh 44 px v řádku popisku kapitoly.
-5. **Brána „40“ na O výročí** měla na výšku obě číslice uříznuté (`slice`). Na výšku `meet` a větší písmo, pole pod maskou pokrývá obrazovku dál.
-6. Linky cest ve Wrapped jsou na telefonu tlumenější, aby nepůsobily jako škrábance přes velká čísla.
-
-Ponecháno: přechod mezi Návratem a Čísly sdílí žlutou plochu (dva připnuté úseky za sebou), film Zkušenosti a Změny na telefonu záměrně sahá k jedné hraně.
-Znovu potvrzeno poučení 4: restartovat server podle PID, `pkill -f "next start"` proces `next-server` nenajde.
-
-### QA nálezy · iPhone a Safari engine 12. 12. 2026
-Živý web `954506f` ve WebKitu (engine Safari, Playwright 1.65 ve Vercel Sandboxu) jako iPhone 15 a iPhone SE proti Chromu se stejným výřezem: 17 stránek včetně všech osmi příběhů a 404, posun po 0,6 obrazovky. K tomu lokální průchod v Chromu s výřezem iPhonu 15 i s lištami Safari (393 × 659).
-1. Ve WebKitu žádná chyba v konzoli, nic mimo obrazovku, žádné ořezané texty, výška stránek shodná do pár pixelů. Rozdíly jsou jen v zalomení řádků (WebKit měří variabilní Roboto Flex o pár pixelů jinak).
-2. **Opraveno:** v patičce se „Dům zahraniční spolupráce“ v Safari lámalo na dva řádky (flex položka o 2 px užší než tučný text). `white-space: nowrap`, na 320 px pořád končí 41 px před okrajem.
-3. Ovládání ve WebKitu na iPhonu 15 i SE prošlo 18/18: tlačítko v úvodu, připnutá hlavička, posun pásu příběhů, menu a jeho odkazy, kvíz až k samolepce, formulář (při výpadku hláška, údaje zůstanou), šipky na `/40-let`, omezený pohyb.
-
-Neověřeno: skutečný iPhone (dynamické lišty Safari, úsporný režim blokující autoplay, přehrávání H.264 – linuxový WebKit kodeky nemá), plynulost scrollu na telefonu.
-
-### Řemeslná revize mobilu · 12. 12. 2026
-Úvod, `/40-let`, O výročí a příběh nasnímané po 0,3 obrazovky na 393 × 659 (iPhone 15 i s lištami Safari) a 375 × 553 (iPhone SE). Test plakátu: každý zastavený snímek má být čitelná kompozice. Opraveno:
-1. **Historie:** fotky nechávaly u pruhu s letopočtem a u pruhu s textem tenké proužky (zhruba 40 % snímků kapitoly). Teď se v okně plynule vynoří a zmizí. Na iPhonu SE je okno tak nízké, že fotky vynechává. Text kapitoly má na nízkých telefonech aspoň 13 px.
-2. **O výročí:** průlet „40“ míjel film a končil na prázdné mátové obrazovce (díra nuly je plocha, film prosvítá jen tahy). Kamera teď míří do levého tahu nuly (22 % / 49 % jejího rámečku, změřeno z pixelů na 393, 768 a 1440 px). Prázdný snímek zmizel i na počítači.
-3. **`/40-let` na telefonu:** spodek obálky vyčníval pod obrazovku. Výška stohu teď počítá s místem pro čekající obálky. Text obálek má aspoň 13 px, zdroj aspoň 12 px.
-4. **Čísla:** podíly v „Kdo všechno jel?“ měly desetinnou tečku (43.4 %). Teď je tam česká čárka (43,4 %).
-
-Tři návrhy Jakub nechal na Claudovi („poraď si s tím“) a jsou provedené:
-5. **Hranice Návrat → Čísla:** Čísla začínají nebesky modrou (411 400) a 86 % je žluté. Kapitoly se teď potkávají střihem barvy a čtyři scény Čísel mají čtyři různé plochy (sky, mint, sun, coral). Na mátové zůstává „Kdo všechno jel?“, kde se s plochou kryje jen nejmenší pruh (2,2 %).
-6. **Výměna scén ve Wrapped:** průhlednost se mění jen v první a poslední třetině kroku a odcházející scéna se zvedne o 5vh. Nová barva projede v 0,25–0,55 kroku, tedy po odchodu starého textu a před příjezdem nového. Šedý průsvitný text je vidět zhruba třikrát kratší dobu. U 450 000 / 103 mil. € se na telefonu posouvá zdroj spolu s přijíždějící částkou, jinak se na chvíli překrývaly.
-7. **Otevření příběhu:** jméno a cesta odejdou za 22 % výšky obrazovky (dřív 40 %) s posunem nahoru, takže jsou pryč dřív, než se film znatelně zmenší.
-
-### Průchod všech stránek · 12. 12. 2026 večer
-Jakub: „scroluj dolů u každé podstránky… co nám vadí, opravuj“. Všechny stránky po 0,3–0,6 obrazovky na 393 × 659 a 1440 × 900. Opraveno:
-1. **Příběh na telefonu:** film se zavřel do pruhu pod hlavičkou (34svh) a zůstal tam po celou dobu čtení. Zakrýval asi 45 % obrazovky iPhonu a citát i odstavce pod ním podjížděly. Na telefonu se teď okno zavře do 0,6 výšky obrazovky (dřív 0,85). Jakmile k pruhu dojede citát, pruh odjede nahoru s textem 1:1, takže čtení má celou obrazovku. Při posunu zpět se pruh vrátí. Na počítači beze změny.
-2. **Zapojte se:** náhled dopisu dělil souhlasy. Souhlas se zveřejněním byl nad dopisem, ostatní dva pod ním. Všechny souhlasy jsou teď pohromadě nad Odeslat, i na počítači.
-
-Zkontrolováno bez nálezu: `/pribehy`, ostatní příběhy, `/40-let` (obálky se vejdou i na počítači 1280–1920), O výročí, kvíz, ochrana údajů (poznámka o návrhu je jen jednou), kredity, 404.
+### Plynulý mobil · 17. 12. 2026 (D-037, spec 025)
+Výchozí stav `9d0f151` nasnímaný po 0,5–0,75 obrazovky na 393 × 659 a 1440 × 900. Nálezy a opravy jsou ve specifikaci 025 (§ 2 a 3). Ověřeno po změně:
+1. Kolečko v Chromu na 393 × 659: proximity snap stáhne scroll ke scéně do zhruba 0,3 obrazovky od ní. Mezi 0,35 a 0,65 nesnapuje. Proto samotný snap nestačil a scény na telefonu přešly na časové přechody.
+2. `/pribehy` na telefonu: jedno gesto posune přesně o jednu obrazovku, menší gesto vrátí příběh zpět.
+3. `/pribehy` na 1440 × 900: 8 gest otevře okna 0–7 postupně, další gesta posouvají stránku. Gesto nahoru zavírá v obráceném pořadí.
+Poučení: `wheel` poslouchat na `window`, ne na sekci. Hlavička leží přes stěnu, takže kolečko nad ní do sekce nedojde.

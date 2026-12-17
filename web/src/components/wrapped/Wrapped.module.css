@@ -33,6 +33,14 @@
 .wrapped[data-live] {
   height: calc(var(--scenes) * 100svh);
 }
+/* Scene k rests one screen after the one before it. */
+.snap {
+  display: none;
+}
+.wrapped[data-live] .snap {
+  display: block;
+  top: calc(var(--k) * 100svh);
+}
 .wrapped[data-live] .stage {
   position: sticky;
   top: 0;

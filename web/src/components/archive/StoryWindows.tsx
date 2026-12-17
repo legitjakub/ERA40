@@ -35,12 +35,74 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
   const reduced = usePrefersReducedMotion();
   const sound = useSound();
   const wall = useRef<HTMLOListElement>(null);
+  const section = useRef<HTMLElement>(null);
   const closing = useRef(false);
+  const current = useRef(-1);
   const [active, setActive] = useState(-1);
   const [entering, setEntering] = useState(-1);
   const [stopped, setStopped] = useState(false);
   const still = reduced || stopped;
   const phone = useSyncExternalStore(subscribe, () => matchMedia(PHONE).matches, () => false);
+
+  useEffect(() => {
+    current.current = active;
+  }, [active]);
+
+  // The phone feed snaps like Reels (StoryWindows.module.css). The page is
+  // marked from here, not with :has(): Next keeps a left page hidden in the
+  // document, and its feed must not make the next page snap.
+  // The mark goes before any way out of the page: if the snap outlived the
+  // feed for one frame, the next page would snap to its own footer.
+  useEffect(() => {
+    if (chapter) return;
+    const root = document.documentElement;
+    const leave = (event: Event) => {
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      if (event.type === "popstate" || (link && new URL((link as HTMLAnchorElement).href).pathname !== location.pathname))
+        root.removeAttribute("data-story-feed");
+    };
+    root.setAttribute("data-story-feed", "");
+    document.addEventListener("click", leave, true);
+    addEventListener("popstate", leave);
+    return () => {
+      document.removeEventListener("click", leave, true);
+      removeEventListener("popstate", leave);
+      root.removeAttribute("data-story-feed");
+    };
+  }, [chapter]);
+
+  // Jakub 17. 12.: on a computer the wheel goes through the windows one by
+  // one, the way a finger goes through the phone feed. One gesture, one
+  // window; past the first or the last one the page scrolls on as usual.
+  useEffect(() => {
+    const element = section.current;
+    if (!element || phone || chapter) return;
+    let lastEvent = 0, lastStep = -Infinity, before = 0, armed = true;
+    const wheel = (event: WheelEvent) => {
+      if (event.ctrlKey || element.hasAttribute("data-entering") || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+      // Anywhere on the screen (the header lies over the wall), while the wall fills it.
+      if ((event.target as Element | null)?.closest?.("dialog") || element.getBoundingClientRect().top < -2) return;
+      const now = performance.now(), size = Math.abs(event.deltaY);
+      // A pause, or a fresh push during a trackpad's glide, starts a gesture.
+      if (now - lastEvent > 180 || (size > before * 1.6 + 4 && now - lastStep > 320)) armed = true;
+      lastEvent = now;
+      before = size;
+      const next = current.current + Math.sign(event.deltaY);
+      if (next < -1 || next > last) {
+        // The glide of the step that reached the end must not scroll the page.
+        if (now - lastStep < 700) event.preventDefault();
+        return;
+      }
+      event.preventDefault();
+      if (!armed || now - lastStep < 420) return;
+      armed = false;
+      lastStep = now;
+      current.current = next;
+      setActive(next);
+    };
+    addEventListener("wheel", wheel, { passive: false });
+    return () => removeEventListener("wheel", wheel);
+  }, [chapter, phone]);
 
   // Reopened by the router from its cache: the wall starts closed again.
   useEffect(() => {
@@ -194,6 +256,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
 
   return (
     <section
+      ref={section}
       id={chapter ? "pribehy" : undefined}
       data-section={chapter ? "lide" : undefined}
       data-chapter={chapter ? "04" : undefined}
@@ -259,7 +322,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
         )}
         {chapter && <p className={`chapter-kicker ${s.kicker}`}>04 · Příběhy</p>}
         <Title id="windows-title" className={chapter ? "chapter-title" : undefined}>{chapter ? <>Osm cest.<br />Spousta začátků.</> : <>Osm oken<br />do&nbsp;Evropy</>}</Title>
-        <p>{chapter ? <>Osm modelových příběhů. {phone ? <>Posuň prstem a&nbsp;klepni na příběh.</> : <>Otevři okno a&nbsp;vejdi dovnitř.</>}</> : <>{phone ? <>Posouvej dolů a&nbsp;poslouchej</> : <>Otevři okno a&nbsp;poslouchej</>}, jak to místo zní.</>}</p>
+        <p>{chapter ? <>Osm modelových příběhů. {phone ? <>Posuň prstem a&nbsp;klepni na příběh.</> : <>Otevři okno a&nbsp;vejdi dovnitř.</>}</> : <>{phone ? <>Posouvej dolů a&nbsp;poslouchej</> : <>Posouvej kolečkem a&nbsp;poslouchej</>}, jak to místo zní.</>}</p>
         {!chapter && phone && <p className={s.down} aria-hidden="true">Posuň dolů</p>}
         {!chapter && !sound && (
           <button type="button" className="pill pill--yellow pill--plain" onClick={() => setSound(true)}>

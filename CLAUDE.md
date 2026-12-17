@@ -25,7 +25,7 @@ Skilly pomáhají provedení. Nemění schválený brief ani identitu: Erasmus+ 
 - Aktuální rozdělení práce je v `web/docs/CLAUDE-COORDINATION.md`. Při souběhu s Codexem nepřepisuj jeho přidělené soubory a nespouštěj souběžný build/restart.
 - Dev náhled je obvykle `http://127.0.0.1:3040`. Port 3000 je produkční sestava a bez buildu/restartu nemusí odpovídat zdrojům.
 - Před předáním: build, lint, typecheck a prohlížečový průchod změněného chování. Podívej se na skutečné screenshoty při 1440 × 900 i 390 × 844. Ověř omezený pohyb a klávesnici.
-- Jedna instance Lenisu, GSAP z `src/lib/gsap/setup.ts`, scény přes `useScene`. Zachovej osm kapitol, kotvy a přímé odkazy.
+- Jedna instance Lenisu, GSAP z `src/lib/gsap/setup.ts`, scény přes `useScene`. Zachovej sedm kapitol (Návrat zrušen 17. 12. 2026, D-037), kotvy a přímé odkazy.
 - `web/data/` obsahuje osobní údaje. Nic z něj necommituj ani nemaž. Při QA používej oddělené testovací úložiště nebo mock.
 - Lokální ukládání kontaktů není CRM ani rozesílka. Neprezentuj neimplementované externí služby jako funkční.
 - Nenasazuj ani nepublikuj web bez Jakubova pokynu. Push ověřených dávek do `main` je povolený (Jakub 15. 11. 2026: „Yes, allow pushes“), až po review podle `docs/orchestration/ORCHESTRATION.md`. Neověřenou práci nepushuj.

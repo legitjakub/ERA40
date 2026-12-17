@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { fields } from "@/content/fields";
 import { getStory } from "@/content/stories";
 import { storyFilm } from "@/content/story-films";
@@ -10,6 +10,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { scrollToPosition } from "@/lib/motion/scroll";
+import { sceneSteps } from "@/lib/motion/steps";
 import s from "./ImpactChain.module.css";
 
 const story = getStory("ucitelka")!;
@@ -90,13 +91,17 @@ export function ImpactChain() {
           word.style.transform = `translateY(${((k - now) * 60).toFixed(1)}px)`;
         });
       };
+      // Phones: the scroll picks the step, the window then moves in time (lib/motion/steps).
+      const chain = sceneSteps(steps.length, draw, 1.4);
       const trigger = ScrollTrigger.create({
         trigger: host, start: "top top", end: "bottom bottom", scrub: true,
-        onUpdate: (self) => draw(self.progress),
-        onRefresh: (self) => draw(self.progress),
+        onUpdate: (self) => chain.update(self.progress),
+        onRefresh: (self) => chain.update(self.progress),
       });
-      draw(trigger.progress);
+      chain.update(trigger.progress);
       return () => {
+        chain.kill();
+        trigger.kill();
         delete host.dataset.live;
         for (const element of [stage, box, view, ...words]) element.removeAttribute("style");
         for (const word of words) word.removeAttribute("data-on");
@@ -156,6 +161,7 @@ export function ImpactChain() {
           ))}
         </ol>
       </div>
+      {steps.map((step, k) => <i key={step.word} className={s.snap} data-snap aria-hidden="true" style={{ "--k": k } as CSSProperties} />)}
     </section>
   );
 }

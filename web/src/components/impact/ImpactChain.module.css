@@ -61,6 +61,14 @@
 .chain[data-live] {
   height: 430svh;
 }
+/* Rest of each step (see the scroll in ImpactChain.tsx): k thirds of the scroll. */
+.snap {
+  display: none;
+}
+.chain[data-live] .snap {
+  display: block;
+  top: calc(var(--k) * (100% - 100svh) / 3);
+}
 .chain[data-live] .stage {
   position: sticky;
   top: 0;

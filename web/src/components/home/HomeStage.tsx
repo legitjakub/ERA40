@@ -10,7 +10,7 @@ import s from "./HomeStage.module.css";
 /** One colour per chapter; the full-screen scenes start and end on it. */
 const colour: Record<string, string> = {
   hero: fields.mint, "pribehy-intro": fields.mint, historie: fields.sky, pribehy: "#0b1b33",
-  mapa: fields.sky, "tehdy-ted": fields.coral, cisla: fields.mint, budoucnost: fields.sky,
+  mapa: fields.sky, cisla: fields.mint, budoucnost: fields.sky,
 };
 
 /*
@@ -87,7 +87,7 @@ export function HomeStage() {
         <span className={s.track} />
         <ol>
           {chapters.slice(1).map(({ id, label }, i) => (
-            <li key={id} style={{ top: `${(stops[i] ?? i / 6) * 100}%` }}>
+            <li key={id} style={{ top: `${(stops[i] ?? i / (chapters.length - 2)) * 100}%` }}>
               <a
                 href={`#${id}`}
                 aria-current={here === i + 1 ? "location" : undefined}

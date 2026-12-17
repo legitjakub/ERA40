@@ -152,7 +152,6 @@ async function StoryContent({
         name={next.name}
         from={next.from}
         to={next.to}
-        field={storyField(index + 1 === stories.length ? 0 : index + 1)}
       />
       <StoryDetailScene />
       <StorySwipe prev={`/pribehy/${prev.id}`} next={`/pribehy/${next.id}`} />

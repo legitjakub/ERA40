@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { StoryWindows } from "@/components/archive/StoryWindows";
 import s from "./stories.module.css";
 
@@ -18,7 +17,6 @@ export default function StoriesPage() {
           Příběhy jsou modelové. Záběry jsou z&nbsp;fotobanky a&nbsp;zvuky
           z&nbsp;různých míst. Jen dokreslují atmosféru.
         </p>
-        <Link className="pill" href="/zapojte-se#pribeh">Přidat svůj příběh</Link>
       </aside>
     </main>
   );

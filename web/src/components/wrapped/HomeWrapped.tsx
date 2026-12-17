@@ -1,9 +1,6 @@
-import Image from "next/image";
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { fields } from "@/content/fields";
 import { participationPeriod, participationSource, sectorBreakdown, stats } from "@/content/stats";
-import { getStory, storyPhoto } from "@/content/stories";
 import { Wrapped } from "./Wrapped";
 import s from "./HomeWrapped.module.css";
 import w from "./Wrapped.module.css";
@@ -12,12 +9,6 @@ const stat = (id: string) => stats.find((item) => item.id === id)!;
 const format = (n: number) => new Intl.NumberFormat("cs-CZ").format(n).replace(/\s/g, " ");
 // Shares with a Czech decimal comma (43,4 %); the % sign stays a separate, non-breaking unit.
 const share = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1 });
-// Model stories and what came home with them (spec 009 wording, unchanged).
-const returns = [
-  { id: "ucitelka", reach: "Dostává se to k jejím žákům." },
-  { id: "praha-in", reach: "Dostává se to k novým zahraničním studentům." },
-  { id: "kariera", reach: "Dostává se to ke kolegům v jeho týmu." },
-].map(({ id, reach }) => ({ story: getStory(id)!, reach }));
 const total = sectorBreakdown.reduce((sum, sector) => sum + sector.value, 0);
 const bandColour = [fields.sky, "#ffffff", fields.coral, fields.sun, fields.mint];
 
@@ -54,43 +45,9 @@ const source = (
   <p className={w.source}>{participationPeriod} Zdroj: <a href={participationSource.url}>{participationSource.label}</a>.</p>
 );
 
-/* Spec 024 · chapter 06: the stay ends, the experience does not. */
-export function ReturnWrapped() {
-  return (
-    <Wrapped
-      id="tehdy-ted"
-      chapter="06"
-      label="Návrat"
-      title="Co se vrací domů"
-      scenes={[
-        { field: fields.coral, body: <><Lines lines={["Pobyt", "skončil."]} /><Lines className={`${w.big} ${s.answer}`} lines={["Zkušenost", "ne."]} /></> },
-        {
-          field: fields.sun,
-          body: (
-            <>
-              <Lines className={s.ask} lines={["Komu se to vrátilo?"]} />
-              <ol className={s.cards}>
-                {returns.map(({ story, reach }, k) => (
-                  <li key={story.id} style={{ "--k": k } as CSSProperties}>
-                    <Link href={`/pribehy/${story.id}`}>
-                      <span className={s.photo}><Image src={storyPhoto(story).file} alt="" fill sizes="(max-width: 767px) 70vw, 26vw" /></span>
-                      <span className={s.who}>{story.name}, {story.to}</span>
-                      <strong>{reach}</strong>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-              <p className={w.source}>Modelové příběhy, ilustrační záběry.</p>
-            </>
-          ),
-        },
-      ]}
-    />
-  );
-}
-
-/* Spec 024 · chapter 07: forty years in four numbers. */
-export function NumbersWrapped({ id = "cisla", chapter = "07", label = "Rozvětvení", title = "Erasmus v číslech" }: { id?: string; chapter?: string; label?: string; title?: string }) {
+/* Spec 024 · chapter 06: forty years in four numbers. (Návrat before it was
+   removed on 17. 12. 2026: it said what the Prolog already says.) */
+export function NumbersWrapped({ id = "cisla", chapter = "06", label = "Čísla", title = "Erasmus v číslech" }: { id?: string; chapter?: string; label?: string; title?: string }) {
   const satisfaction = stat("satisfaction"), incoming = stat("incoming-cz"), budget = stat("budget-2026");
   return (
     <Wrapped
@@ -98,7 +55,6 @@ export function NumbersWrapped({ id = "cisla", chapter = "07", label = "Rozvětv
       chapter={chapter}
       label={label}
       title={title}
-      // Sky after Návrat's sun, so the two chapters meet at a cut, not one yellow.
       scenes={[
         {
           field: fields.sky,
