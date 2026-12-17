@@ -19,9 +19,6 @@
 .bars {
   display: none;
 }
-.journeys {
-  display: none;
-}
 .scene {
   box-sizing: border-box;
   min-height: 80svh;
@@ -107,43 +104,6 @@
   visibility: visible;
   pointer-events: auto;
 }
-/* Journeys drift across every scene, slowly: people on their way. */
-.wrapped[data-live] .journeys {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.journeys path {
-  fill: none;
-  stroke: white;
-  stroke-width: 1.4;
-  stroke-opacity: 0.7;
-  stroke-dasharray: 60 900;
-  vector-effect: non-scaling-stroke;
-  animation: drift 14s linear infinite;
-}
-.journeys path:nth-child(2) { animation-duration: 19s; animation-delay: -6s; }
-.journeys path:nth-child(3) { animation-duration: 23s; animation-delay: -11s; }
-.journeys path:nth-child(4) { animation-duration: 17s; animation-delay: -3s; }
-@keyframes drift {
-  from { stroke-dashoffset: 960; }
-  to { stroke-dashoffset: 0; }
-}
-/* On a phone the same strokes cross the big words; quieter, they stay background. */
-@media (max-width: 767px) {
-  .journeys path {
-    stroke-width: 1.1;
-    stroke-opacity: 0.38;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .journeys path { animation: none; }
-}
-:global(html[data-reduced-motion="true"]) .journeys path { animation: none; }
-
 /* ---- Shared scene pieces ---- */
 .big {
   margin: 0;

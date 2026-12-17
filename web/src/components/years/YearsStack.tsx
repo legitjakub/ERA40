@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useRef, type CSSProperties } from "react";
-import { yearField } from "@/content/fields";
 import media from "@/content/media-images.json";
 import { milestones } from "@/content/milestones";
 import { photoNote } from "@/content/photo-note";
@@ -70,7 +69,6 @@ export function YearsStack() {
     <section ref={root} className={s.stack} aria-labelledby="stack-title" style={{ "--n": milestones.length } as CSSProperties}>
       <div className={s.stage}>
         <header className={s.head}>
-          <p className="chapter-kicker">1987 → 2027</p>
           <h1 id="stack-title" className={s.title}>40 let v&nbsp;pohybu</h1>
           <p className={s.lead}>Sedm milníků jako sedm obálek. Posouvej a&nbsp;listuj časem.</p>
           <div className={s.controls}>
@@ -83,11 +81,10 @@ export function YearsStack() {
           {milestones.map((milestone, i) => {
             const picture = photo(milestone.mediaId);
             return (
-              <li key={milestone.year} data-cover className={s.cover} style={{ "--i": i, "--field": yearField(i) } as CSSProperties}>
+              <li key={milestone.year} data-cover className={s.cover} style={{ "--i": i } as CSSProperties}>
                 <article>
                   <p className={s.spine} aria-hidden="true">
                     <b>{label(i)}</b>
-                    <span>{milestone.title}</span>
                   </p>
                   <figure className={s.picture}>
                     <Image src={picture.file} alt={picture.alt} fill sizes="(max-width: 1023px) 92vw, 46vw" />

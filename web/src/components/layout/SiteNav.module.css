@@ -312,9 +312,9 @@
   box-shadow: 0 0 0 2px white;
 }
 
-/* Menu, Jakub 17. 12. 2026: the Erasmus+ blue, four pages set large, and
-   the homepage as the Trasa (creative-language: solid line = travelled,
-   yellow station = here, dotted = ahead). No numbers, notes or arrows. */
+/* Menu, Jakub 17. 12. 2026 (second pass: "too much, too much text, too
+   many colours"). The header's own white and blue, six places in one size
+   and one button. The only accent is the yellow dot where you are. */
 .dialog {
   position: fixed;
   inset: 0;
@@ -326,8 +326,8 @@
   margin: 0;
   padding: 0;
   border: 0;
-  color: white;
-  background: var(--c-eu-blue);
+  color: var(--c-heading);
+  background: white;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -335,17 +335,18 @@
   background: none;
 }
 .dialog[open] {
-  animation: menuIn 0.22s var(--ease-out) both;
+  animation: menuIn 0.2s var(--ease-out) both;
 }
 .dialogInner {
+  --pad: var(--side);
   display: flex;
   flex-direction: column;
   min-height: 100%;
   box-sizing: border-box;
-  padding: 0 var(--side) calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 0 var(--pad) calc(24px + env(safe-area-inset-bottom, 0px));
 }
-/* The same height and edges as the header, so opening changes the colour
-   under the wordmark and nothing moves. */
+/* The same height and edges as the header: opening changes nothing there
+   but the word on the right. */
 .dialogTop {
   display: flex;
   flex: none;
@@ -353,17 +354,20 @@
   justify-content: space-between;
   gap: 24px;
   height: clamp(64px, 8vh, 80px);
+  border-bottom: 1px solid color-mix(in srgb, var(--c-heading) 14%, transparent);
+  margin-inline: calc(var(--pad) * -1);
+  padding-inline: var(--pad);
 }
 .dialogTitle {
   --mark: clamp(22px, 1.25vw + 6px, 26px);
   display: flex;
   margin: 0;
-  color: white;
+  color: var(--c-heading);
 }
 .close {
   gap: 12px;
   padding: 0;
-  color: white;
+  color: var(--c-heading);
 }
 .cross {
   position: relative;
@@ -385,236 +389,93 @@
   rotate: -45deg;
 }
 .close:focus-visible,
-.pages a:focus-visible,
-.stops a:focus-visible,
+.places a:focus-visible,
 .share:focus-visible {
-  outline: 3px solid var(--c-yellow);
+  outline: 3px solid var(--c-heading);
   outline-offset: 4px;
+}
+/* Focus lands on the list itself when the menu opens: nothing is ringed
+   until a key is pressed. */
+.panel:focus {
+  outline: none;
 }
 .panel {
   flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(40px, 6vw, 120px);
-  padding-block: clamp(24px, 5vh, 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(28px, 5svh, 56px);
+  padding-block: clamp(24px, 5svh, 64px);
 }
-.pages {
+.places {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.pages a {
-  display: inline-block;
-  padding-block: 0.08em;
-  color: white;
-  font-size: clamp(2.4rem, 5.4vw, 5.6rem);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 1.05;
-  text-decoration: none;
-  transition: color var(--dur-xs) var(--ease-out);
-}
-/* The page you are on is marked the way the route marks "here": yellow. */
-.pages a[aria-current] {
-  color: var(--c-yellow);
-}
-.routeTitle {
-  margin: 0 0 6px 28px;
-  color: rgb(255 255 255 / 0.72);
-  font-size: var(--fs-meta);
-  font-weight: var(--wght-ui);
-}
-/* One station per chapter on one vertical line. */
-.stops {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.stops li {
-  position: relative;
-  padding-left: 28px;
-}
-/* The segment from this station down to the next one. */
-.stops li::after {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 50%;
-  height: 100%;
-  width: 2px;
-  background: rgb(255 255 255 / 0.4);
-}
-.stops li:last-child::after {
-  display: none;
-}
-.stops[data-home] li::after {
-  background: repeating-linear-gradient(to bottom, white 0 3px, transparent 3px 8px);
-  opacity: 0.7;
-}
-.stops[data-home] li[data-state="past"]::after {
-  background: white;
-  opacity: 1;
-}
-/* The station. */
-.stops li::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  top: 50%;
-  box-sizing: border-box;
-  width: 12px;
-  height: 12px;
-  margin-top: -6px;
-  border: 2px solid white;
-  border-radius: 50%;
-  background: var(--c-eu-blue);
-}
-.stops li[data-state="past"]::before {
-  background: white;
-}
-.stops li[data-state="now"]::before {
-  left: -3px;
-  width: 18px;
-  height: 18px;
-  margin-top: -9px;
-  border: 0;
-  background: var(--c-yellow);
-}
-.stops a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: white;
-  font-size: clamp(1.0625rem, 1.1vw, 1.25rem);
-  font-weight: var(--wght-ui);
-  text-decoration: none;
-}
-.stops li[data-state="next"] a {
-  color: rgb(255 255 255 / 0.86);
-}
-.stops a[aria-current] {
-  font-variation-settings: "wdth" 100, "wght" var(--wght-display);
-}
-.dialogBottom {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-}
-.share {
+.places a {
   display: inline-flex;
   align-items: center;
   min-height: 52px;
-  padding: 0 26px;
-  border-radius: 999px;
+  color: inherit;
+  font-size: clamp(1.75rem, min(8vw, 5svh), 3.4rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1.1;
+  text-decoration: none;
+}
+/* Where you are: the Trasa's yellow station after the word, nothing more. */
+.places a[aria-current]::after {
+  content: "";
+  flex: none;
+  width: 0.32em;
+  height: 0.32em;
+  margin-left: 0.34em;
+  border-radius: 50%;
   background: var(--c-yellow);
-  color: var(--c-ink);
+  box-shadow: 0 0 0 2px var(--c-heading);
+}
+.share {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--c-heading);
+  color: white;
   font-size: 1rem;
   font-weight: var(--wght-ui);
   text-decoration: none;
   transition: background-color var(--dur-xs) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .pages a:not([aria-current]):hover,
-  .stops a:hover {
-    color: var(--c-yellow);
+  .places a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.14em;
   }
   .share:hover {
-    background: white;
+    background: var(--c-eu-blue);
   }
 }
-.pref {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  color: rgb(255 255 255 / 0.86);
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-.pref input {
-  appearance: none;
-  position: relative;
-  width: 44px;
-  height: 26px;
-  margin: 0;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.25);
-  cursor: pointer;
-  transition: background-color 0.25s var(--ease-out);
-}
-.pref input::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: white;
-  transition: translate 0.25s var(--ease-out);
-}
-.pref input:checked {
-  background: var(--c-yellow);
-}
-.pref input:checked::after {
-  translate: 18px 0;
-  background: var(--c-ink);
-}
-.pref input:focus-visible {
-  outline: 3px solid var(--c-yellow);
-  outline-offset: 3px;
-}
-/* Opening is a short fade; only the route draws, down to where you are. */
 @keyframes menuIn {
   from {
     opacity: 0;
   }
-}
-/* The left edge stays open for the bigger yellow station. */
-@keyframes draw {
-  from {
-    clip-path: inset(0 0 100% -12px);
-  }
-  to {
-    clip-path: inset(0 0 0 -12px);
-  }
-}
-.dialog[open] .stops {
-  animation: draw 0.5s 0.05s var(--ease-out) both;
 }
 @media (max-width: 1239px) {
   .links {
     display: none;
   }
 }
-/* Phones and tablets: pages, then the route under them. */
-@media (max-width: 899px) {
-  .panel {
-    grid-template-columns: minmax(0, 1fr);
-    /* Tall phones: the two lists sit in the middle, not under the top. */
-    align-content: center;
-    align-items: start;
-    gap: clamp(14px, 3svh, 32px);
-    padding-block: clamp(4px, 1svh, 20px) clamp(14px, 3svh, 32px);
-  }
-  .pages a {
-    font-size: clamp(2rem, min(9vw, 5.4svh), 3.2rem);
-  }
-  .stops a {
-    min-height: max(40px, min(44px, 6svh));
-  }
-}
 /* On phones the header keeps the lockup and the menu; "Zapoj se" leads the
    page links inside the menu instead. */
 @media (max-width: 767px) {
-  .header,
-  .dialogInner {
+  .header {
     padding-inline: 20px;
+  }
+  .dialogInner {
+    --pad: 20px;
   }
   .lockup,
   .dialogTitle {
@@ -655,7 +516,7 @@
     --mark: 19px;
   }
   .dialogInner {
-    padding-inline: 16px;
+    --pad: 16px;
   }
 }
 @media (max-width: 359px) {
@@ -671,18 +532,15 @@
   .header::before,
   .menuIcon,
   .links a,
-  .pages a,
   .share {
     transition: none;
   }
   .dialog[open],
-  .dialog[open] .stops,
   .sound i {
     animation: none !important;
   }
 }
 
-:global(html[data-reduced-motion="true"]) .dialog[open],
-:global(html[data-reduced-motion="true"]) .dialog[open] .stops {
+:global(html[data-reduced-motion="true"]) .dialog[open] {
   animation: none;
 }

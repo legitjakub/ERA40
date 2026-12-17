@@ -22,7 +22,9 @@
 }
 @media (max-width: 767px) {
   .lead { margin-top: 24px; }
-  .journey { height: 96px; margin: 20px 0 24px; }
+  /* Phones: the little route said nothing the doors do not (Jakub 17. 12.). */
+  .journey { display: none; }
+  .inner { padding-bottom: 32px; }
   .desktopRoute { display: none; }
   .mobileRoute { display: block; }
   .journey path, .journey line { stroke-width: 1.5; }
@@ -40,15 +42,17 @@
   min-height: 480px;
   transition: grid-template-columns 0.9s var(--ease-in-out);
 }
+/* Jakub 17. 12.: no coral and yellow blocks; both doors stand on the
+   chapter's own colour, a hairline between them. */
 .door {
   position: relative;
   overflow: hidden;
   min-width: 0;
-  background: var(--f-coral);
+  border-top: 1px solid color-mix(in srgb, var(--c-heading) 20%, transparent);
   color: var(--c-heading);
   text-decoration: none;
 }
-.door:last-child { background: var(--f-sun); }
+.door + .door { border-left: 1px solid color-mix(in srgb, var(--c-heading) 20%, transparent); }
 .call {
   position: absolute;
   left: var(--side);
@@ -85,6 +89,7 @@
   font-weight: var(--wght-ui);
   transition: transform 0.9s var(--ease-in-out);
 }
+.letter svg { display: block; width: 100%; min-width: 0; height: auto; overflow: hidden; }
 .letter path { fill: none; stroke: var(--c-eu-blue); stroke-width: 2.5; }
 .letter b {
   grid-column: 1 / -1;
@@ -116,6 +121,7 @@
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
   /* Jakub 17. 12.: both doors on one screen, not one screen each. */
   .doors, .doors:has(.door) { grid-template: 1fr 1fr / 1fr; height: 92svh; min-height: 520px; }
+  .door + .door { border-left: 0; }
   .call { top: 4svh; width: 5.6em; font-size: min(12vw, 6.4svh); }
   .figure { right: -2%; width: min(54vw, 34svh); }
   .letter { right: var(--side); width: min(44vw, 25svh); font-size: min(3.4vw, 1rem); }

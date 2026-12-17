@@ -35,14 +35,12 @@ export function YearsFlight() {
       host.dataset.live = "";
       const digits = [...host.querySelectorAll<HTMLElement>("[data-digit]")];
       const moments = [...host.querySelectorAll<HTMLElement>("[data-moment]")];
-      const field = host.querySelector<HTMLElement>("[data-field]")!;
       const prints = [...host.querySelectorAll<HTMLElement>("[data-print]")];
       const smooth = gsap.parseEase("power2.inOut");
       const phone = matchMedia("(max-width: 1023px), (max-aspect-ratio: 1/1)");
       const counter = host.querySelector<HTMLElement>(`.${s.counter}`);
       const words = host.querySelector<HTMLElement>(`.${s.moments}`);
       let shown = -1;
-      let wipe: Animation | undefined;
       let roll: gsap.core.Tween | undefined;
       const wheel = { year: milestones[0].year };
       // An odometer: a wheel turns only while every wheel to its right passes from 9 to 0.
@@ -95,21 +93,13 @@ export function YearsFlight() {
           const first = shown < 0;
           shown = now;
           moments.forEach((moment, k) => moment.toggleAttribute("data-here", k === now));
-          // Phones: one colour for the whole chapter; the year is the only thing that changes.
+          // One colour for the whole chapter, on every screen (Jakub 17. 12.:
+          // fewer colours); the year is the only thing that changes.
           if (phone.matches) {
             roll?.kill();
             if (first) turn((wheel.year = milestones[now].year));
             else roll = gsap.to(wheel, { year: milestones[now].year, duration: 0.9, ease: "power2.inOut", onUpdate: () => turn(wheel.year) });
-            return;
           }
-          if (first) return void host.style.setProperty("--now", yearField(now));
-          field.style.setProperty("--next", yearField(now));
-          wipe?.cancel();
-          const rise = (wipe = field.animate([{ clipPath: "inset(100% 0 0)" }, { clipPath: "inset(0)" }], { duration: 750, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards", pseudoElement: "::after" }));
-          rise.finished.then(() => {
-            host.style.setProperty("--now", yearField(now));
-            rise.cancel();
-          }, () => {});
         }
       };
       prints.forEach((print, k) => {
@@ -124,7 +114,6 @@ export function YearsFlight() {
       draw();
       return () => {
         trigger.kill();
-        wipe?.cancel();
         roll?.kill();
         host.style.removeProperty("--now");
         delete host.dataset.live;
@@ -140,7 +129,6 @@ export function YearsFlight() {
     <section ref={root} id="historie" data-section="historie" data-chapter="03" className={s.flight} aria-labelledby="flight-title">
       <div className={s.field} data-field aria-hidden="true" />
       <div className={s.stage}>
-        <p className={`chapter-kicker ${s.kicker}`}>03 · Historie</p>
         <h2 id="flight-title" className={`chapter-title ${s.title}`}>40 let v&nbsp;pohybu</h2>
         <p className={s.counter} aria-hidden="true">
           {String(START).split("").map((_, d) => (

@@ -17,10 +17,9 @@
   min-height: clamp(220px, 34svh, 360px);
   padding: clamp(20px, 2.4vw, 34px);
   border-radius: var(--radius-card);
-  background: var(--f-sky);
+  /* Jakub 17. 12.: one card colour on the page, not four. */
+  background: white;
 }
-.facts li:nth-child(2) { background: var(--f-coral); }
-.facts li:nth-child(3) { background: var(--f-sun); }
 .facts strong {
   color: var(--c-heading);
   font-size: min(9vw, 15svh, 9rem);

@@ -6,7 +6,7 @@
   min-height: 450px;
   overflow: clip;
   /* The prologue colour: the closing film leaves no white margins. */
-  background: var(--f-mint);
+  background: var(--f-sky);
 }
 .frame,
 .media,

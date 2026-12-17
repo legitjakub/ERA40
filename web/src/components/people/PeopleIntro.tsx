@@ -193,7 +193,6 @@ export function PeopleIntro() {
       </svg>
       <div className={styles.body}>
         <div>
-          <p className="chapter-kicker">02 · Prolog</p>
         <h2 id="people-intro-title" className="chapter-title" aria-label={opening + " " + ending}>
           <span aria-hidden="true">
             {words(opening)}

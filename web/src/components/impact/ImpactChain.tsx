@@ -17,9 +17,9 @@ const story = getStory("ucitelka")!;
 const film = storyFilm(story.id);
 // Every sentence comes from this model story (stories, story-details, story-impact).
 const steps = [
-  { word: "Zážitek", text: "Týden ve finské škole. Počítalo se, diskutovalo a hledala se slova pro věci venku.", field: fields.mint },
-  { word: "Zkušenost", text: `„${story.quote}“`, field: fields.mint },
-  { word: "Změna", text: "Doma vzala jednu třídu na hodinu ven. Další pátek to zkusila znovu.", field: fields.coral },
+  { word: "Zážitek", text: "Týden ve finské škole. Počítalo se, diskutovalo a hledala se slova pro věci venku.", field: fields.sky },
+  { word: "Zkušenost", text: `„${story.quote}“`, field: fields.sky },
+  { word: "Změna", text: "Doma vzala jednu třídu na hodinu ven. Další pátek to zkusila znovu.", field: fields.sky },
   { word: "Dopad", text: "Dnes učí venku každý pátek. Jedna cesta tak změnila i dny dětem, které nikam nejely.", field: fields.sky },
 ];
 const COLUMNS = 8;
@@ -28,7 +28,8 @@ const FACE = 0.38; // how high in the film the faces are
 type Frame = [left: number, top: number, right: number, bottom: number, gap: number];
 /** The film's window in each step, as parts of the screen. The last one splits. */
 const wide: Frame[] = [[0, 0, 1, 1, 0], [0.06, 0.15, 0.44, 0.94, 0], [0.56, 0.15, 0.94, 0.94, 0], [0.06, 0.56, 0.94, 0.94, 0.02]];
-const tall: Frame[] = [[0, 0, 1, 1, 0], [0, 0.12, 0.82, 0.52, 0], [0.18, 0.12, 1, 0.52, 0], [0.05, 0.6, 0.95, 0.94, 0.02]];
+// Phones: the window keeps the page's margins (Jakub 17. 12.: flush to one edge looked cut off).
+const tall: Frame[] = [[0, 0, 1, 1, 0], [0.06, 0.12, 0.78, 0.52, 0], [0.22, 0.12, 0.94, 0.52, 0], [0.05, 0.6, 0.95, 0.94, 0.02]];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /*
@@ -88,7 +89,10 @@ export function ImpactChain() {
           const seen = gsap.utils.clamp(0, 1, 1 - (Math.abs(now - k) - 0.02) * 14);
           word.style.opacity = seen.toFixed(3);
           word.toggleAttribute("data-on", seen > 0.5);
-          word.style.transform = `translateY(${((k - now) * 60).toFixed(1)}px)`;
+          // Hidden, not only transparent: Safari on the iPhone kept faded
+          // words of earlier steps painted under the current one.
+          word.style.visibility = seen > 0 ? "visible" : "hidden";
+          if (seen > 0) word.style.transform = `translateY(${((k - now) * 60).toFixed(1)}px)`;
         });
       };
       // Phones: the scroll picks the step, the window then moves in time (lib/motion/steps).

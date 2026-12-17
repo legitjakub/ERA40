@@ -4,12 +4,10 @@
   background: white;
   color: var(--c-ink);
 }
-/* Spec 024: the celebrations wait as one big card on the anniversary colour. */
+/* The celebrations: plain words on the page's white, not a card in a
+   fifth colour (Jakub 17. 12.: too many colours). */
 .party {
-  margin: 0 var(--side) clamp(48px, 8vh, 96px);
-  padding: clamp(36px, 7vh, 88px) clamp(22px, 4vw, 64px);
-  border-radius: var(--radius-card);
-  background: var(--f-sun);
+  padding: clamp(56px, 12vh, 140px) var(--side);
 }
 .party h2 {
   margin: 0;

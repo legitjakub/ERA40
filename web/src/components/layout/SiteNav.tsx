@@ -7,20 +7,26 @@ import { chapters } from "@/content/chapters";
 import { useMotionReady } from "@/lib/gsap/useScene";
 import { ScrollTrigger } from "@/lib/gsap/setup";
 import { scrollToPosition } from "@/lib/motion/scroll";
-import {
-  setReduceMotionPreference,
-  usePrefersReducedMotion,
-} from "@/hooks/usePrefersReducedMotion";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { setPlace, setSound, soundState, useSound, watchSound } from "@/lib/sound";
 import styles from "./SiteNav.module.css";
 
-// The key pages only; "Sdílet příběh" is the button under them.
+// The header links on wide screens.
 const pages = [
   { href: "/pribehy", label: "Příběhy" },
   { href: "/40-let", label: "40 let v\u00a0pohybu" },
   { href: "/tvoje-era", label: "Jaký jsi Erasmák?" },
-  { href: "/o-projektu", label: "O\u00a0výročí" },
 ] as const;
+
+// The menu: the pages and the two homepage chapters no page repeats.
+const places: { href: string; label: string; section?: string }[] = [
+  { href: "/pribehy", label: "Příběhy" },
+  { href: "/40-let", label: "40 let v\u00a0pohybu" },
+  { href: "/#mapa", label: "Mapa Evropy", section: "mapa" },
+  { href: "/#cisla", label: "Erasmus v\u00a0číslech", section: "cisla" },
+  { href: "/tvoje-era", label: "Jaký jsi Erasmák?" },
+  { href: "/o-projektu", label: "O\u00a0výročí" },
+];
 
 export function SiteNav() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -207,47 +213,38 @@ export function SiteNav() {
         </div>
       </header>
       <dialog id="chapter-menu" ref={dialog} className={styles.dialog} aria-labelledby="index-title" data-lenis-prevent onClose={() => setMenuOpen(false)}>
-        {/* Jakub 17. 12.: no numbers, notes or arrows. The pages, then the
-            homepage as the Trasa you travel: solid behind you, the yellow
-            station where you are, dotted ahead. */}
+        {/* Jakub 17. 12. (second pass): less text, fewer colours. One white
+            sheet, six places in one type size, one button. The yellow dot is
+            the only accent: it marks where you are, as on the Trasa. */}
         <div className={styles.dialogInner}>
           <div className={styles.dialogTop}>
             <h2 id="index-title" className={styles.dialogTitle}>
               <span className={styles.wordmark} aria-hidden="true" />
               <span className="visually-hidden">Erasmus+ · 40 let · menu</span>
             </h2>
-            <button className={styles.close} onClick={close} aria-label="Zavřít menu" autoFocus>
+            <button className={styles.close} onClick={close} aria-label="Zavřít menu">
               <span className={styles.closeText}>Zavřít</span><span className={styles.cross} aria-hidden="true" />
             </button>
           </div>
-          <div className={styles.panel}>
-            <nav aria-label="Stránky" className={styles.pagesNav}>
-              <ul className={styles.pages}>
-                {pages.map(({ href, label }) => (
+          <nav aria-label="Menu" className={styles.panel} tabIndex={-1} autoFocus>
+            <ul className={styles.places}>
+              {places.map(({ href, label, section }) => {
+                const here = section ? home && chapters[active]?.id === section : pathname === href || pathname.startsWith(href + "/");
+                return (
                   <li key={href}>
-                    <Link href={href} onClick={close} aria-current={pathname === href || pathname.startsWith(href + "/") ? "page" : undefined}>{label}</Link>
+                    <Link
+                      href={section ? prefix + "#" + section : href}
+                      onClick={section ? (event) => jump(event, chapters.findIndex(({ id }) => id === section)) : close}
+                      aria-current={here ? (section ? "location" : "page") : undefined}
+                    >
+                      {label}
+                    </Link>
                   </li>
-                ))}
-              </ul>
-            </nav>
-            <nav aria-labelledby="route-title" className={styles.route}>
-              <p id="route-title" className={styles.routeTitle}>Úvodní stránka</p>
-              <ol className={styles.stops} data-home={home || undefined}>
-                {chapters.map(({ id, menu }, i) => (
-                  <li key={id} data-state={!home ? undefined : i < active ? "past" : i === active ? "now" : "next"}>
-                    <Link href={prefix + "#" + id} onClick={(event) => jump(event, i)} aria-current={home && i === active ? "location" : undefined}>{menu}</Link>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          </div>
-          <div className={styles.dialogBottom}>
+                );
+              })}
+            </ul>
             <Link href="/zapojte-se" onClick={close} className={styles.share} aria-current={pathname === "/zapojte-se" ? "page" : undefined}>Sdílet svůj příběh</Link>
-            <label className={styles.pref}>
-              <input type="checkbox" role="switch" checked={reduced} onChange={(event) => setReduceMotionPreference(event.target.checked)} />
-              Omezit pohyb
-            </label>
-          </div>
+          </nav>
         </div>
       </dialog>
     </>

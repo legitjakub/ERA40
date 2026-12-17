@@ -68,13 +68,6 @@
   font-size: 0.66em;
   font-weight: var(--wght-ui);
 }
-/* 86 %: the figure fills up as the scene arrives. */
-.fill {
-  background: linear-gradient(to top, var(--c-heading) calc(var(--in) * var(--fill) * 100%), color-mix(in srgb, var(--c-heading) 18%, transparent) 0);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

@@ -127,7 +127,7 @@
   z-index: 2;
   box-sizing: border-box;
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-rows: auto 1fr auto auto;
   justify-items: center;
   padding: calc(clamp(64px, 8vh, 80px) + 4vh) 0 5svh;
   text-align: center;
@@ -137,9 +137,6 @@
   pointer-events: auto;
 }
 /* A full-screen scene like the windows: here the head stands over the counter. */
-.flight[data-live] .kicker {
-  margin-bottom: 10px;
-}
 .flight[data-live] .title {
   margin-bottom: 0;
   font-size: min(var(--fs-chapter), 11svh);
@@ -171,6 +168,10 @@
 .flight[data-live] .moments {
   display: grid;
   width: min(34vw, 560px);
+}
+/* The counter already says the year; the moment does not repeat it. */
+.flight[data-live] .moments .year {
+  display: none;
 }
 .flight[data-live] .moments li {
   grid-area: 1 / 1;
@@ -204,21 +205,18 @@
     right: 4vw;
   }
   .flight[data-live] .stage {
-    grid-template-rows: auto auto auto 1fr auto auto;
+    grid-template-rows: auto auto 1fr auto auto;
     padding: 76px var(--side) calc(18px + env(safe-area-inset-bottom, 0px));
   }
   /* Bands run edge to edge: stretched, not width 100 % (that, with the
      negative margins below, left a strip open on the right). */
-  .flight[data-live] .kicker {
-    justify-content: center;
-    justify-self: stretch;
-    /* Its band reaches up under the header, so no photo shows above it. */
-    margin: -76px 0 0;
-    padding-top: 76px;
-    padding-bottom: 8px;
-  }
+  /* The title's band reaches up under the header, so no photo shows above
+     it (the numbered kicker that did this went on 17. 12.). */
   .flight[data-live] .title {
     justify-self: stretch;
+    margin: -76px 0 0;
+    padding-top: 84px;
+    padding-bottom: 4px;
     font-size: min(10vw, 6svh);
   }
   /* The band runs edge to edge: a band only as wide as the digits let the
@@ -230,7 +228,7 @@
     font-size: min(30vw, 17svh);
   }
   .flight[data-live] .moments {
-    grid-row: 5;
+    grid-row: 4;
     width: 100%;
   }
   .flight[data-live] .moments h3 {
@@ -243,18 +241,17 @@
     font-size: max(0.75rem, min(0.8125rem, 1.7svh));
   }
   .flight[data-live] .all {
-    grid-row: 6;
+    grid-row: 5;
     display: block;
     justify-self: stretch;
     box-sizing: border-box;
     width: auto;
     margin-top: 0;
-    /* Down to the screen's edge, like the kicker's band at the top. */
+    /* Down to the screen's edge, like the title's band at the top. */
     margin-bottom: calc(-18px - env(safe-area-inset-bottom, 0px));
     padding-block: 4px calc(26px + env(safe-area-inset-bottom, 0px));
   }
   /* The counter and the words keep a band of the field; photos pass between. */
-  .flight[data-live] .kicker,
   .flight[data-live] .title,
   .flight[data-live] .counter,
   .flight[data-live] .moments,

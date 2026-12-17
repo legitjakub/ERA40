@@ -320,7 +320,6 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
             ))}
           </span>
         )}
-        {chapter && <p className={`chapter-kicker ${s.kicker}`}>04 · Příběhy</p>}
         <Title id="windows-title" className={chapter ? "chapter-title" : undefined}>{chapter ? <>Osm cest.<br />Spousta začátků.</> : <>Osm oken<br />do&nbsp;Evropy</>}</Title>
         <p>{chapter ? <>Osm modelových příběhů. {phone ? <>Posuň prstem a&nbsp;klepni na příběh.</> : <>Otevři okno a&nbsp;vejdi dovnitř.</>}</> : <>{phone ? <>Posouvej dolů a&nbsp;poslouchej</> : <>Posouvej kolečkem a&nbsp;poslouchej</>}, jak to místo zní.</>}</p>
         {!chapter && phone && <p className={s.down} aria-hidden="true">Posuň dolů</p>}

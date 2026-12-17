@@ -8,16 +8,17 @@ import { sceneSteps } from "@/lib/motion/steps";
 import s from "./Wrapped.module.css";
 
 export type Scene = { field: string; dark?: boolean; body: ReactNode };
-type Props = { id: string; chapter: string; label: string; title: string; scenes: Scene[] };
+type Props = { id: string; chapter: string; title: string; scenes: Scene[] };
 
 /*
  * Spec 024: a chapter told as full-screen scenes, one idea at a time, the way
  * a year-in-review story is told on a phone. The scroll is native; the stage
  * stands still while every scene gets --t from 0 (arriving) over 1 (here) to
  * 2 (leaving). The next colour rises from below as one flat plane, and thin
- * journeys drift across the background.
+ * background stays still (the drifting journey lines went on 17. 12.: on a
+ * phone they read as scratches).
  */
-export function Wrapped({ id, chapter, label, title, scenes }: Props) {
+export function Wrapped({ id, chapter, title, scenes }: Props) {
   const root = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
 
@@ -68,18 +69,11 @@ export function Wrapped({ id, chapter, label, title, scenes }: Props) {
   return (
     <section ref={root} id={id} data-section={id} data-chapter={chapter} className={s.wrapped} style={{ "--scenes": scenes.length } as CSSProperties} aria-labelledby={`${id}-title`}>
       <div className={s.stage} data-stage>
-        <svg className={s.journeys} viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M-20 640C80 560 140 700 240 600S360 420 430 460" />
-          <path d="M-30 300C60 250 120 360 220 310S330 160 440 200" />
-          <path d="M-10 120C90 80 200 180 280 110S380 40 420 70" />
-          <path d="M-20 780C120 720 180 760 260 700S380 620 430 650" />
-        </svg>
         <header className={s.head}>
           {/* One bar per scene, filling as the scroll moves through it. */}
           <ol className={s.bars} aria-hidden="true">
             {scenes.map((_, k) => <li key={k} style={{ "--k": k } as CSSProperties} />)}
           </ol>
-          <p className="chapter-kicker">{chapter} · {label}</p>
           <h2 id={`${id}-title`} className={s.title}>{title}</h2>
         </header>
         {scenes.map((scene, k) => (

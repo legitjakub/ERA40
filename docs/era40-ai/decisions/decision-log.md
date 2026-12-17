@@ -111,10 +111,11 @@ Tři rozvržení spreadu (photo-left, photo-right, plate) místo dvou. Je to jen
 | D-035 | 2. 12. 2026 | Zvuk zůstává jen u příběhů. Historie (`/40-let`) je tichá a nemá přepínač. Stránka příběhu zní jen s úvodním filmem: když úvod zmizí z obrazovky nebo se film zastaví, zvuk se ztlumí. Na stěně příběhů hraje jen příběh na obrazovce. | Jakub: „zvuk u histire je divnej to dej pryc. u pribehu ten zvuk muze byt jen u toho videa pak kdyzs swipuju nize uz nemusi byt“ | `StoryFilm.tsx`, `SiteNav.tsx` |
 | D-036 | 11. 12. 2026 | Mobilní oprava živé verze bez změny obsahu a choreografie: boční Trasa úvodu se pod 768 px nezobrazuje (polohu nese Trasa v hlavičce, kapitoly čipy v menu), Historie má na výšku pruhy přes celou šířku, karty Návratu mají okraj, pauza pásu příběhů je kulatá ikona v hlavě kapitoly a brána „40“ se na výšku vejde celá. | Jakub o živé verzi na telefonu: „neni uplne ok a ani responzivni… udelej lepe“. Ruší výjimku „body Trasy u levého okraje na mobilu“ z QA 2. 12. | Jakub / Claude |
 | D-037 | 17. 12. 2026 | Úvod má sedm kapitol: Návrat (`#tehdy-ted`) je odstraněný, protože opakoval Prolog. Jeho kotva přistane na Číslech. Scroll scény na telefonu přecházejí mezi celými scénami v čase a mají klidová místa (`proximity`). `/pribehy` na telefonu snapuje po jednom příběhu jako Reels, na počítači jedno gesto kolečka otevře jedno okno. Příběh je bez pruhu a končí jednou barvou a jednou obrazovkou dalšího filmu. Menu je modrá Trasa bez čísel. Ruší pravidlo „zachovej osm sekcí“ v `AGENTS.md`. | Jakub: Příběhy „jako… reelska“, příběh „zasekany… preplacany“, menu „klasicky hrozne ai… ty cisla“, úvod „chaoticky… nektere sekce jsou tam zbytecne… usud sam“ | spec 025 |
+| D-038 | 17. 12. 2026 | Méně textu a barev: úvod na jedné ploše (sky) a inkoustových filmech, bez číslovaných štítků kapitol, bez šipek v tlačítkách. Menu je bílý list se šesti místy a jedním tlačítkem. „Omezit pohyb“ je v patičce. Obálky `/40-let` a karty `/o-projektu` mají jednu barvu. Čísla jsou bez efektu plnění a bez dekorativních čar. | Jakub (screenshoty z iPhonu): „audit všech sekcí… nové menu se mi nelíbí, je tam toho moc, vyvaruj se moc textu, moc barev“ | spec 026 |
 
-### Plynulý mobil · 17. 12. 2026 (D-037, spec 025)
-Výchozí stav `9d0f151` nasnímaný po 0,5–0,75 obrazovky na 393 × 659 a 1440 × 900. Nálezy a opravy jsou ve specifikaci 025 (§ 2 a 3). Ověřeno po změně:
-1. Kolečko v Chromu na 393 × 659: proximity snap stáhne scroll ke scéně do zhruba 0,3 obrazovky od ní. Mezi 0,35 a 0,65 nesnapuje. Proto samotný snap nestačil a scény na telefonu přešly na časové přechody.
-2. `/pribehy` na telefonu: jedno gesto posune přesně o jednu obrazovku, menší gesto vrátí příběh zpět.
-3. `/pribehy` na 1440 × 900: 8 gest otevře okna 0–7 postupně, další gesta posouvají stránku. Gesto nahoru zavírá v obráceném pořadí.
-Poučení: `wheel` poslouchat na `window`, ne na sekci. Hlavička leží přes stěnu, takže kolečko nad ní do sekce nedojde.
+### Audit z iPhonu · 17. 12. 2026 večer (D-038, spec 026)
+Třináct nálezů s příčinou a opravou je ve specifikaci 026. Poučení:
+1. Průhlednost 0 v Safari nestačí ke skrytí. Slovo, které má zmizet, dostane `visibility: hidden`.
+2. `background-clip: text` maluje jen do boxu prvku. S line-height pod 1 usekne horní hrany číslic.
+3. Feed přes celou obrazovku na iPhonu potřebuje `lvh` (velký viewport). S `svh` vykoukne další položka, jakmile Safari schová lištu.
+4. Specifičnost: `.words p:not(.year)` (0,2,1) přebije `.words .note` (0,2,0). Proto se popisek slepil s textem.

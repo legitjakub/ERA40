@@ -4,7 +4,7 @@
   z-index: -1;
   inset: 0;
   overflow: hidden;
-  background: var(--f-mint);
+  background: var(--f-sky);
 }
 .line {
   --x: calc(var(--side) * 0.42);

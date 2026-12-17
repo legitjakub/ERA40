@@ -1,7 +1,7 @@
 /* Spec 022. Without motion: the film, then four steps under each other. */
 .chain {
   position: relative;
-  background: var(--f-mint);
+  background: var(--f-sky);
   color: var(--c-ink);
 }
 .film {
@@ -136,6 +136,11 @@
 }
 .chain[data-live] li[data-on] a {
   pointer-events: auto;
+}
+/* A hidden step stays reachable by keyboard: its link keeps its visibility
+   (still transparent with the step), and focusing it scrolls to the step. */
+.chain[data-live] li a {
+  visibility: visible;
 }
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
   .chain[data-live] {

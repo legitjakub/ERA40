@@ -10,7 +10,8 @@ const format = (n: number) => new Intl.NumberFormat("cs-CZ").format(n).replace(/
 // Shares with a Czech decimal comma (43,4 %); the % sign stays a separate, non-breaking unit.
 const share = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1 });
 const total = sectorBreakdown.reduce((sum, sector) => sum + sector.value, 0);
-const bandColour = [fields.sky, "#ffffff", fields.coral, fields.sun, fields.mint];
+// Shares in tints of one blue on the chapter's sky (Jakub 17. 12.: fewer colours).
+const bandColour = ["#ffffff", "#e6f0fa", "#b9d3ee", "#9cbfe6", "#7fabdd"];
 
 /** Words that rise out of their line one after another. */
 function Lines({ lines, className }: { lines: string[]; className?: string }) {
@@ -47,13 +48,12 @@ const source = (
 
 /* Spec 024 · chapter 06: forty years in four numbers. (Návrat before it was
    removed on 17. 12. 2026: it said what the Prolog already says.) */
-export function NumbersWrapped({ id = "cisla", chapter = "06", label = "Čísla", title = "Erasmus v číslech" }: { id?: string; chapter?: string; label?: string; title?: string }) {
+export function NumbersWrapped({ id = "cisla", chapter = "06", title = "Erasmus v číslech" }: { id?: string; chapter?: string; title?: string }) {
   const satisfaction = stat("satisfaction"), incoming = stat("incoming-cz"), budget = stat("budget-2026");
   return (
     <Wrapped
       id={id}
       chapter={chapter}
-      label={label}
       title={title}
       scenes={[
         {
@@ -67,7 +67,7 @@ export function NumbersWrapped({ id = "cisla", chapter = "06", label = "Čísla"
           ),
         },
         {
-          field: fields.mint,
+          field: fields.sky,
           body: (
             <>
               <Lines className={s.ask} lines={["Kdo všechno jel?"]} />
@@ -84,17 +84,17 @@ export function NumbersWrapped({ id = "cisla", chapter = "06", label = "Čísla"
           ),
         },
         {
-          field: fields.sun,
+          field: fields.sky,
           body: (
             <>
-              <p className={`${w.big} ${s.fill}`} style={{ "--fill": satisfaction.value / 100 } as CSSProperties}>{satisfaction.value}&nbsp;%</p>
+              <p className={`${w.big} ${s.counter}`}>{satisfaction.value}&nbsp;%</p>
               <Lines className={w.say} lines={["účastníků říká, že jim výjezd", "přidal ke spokojenosti se životem."]} />
               <p className={w.source}>{satisfaction.period} Zdroj: <a href={satisfaction.sources[0].url}>{satisfaction.sources[0].label}</a>.</p>
             </>
           ),
         },
         {
-          field: fields.coral,
+          field: fields.sky,
           body: (
             <div className={s.pair}>
               <div>

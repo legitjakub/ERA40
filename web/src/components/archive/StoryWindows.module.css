@@ -404,6 +404,20 @@
   :global(html[data-story-feed]) {
     scroll-snap-type: y mandatory;
   }
+  /* A screen is the large viewport: with the small one (svh) the next story
+     showed under the current one whenever Safari folded its bar away. The
+     words follow the bar instead (dvh), so they never sit under it. */
+  .windows[data-story-feed] .wall li {
+    height: 100lvh;
+  }
+  .windows[data-story-feed] .intro {
+    min-height: 100lvh;
+    padding-bottom: calc(12svh + 100lvh - 100dvh);
+  }
+  .windows[data-story-feed] .story,
+  .windows[data-story-feed] .wall li[data-open] .story {
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px) + 100lvh - 100dvh);
+  }
   .windows[data-story-feed] .wall li,
   .windows[data-story-feed] .intro {
     scroll-snap-stop: always;

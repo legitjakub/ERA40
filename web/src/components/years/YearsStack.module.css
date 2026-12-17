@@ -34,12 +34,15 @@
   padding: 0;
   list-style: none;
 }
+/* Jakub 17. 12.: one colour for all seven covers (it was seven). A hairline
+   tells the waiting covers apart. */
 .cover article {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background: var(--field);
+  background: var(--f-sky);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-heading) 22%, transparent);
   color: var(--c-ink);
 }
 /* The spine: what you see of a cover that is still waiting. */
@@ -92,10 +95,12 @@
   font-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
   line-height: 1.45;
 }
-.words .note {
-  margin-top: 10px;
+/* Doubled class: ".words p:not(.year)" outranked it and glued the photo
+   note to the text at the same size. */
+.words .note.note {
+  margin-top: 14px;
   font-size: 0.8125rem;
-  opacity: 0.85;
+  opacity: 0.78;
 }
 .note a {
   color: inherit;
@@ -135,21 +140,23 @@
   gap: 10px;
   margin-top: 4vh;
 }
+/* Quiet outlined steps; the covers are the thing to look at. */
 .arrow {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border: 0;
   border-radius: 50%;
-  background: var(--c-eu-blue);
-  color: white;
-  font-size: 1.2rem;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: var(--c-heading);
+  font-size: 1.1rem;
   cursor: pointer;
-  transition: transform 0.3s var(--ease-out);
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .arrow:hover { transform: scale(1.08); }
+  .arrow:hover { background: var(--c-heading); color: white; }
 }
 .arrow:focus-visible {
   outline: 3px solid var(--c-ink);
@@ -231,7 +238,8 @@
   .words p:not(.year) {
     font-size: max(0.8125rem, min(0.9375rem, 2svh));
   }
-  .words .note {
+  .words .note.note {
+    margin-top: 10px;
     font-size: max(0.75rem, min(0.8125rem, 1.6svh));
   }
 }

@@ -9,8 +9,8 @@ import s from "./HomeStage.module.css";
 
 /** One colour per chapter; the full-screen scenes start and end on it. */
 const colour: Record<string, string> = {
-  hero: fields.mint, "pribehy-intro": fields.mint, historie: fields.sky, pribehy: "#0b1b33",
-  mapa: fields.sky, cisla: fields.mint, budoucnost: fields.sky,
+  hero: fields.sky, "pribehy-intro": fields.sky, historie: fields.sky, pribehy: "#0b1b33",
+  mapa: fields.sky, cisla: fields.sky, budoucnost: fields.sky,
 };
 
 /*

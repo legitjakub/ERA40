@@ -173,7 +173,8 @@ for (const [w, h, touch] of SIZES) {
   check(`home scenes ${w}x${h}: never two at once, the count reaches 411 400`, scenes.every((n) => n <= 1) && count === "411400", { scenes, count });
   // Every chapter opens the same way.
   const heads = await page.evaluate(() => ["pribehy-intro", "historie", "pribehy", "mapa", "cisla", "budoucnost"].map((id) => { const c = document.getElementById(id), k = c?.querySelector(".chapter-kicker"), t = c?.querySelector(".chapter-title"); return [id, k?.textContent.slice(0, 2), t ? getComputedStyle(t).fontWeight + "/" + getComputedStyle(t).fontVariationSettings : null]; }));
-  check(`home heads ${w}x${h}: one kicker in every chapter, one title style outside the scenes`, heads.every(([id, n, t], i) => n === String(i + 2).padStart(2, "0") && (id === "cisla" || t === heads[0][2])), heads);
+  // Jakub 17. 12.: no numbered kickers; every chapter opens with its title alone.
+  check(`home heads ${w}x${h}: no kicker, one title style outside the scenes`, heads.every(([id, n, t]) => n === undefined && (id === "cisla" || t === heads[0][2])), heads);
   await to("#pribehy", 0);
   const title = await page.evaluate(() => { const e = document.querySelector("#pribehy h2"), g = document.createRange(); g.selectNodeContents(e); return innerWidth - g.getBoundingClientRect().right; });
   check(`home windows ${w}x${h}: the title fits`, title >= 12, title);
@@ -525,11 +526,11 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true], [320, 568, true]]) {
   await page.click("[aria-controls=chapter-menu]"); await wait(900);
   const menu = await page.evaluate(() => {
     const d = document.getElementById("chapter-menu");
-    // Jakub 17. 12.: four pages, the homepage as a route, one button; no numbers anywhere.
+    // Jakub 17. 12. (second pass): six places in one list, one button, no numbers, one colour.
     const links = [...d.querySelectorAll("a, button")];
-    return { fit: links.map((a) => a.getBoundingClientRect()).every((r) => r.left >= 0 && r.right <= innerWidth && r.height >= 24), pages: d.querySelectorAll("nav[aria-label=Stránky] a").length, stops: d.querySelectorAll("[aria-labelledby=route-title] a").length, current: d.querySelectorAll("[aria-current=page]").length, digits: /\d/.test([...d.querySelectorAll("nav")].map((n) => n.textContent).join("").replace(/40 let/g, "")), over: d.scrollWidth - d.clientWidth };
+    return { fit: links.map((a) => a.getBoundingClientRect()).every((r) => r.left >= 0 && r.right <= innerWidth && r.height >= 24 && r.bottom <= d.scrollHeight), places: d.querySelectorAll("nav li a").length, links: d.querySelectorAll("a").length, current: d.querySelectorAll("[aria-current=page]").length, digits: /\d/.test(d.querySelector("nav").textContent.replace(/40 let/g, "")), over: d.scrollWidth - d.clientWidth, ringed: d.querySelector(":focus-visible") !== null };
   });
-  check(`menu ${w}: four pages, seven stops, one current, no numbers, everything fits`, menu.fit && menu.pages === 4 && menu.stops === 7 && menu.current === 1 && !menu.digits && menu.over <= 0, menu);
+  check(`menu ${w}: six places, one button, one current, no numbers, nothing ringed on open, everything fits`, menu.fit && menu.places === 6 && menu.links === 7 && menu.current === 1 && !menu.digits && menu.over <= 0 && !menu.ringed, menu);
   await page.screenshot({ path: `${out}/menu-${w}.png` });
   if (deep(w)) await a11y(page, `menu ${w}`);
   await page.keyboard.press("Escape"); await wait(400);
