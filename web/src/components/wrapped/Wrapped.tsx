@@ -47,11 +47,11 @@ export function Wrapped({ id, chapter, title, scenes }: Props) {
         stage.style.background = `linear-gradient(to top, ${scenes[i + 1].field} ${edge}%, ${scenes[i].field} ${edge}%)`;
         stage.toggleAttribute("data-dark", Boolean(scenes[Math.round(at)]?.dark));
       };
-      // Phones: the scroll picks the scene, the change plays in time (lib/motion/steps).
+      // The scroll picks the scene, the change plays in time (lib/motion/steps).
       const steps = sceneSteps(scenes.length, draw, 1.1);
       const trigger = ScrollTrigger.create({
         trigger: host, start: "top top", end: "bottom bottom",
-        onUpdate: (self) => steps.update(self.progress), onRefresh: (self) => steps.update(self.progress),
+        onUpdate: (self) => steps.update(self.progress), onRefresh: (self) => steps.update(self.progress, true),
       });
       steps.update(trigger.progress);
       return () => {

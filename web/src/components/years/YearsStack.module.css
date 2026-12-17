@@ -196,7 +196,15 @@
 .stack[data-live] .picture {
   min-height: 0;
 }
+/* Wide screens: the front cover says its year once, large. */
+.stack[data-live] .cover[data-front] .spine b {
+  visibility: hidden;
+}
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  /* Phones hide the large year, so the spine keeps it. */
+  .stack[data-live] .cover[data-front] .spine b {
+    visibility: visible;
+  }
   .stack[data-live] {
     height: calc(var(--n) * 80svh + 100svh);
   }

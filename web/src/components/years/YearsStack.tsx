@@ -35,21 +35,28 @@ export function YearsStack() {
       const counter = host.querySelector<HTMLElement>("[data-now]")!;
       const draw = (progress: number) => {
         const at = progress * (covers.length - 1);
-        covers.forEach((cover, i) => cover.style.setProperty("--d", (at - i).toFixed(4)));
+        covers.forEach((cover, i) => {
+          cover.style.setProperty("--d", (at - i).toFixed(4));
+          // The cover in front shows its year large; its spine would say it twice.
+          cover.toggleAttribute("data-front", Math.abs(at - i) < 0.5);
+        });
         counter.textContent = `${String(Math.round(at) + 1).padStart(2, "0")} / ${String(covers.length).padStart(2, "0")}`;
       };
-      // Phones: the scroll picks the cover, it then falls away in time (lib/motion/steps).
+      // The scroll picks the cover, it then falls away in time (lib/motion/steps).
       const steps = sceneSteps(covers.length, draw, 0.8);
       const trigger = ScrollTrigger.create({
         trigger: host, start: "top top", end: "bottom bottom",
-        onUpdate: (self) => steps.update(self.progress), onRefresh: (self) => steps.update(self.progress),
+        onUpdate: (self) => steps.update(self.progress), onRefresh: (self) => steps.update(self.progress, true),
       });
       steps.update(trigger.progress);
       return () => {
         steps.kill();
         trigger.kill();
         delete host.dataset.live;
-        covers.forEach((cover) => cover.style.removeProperty("--d"));
+        covers.forEach((cover) => {
+          cover.style.removeProperty("--d");
+          cover.removeAttribute("data-front");
+        });
       };
     },
     { dependencies: [reduced], scope: root },

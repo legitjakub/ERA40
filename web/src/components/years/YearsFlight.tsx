@@ -80,26 +80,18 @@ export function YearsFlight() {
         let t = 0;
         if (i < 0) i = 0;
         else if (i < centres.length - 1) t = smooth(gsap.utils.clamp(0, 1, (mid - centres[i]) / (centres[i + 1] - centres[i]) * 1.6 - 0.3));
-        const year = i < milestones.length - 1 ? milestones[i].year + (milestones[i + 1].year - milestones[i].year) * t : milestones[i].year;
         const now = t > 0.5 ? i + 1 : i;
-        // Phones (Jakub 17. 12.): the counter never rests half-turned. It rolls
-        // to the milestone's year by itself once the milestone is reached.
-        if (!phone.matches) {
-          roll?.kill();
-          wheel.year = year;
-          turn(year);
-        }
         if (now !== shown) {
           const first = shown < 0;
           shown = now;
           moments.forEach((moment, k) => moment.toggleAttribute("data-here", k === now));
           // One colour for the whole chapter, on every screen (Jakub 17. 12.:
           // fewer colours); the year is the only thing that changes.
-          if (phone.matches) {
-            roll?.kill();
-            if (first) turn((wheel.year = milestones[now].year));
-            else roll = gsap.to(wheel, { year: milestones[now].year, duration: 0.9, ease: "power2.inOut", onUpdate: () => turn(wheel.year) });
-          }
+          // The counter never rests half-turned (Jakub 17. 12.): it rolls to
+          // the milestone's year by itself once the milestone is reached.
+          roll?.kill();
+          if (first) turn((wheel.year = milestones[now].year));
+          else roll = gsap.to(wheel, { year: milestones[now].year, duration: 0.9, ease: "power2.inOut", onUpdate: () => turn(wheel.year) });
         }
       };
       prints.forEach((print, k) => {

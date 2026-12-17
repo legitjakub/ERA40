@@ -123,24 +123,21 @@ export function PeopleIntro() {
               scrub: true,
             },
           });
-          timeline.fromTo(
-            "[data-word]",
-            { opacity: 0.58 },
-            { opacity: 1, stagger: 0.085, duration: 0.22 },
-          );
+          // Jakub 17. 12.: the title stands whole from the start; a half-grey
+          // headline read as a word picked out in another colour.
           // On desktop the route draws the underline itself.
           if (mobile)
             timeline.fromTo(
               "[data-underline]",
               { scaleX: 0 },
               { scaleX: 1, duration: 0.18 },
-              "-=0.2",
+              0,
             );
           timeline.fromTo(
             "[data-note]",
             { opacity: 0 },
             { opacity: 1, duration: 0.18 },
-            mobile ? "-=0.1" : "-=0.3",
+            mobile ? 0.08 : 0,
           );
 
           // The route continues from the hero: it starts at the section top

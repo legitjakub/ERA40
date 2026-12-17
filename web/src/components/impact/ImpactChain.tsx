@@ -95,12 +95,12 @@ export function ImpactChain() {
           if (seen > 0) word.style.transform = `translateY(${((k - now) * 60).toFixed(1)}px)`;
         });
       };
-      // Phones: the scroll picks the step, the window then moves in time (lib/motion/steps).
+      // The scroll picks the step, the window then moves in time (lib/motion/steps).
       const chain = sceneSteps(steps.length, draw, 1.4);
       const trigger = ScrollTrigger.create({
         trigger: host, start: "top top", end: "bottom bottom", scrub: true,
         onUpdate: (self) => chain.update(self.progress),
-        onRefresh: (self) => chain.update(self.progress),
+        onRefresh: (self) => chain.update(self.progress, true),
       });
       chain.update(trigger.progress);
       return () => {
