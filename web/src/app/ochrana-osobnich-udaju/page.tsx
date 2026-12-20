@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageIntro } from "@/components/pages/PageIntro";
 import { PRIVACY_VERSION } from "@/lib/contacts/schema";
 import s from "@/components/pages/Prose.module.css";
+import p from "./privacy.module.css";
 
 export const metadata: Metadata = {
   title: "Ochrana osobních údajů",
@@ -26,7 +27,33 @@ export default function PrivacyPage() {
           Zvýrazněné části doplní vydavatel.
         </p>
 
-        <section className={s.section}>
+        {/* Jakub 20. 12. 2026 (spec 027): the way your data travel, in three
+            stations, before the full text. */}
+        <ol className={p.route} aria-label="Cesta tvých údajů">
+          <li>
+            <strong>Vyplníš formulář</strong>
+            <span>Pošleš jen to, co sám vybereš: příběh, zájem o&nbsp;výjezd nebo dotaz školy.</span>
+          </li>
+          <li>
+            <strong>Přečte ho redakce výročí</strong>
+            <span>Odpoví ti nebo s&nbsp;tebou připraví příběh. Údaje neprodáváme.</span>
+          </li>
+          <li>
+            <strong>Pak je smažeme</strong>
+            <span>Po skončení kampaně, nebo hned, jak souhlas odvoláš.</span>
+          </li>
+        </ol>
+
+        <nav className={p.toc} aria-label="Na této stránce">
+          <a href="#spravce">Správce</a>
+          <a href="#udaje">Jaké údaje</a>
+          <a href="#proc">Proč</a>
+          <a href="#jak-dlouho">Jak dlouho</a>
+          <a href="#pristup">Kdo má přístup</a>
+          <a href="#prava">Tvoje práva</a>
+        </nav>
+
+        <section className={s.section} id="spravce">
           <h2>Správce</h2>
           <div className={s.text}>
             <p>
@@ -37,7 +64,7 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <section className={s.section}>
+        <section className={s.section} id="udaje">
           <h2>Jaké údaje zpracováváme</h2>
           <div className={s.text}>
             <ul>
@@ -54,7 +81,7 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <section className={s.section}>
+        <section className={s.section} id="proc">
           <h2>Proč a&nbsp;na jakém základě</h2>
           <div className={s.text}>
             <p>
@@ -66,7 +93,7 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <section className={s.section}>
+        <section className={s.section} id="jak-dlouho">
           <h2>Jak dlouho</h2>
           <div className={s.text}>
             <p>
@@ -78,7 +105,7 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <section className={s.section}>
+        <section className={s.section} id="pristup">
           <h2>Kdo k&nbsp;nim má přístup</h2>
           <div className={s.text}>
             <p>
@@ -88,7 +115,7 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <section className={s.section}>
+        <section className={s.section} id="prava">
           <h2>Tvoje práva</h2>
           <div className={s.text}>
             <p>

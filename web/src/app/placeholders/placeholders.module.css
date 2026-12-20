@@ -1,0 +1,220 @@
+/* O modelovém obsahu (spec 027): what the page talks about, shown. */
+.page.page {
+  background: var(--c-paper);
+}
+.block {
+  padding: clamp(56px, 10vh, 120px) var(--side) 0;
+}
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 48px;
+  align-items: end;
+  margin-bottom: clamp(24px, 4vh, 40px);
+}
+.head h2,
+.share h2 {
+  margin: 0;
+  color: var(--c-heading);
+  font-size: var(--fs-chapter);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
+}
+.head p,
+.share p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: var(--fs-lead);
+  line-height: 1.35;
+}
+
+/* The eight characters: poster, name, and their route as a short Trasa. */
+.stories {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 32px) clamp(12px, 1.6vw, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stories a {
+  display: grid;
+  gap: 8px;
+  color: var(--c-ink);
+  text-decoration: none;
+}
+.poster {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--f-sky);
+}
+.poster img,
+.strip img,
+.sharePhoto img {
+  object-fit: cover;
+}
+.stories strong {
+  margin-top: 6px;
+  color: var(--c-heading);
+  font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+  line-height: 1.1;
+}
+.route {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-mute);
+  font-size: var(--fs-meta);
+}
+/* Solid from home, the yellow station where they arrived. */
+.line {
+  position: relative;
+  flex: 0 1 40px;
+  min-width: 20px;
+  border-top: 2px solid var(--c-heading);
+}
+.line::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-yellow);
+  box-shadow: 0 0 0 2px var(--c-heading);
+}
+@media (hover: hover) and (pointer: fine) {
+  .poster img {
+    transition: transform 0.6s var(--ease-out);
+  }
+  .stories a:hover .poster img {
+    transform: scale(1.05);
+  }
+  .stories a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+}
+.stories a:focus-visible {
+  outline: 3px solid var(--c-focus-outer);
+  outline-offset: 4px;
+  border-radius: var(--radius-card);
+}
+
+/* Illustrative photographs: one strip, swiped on phones. */
+.strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+.strip:focus-visible {
+  outline: 3px solid var(--c-focus-outer);
+  outline-offset: 4px;
+}
+.strip li {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--f-sky);
+}
+
+/* Dated figures. */
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dates li {
+  display: grid;
+  align-content: end;
+  gap: 10px;
+  min-height: clamp(220px, 32svh, 340px);
+  padding: clamp(20px, 2.4vw, 34px);
+  border-radius: var(--radius-card);
+  background: var(--c-sky);
+}
+.dates strong {
+  color: var(--c-heading);
+  font-size: min(8vw, 14svh, 8rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 0.86;
+  white-space: nowrap;
+}
+.dates span {
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  line-height: 1.35;
+}
+.dates small {
+  color: var(--c-mute);
+  font-size: var(--fs-meta);
+}
+
+/* The way out: your own story. */
+.share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+  padding: clamp(56px, 10vh, 120px) var(--side) clamp(72px, 12vh, 140px);
+}
+.share > div:last-child {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+.sharePhoto {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+
+@media (max-width: 767px) {
+  .head,
+  .share {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .strip {
+    grid-auto-columns: 62%;
+    overflow-x: auto;
+    margin-inline: calc(var(--side) * -1);
+    padding-inline: var(--side);
+    scroll-padding-inline: var(--side);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+  .strip li {
+    scroll-snap-align: start;
+  }
+  .dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dates strong {
+    font-size: min(16vw, 12svh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster img {
+    transition: none;
+  }
+}

@@ -1,0 +1,112 @@
+/* Ochrana osobních údajů (spec 027): the way your data travel as a Trasa
+   with three stations, then quick links to the full text. */
+.route {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
+  margin: clamp(32px, 6vh, 64px) 0 clamp(24px, 4vh, 40px);
+  padding: 0;
+  list-style: none;
+}
+.route li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding-top: 34px;
+}
+/* Station and the line to the next one: travelled solid, the last one
+   (when your data are gone) dotted into the future. */
+.route li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c-heading);
+}
+.route li:first-child::before {
+  background: var(--c-yellow);
+  box-shadow: 0 0 0 2px var(--c-heading);
+}
+.route li::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: calc(clamp(16px, 2.4vw, 32px) * -1);
+  top: 7px;
+  border-top: 2px solid var(--c-heading);
+}
+.route li:last-child::after {
+  right: 0;
+  border-top-style: dotted;
+}
+.route strong {
+  color: var(--c-heading);
+  font-size: clamp(1.5rem, 2.4vw, 2.3rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1.05;
+}
+.route span {
+  max-width: 34ch;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: clamp(8px, 2vh, 24px);
+}
+.toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--c-sky);
+  color: var(--c-heading);
+  font-weight: var(--wght-ui);
+  text-decoration: none;
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .toc a:hover {
+    background: var(--c-heading);
+    color: white;
+  }
+}
+.toc a:focus-visible {
+  outline: 3px solid var(--c-focus-outer);
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  .route {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .route li {
+    padding: 0 0 0 34px;
+  }
+  .route li::after {
+    left: 7px;
+    right: auto;
+    top: 16px;
+    bottom: -28px;
+    border-top: 0;
+    border-left: 2px solid var(--c-heading);
+  }
+  .route li:last-child::after {
+    bottom: -12px;
+    border-left-style: dotted;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toc a {
+    transition: none;
+  }
+}

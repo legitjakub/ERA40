@@ -1,0 +1,385 @@
+/* Zdroje a kredity (spec 027): one row of tabs, then each kind of source
+   in the form it has on the site. */
+.browser {
+  padding: clamp(40px, 8vh, 96px) var(--side) clamp(72px, 12vh, 140px);
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 calc(var(--side) * -1) clamp(28px, 5vh, 48px);
+  padding: 4px var(--side);
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--c-heading);
+  color: var(--c-heading);
+  font: inherit;
+  font-weight: var(--wght-ui);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+.tab[aria-selected="true"] {
+  background: var(--c-heading);
+  color: white;
+}
+.tab:focus-visible {
+  outline: 3px solid var(--c-focus-outer);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tab[aria-selected="false"]:hover {
+    background: var(--c-sky);
+  }
+}
+.count {
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.panel:focus-visible {
+  outline: 3px solid var(--c-focus-outer);
+  outline-offset: 6px;
+}
+.note {
+  max-width: 62ch;
+  margin: 0 0 24px;
+  line-height: 1.5;
+}
+.note a,
+.films a,
+.credit a,
+.figures a,
+.map a {
+  color: var(--c-eplus-ink);
+  text-underline-offset: 0.2em;
+}
+
+/* Photographs: the chosen one large, the contact sheet beside it. */
+.photos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: start;
+}
+.viewer {
+  position: sticky;
+  top: calc(clamp(64px, 8vh, 80px) + 16px);
+  margin: 0;
+}
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--f-sky);
+}
+.frame img,
+.sheet img,
+.place img {
+  object-fit: cover;
+}
+.frame img {
+  animation: show 0.36s var(--ease-out) both;
+}
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+.viewer figcaption {
+  display: grid;
+  gap: 4px;
+  padding-top: 14px;
+}
+.alt {
+  color: var(--c-heading);
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  font-weight: var(--wght-heading);
+  line-height: 1.2;
+}
+.credit {
+  color: var(--c-mute);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+}
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--f-sky);
+  cursor: pointer;
+}
+.sheet button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0 var(--c-heading);
+  transition: box-shadow 0.2s var(--ease-out);
+}
+.sheet button[aria-pressed="true"]::after {
+  box-shadow: inset 0 0 0 4px var(--c-heading);
+}
+.sheet button:focus-visible {
+  outline: 3px solid var(--c-focus-outer);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sheet button img {
+    transition: transform 0.4s var(--ease-out);
+  }
+  .sheet button:hover img {
+    transform: scale(1.06);
+  }
+}
+
+/* Films and sound sources: a quiet two-column register. */
+.films {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(20px, 3vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.films li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--c-line);
+  line-height: 1.35;
+}
+.films span {
+  flex: none;
+  color: var(--c-mute);
+  font-size: var(--fs-meta);
+}
+
+/* Sounds: the eight places, each one plays. */
+.places {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+  margin: 0 0 clamp(40px, 7vh, 72px);
+  padding: 0;
+  list-style: none;
+}
+.place {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--f-sky);
+}
+.place img {
+  transition: transform 1.2s var(--ease-out);
+}
+.places li[data-playing] .place img {
+  transform: scale(1.06);
+}
+.play {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  color: var(--c-heading);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+.play svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.play[aria-pressed="true"] {
+  background: var(--c-heading);
+  color: white;
+  box-shadow: 0 0 0 3px var(--c-yellow);
+}
+.play:focus-visible {
+  outline: 3px solid var(--c-focus-outer);
+  outline-offset: 3px;
+}
+.places p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 12px 0 0;
+}
+.places strong {
+  color: var(--c-heading);
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+}
+.places span {
+  color: var(--c-mute);
+  font-size: var(--fs-meta);
+}
+
+/* Data: each figure with its source, the map outline beside them. */
+.data {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: start;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.figures li {
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  min-height: clamp(200px, 28svh, 300px);
+  padding: clamp(18px, 2vw, 28px);
+  border-radius: var(--radius-card);
+  background: var(--c-sky);
+}
+.figures em {
+  color: var(--c-heading);
+  font-style: normal;
+  font-weight: var(--wght-ui);
+}
+.figures strong {
+  color: var(--c-heading);
+  font-size: clamp(2.6rem, 4.6vw, 4.6rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 0.9;
+  white-space: nowrap;
+}
+.figures span {
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  line-height: 1.3;
+}
+.figures small {
+  color: var(--c-mute);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+}
+.map {
+  margin: 0;
+  padding: clamp(18px, 2vw, 28px);
+  border-radius: var(--radius-card);
+  background: var(--c-eu-blue);
+  color: white;
+}
+.map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60svh;
+  object-fit: contain;
+}
+.map figcaption {
+  margin-top: 16px;
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+}
+.map a {
+  color: white;
+}
+
+@media (max-width: 899px) {
+  .photos,
+  .data {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Phones: the chosen photograph stays in view above the sheet. */
+  .viewer {
+    z-index: 1;
+    top: clamp(64px, 8vh, 80px);
+    margin: 0 calc(var(--side) * -1);
+    padding: 16px var(--side) 12px;
+    background: var(--c-paper);
+  }
+  /* Four tabs never hide behind the edge: they wrap. */
+  .tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .tab {
+    padding: 0 18px;
+  }
+  .frame {
+    aspect-ratio: 16 / 9;
+  }
+  .viewer figcaption {
+    padding-top: 10px;
+  }
+  .alt {
+    font-size: 1.05rem;
+  }
+  .sheet {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .films {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 479px) {
+  .figures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .figures li {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .play,
+  .sheet button::after,
+  .place img {
+    transition: none;
+  }
+  .frame img {
+    animation: none;
+  }
+}
+:global(html[data-reduced-motion="true"]) .frame img {
+  animation: none;
+}

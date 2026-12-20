@@ -38,21 +38,169 @@
 .facts a {
   color: inherit;
 }
-.cards {
+/* Jakub 20. 12. 2026 (spec 027): pictures and things to do instead of four
+   text cards. */
+.why {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+  padding: clamp(56px, 10vh, 120px) var(--side) 0;
+}
+.whyPhoto {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+.whyPhoto img,
+.stepPhoto img {
+  object-fit: cover;
+}
+.whyText {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.why h2,
+.how h2,
+.who h2 {
+  margin: 0;
+  font-size: var(--fs-chapter);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1;
+}
+.whyText p {
+  max-width: 46ch;
+  margin: 0;
+  line-height: 1.5;
+}
+.whyText .lead {
+  font-size: var(--fs-lead);
+  line-height: 1.35;
+}
+/* Three stations on one route: the line runs under the photos. */
+.how {
+  padding: clamp(24px, 6vh, 72px) var(--side) clamp(56px, 10vh, 120px);
+}
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
+  margin: clamp(24px, 4vh, 40px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+/* A station above each photo, joined by the route: travelled solid, the
+   last one (your story out in the world) yellow and dotted ahead. */
+.steps li::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--c-heading);
+}
+.steps li:last-child::before {
+  background: var(--c-yellow);
+  box-shadow: 0 0 0 2px var(--c-heading);
+}
+.steps li::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: calc(clamp(16px, 2.4vw, 32px) * -1);
+  top: 6px;
+  border-top: 2px solid var(--c-heading);
+}
+.steps li:last-child::after {
+  border-top-style: dotted;
+  right: 0;
+}
+.stepPhoto {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+.steps h3,
+.steps p {
+  margin: 0;
+}
+.steps h3 {
+  color: var(--c-heading);
+  font-size: clamp(1.3rem, 1.8vw, 1.7rem);
+  line-height: 1.15;
+}
+.steps p {
+  max-width: 36ch;
+  line-height: 1.45;
+}
+.howEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: clamp(28px, 5vh, 48px);
+}
+.howEnd p {
+  max-width: 52ch;
+  margin: 0;
+  font-size: var(--fs-meta);
+}
+.who {
+  padding: clamp(56px, 10vh, 120px) var(--side);
+  background: white;
+}
+.logos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  padding: 0 var(--side) clamp(48px, 9vh, 110px);
+  margin: clamp(24px, 4vh, 40px) 0 20px;
 }
-.card.card {
-  display: block;
-  padding: clamp(24px, 3.2vw, 48px);
-  border: 0;
+.logos a {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: clamp(18px, 2.4vw, 32px);
   border-radius: var(--radius-card);
-  background: white;
+  background: var(--f-mint);
+  color: var(--c-ink);
+  text-decoration: none;
+  transition: background-color 0.2s var(--ease-out);
 }
-.card h2 {
-  margin-bottom: 18px;
+.logos img {
+  flex: none;
+  width: auto;
+  height: 56px;
+}
+.logos span {
+  max-width: 30ch;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.35;
+}
+@media (hover: hover) and (pointer: fine) {
+  .logos a:hover {
+    background: var(--f-sky);
+  }
+}
+.logos a:focus-visible {
+  outline: 3px solid var(--c-heading);
+  outline-offset: 3px;
+}
+.pending {
+  max-width: 68ch;
+  margin: 0;
+  line-height: 1.5;
 }
 @media (max-width: 900px) {
   .facts {
@@ -61,7 +209,38 @@
   .facts strong {
     font-size: min(22vw, 13svh);
   }
-  .cards {
+}
+@media (max-width: 767px) {
+  .why,
+  .logos {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Phones: the stations go down the page, the route on their left. */
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding-left: 30px;
+  }
+  .steps li::before {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    margin: 0;
+  }
+  .steps li::after {
+    left: -24px;
+    right: auto;
+    top: 14px;
+    bottom: -32px;
+    border-top: 0;
+    border-left: 2px solid var(--c-heading);
+  }
+  .steps li:last-child::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logos a {
+    transition: none;
   }
 }

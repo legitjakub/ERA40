@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { FactOrModel } from "@/components/pages/FactOrModel";
 import { FortyGate } from "@/components/pages/FortyGate";
 import a from "./about.module.css";
 import { stats } from "@/content/stats";
@@ -15,6 +17,27 @@ export const metadata: Metadata = {
   description:
     "Digitální výstava ke 40 letům evropského programu Erasmus+. Co je ověřené, co modelové a jak pracujeme s tvými příběhy.",
 };
+
+const steps = [
+  {
+    title: "Napíšeš, co z\u00a0cesty zůstalo",
+    text: "Pár řádků stačí: odkud, kam a\u00a0co z\u00a0toho pokračuje dodnes.",
+    photo: "/media/placeholders/ph-diary.jpg",
+    alt: "Deník, fotografie, mapa a fotoaparát na stole",
+  },
+  {
+    title: "Redakce si ho přečte",
+    text: "Kdo příběhy čte a\u00a0jak je schvaluje, vydavatel teprve potvrdí.",
+    photo: "/media/placeholders/ph-team-table.jpg",
+    alt: "Tři lidé pracují společně u stolu v ateliéru",
+  },
+  {
+    title: "Zveřejní se jen s\u00a0tvým souhlasem",
+    text: "Bez výslovného souhlasu se nic neobjeví. Úpravu textu uvidíš předem.",
+    photo: "/media/placeholders/ph-polaroids.jpg",
+    alt: "Fotoaparáty a polaroidy v cestovním batohu",
+  },
+];
 
 const infographic =
   "https://www.dzs.cz/sites/default/files/2024-03/Infografika_20let_finalA4.pdf";
@@ -45,89 +68,64 @@ export default function AboutPage() {
         </li>
       </ul>
 
-      <div className={a.cards}>
-        <section className={`${s.section} ${a.card}`}>
-          <h2>Proč tento web</h2>
-          <div className={s.text}>
-            <p>
-              O&nbsp;Erasmu se většinou mluví v&nbsp;číslech. My ho chceme vyprávět
-              přes lidi: přes první přednášku v&nbsp;cizím jazyce, ranní cestu na
-              stáž nebo kamarádství, které vydrží desítky let.
-            </p>
-            <p>
-              Web prochází osm kapitol od odjezdu přes návrat po pokračování. Historie
-              spojuje evropskou linku od roku 1987 s&nbsp;českou od roku 1998.
-              Mapa ukazuje, kam cesty vedou, a&nbsp;čísla připomínají, kolik lidí
-              už vyjelo.
-            </p>
-          </div>
-        </section>
+      {/* Jakub 20. 12. 2026: the four text cards became pictures, a game and
+          a route (spec 027). */}
+      <section className={a.why} aria-labelledby="why-title">
+        <div className={a.whyPhoto}>
+          <Image src="/media/placeholders/ph-group.jpg" alt="Studenti na schodech před univerzitou" fill sizes="(max-width: 767px) 100vw, 50vw" />
+        </div>
+        <div className={a.whyText}>
+          <h2 id="why-title">Proč tento web</h2>
+          <p className={a.lead}>
+            O&nbsp;Erasmu se většinou mluví v&nbsp;číslech. My ho vyprávíme přes lidi: první
+            přednášku v&nbsp;cizím jazyce, ranní cestu na stáž, kamarádství na desítky let.
+          </p>
+          <p>
+            Úvodní stránka vede sedmi kapitolami od prvního zážitku po tvoje pokračování.
+            Historie spojuje evropskou linku od roku 1987 s&nbsp;českou od roku 1998.
+          </p>
+          <Link className="pill" href="/">Projít výstavu</Link>
+        </div>
+      </section>
 
-        <section className={`${s.section} ${a.card}`}>
-          <h2>Co je ověřené a&nbsp;co modelové</h2>
-          <div className={s.text}>
-            <p>
-              Data a&nbsp;historická fakta pocházejí z&nbsp;veřejných materiálů Domu
-              zahraniční spolupráce. U&nbsp;každého čísla uvádíme období a&nbsp;zdroj.
-            </p>
-            <p>
-              Příběhy na webu jsou zatím modelové. Postavy, jména i&nbsp;citace jsou
-              fiktivní a&nbsp;nesou viditelné označení. Fotografie a&nbsp;film jsou
-              ilustrační a&nbsp;nezobrazují skutečné účastníky. Postupně je nahradí
-              skutečné výpovědi se souhlasem.
-            </p>
-            <ul>
-              <li>
-                <Link href="/placeholders">Seznam modelového obsahu</Link>
-              </li>
-              <li>
-                <Link href="/credits">Zdroje a&nbsp;obrazové kredity</Link>
-              </li>
-            </ul>
-          </div>
-        </section>
+      <FactOrModel />
 
-        <section className={`${s.section} ${a.card}`}>
-          <h2>Jak pracujeme s&nbsp;tvými příběhy</h2>
-          <div className={s.text}>
-            <ul>
-              <li>
-                Kdo příběhy přečte a&nbsp;jak se budou schvalovat, vydavatel
-                teprve potvrdí.
-              </li>
-              <li>Bez tvého souhlasu se nic nezveřejní.</li>
-              <li>
-                Kontakt použijeme jen k&nbsp;účelu, který jsi ve formuláři
-                vybral(a). Souhlas můžeš kdykoli odvolat.
-              </li>
-            </ul>
-            <p>
-              <Link className={`${s.cta} pill`} href="/zapojte-se">
-                Sdílet příběh
-              </Link>
-            </p>
-          </div>
-        </section>
+      <section className={a.how} aria-labelledby="how-title">
+        <h2 id="how-title">Jak pracujeme s&nbsp;tvými příběhy</h2>
+        <ol className={a.steps}>
+          {steps.map((step) => (
+            <li key={step.title}>
+              <div className={a.stepPhoto}>
+                <Image src={step.photo} alt={step.alt} fill sizes="(max-width: 767px) 100vw, 30vw" />
+              </div>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className={a.howEnd}>
+          <p>Kontakt použijeme jen k&nbsp;účelu, který ve formuláři vybereš. Souhlas můžeš kdykoli odvolat.</p>
+          <Link className="pill" href="/zapojte-se">Sdílet příběh</Link>
+        </div>
+      </section>
 
-        <section className={`${s.section} ${a.card}`}>
-          <h2>Kdo za webem stojí a&nbsp;partneři</h2>
-          <div className={s.text}>
-            <p>
-              Program Erasmus+ v&nbsp;Česku zajišťuje{" "}
-              <a href="https://www.dzs.cz/">Dům zahraniční spolupráce</a>.
-              Vydavatel tohoto webu, jeho financování a&nbsp;kontaktní adresa{" "}
-              <span className={s.todo}>čekají na potvrzení</span>.
-            </p>
-            <p>
-              Partneři výročí zatím nejsou potvrzení.
-            </p>
-            <p>
-              Do té doby nám můžeš napsat přes{" "}
-              <Link href="/zapojte-se#organizace">formulář pro školy a&nbsp;organizace</Link>.
-            </p>
-          </div>
-        </section>
-      </div>
+      <section className={a.who} aria-labelledby="who-title">
+        <h2 id="who-title">Kdo za webem stojí</h2>
+        <div className={a.logos}>
+          <a href="https://www.dzs.cz/">
+            <Image src="/brand/dzs.svg" alt="Dům zahraniční spolupráce" width={72} height={72} />
+            <span>Program Erasmus+ v&nbsp;Česku zajišťuje Dům zahraniční spolupráce.</span>
+          </a>
+          <a href="https://erasmus-plus.ec.europa.eu/cs">
+            <Image src="/brand/eu.svg" alt="Evropská unie" width={108} height={72} />
+            <span>Program Erasmus+ financuje Evropská unie.</span>
+          </a>
+        </div>
+        <p className={a.pending}>
+          Vydavatel tohoto webu, kontaktní adresa a&nbsp;partneři výročí <span className={s.todo}>čekají na potvrzení</span>.
+          Do té doby piš přes <Link href="/zapojte-se#organizace">formulář pro školy a&nbsp;organizace</Link>.
+        </p>
+      </section>
     </main>
   );
 }
