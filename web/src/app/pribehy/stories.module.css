@@ -1,7 +1,8 @@
 /* Jakub 17. 12.: the feed ends in the same ink as its films and the footer.
    One quiet note; the footer under it already asks for your story. */
 .invite {
-  padding: 40px var(--side) 8px;
+  /* Spec 028: room for the round top of the closing sheet. */
+  padding: 40px var(--side) calc(8px + var(--sheet-r));
   background: var(--c-ink);
   color: rgb(255 255 255 / 0.78);
 }

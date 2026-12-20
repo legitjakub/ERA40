@@ -95,9 +95,9 @@ export function FactOrModel() {
   };
 
   return (
-    <section className={s.game} aria-labelledby="fact-title">
-      <div className={s.head}>
-        <h2 id="fact-title">Fakt, nebo model?</h2>
+    <section className={`band ${s.game}`} aria-labelledby="fact-title">
+      <div className="band-head">
+        <h2 id="fact-title" className="chapter-title">Fakt, nebo model?</h2>
         <p>
           Data a&nbsp;historie na webu jsou ověřené z&nbsp;materiálů Domu zahraniční spolupráce.
           Příběhy a&nbsp;fotografie jsou zatím modelové. Poznáš, co je co?

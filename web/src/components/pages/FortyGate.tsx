@@ -46,7 +46,7 @@ export function FortyGate({ title, lead }: { title: string; lead: string }) {
       const hint = host.querySelector<HTMLElement>("[data-hint]")!;
       const aim = () => {
         // Fly into the zero's left stroke, where the film shows through. The hole is
-        // part of the mint field: flying into it left a blank mint screen mid-flight.
+        // part of the field: flying into it left a blank field mid-flight.
         // 0.22 / 0.49 = centre of the stroke within the zero's box, measured from
         // pixels at 393, 768 and 1440 px (the same glyph and axes everywhere).
         const box = zero.getBoundingClientRect(), frame = veil.getBoundingClientRect();
@@ -87,7 +87,7 @@ export function FortyGate({ title, lead }: { title: string; lead: string }) {
               <text className={s.figure} x="500" y="640" textAnchor="start" fill="black">0</text>
             </mask>
           </defs>
-          <rect x="-2000" y="-2000" width="5000" height="5000" fill="var(--f-mint)" mask="url(#forty-hole)" />
+          <rect x="-2000" y="-2000" width="5000" height="5000" fill="var(--f-sky)" mask="url(#forty-hole)" />
           {/* Mask content has no box of its own; this invisible copy is measured. */}
           <text className={s.figure} data-zero x="500" y="640" textAnchor="start" opacity="0">0</text>
         </svg>

@@ -1,7 +1,8 @@
 /* Zdroje a kredity (spec 027): one row of tabs, then each kind of source
    in the form it has on the site. */
+/* Spec 028: one white sheet over the sky intro. */
 .browser {
-  padding: clamp(40px, 8vh, 96px) var(--side) clamp(72px, 12vh, 140px);
+  padding: var(--band-y) var(--side) calc(var(--band-y) + var(--sheet-r));
 }
 .tabs {
   display: flex;

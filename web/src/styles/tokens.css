@@ -35,6 +35,8 @@
   --fs-body: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
   --fs-meta: 0.875rem;
   --radius-card: clamp(18px, 2vw, 28px); /* spec 024: cards and windows */
+  --sheet-r: clamp(24px, 3vw, 40px); /* spec 028: the rounded top of a sheet */
+  --band-y: clamp(64px, 11vh, 128px); /* spec 028: the space above and below every section */
   --fs-chapter: clamp(2.8rem, 6.2vw, 7rem); /* spec 023: every homepage chapter title */
   --lh-display: 0.9;
   --lh-body: 1.55;

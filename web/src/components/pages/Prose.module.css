@@ -1,13 +1,10 @@
-/* Editorial two-column sections used by the project and privacy pages. */
+/* The reading pages (spec 028): the sky ground, reading on a white sheet. */
 .page {
-  background: var(--c-paper);
+  background: var(--f-sky);
   color: var(--c-ink);
 }
 .body {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: clamp(56px, 10vh, 120px) clamp(24px, 6vw, 92px)
-    clamp(80px, 14vh, 160px);
+  padding: var(--band-y) var(--side) calc(var(--band-y) + var(--sheet-r));
 }
 .section {
   display: grid;
@@ -15,10 +12,11 @@
   gap: clamp(20px, 5vw, 96px);
   padding: clamp(44px, 9vh, 110px) 0;
 }
+/* Inside a sheet the headings are one step below the band titles. */
 .section h2 {
   margin: 0;
   color: var(--c-heading);
-  font-size: clamp(2.3rem, 4.2vw, 4.6rem);
+  font-size: var(--fs-h2);
   font-variation-settings:
     "wdth" var(--wdth-display),
     "wght" var(--wght-display);
@@ -46,55 +44,6 @@
 .text a {
   color: var(--c-eu-blue);
 }
-/* Three flat planes, one number each; every plane slides over the last one. */
-.facts {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.facts li {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  box-sizing: border-box;
-  min-height: 100svh;
-  padding: 110px var(--side) 8svh;
-  background: var(--f-sky);
-}
-.facts li:nth-child(2) {
-  background: var(--f-coral);
-}
-.facts li:nth-child(3) {
-  background: var(--f-sun);
-}
-.facts strong {
-  margin: 0 0 4svh -0.03em;
-  color: var(--c-heading);
-  font-size: min(27vw, 62svh);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 0.8;
-  white-space: nowrap;
-}
-/* Four digits have room to be bigger than six. */
-.facts li:nth-child(-n + 2) strong {
-  font-size: min(46vw, 62svh);
-}
-.facts span {
-  max-width: 24em;
-  font-size: clamp(1.3rem, 2.2vw, 2.2rem);
-  line-height: 1.3;
-}
-.facts small {
-  margin-top: 14px;
-  color: var(--c-mute);
-  font-size: var(--fs-meta);
-}
-.facts a {
-  color: var(--c-eu-blue);
-}
 .draft {
   display: flex;
   gap: 14px;
@@ -112,20 +61,6 @@
   background: var(--c-sky);
   color: var(--c-eu-blue);
   font-weight: var(--wght-ui);
-}
-.cta {
-  display: inline-flex;
-  margin-top: 8px;
-  padding: 14px 22px;
-  background: var(--c-eu-blue);
-  color: white !important;
-  font-weight: var(--wght-ui);
-  text-decoration: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .cta:hover {
-    background: var(--c-ink);
-  }
 }
 @media (max-width: 1023px) {
   .section {

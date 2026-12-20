@@ -24,7 +24,7 @@
     "fields post" auto
     "send post" 1fr / minmax(0, 1fr) minmax(0, 1fr);
   gap: 0 6vw;
-  padding: calc(var(--head) + 7vh) var(--side) 10vh;
+  padding: calc(var(--head) + 7vh) var(--side) calc(10vh + var(--sheet-r));
 }
 .form fieldset {
   min-width: 0;
@@ -220,7 +220,7 @@
   align-content: center;
   justify-items: start;
   gap: 24px;
-  padding: calc(var(--head) + 24px) var(--side) 60px;
+  padding: calc(var(--head) + 24px) var(--side) calc(60px + var(--sheet-r));
 }
 .done .title {
   max-width: 12ch;

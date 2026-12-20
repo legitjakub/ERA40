@@ -68,14 +68,14 @@ export default function AboutPage() {
         </li>
       </ul>
 
-      {/* Jakub 20. 12. 2026: the four text cards became pictures, a game and
-          a route (spec 027). */}
-      <section className={a.why} aria-labelledby="why-title">
+      {/* Spec 027 gave the sections pictures and a game; spec 028 gives them
+          one band, one title style and one ground. */}
+      <section className={`band ${a.why}`} aria-labelledby="why-title">
         <div className={a.whyPhoto}>
           <Image src="/media/placeholders/ph-group.jpg" alt="Studenti na schodech před univerzitou" fill sizes="(max-width: 767px) 100vw, 50vw" />
         </div>
         <div className={a.whyText}>
-          <h2 id="why-title">Proč tento web</h2>
+          <h2 id="why-title" className="chapter-title">Proč tento web</h2>
           <p className={a.lead}>
             O&nbsp;Erasmu se většinou mluví v&nbsp;číslech. My ho vyprávíme přes lidi: první
             přednášku v&nbsp;cizím jazyce, ranní cestu na stáž, kamarádství na desítky let.
@@ -90,8 +90,11 @@ export default function AboutPage() {
 
       <FactOrModel />
 
-      <section className={a.how} aria-labelledby="how-title">
-        <h2 id="how-title">Jak pracujeme s&nbsp;tvými příběhy</h2>
+      <section className={`band ${a.how}`} aria-labelledby="how-title">
+        <div className="band-head">
+          <h2 id="how-title" className="chapter-title">Jak pracujeme s&nbsp;tvými příběhy</h2>
+          <p>Kontakt použijeme jen k&nbsp;účelu, který ve formuláři vybereš. Souhlas můžeš kdykoli odvolat.</p>
+        </div>
         <ol className={a.steps}>
           {steps.map((step) => (
             <li key={step.title}>
@@ -103,14 +106,12 @@ export default function AboutPage() {
             </li>
           ))}
         </ol>
-        <div className={a.howEnd}>
-          <p>Kontakt použijeme jen k&nbsp;účelu, který ve formuláři vybereš. Souhlas můžeš kdykoli odvolat.</p>
-          <Link className="pill" href="/zapojte-se">Sdílet příběh</Link>
-        </div>
       </section>
 
-      <section className={a.who} aria-labelledby="who-title">
-        <h2 id="who-title">Kdo za webem stojí</h2>
+      <section className={`band sheet ${a.who}`} aria-labelledby="who-title">
+        <div className="band-head">
+          <h2 id="who-title" className="chapter-title">Kdo za webem stojí</h2>
+        </div>
         <div className={a.logos}>
           <a href="https://www.dzs.cz/">
             <Image src="/brand/dzs.svg" alt="Dům zahraniční spolupráce" width={72} height={72} />

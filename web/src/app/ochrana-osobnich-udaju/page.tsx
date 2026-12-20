@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         title="Tvoje údaje, tvoje rozhodnutí."
         lead="Jak zacházíme s&nbsp;údaji z&nbsp;formuláře Sdílet příběh."
       />
-      <div className={s.body}>
+      <div className={`${s.body} sheet`}>
         <p className={s.draft} role="note">
           Návrh textu k&nbsp;právnímu posouzení. Před spuštěním webu ho musí
           schválit vydavatel a&nbsp;jeho pověřenec pro ochranu osobních údajů.

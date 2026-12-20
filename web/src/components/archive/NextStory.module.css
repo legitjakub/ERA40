@@ -4,8 +4,13 @@
 .next {
   --p: 1;
   position: relative;
+  z-index: 1;
+  overflow: clip;
   height: 100svh;
   min-height: 520px;
+  /* Spec 028: the next film arrives as an ink sheet over the story's sky. */
+  margin-top: calc(var(--sheet-r) * -1);
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
   background: var(--c-ink);
 }
 .link {

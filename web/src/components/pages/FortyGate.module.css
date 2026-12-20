@@ -1,7 +1,7 @@
 /* Spec 024 · the gate of /o-projektu. Without motion: film, "40", title. */
 .gate {
   position: relative;
-  background: var(--f-mint);
+  background: var(--f-sky);
 }
 .stage {
   position: relative;

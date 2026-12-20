@@ -1,9 +1,13 @@
-/* Spec 024 · the end of every page, a dark room like the menu. */
+/* Spec 024 · the end of every page, a dark room like the menu.
+   Spec 028: it arrives as the last sheet, its round top over the page. */
 .footer {
   --ghost-dot: white;
   --ghost-on: var(--c-ink);
   position: relative;
+  z-index: 2;
   overflow: clip;
+  margin-top: calc(var(--sheet-r) * -1);
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
   background: var(--c-ink);
   color: white;
 }
@@ -187,10 +191,4 @@
   .motion input::after {
     transition: none;
   }
-}
-/* The homepage already ends on its two doors; the footer does not ask twice. */
-/* No second call where the page itself ends on one: the homepage doors,
-   the form and the invitation at the end of every story. */
-:global(main:has(#budoucnost, #zapojeni, #journey-title)) ~ .footer .call {
-  display: none;
 }

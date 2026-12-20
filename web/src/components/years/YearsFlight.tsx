@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, type CSSProperties } from "react";
-import { yearField } from "@/content/fields";
+import { field } from "@/content/fields";
 import media from "@/content/media-images.json";
 import { milestones } from "@/content/milestones";
 import { photoNote } from "@/content/photo-note";
@@ -102,7 +102,7 @@ export function YearsFlight() {
         });
       });
       const trigger = ScrollTrigger.create({ trigger: host, start: "top bottom", end: "bottom top", onUpdate: draw, onRefresh: draw });
-      host.style.setProperty("--now", yearField(0));
+      host.style.setProperty("--now", field);
       draw();
       return () => {
         trigger.kill();

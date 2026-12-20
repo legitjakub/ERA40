@@ -56,7 +56,7 @@ export function CreditsBrowser() {
   };
 
   return (
-    <div className={s.browser}>
+    <div className={`sheet ${s.browser}`}>
       <div ref={list} className={s.tabs} role="tablist" aria-label="Druh zdroje" onKeyDown={keys}>
         {tabs.map((t) => (
           <button

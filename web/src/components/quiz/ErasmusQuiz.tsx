@@ -5,7 +5,7 @@ import { LAYERS, questions, result, types, type Layer, type TypeId } from "@/con
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import { drawSticker } from "@/lib/sticker";
-import { fields } from "@/content/fields";
+import { field } from "@/content/fields";
 import { wipe } from "@/lib/wipe";
 import { PaperFigure, wholeFigure, type Pieces } from "./PaperFigure";
 import s from "./ErasmusQuiz.module.css";
@@ -13,7 +13,8 @@ import s from "./ErasmusQuiz.module.css";
 type Box = { x: number; y: number; w: number; h: number };
 type Step = "intro" | "ask" | "result";
 
-const SCENES = [fields.sky, fields.coral, fields.mint, fields.sky, fields.coral, fields.mint];
+// Spec 028: every question stands on the one ground of the site; the colour lives in the figure.
+const SCENES = [field, field, field, field, field, field];
 const INTRO: TypeId = "spojovatel";
 const READY = "PNG s průhledným pozadím. Obrázek vzniká jen ve tvém prohlížeči.";
 const bounds = new Map<string, Box>();
@@ -80,7 +81,7 @@ export function ErasmusQuiz() {
   );
   useEffect(() => {
     const host = air.current!;
-    wipe(host, fields.sun, true);
+    wipe(host, field, true);
     return () => host.replaceChildren();
   }, []);
   useEffect(() => {
@@ -183,7 +184,7 @@ export function ErasmusQuiz() {
     setStep("result");
     setSticker(null);
     setMessage(READY);
-    scene(types[id].field);
+    scene(field);
   }, [scene]);
 
   useEffect(() => {
@@ -309,7 +310,7 @@ export function ErasmusQuiz() {
                 if (at) return show(at - 1, picks);
                 focus.current = null;
                 setStep("intro");
-                scene(fields.sun);
+                scene(field);
               }}
             >
               {at ? "Zpět" : "Na úvod"}

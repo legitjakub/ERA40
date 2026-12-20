@@ -6,7 +6,7 @@
   overflow: clip;
   padding: calc(clamp(64px, 8vh, 80px) + clamp(56px, 10vh, 120px))
     var(--side) clamp(72px, 13vh, 150px);
-  background: var(--f-mint);
+  background: var(--f-sky);
   color: var(--c-ink);
 }
 .intro[data-tall] {

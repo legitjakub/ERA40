@@ -1,5 +1,5 @@
 .page {
-  background: var(--c-paper);
+  background: var(--f-sky);
   color: var(--c-ink);
 }
 /* The story opens as a film, the way the homepage does (spec 020). Then the

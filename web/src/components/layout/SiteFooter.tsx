@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FooterCall } from "./FooterCall";
 import { MotionSwitch } from "./MotionSwitch";
 import s from "./SiteFooter.module.css";
 
@@ -15,10 +16,7 @@ export const siteName = "Erasmus+ navždy";
 export function SiteFooter() {
   return (
     <footer className={s.footer}>
-      <div className={s.call}>
-        <p className={s.ask}>Co z&nbsp;tvé cesty pokračuje?</p>
-        <Link className="pill pill--yellow" href="/zapojte-se">Sdílet příběh</Link>
-      </div>
+      <FooterCall />
       <div className={s.inner}>
         <p className={s.brand}>
           Erasmus<span className={s.plus}>+</span> navždy

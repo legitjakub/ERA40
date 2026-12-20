@@ -164,30 +164,6 @@ html[data-reduced-motion="true"]::view-transition-old(*),
 html[data-reduced-motion="true"]::view-transition-new(*) {
   animation: none !important;
 }
-.document-page {
-  max-width: 1000px;
-  padding: 110px 24px 80px;
-  margin: auto;
-}
-.document-page h1 {
-  font-size: clamp(2.5rem, 6vw, 5rem);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  line-height: 1;
-  letter-spacing: var(--ls-display);
-}
-.document-page h2 {
-  margin-top: 2em;
-  font-size: 2rem;
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-}
-.document-page li {
-  margin: 0.7em 0;
-}
-.document-page p {
-  max-width: 68ch;
-}
-
 :where(h1, h2, h3) {
   color: var(--c-heading);
 }
@@ -231,6 +207,44 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
   letter-spacing: var(--ls-display);
   line-height: 1.02;
   text-wrap: balance;
+}
+
+/*
+ * Spec 028 · Systém listů (Jakub 20. 12. 2026: sections were "not connected,
+ * piled up"). The whole site stands on one field, the sky. Every section
+ * uses the same band: the same side edge, the same space above and below,
+ * the same title (.chapter-title) with its lead beside it. The ground only
+ * changes when a sheet arrives over it: white for what you read or fill in,
+ * ink for the films and the close. A sheet's round top overlaps the band
+ * before it, so no colour ever changes on a straight cut.
+ */
+.band {
+  padding: var(--band-y) var(--side);
+}
+.band-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px clamp(24px, 4vw, 64px);
+  align-items: end;
+  margin: 0 0 clamp(28px, 5vh, 48px);
+}
+.band-head > p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: var(--fs-lead);
+  line-height: 1.35;
+}
+@media (max-width: 767px) {
+  .band-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sheet {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--sheet-r) * -1);
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  background: var(--c-paper);
 }
 
 /* Spec 024: one button language, a round pill. Jakub 17. 12.: the arrow in

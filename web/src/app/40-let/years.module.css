@@ -1,25 +1,22 @@
 .page {
-  /* White like the covers' table; flow-root keeps the card's margin inside. */
+  /* Spec 028: the one sky ground; flow-root keeps the card's margin inside. */
   display: flow-root;
-  background: white;
+  background: var(--f-sky);
   color: var(--c-ink);
 }
-/* The celebrations: plain words on the page's white, not a card in a
-   fifth colour (Jakub 17. 12.: too many colours). */
+/* The celebrations follow the last cover on the same sky, in the shared
+   band (globals.css); the close arrives over it as a sheet. */
 .party {
-  padding: clamp(56px, 12vh, 140px) var(--side);
+  padding-bottom: calc(var(--band-y) + var(--sheet-r));
 }
-.party h2 {
-  margin: 0;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+}
+.more {
   color: var(--c-heading);
-  font-size: var(--fs-chapter);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 1;
-}
-.lead {
-  max-width: 30em;
-  margin: 18px 0 28px;
-  font-size: var(--fs-lead);
-  line-height: 1.35;
+  font-weight: var(--wght-ui);
+  text-underline-offset: 0.2em;
 }

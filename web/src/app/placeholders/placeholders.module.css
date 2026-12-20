@@ -1,32 +1,9 @@
-/* O modelovém obsahu (spec 027): what the page talks about, shown. */
-.page.page {
-  background: var(--c-paper);
+/* O modelovém obsahu (spec 027), on the shared bands and sheet (spec 028). */
+.models {
+  padding-bottom: calc(var(--band-y) + var(--sheet-r));
 }
-.block {
-  padding: clamp(56px, 10vh, 120px) var(--side) 0;
-}
-.head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px 48px;
-  align-items: end;
-  margin-bottom: clamp(24px, 4vh, 40px);
-}
-.head h2,
-.share h2 {
-  margin: 0;
-  color: var(--c-heading);
-  font-size: var(--fs-chapter);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 1;
-}
-.head p,
-.share p {
-  max-width: 46ch;
-  margin: 0;
-  font-size: var(--fs-lead);
-  line-height: 1.35;
+.last {
+  padding-bottom: calc(var(--band-y) + var(--sheet-r));
 }
 
 /* The eight characters: poster, name, and their route as a short Trasa. */
@@ -53,8 +30,7 @@
   background: var(--f-sky);
 }
 .poster img,
-.strip img,
-.sharePhoto img {
+.strip img {
   object-fit: cover;
 }
 .stories strong {
@@ -163,31 +139,7 @@
   font-size: var(--fs-meta);
 }
 
-/* The way out: your own story. */
-.share {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 64px);
-  align-items: center;
-  padding: clamp(56px, 10vh, 120px) var(--side) clamp(72px, 12vh, 140px);
-}
-.share > div:last-child {
-  display: grid;
-  justify-items: start;
-  gap: 20px;
-}
-.sharePhoto {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-}
-
 @media (max-width: 767px) {
-  .head,
-  .share {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .stories {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

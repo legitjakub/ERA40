@@ -1,6 +1,7 @@
 .section { color: var(--c-ink); overflow: clip; }
 .inner { padding: clamp(80px, 14vh, 180px) var(--side) 0; }
-.more { padding: 20px var(--side) 36px; }
+/* Spec 028: room for the round top of the closing sheet. */
+.more { padding: 20px var(--side) calc(36px + var(--sheet-r)); }
 .title > span { display: block; }
 .lead { margin: 28px 0 0; max-width: 49ch; color: var(--c-ink); font-size: clamp(1.125rem, 1.7vw, 1.5rem); line-height: 1.45; }
 .journey { height: 100px; margin: 32px calc(var(--side) * -1) 28px; overflow: clip; }

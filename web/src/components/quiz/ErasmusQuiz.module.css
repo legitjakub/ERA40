@@ -7,7 +7,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: center;
   gap: 3vw;
-  padding: calc(var(--head) + 20px) var(--side) 24px;
+  padding: calc(var(--head) + 20px) var(--side) calc(24px + var(--sheet-r));
   overflow: hidden;
   color: var(--c-ink);
 }
@@ -258,7 +258,7 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: end;
     gap: 0;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(20px + var(--sheet-r) + env(safe-area-inset-bottom, 0px));
   }
   .figure {
     width: min(100%, 42svh);

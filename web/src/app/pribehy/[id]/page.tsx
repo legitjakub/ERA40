@@ -15,7 +15,7 @@ import {
   stories,
   storyPhoto,
 } from "@/content/stories";
-import { storyField } from "@/content/fields";
+import { field } from "@/content/fields";
 import s from "./story.module.css";
 
 export function generateStaticParams() {
@@ -71,7 +71,7 @@ async function StoryContent({
 
   return (
     <>
-      <article style={{ "--field": storyField(index) } as CSSProperties}>
+      <article style={{ "--field": field } as CSSProperties}>
         <div className={s.inside} data-story-inside>
         <StoryFilm id={story.id} alt={photo.alt} />
         <div className={s.flow}>

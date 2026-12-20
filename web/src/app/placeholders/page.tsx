@@ -40,12 +40,13 @@ export default function Placeholders() {
         }))}
       />
 
-      <section className={p.block} aria-labelledby="models-title">
-        <div className={p.head}>
-          <h2 id="models-title">Osm modelových postav</h2>
+      {/* Spec 028: the characters on the sky, the rest on one white sheet. */}
+      <section className={`band ${p.models}`} aria-labelledby="models-title">
+        <div className="band-head">
+          <h2 id="models-title" className="chapter-title">Osm modelových postav</h2>
           <p>
-            Jejich jména, cesty i&nbsp;citace jsou smyšlené. Skládají zkušenosti, které lidé
-            po Erasmu popisují nejčastěji. Původ vysvětluje i&nbsp;text v&nbsp;detailu příběhu.
+            Jejich jména, cesty i&nbsp;citace jsou smyšlené. Skutečné příběhy teprve sbíráme
+            a&nbsp;zveřejníme je jen s&nbsp;výslovným souhlasem autorů.
           </p>
         </div>
         <ul className={p.stories}>
@@ -65,9 +66,10 @@ export default function Placeholders() {
         </ul>
       </section>
 
-      <section className={p.block} aria-labelledby="photos-title">
-        <div className={p.head}>
-          <h2 id="photos-title">Fotografie jsou ilustrační</h2>
+      <div className="sheet">
+      <section className="band" aria-labelledby="photos-title">
+        <div className="band-head">
+          <h2 id="photos-title" className="chapter-title">Fotografie jsou ilustrační</h2>
           <p>
             Snímky a&nbsp;filmové záběry jsou z&nbsp;Pexels a&nbsp;Mixkit. Ukazují prostředí
             cestování a&nbsp;studia, ne konkrétní účastníky Erasmu ani modelové postavy.
@@ -84,9 +86,9 @@ export default function Placeholders() {
         <Link className="pill" href="/credits">Všechny zdroje a kredity</Link>
       </section>
 
-      <section className={p.block} aria-labelledby="dates-title">
-        <div className={p.head}>
-          <h2 id="dates-title">Každé číslo má své datum</h2>
+      <section className={`band ${p.last}`} aria-labelledby="dates-title">
+        <div className="band-head">
+          <h2 id="dates-title" className="chapter-title">Každé číslo má své datum</h2>
           <p>Před zveřejněním webu čísla ještě jednou ověříme podle nejnovějších podkladů DZS.</p>
         </div>
         <ul className={p.dates}>
@@ -106,19 +108,7 @@ export default function Placeholders() {
         </ul>
       </section>
 
-      <section className={p.share} aria-labelledby="share-title">
-        <div className={p.sharePhoto}>
-          <Image src="/media/placeholders/ph-diary.jpg" alt="Deník, fotografie, mapa a fotoaparát na stole" fill sizes="(max-width: 767px) 100vw, 45vw" />
-        </div>
-        <div>
-          <h2 id="share-title">Tvůj příběh by byl skutečný</h2>
-          <p>
-            Formulář Sdílet příběh zatím zprávy jen ukládá. Zveřejníme je až s&nbsp;tvým
-            výslovným souhlasem.
-          </p>
-          <Link className="pill" href="/zapojte-se">Sdílet svůj příběh</Link>
-        </div>
-      </section>
+      </div>
     </main>
   );
 }

@@ -10,15 +10,16 @@ import {
   type ContactPath,
 } from "@/lib/contacts/schema";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { fields } from "@/content/fields";
+import { field as ground } from "@/content/fields";
 import { wipe } from "@/lib/wipe";
 import { Letter, type LetterHandle, type LetterText } from "./Letter";
 import s from "./JoinForm.module.css";
 
+// Spec 028: every path stands on the one ground of the site.
 const scenes: Record<ContactPath, string> = {
-  pribeh: fields.coral,
-  vyjet: fields.sky,
-  organizace: fields.mint,
+  pribeh: ground,
+  vyjet: ground,
+  organizace: ground,
 };
 
 /*
@@ -128,7 +129,7 @@ export function JoinForm() {
 
   useEffect(() => {
     const host = air.current!;
-    wipe(host, status === "sent" ? fields.sun : scenes[path], reduced || !landed.current);
+    wipe(host, status === "sent" ? ground : scenes[path], reduced || !landed.current);
     landed.current = true;
   }, [path, status === "sent", reduced]); // eslint-disable-line react-hooks/exhaustive-deps -- only the finished state changes the scene
 

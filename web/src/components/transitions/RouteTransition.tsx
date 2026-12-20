@@ -3,12 +3,12 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { fields } from "@/content/fields";
+import { field } from "@/content/fields";
 import s from "./RouteTransition.module.css";
 
 const route = (path: string) => path.replace(/\/+$/, "") || "/";
-const pageField = (path: string) =>
-  ({ "/40-let": "#ffffff", "/tvoje-era": fields.sun, "/zapojte-se": fields.coral, "/o-projektu": fields.mint, "/pribehy": "#0b1b33" })[path] ?? "#ffffff";
+// Spec 028: every page opens on the sky; only the stories open on ink.
+const pageField = (path: string) => (path === "/pribehy" ? "#0b1b33" : field);
 /** Spec 024: the destination's own name arrives with its colour. */
 const pageName = (path: string) =>
   ({ "/": "Erasmus+ navždy", "/40-let": "40 let v pohybu", "/tvoje-era": "Jaký jsi Erasmák?", "/zapojte-se": "Sdílet příběh", "/o-projektu": "O výročí", "/pribehy": "Příběhy", "/credits": "Zdroje", "/placeholders": "O příbězích", "/ochrana-osobnich-udaju": "Ochrana údajů" })[path] ?? "Erasmus+ navždy";
