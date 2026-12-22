@@ -10,7 +10,7 @@ import { wave } from "@/lib/dots";
 import { gsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { scrollToPosition } from "@/lib/motion/scroll";
-import { sceneSteps } from "@/lib/motion/steps";
+import { follower } from "@/lib/motion/follow";
 import s from "./ImpactChain.module.css";
 
 const story = getStory("ucitelka")!;
@@ -105,21 +105,30 @@ export function ImpactChain() {
         if (people.reach > 0.01 && seen) loop ||= requestAnimationFrame(crowd);
         else if (people.reach <= 0.01) context.clearRect(0, 0, W, H);
       };
-      // The scroll picks the step, the window then moves in time (lib/motion/steps).
-      const chain = sceneSteps(steps.length, draw, 1.4);
+      // The window closes under the finger and finishes by itself (lib/motion/follow).
+      const way = follower(steps.length);
+      let run = 0, last = 0, drawn = -1;
+      const tick = (now: number) => {
+        const at = way.tick(Math.min(0.3, last ? (now - last) / 1000 : 0.016), now);
+        last = now;
+        if (at !== drawn) draw((drawn = at) / (steps.length - 1));
+        run = seen ? requestAnimationFrame(tick) : 0;
+      };
       const trigger = ScrollTrigger.create({
-        trigger: host, start: "top top", end: "bottom bottom", scrub: true,
-        onUpdate: (self) => chain.update(self.progress),
-        onRefresh: (self) => chain.update(self.progress, true),
+        trigger: host, start: "top top", end: "bottom bottom",
+        onUpdate: (self) => way.update(self.progress),
+        onRefresh: (self) => { way.update(self.progress); draw(way.at / (steps.length - 1)); },
       });
-      chain.update(trigger.progress);
+      way.update(trigger.progress);
+      draw(way.at / (steps.length - 1));
       const observer = new IntersectionObserver(([entry]) => {
         seen = entry.isIntersecting;
         if (seen && people.reach > 0.01) loop ||= requestAnimationFrame(crowd);
-      });
+        if (seen) { last = 0; run ||= requestAnimationFrame(tick); }
+      }, { rootMargin: "-1px 0px" });
       observer.observe(stage);
       return () => {
-        chain.kill();
+        cancelAnimationFrame(run);
         trigger.kill();
         observer.disconnect();
         cancelAnimationFrame(loop);

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as Pointer } from "react";
 import { LAYERS, questions, result, types, type Layer, type TypeId } from "@/content/erasmus-types";
+import { useBeat } from "@/hooks/useBeat";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import { drawSticker } from "@/lib/sticker";
@@ -68,9 +69,12 @@ export function ErasmusQuiz() {
   const [sticker, setSticker] = useState<File | null>(null);
   const [message, setMessage] = useState(READY);
 
+  // Before the first question the figure keeps turning into someone else, piece by piece.
+  const beat = useBeat(figure, 900, step === "intro");
+  const cast = Object.keys(types) as TypeId[], from = cast.indexOf(INTRO);
   const pieces: Pieces =
     step === "intro"
-      ? wholeFigure(INTRO)
+      ? Object.fromEntries(LAYERS.map((layer, i) => [layer, cast[(from + Math.floor((beat + LAYERS.length - 1 - i) / LAYERS.length)) % cast.length]]))
       : winner
         ? wholeFigure(winner)
         : Object.fromEntries(picks.slice(0, at).map((pick, i) => [LAYERS[i], questions[i].a[pick].main]));
@@ -261,7 +265,7 @@ export function ErasmusQuiz() {
   return (
     <div className={s.quiz} data-step={step}>
       <div ref={air} className={s.field} aria-hidden="true" />
-      <PaperFigure ref={figure} pieces={pieces} still={reduced} reveal={step === "ask" ? "" : winner ?? "intro"} />
+      <PaperFigure ref={figure} pieces={pieces} still={reduced} reveal={step === "ask" ? "" : winner ?? "intro"} changing={step === "intro" && beat > 0} />
 
       {step === "intro" && (
         <section className={s.intro}>

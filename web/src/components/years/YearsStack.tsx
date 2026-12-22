@@ -10,7 +10,8 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { scrollToPosition } from "@/lib/motion/scroll";
-import { sceneSteps } from "@/lib/motion/steps";
+import { clamp } from "@/lib/gl/core";
+import { follower } from "@/lib/motion/follow";
 import s from "./YearsStack.module.css";
 
 const label = (i: number) => (milestones[i].endYear ? `${milestones[i].year}–${milestones[i].endYear}` : String(milestones[i].year));
@@ -21,7 +22,9 @@ const photo = (id: string) => media.find((item) => item.id === id)!;
  * magazine (reference: Shopify Editions). The cover in front is the year you
  * are in; the next ones wait above it, only their spines with the year in
  * sight. The scroll lets the front cover fall away towards you and the next
- * one slides into its place. Native scroll, the stage is sticky.
+ * one slides into its place. Native scroll, the stage is sticky. Spec 030: the
+ * cover falls under the finger, the pile turns slowly in the room and the
+ * camera drifts over the photograph in front.
  */
 export function YearsStack() {
   const root = useRef<HTMLElement>(null);
@@ -34,28 +37,51 @@ export function YearsStack() {
       host.dataset.live = "";
       const covers = [...host.querySelectorAll<HTMLElement>("[data-cover]")];
       const counter = host.querySelector<HTMLElement>("[data-now]")!;
-      const draw = (progress: number) => {
-        const at = progress * (covers.length - 1);
+      const pile = covers[0].parentElement!, way = follower(covers.length), lean = { x: 0, to: 0 };
+      let frame = 0, last = 0, time = 0, turn = 0, seen = false;
+      const draw = (at: number) => {
         covers.forEach((cover, i) => {
-          cover.style.setProperty("--d", (at - i).toFixed(4));
+          // Waiting covers (d < 0) stack upwards; the leaving one (0..1) falls forward.
+          const d = at - i, wait = clamp(-d, 0, 5), gone = clamp(d), seen = 1 - clamp(wait - 3.4) - clamp(clamp(d - 0.85) * 6);
+          cover.style.transform = `translateY(${(gone * 120 - wait * 7.4).toFixed(3)}%) scale(${(1 - wait * 0.06).toFixed(4)}) rotateY(${turn.toFixed(3)}deg) rotateX(${(gone * -38).toFixed(3)}deg)`;
+          cover.style.opacity = seen.toFixed(3);
+          cover.style.visibility = seen > 0 ? "visible" : "hidden";
           // The cover in front shows its year large; its spine would say it twice.
           cover.toggleAttribute("data-front", Math.abs(at - i) < 0.5);
         });
-        counter.textContent = `${String(Math.round(at) + 1).padStart(2, "0")} / ${String(covers.length).padStart(2, "0")}`;
+        const text = `${String(Math.round(at) + 1).padStart(2, "0")} / ${String(covers.length).padStart(2, "0")}`;
+        if (counter.textContent !== text) counter.textContent = text;
       };
-      // The scroll picks the cover, it then falls away in time (lib/motion/steps).
-      const steps = sceneSteps(covers.length, draw, 0.8);
+      const tick = (now: number) => {
+        const dt = Math.min(0.3, last ? (now - last) / 1000 : 0.016);
+        last = now; time += dt;
+        lean.x += (lean.to - lean.x) * Math.min(1, dt * 3);
+        turn = Math.sin(time * 0.55) * 5 + lean.x * 12;
+        draw(way.tick(dt, now));
+        frame = seen ? requestAnimationFrame(tick) : 0;
+      };
+      const view = new IntersectionObserver(([entry]) => {
+        seen = entry.isIntersecting;
+        if (seen && !frame) { last = 0; frame = requestAnimationFrame(tick); }
+      }, { rootMargin: "-1px 0px" });
+      view.observe(pile);
+      const move = (event: PointerEvent) => { if (event.pointerType === "mouse") lean.to = event.clientX / innerWidth - 0.5; };
+      addEventListener("pointermove", move, { passive: true });
       const trigger = ScrollTrigger.create({
         trigger: host, start: "top top", end: "bottom bottom",
-        onUpdate: (self) => steps.update(self.progress), onRefresh: (self) => steps.update(self.progress, true),
+        onUpdate: (self) => way.update(self.progress), onRefresh: (self) => way.update(self.progress),
       });
-      steps.update(trigger.progress);
+      way.update(trigger.progress);
+      draw(way.at);
       return () => {
-        steps.kill();
+        cancelAnimationFrame(frame);
+        view.disconnect();
+        removeEventListener("pointermove", move);
         trigger.kill();
         delete host.dataset.live;
         covers.forEach((cover) => {
-          cover.style.removeProperty("--d");
+          cover.removeAttribute("style");
+          cover.style.setProperty("--i", String(covers.indexOf(cover)));
           cover.removeAttribute("data-front");
         });
       };
@@ -95,7 +121,7 @@ export function YearsStack() {
                     <b>{label(i)}</b>
                   </p>
                   <figure className={s.picture}>
-                    <Image src={picture.file} alt={picture.alt} fill sizes="(max-width: 1023px) 92vw, 46vw" />
+                    <Image className="drift" src={picture.file} alt={picture.alt} fill sizes="(max-width: 1023px) 92vw, 46vw" />
                   </figure>
                   <div className={s.words}>
                     <p className={s.year}>{label(i)}</p>

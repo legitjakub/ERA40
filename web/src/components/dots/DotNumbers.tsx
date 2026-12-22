@@ -5,36 +5,37 @@ import czechia from "@/content/czechia-outline.json";
 import { firstYear, participationPeriod, participationSource, sectorBreakdown, stats } from "@/content/stats";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { figures, fill, painted, type Box, type Spot } from "@/lib/dots";
+import type { Crowd, Trail } from "@/lib/gl/crowd";
+import { smooth } from "@/lib/gl/core";
 import { ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
+import { follower } from "@/lib/motion/follow";
 import s from "./DotNumbers.module.css";
 
 /*
  * Spec 029 · Čísla. One dot is a hundred people, and it is the same crowd all
  * the way: nine dots leave in 1998, become 411 400, sort themselves by who they
  * were, answer a survey, fill Czechia as the people who came here, and end as
- * the Trasa with one place left for you. The scroll picks the scene, the crowd
- * then moves by itself. The canvas only draws while something moves.
+ * the Trasa with one place left for you. Spec 030: the scroll carries the crowd
+ * from scene to scene, in depth, and between two scrolls it goes on living
+ * (lib/gl/crowd). Without WebGL and for reduced motion each scene is a still.
  */
 const PER = 100;
 const stat = (id: string) => stats.find((item) => item.id === id)!;
 const outgoing = stat("outgoing-cz"), incoming = stat("incoming-cz"), satisfaction = stat("satisfaction");
 const LEFT = Math.round(outgoing.value / PER), CAME = Math.round(incoming.value / PER);
 const N = Math.max(LEFT, CAME);
-const SCENES = 6, WHO = 2;
+const SCENES = 6, WHO = 2, AHEAD = 9;
 const format = (n: number) => new Intl.NumberFormat("cs-CZ").format(n);
 const groups = sectorBreakdown.map(({ value }) => Math.round(value / PER));
-const groupOf = new Uint8Array(N).fill(255);
+const groupOf = new Uint8Array(N).fill(9);
 groups.reduce((from, size, g) => { groupOf.fill(g, from, from + size); return from + size; }, 0);
+const BLUE = [0, 68, 148], PALE = [140, 180, 222];
 
-type Layout = { x: Float32Array; y: Float32Array; r: Float32Array; c: Float32Array };
-const blank = (): Layout => ({ x: new Float32Array(N), y: new Float32Array(N), r: new Float32Array(N), c: new Float32Array(N) });
-const BLUE = [0, 68, 148], PALE = [140, 180, 222], TONES = 6;
-const tones = Array.from({ length: TONES }, (_, i) => `rgb(${BLUE.map((b, k) => Math.round(b + ((PALE[k] - b) * i) / (TONES - 1))).join(" ")})`);
-
-function place(scene: number, areas: Box[], width: number, family: string): Layout {
-  const to = blank(), box = areas[0];
-  const put = (i: number, spot: Spot, tone = 0) => { to.x[i] = spot.x; to.y[i] = spot.y; to.r[i] = spot.r; to.c[i] = tone; };
+/** Per person x, y, radius and tone (0 blue, 1 pale). In the last scene the place in the stream and across it. */
+function place(scene: number, areas: Box[], width: number, family: string): Float32Array {
+  const to = new Float32Array(N * 4), box = areas[0];
+  const put = (i: number, spot: Spot, tone = 0) => to.set([spot.x, spot.y, spot.r, tone], i * 4);
   // Whoever is not in this picture waits, invisible, where someone stands.
   const rest = (spots: Spot[], from: number) => { for (let i = from; i < N; i++) put(i, { ...spots[(i * 31) % spots.length], r: 0 }); };
   if (scene === 0) {
@@ -58,7 +59,7 @@ function place(scene: number, areas: Box[], width: number, family: string): Layo
       const columns = Math.floor(area.w / pitch);
       for (let k = 0; k < groups[g]; k++, i++) put(i, { x: area.x + ((k % columns) + 0.5) * pitch, y: area.y + (Math.floor(k / columns) + 0.5) * pitch, r: pitch * 0.38 });
     });
-    for (; i < N; i++) put(i, { x: to.x[i % LEFT], y: to.y[i % LEFT], r: 0 });
+    for (; i < N; i++) put(i, { x: to[(i % LEFT) * 4], y: to[(i % LEFT) * 4 + 1], r: 0 });
   } else if (scene === 3) {
     const pitch = Math.min(box.w, box.h) / 10, left = box.x + (box.w - pitch * 10) / 2, top = box.y + (box.h - pitch * 10) / 2;
     for (let i = 0; i < N; i++) {
@@ -75,29 +76,55 @@ function place(scene: number, areas: Box[], width: number, family: string): Layo
     })).forEach((spot, i) => put(i, spot));
   } else {
     // The Trasa made of people: a crowd that narrows into one line, then you.
-    const { end, line } = trasa(box, width), start = -20, ahead = 9;
-    const shape = { x: start, y: box.y, w: end - start, h: box.h };
-    const tip = end - 30, thick = Math.min(box.h * 0.27, width * 0.24);
-    const half = (x: number) => 2.5 + thick * Math.max(0, 1 - (x - start) / (tip - start)) ** 0.85;
-    fill(shape, N - ahead, (x, y) => Math.abs(y - line(x)) < half(x) && x < tip).forEach((spot, i) => put(i, spot));
-    for (let k = 0; k < ahead; k++) { const x = end + 40 + k * Math.max(24, (width - end) / 8); put(N - ahead + k, { x, y: line(x), r: 3 }); }
+    const { end, thick } = trasa(box, width), r = Math.sqrt((2 * end * (3 + thick / 1.85)) / N) * 0.42;
+    for (let i = 0; i < N - AHEAD; i++) put(i, { x: (i * 0.7548776662) % 1, y: ((i * 0.569840291) % 1) * 2 - 1, r });
+    for (let k = 0; k < AHEAD; k++) put(N - AHEAD + k, { x: end + 40 + k * Math.max(24, (width - end) / 8), y: 0, r: 3 }, 2);
   }
   return to;
 }
-function trasa(box: Box, width: number) {
-  const end = width * 0.74, middle = box.y + box.h * 0.5;
-  return { end, line: (x: number) => middle + Math.sin((x / width) * Math.PI * 2.1 + 0.5) * Math.min(box.h * 0.2, width * 0.15) };
+const trasa = (box: Box, width: number): Trail => ({ end: width * 0.74, middle: box.y + box.h * 0.5, bend: Math.min(box.h * 0.2, width * 0.15), thick: Math.min(box.h * 0.27, width * 0.24) });
+const lineAt = (trail: Trail, x: number, width: number) => trail.middle + Math.sin((x / width) * Math.PI * 2.1 + 0.5) * trail.bend;
+
+/** One scene as a still picture, for reduced motion and browsers without WebGL2. */
+function still(canvas: HTMLCanvasElement, layout: Float32Array, scene: number, trail: Trail, pick: number | null) {
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  const ratio = Math.min(2, devicePixelRatio || 1), width = canvas.clientWidth;
+  canvas.width = Math.round(width * ratio); canvas.height = Math.round(canvas.clientHeight * ratio);
+  context.scale(ratio, ratio);
+  for (const tone of [1, 0]) {
+    context.beginPath();
+    for (let i = 0; i < N; i++) {
+      let [x, y] = [layout[i * 4], layout[i * 4 + 1]];
+      const r = layout[i * 4 + 2], own = scene === WHO && pick !== null ? Number(groupOf[i] !== pick) : layout[i * 4 + 3] === 1 ? 1 : 0;
+      if (r < 0.15 || own !== tone) continue;
+      if (scene === SCENES - 1) {
+        if (i >= N - AHEAD) y = lineAt(trail, x, width);
+        else { const way = 1 - (1 - x) ** (1 / 1.85), across = y * (3 + trail.thick * (1 - way) ** 0.85); x = -30 + way * (trail.end - 4); y = lineAt(trail, x, width) + across; }
+      }
+      context.moveTo(x + r, y);
+      context.arc(x, y, r, 0, Math.PI * 2);
+    }
+    context.fillStyle = `rgb(${(tone ? PALE : BLUE).join(" ")})`;
+    context.fill();
+  }
+  if (scene !== SCENES - 1) return;
+  const r = Math.max(13, Math.min(width, canvas.clientHeight) * 0.024);
+  context.beginPath();
+  context.arc(trail.end, lineAt(trail, trail.end, width), r, 0, Math.PI * 2);
+  context.fillStyle = "#ffed00"; context.strokeStyle = "#004494"; context.lineWidth = r * 0.2;
+  context.fill(); context.stroke();
 }
 
 export function DotNumbers() {
   const root = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = usePrefersReducedMotion();
   const [at, setAt] = useState(0);
   const [who, setWho] = useState<number | null>(null);
   const [live, setLive] = useState(false);
-  const chosen = useRef<number | null>(null);
-  const crowd = useRef<{ go: (scene: number) => void; wake: () => void } | null>(null);
+  const [way] = useState(() => follower(SCENES));
+  const now = useRef<{ who: number | null; at: number }>({ who: null, at: 0 });
+  const repaint = useRef<(() => void) | null>(null);
 
   useScene(
     () => {
@@ -106,7 +133,7 @@ export function DotNumbers() {
       // The height must stand before the trigger measures it.
       host.dataset.live = "";
       setLive(true);
-      const update = (progress: number) => setAt(Math.round(progress * (SCENES - 1)));
+      const update = (progress: number) => { way.update(progress); setAt(way.scene); };
       const trigger = ScrollTrigger.create({
         trigger: host, start: "top top", end: "bottom bottom",
         onUpdate: (self) => update(self.progress), onRefresh: (self) => update(self.progress),
@@ -116,125 +143,84 @@ export function DotNumbers() {
     },
     { scope: root },
   );
+  useEffect(() => { now.current = { who, at }; repaint.current?.(); }, [who, at]);
 
   useEffect(() => {
-    const host = root.current, element = canvas.current, context = element?.getContext("2d");
-    if (!live || !host || !element || !context) return;
-    const stage = element.parentElement!;
-    const now = blank(), from = blank(), wait = new Float32Array(N), bend = new Float32Array(N);
-    for (let i = 0; i < N; i++) { wait[i] = ((i * 7919) % 1000) / 1000; bend[i] = (((i * 104729) % 1000) / 500 - 1) * 0.22; }
-    let layouts: Layout[] = [], width = 0, height = 0, scene = -1, began = 0, frame = 0, seen = false, stopped = false;
-    const you = { x: 0, y: 0, r: 0, from: 0, to: 0 };
-    const pointer = { x: 0, y: 0, push: 0, until: 0 };
-    const LONG = 1500;
-
+    const host = root.current, stage = host?.firstElementChild as HTMLElement | null;
+    if (!live || !host || !stage) return;
+    let canvas: HTMLCanvasElement, people: Crowd | null = null, layouts: Float32Array[] = [], trail: Trail = { end: 0, middle: 0, bend: 0, thick: 0 };
+    let width = 0, height = 0, frame = 0, last = 0, seen = false, stopped = false;
+    const fresh = () => {
+      canvas?.remove();
+      canvas = document.createElement("canvas");
+      canvas.className = s.canvas;
+      canvas.setAttribute("aria-hidden", "true");
+      stage.prepend(canvas);
+    };
     const measure = () => {
-      const frameBox = stage.getBoundingClientRect(), ratio = Math.min(2, devicePixelRatio || 1);
+      const frameBox = stage.getBoundingClientRect(), family = getComputedStyle(stage).fontFamily;
       width = stage.clientWidth; height = stage.clientHeight;
-      element.width = Math.round(width * ratio); element.height = Math.round(height * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const family = getComputedStyle(stage).fontFamily;
-      layouts = Array.from({ length: SCENES }, (_, k) => place(k, [...host.querySelectorAll<HTMLElement>(`[data-area="${k}"]`)].map((area) => {
+      const areas = Array.from({ length: SCENES }, (_, k) => [...host.querySelectorAll<HTMLElement>(`[data-area="${k}"]`)].map((area) => {
         const r = area.getBoundingClientRect();
         return { x: r.left - frameBox.left, y: r.top - frameBox.top, w: r.width, h: r.height };
-      }), width, family));
-      const last = host.querySelector<HTMLElement>(`[data-area="${SCENES - 1}"]`)!.getBoundingClientRect();
-      const { end, line } = trasa({ x: 0, y: last.top - frameBox.top, w: width, h: last.height }, width);
-      you.x = end; you.y = line(end);
+      }));
+      trail = trasa(areas[SCENES - 1][0], width);
+      layouts = areas.map((boxes, k) => place(k, boxes, width, family));
+      people?.place(layouts, areas.map((boxes) => boxes[0]), trail);
     };
-    const paint = (time: number) => {
-      const to = layouts[scene], t = began ? Math.min(1, (time - began) / LONG) : 1;
-      let settling = t < 1;
-      const pick = scene === WHO ? chosen.current : null;
-      for (let i = 0; i < N; i++) {
-        const k = Math.min(1, Math.max(0, t * 1.45 - wait[i] * 0.45)), e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-        const dx = to.x[i] - from.x[i], dy = to.y[i] - from.y[i], arc = Math.sin(e * Math.PI) * bend[i];
-        now.x[i] = from.x[i] + dx * e - dy * arc; now.y[i] = from.y[i] + dy * e + dx * arc;
-        now.r[i] = from.r[i] + (to.r[i] - from.r[i]) * e;
-        const tone = pick === null ? to.c[i] : groupOf[i] === pick ? 0 : 1, gap = tone - now.c[i];
-        if (reduced || Math.abs(gap) < 0.02) now.c[i] = tone; else { now.c[i] += gap * 0.14; settling = true; }
-      }
-      // A mouse parts the crowd a little; it closes again behind it.
-      const pushing = time < pointer.until && !reduced;
-      pointer.push += ((pushing ? 1 : 0) - pointer.push) * 0.12;
-      const reach = 84, push = pointer.push > 0.02 ? pointer.push * 30 : 0;
-      if (push || pushing) settling = true;
-      context.clearRect(0, 0, width, height);
-      for (let tone = 0; tone < TONES; tone++) {
-        context.beginPath();
-        for (let i = 0; i < N; i++) {
-          const r = now.r[i];
-          if (r < 0.15 || Math.round(now.c[i] * (TONES - 1)) !== tone) continue;
-          let x = now.x[i], y = now.y[i];
-          if (push) {
-            const dx = x - pointer.x, dy = y - pointer.y, d = Math.hypot(dx, dy);
-            if (d < reach && d > 0) { const f = ((1 - d / reach) ** 2 * push) / d; x += dx * f; y += dy * f; }
-          }
-          context.moveTo(x + r, y);
-          context.arc(x, y, r, 0, Math.PI * 2);
-        }
-        context.fillStyle = tones[tone];
-        context.fill();
-      }
-      const grown = Math.max(0, Math.min(1, (t - 0.55) / 0.35));
-      you.r = you.from + (you.to - you.from) * (you.to ? grown : Math.min(1, t * 4));
-      if (you.r > 0.2) {
-        context.beginPath();
-        context.arc(you.x, you.y, you.r, 0, Math.PI * 2);
-        context.fillStyle = "#ffed00"; context.strokeStyle = "#004494"; context.lineWidth = Math.max(2, you.r * 0.2);
-        context.fill(); context.stroke();
-      }
-      host.dataset.settled = settling ? "false" : "true";
-      return settling;
+    const paint = () => { if (!people && layouts.length) still(canvas, layouts[now.current.at], now.current.at, trail, now.current.who); };
+    const loop = (time: number) => {
+      const past = Math.min(0.3, last ? (time - last) / 1000 : 0.016), dt = Math.min(0.06, past);
+      last = time;
+      const here = way.tick(past, time), size = Math.max(13, Math.min(width, height) * 0.024);
+      people?.draw({ at: here, pick: now.current.at === WHO ? now.current.who : null, you: { x: trail.end, y: lineAt(trail, trail.end, width), r: size * smooth(4.55, 4.95, here) } }, dt);
+      // Words wait until the crowd has nearly landed; nobody flies through a sentence.
+      host.toggleAttribute("data-flying", Boolean(people) && Math.abs(here - Math.round(here)) > 0.2);
+      frame = seen && people ? requestAnimationFrame(loop) : 0;
     };
-    const loop = (time: number) => { frame = paint(time) && seen ? requestAnimationFrame(loop) : 0; };
-    const wake = () => { if (!frame && seen && scene >= 0 && layouts.length) frame = requestAnimationFrame(loop); };
-    const go = (next: number) => {
-      if (next === scene || !layouts.length) return;
-      const first = scene < 0;
-      scene = next;
-      you.from = you.r; you.to = next === SCENES - 1 ? Math.max(13, Math.min(width, height) * 0.024) : 0;
-      if (first || reduced) { began = 0; for (const key of ["x", "y", "r", "c"] as const) { from[key].set(layouts[next][key]); now[key].set(layouts[next][key]); } you.from = you.to; }
-      else { for (const key of ["x", "y", "r"] as const) from[key].set(now[key]); began = performance.now(); }
-      if (seen) wake(); else paint(performance.now());
-    };
-    const move = (event: globalThis.PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      const r = stage.getBoundingClientRect();
-      pointer.x = event.clientX - r.left; pointer.y = event.clientY - r.top; pointer.until = performance.now() + 500;
-      wake();
-    };
-    const resize = new ResizeObserver(() => {
-      if (stage.clientWidth === width && stage.clientHeight === height) return;
-      measure();
-      const back = Math.max(0, scene);
-      scene = -1;
-      go(back);
-      paint(performance.now());
-    });
-    const view = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen) wake(); });
-    // The figures are drawn in the site's own face, so wait for it.
-    void document.fonts.load("820 100px 'Roboto Flex Variable'").catch(() => {}).then(() => {
+    const wake = () => { if (!frame && seen && people) { last = 0; frame = requestAnimationFrame(loop); } };
+    const start = async () => {
+      // The figures are drawn in the site's own face, so wait for it.
+      const [made] = await Promise.all([reduced ? null : import("@/lib/gl/crowd"), document.fonts.load("820 100px 'Roboto Flex Variable'").catch(() => {})]);
       if (stopped) return;
+      fresh();
+      if (made) {
+        const seeds = new Float32Array(N * 4);
+        for (let i = 0; i < N; i++) seeds.set([((i * 7919) % 1000) / 1000, ((i * 104729) % 1000) / 1000, ((i * 6101) % 997) / 997, groupOf[i]], i * 4);
+        try { people = made.crowd(canvas, seeds, { ink: [0, 0.267, 0.58], pale: [0.55, 0.706, 0.87] }); } catch { people = null; }
+        if (!people) fresh(); // a canvas asked for WebGL cannot draw in 2D any more
+        canvas.addEventListener("webglcontextlost", (event) => { event.preventDefault(); people?.lose(); people = null; fresh(); paint(); });
+      }
       measure();
-      crowd.current = { go, wake };
-      go(Number(host.dataset.at ?? 0));
-      paint(performance.now());
+      repaint.current = paint;
+      paint();
       resize.observe(stage);
       view.observe(stage);
-      stage.addEventListener("pointermove", move);
-    });
+    };
+    const resize = new ResizeObserver(() => { if (stage.clientWidth !== width || stage.clientHeight !== height) { measure(); paint(); } });
+    const view = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; wake(); }, { rootMargin: "-1px 0px" }); // an edge that only touches is out of sight
+    const move = (event: PointerEvent) => {
+      const r = stage.getBoundingClientRect();
+      people?.hand(event.clientX - r.left, event.clientY - r.top, 1);
+      if (event.pointerType === "mouse") people?.lean(event.clientX / innerWidth - 0.5, event.clientY / innerHeight - 0.5);
+    };
+    const leave = () => people?.hand(-999, -999, 0);
+    stage.addEventListener("pointermove", move, { passive: true });
+    stage.addEventListener("pointerdown", move, { passive: true });
+    for (const name of ["pointerleave", "pointercancel"] as const) stage.addEventListener(name, leave);
+    void start();
     return () => {
       stopped = true;
       cancelAnimationFrame(frame);
       resize.disconnect(); view.disconnect();
-      stage.removeEventListener("pointermove", move);
-      crowd.current = null;
+      stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerdown", move);
+      for (const name of ["pointerleave", "pointercancel"] as const) stage.removeEventListener(name, leave);
+      people?.stop();
+      canvas?.remove();
+      delete host.dataset.flying;
+      repaint.current = null;
     };
-  }, [live, reduced]);
-
-  useEffect(() => { crowd.current?.go(at); }, [at]);
-  useEffect(() => { chosen.current = who; crowd.current?.wake(); }, [who]);
+  }, [live, reduced, way]);
 
   const source = <p className={s.source}>{participationPeriod} Zdroj: <a href={participationSource.url}>{participationSource.label}</a>.</p>;
   const scene = (k: number) => ({ className: `${s.scene} ${s[`scene${k}`] ?? ""}`, "data-scene": k, "data-here": at === k || undefined });
@@ -243,7 +229,6 @@ export function DotNumbers() {
   return (
     <section ref={root} id="cisla" data-section="cisla" data-chapter="06" data-at={at} className={s.numbers} style={{ "--scenes": SCENES } as CSSProperties} aria-labelledby="cisla-title">
       <div className={s.stage}>
-        <canvas ref={canvas} className={s.canvas} aria-hidden="true" />
         <header className={s.head}>
           <h2 id="cisla-title">Erasmus v&nbsp;číslech</h2>
           <p className={s.key}><i aria-hidden="true" />{at === 3 ? "1 tečka = 1 ze 100" : `1 tečka = ${PER} lidí`}</p>

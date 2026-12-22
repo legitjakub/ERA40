@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { FooterStream } from "./FooterStream";
 import s from "./SiteFooter.module.css";
 
 /*
@@ -18,7 +19,9 @@ export function FooterCall() {
   return (
     <div className={s.call}>
       <p className={s.ask}>Co z&nbsp;tvé cesty pokračuje?</p>
-      <Link className="pill pill--yellow" href="/zapojte-se">Sdílet příběh</Link>
+      <FooterStream>
+        <Link className="pill pill--yellow" href="/zapojte-se">Sdílet příběh</Link>
+      </FooterStream>
     </div>
   );
 }

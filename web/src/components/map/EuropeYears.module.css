@@ -21,6 +21,8 @@
 .time,
 .switch,
 .anchor,
+.slot,
+.labels,
 .snap {
   display: none;
 }
@@ -107,6 +109,78 @@
   font-weight: var(--wght-ui);
 }
 
+/* ---- Spec 030 · the relief over the whole stage; the drawing steps aside. ---- */
+.relief {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+  cursor: grab;
+  touch-action: pan-y;
+  /* The land sinks into the sky before it reaches the words. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 35vw, black 46vw);
+  mask-image: linear-gradient(90deg, transparent 35vw, black 46vw);
+}
+.relief:active {
+  cursor: grabbing;
+}
+.years[data-relief] .relief {
+  opacity: 1;
+}
+.years[data-relief] .map {
+  display: none;
+}
+.years[data-relief] .labels {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.labels span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out), visibility 0s 0.25s;
+}
+.labels span[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.4s var(--ease-out) 0.7s, visibility 0s 0.7s;
+}
+.labels span[data-named][data-on] {
+  transition: opacity 0.15s var(--ease-out);
+}
+.labels span {
+  color: var(--c-ink);
+  font-size: 1.0625rem;
+  font-weight: var(--wght-heading);
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-stroke: 5px white;
+  paint-order: stroke fill;
+}
+.labels i {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: var(--wght-ui);
+  text-align: center;
+}
+.legend {
+  flex-basis: 100%;
+  margin: 1.4svh 0 0;
+  color: var(--c-ink);
+  font-size: 1rem;
+}
+.years:not([data-relief]) .legend {
+  display: none;
+}
+
 /* ---- Live: one stage, the scroll picks the year. ---- */
 .years[data-live] {
   height: calc((var(--steps) - 1) * 66svh + 100svh);
@@ -126,6 +200,10 @@
   display: block;
   position: absolute;
   top: calc(var(--k) * (100% - 100svh) / (var(--steps) - 1));
+}
+.years[data-live] .slot {
+  grid-area: 1 / 2 / -1 / 3;
+  display: block;
 }
 .years[data-live] .map {
   grid-area: 1 / 2 / -1 / 3;
@@ -358,31 +436,6 @@
   stroke: var(--c-eu-blue);
   stroke-width: calc(2.4px * var(--u));
   stroke-linecap: round;
-  stroke-dasharray: 1 2;
-  stroke-dashoffset: 1;
-}
-.trips[data-on] .trip {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1s var(--ease-in-out) calc(0.45s + var(--i) * 0.12s);
-}
-/* The way back: they return, by another line. */
-.back {
-  fill: none;
-  stroke: color-mix(in srgb, var(--c-eu-blue) 34%, transparent);
-  stroke-width: calc(1.2px * var(--u));
-  opacity: 0;
-}
-.trips[data-on] .back {
-  opacity: 1;
-  transition: opacity 0.6s linear 1.4s;
-}
-.person {
-  fill: var(--c-eu-blue);
-  opacity: 0;
-}
-.trips[data-on] .person {
-  opacity: 1;
-  transition: opacity 0.4s linear 1.6s;
 }
 .stop {
   fill: white;
@@ -410,6 +463,25 @@
   }
   .total {
     font-size: min(8vw, 4.4svh);
+  }
+  .years[data-live] .slot {
+    grid-area: 3 / 1;
+    margin: 0 calc(var(--side) * -1);
+  }
+  /* The year's row is empty during the journeys: the map takes it. */
+  .years[data-live][data-travel] .slot {
+    margin-top: -13svh;
+  }
+  .relief {
+    -webkit-mask-image: linear-gradient(180deg, transparent var(--slot-top), black calc(var(--slot-top) + 30px), black calc(var(--slot-end) - 36px), transparent var(--slot-end));
+    mask-image: linear-gradient(180deg, transparent var(--slot-top), black calc(var(--slot-top) + 30px), black calc(var(--slot-end) - 36px), transparent var(--slot-end));
+  }
+  .legend {
+    margin-top: 0.4svh;
+    font-size: 0.9375rem;
+  }
+  .labels span {
+    font-size: 0.9375rem;
   }
   .years[data-live] .map {
     grid-area: 3 / 1;

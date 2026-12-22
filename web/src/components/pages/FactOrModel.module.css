@@ -58,6 +58,7 @@
 }
 .photo {
   position: relative;
+  overflow: hidden;
   min-height: 240px;
   background: var(--f-sky);
 }

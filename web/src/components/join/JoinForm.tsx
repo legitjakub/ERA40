@@ -428,7 +428,7 @@ export function JoinForm() {
 
           </fieldset>
 
-          <Letter ref={letter} text={letterFor(path, values)} still={reduced} turn={path} />
+          <Letter ref={letter} text={letterFor(path, values)} waiting={path === "pribeh" && status === "idle" && !["from", "to", "year", "story", "name"].some((key) => text(values, key))} still={reduced} turn={path} />
 
           <fieldset className={s.send} disabled={status === "sending"}>
             <legend className="visually-hidden">Souhlasy a&nbsp;odeslání</legend>

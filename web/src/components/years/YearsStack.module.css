@@ -183,23 +183,19 @@
   perspective: 1400px;
 }
 .stack[data-live] .cover {
-  --d: 0;
-  /* Waiting covers (d < 0) stack upwards; the leaving one (0..1) falls forward. */
-  --wait: clamp(0, var(--d) * -1, 5);
-  --gone: clamp(0, var(--d), 1);
+  /* The script moves it: transform, opacity (YearsStack.tsx). */
   position: absolute;
   inset: 0;
   z-index: calc(20 - var(--i));
   transform-origin: 50% 100%;
-  transform:
-    translateY(calc(var(--wait) * -7.4% + var(--gone) * 120%))
-    scale(calc(1 - var(--wait) * 0.06))
-    rotateX(calc(var(--gone) * -38deg));
-  opacity: calc(1 - clamp(0, var(--wait) - 3.4, 1) - clamp(0, var(--d) - 0.85, 1) * 6);
   will-change: transform;
 }
 .stack[data-live] .cover article {
   height: 100%;
+}
+/* The camera moves only over the photograph you look at. */
+.stack[data-live] .cover:not([data-front]) .picture img {
+  animation-play-state: paused;
 }
 .stack[data-live] .picture {
   min-height: 0;

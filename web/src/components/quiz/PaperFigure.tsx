@@ -10,8 +10,8 @@ export type Pieces = Partial<Record<Layer, TypeId>>;
 export const wholeFigure = (id: TypeId): Pieces => Object.fromEntries(LAYERS.map((layer) => [layer, id]));
 
 /** The layers stand apart in depth and lean after the pointer or a finger. */
-export const PaperFigure = forwardRef<HTMLDivElement, { pieces: Pieces; reveal: string; still: boolean }>(
-  function PaperFigure({ pieces, reveal, still }, ref) {
+export const PaperFigure = forwardRef<HTMLDivElement, { pieces: Pieces; reveal: string; still: boolean; changing?: boolean }>(
+  function PaperFigure({ pieces, reveal, still, changing = false }, ref) {
     const root = useRef<HTMLDivElement>(null);
     const inner = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => root.current!);
@@ -44,7 +44,7 @@ export const PaperFigure = forwardRef<HTMLDivElement, { pieces: Pieces; reveal: 
 
     const empty = LAYERS.some((layer) => !pieces[layer]);
     return (
-      <div ref={root} className={s.figure} aria-hidden="true">
+      <div ref={root} className={s.figure} data-lively={!still || undefined} aria-hidden="true">
         <div ref={inner} className={s.figureIn}>
           {empty && (
             <svg viewBox="0 0 600 640" data-layer="blank" style={{ transform: "translateZ(-60px) scale(1.054)" }} dangerouslySetInnerHTML={{ __html: blank }} />
@@ -53,11 +53,11 @@ export const PaperFigure = forwardRef<HTMLDivElement, { pieces: Pieces; reveal: 
             const id = pieces[layer];
             return id && (
               <svg
-                key={layer + reveal}
+                key={layer + reveal + (changing ? id : "")}
                 viewBox="0 0 600 640"
                 data-layer={layer}
                 className={reveal && !still ? s.reveal : undefined}
-                style={{ transform: `translateZ(${DEPTH[layer]}px) scale(${1 - DEPTH[layer] / 1100})`, animationDelay: `${i * 70}ms` }}
+                style={{ transform: `translateZ(${DEPTH[layer]}px) scale(${1 - DEPTH[layer] / 1100})`, animationDelay: changing ? "0ms" : `${i * 70}ms` }}
                 dangerouslySetInnerHTML={{ __html: types[id][layer] }}
               />
             );

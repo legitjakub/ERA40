@@ -12,7 +12,6 @@
   position: relative;
   padding: 14svh var(--side) 8svh;
 }
-.canvas,
 .key,
 .snap,
 .detail {
@@ -171,7 +170,12 @@
 .numbers[data-live] .scene[data-here] .who button {
   opacity: 1;
   transform: none;
-  transition: opacity 0.6s var(--ease-out) 0.7s, transform 0.6s var(--ease-out) 0.7s;
+  transition: opacity 0.45s var(--ease-out) 0.1s, transform 0.45s var(--ease-out) 0.1s;
+}
+.numbers[data-live][data-flying] .scene[data-here] > :not(.area):not(.who),
+.numbers[data-live][data-flying] .scene[data-here] .who button {
+  opacity: 0;
+  transition: opacity 0.18s var(--ease-out);
 }
 .numbers[data-live] .area {
   align-self: stretch;

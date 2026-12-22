@@ -128,7 +128,7 @@ export function FactOrModel() {
       ) : (
         <div className={s.card} key={at}>
           <div className={s.photo}>
-            <Image src={card.photo} alt={card.alt} fill sizes="(max-width: 767px) 100vw, 40vw" />
+            <Image className="drift" src={card.photo} alt={card.alt} fill sizes="(max-width: 767px) 100vw, 40vw" />
           </div>
           <div className={s.body}>
             <p className={s.statement}>{card.text}</p>

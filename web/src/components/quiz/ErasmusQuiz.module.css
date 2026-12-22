@@ -49,6 +49,18 @@
   height: 100%;
   overflow: visible;
 }
+/* The figure shifts from side to side by its own property; the pointer uses "transform". */
+.figure[data-lively] .figureIn {
+  animation: shift 5.5s var(--ease-in-out) infinite alternate;
+}
+@keyframes shift {
+  from {
+    rotate: y -11deg;
+  }
+  to {
+    rotate: y 11deg;
+  }
+}
 .reveal {
   animation: turn 0.62s var(--ease-out) backwards;
 }

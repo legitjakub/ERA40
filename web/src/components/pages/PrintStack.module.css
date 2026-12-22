@@ -14,6 +14,16 @@
   background: none;
   transform-style: preserve-3d;
   cursor: pointer;
+  /* Its own property: the pointer turns the pile through "transform". */
+  animation: sway 9s var(--ease-in-out) infinite alternate;
+}
+@keyframes sway {
+  from {
+    rotate: y -9deg;
+  }
+  to {
+    rotate: y 11deg;
+  }
 }
 .print {
   position: absolute;

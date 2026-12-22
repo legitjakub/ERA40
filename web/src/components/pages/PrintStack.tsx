@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useBeat } from "@/hooks/useBeat";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import s from "./PrintStack.module.css";
@@ -12,7 +13,9 @@ export type Print = { src: string; alt: string };
 export function PrintStack({ prints }: { prints: Print[] }) {
   const pile = useRef<HTMLButtonElement>(null);
   const reduced = usePrefersReducedMotion();
-  const [front, setFront] = useState(0);
+  const [turned, setTurned] = useState(0);
+  // The pile deals the next print by itself; a tap only does it sooner.
+  const front = (useBeat(pile, 3200) + turned) % prints.length;
 
   useEffect(() => {
     const target = pile.current;
@@ -38,7 +41,7 @@ export function PrintStack({ prints }: { prints: Print[] }) {
         type="button"
         className={s.pile}
         aria-label={`Další fotografie. Teď: ${prints[front].alt}`}
-        onClick={() => setFront((front + 1) % prints.length)}
+        onClick={() => setTurned((n) => n + 1)}
       >
         {prints.map(({ src }, i) => (
           <span key={src} className={s.print} style={{ "--o": (i - front + prints.length) % prints.length } as CSSProperties}>

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { PageIntro } from "@/components/pages/PageIntro";
+import { LiveFilm } from "@/components/ui/LiveFilm";
 import media from "@/content/media.json";
 import { stories } from "@/content/stories";
+import { storyFilm } from "@/content/story-films";
 import s from "@/components/pages/Prose.module.css";
 import p from "./placeholders.module.css";
 
@@ -44,8 +45,8 @@ export default function Placeholders() {
           {models.map((story) => (
             <li key={story.id}>
               <Link href={`/pribehy/${story.id}`}>
-                <span className={p.poster}>
-                  <Image src={`/media/stories/${story.id}.jpg`} alt="" fill sizes="(max-width: 767px) 50vw, 24vw" />
+                <span className={`${p.poster} opens`}>
+                  <LiveFilm poster={`/media/stories/${story.id}.jpg`} src={storyFilm(story.id).small} sizes="(max-width: 767px) 50vw, 24vw" />
                 </span>
                 <strong>{story.name}</strong>
                 <span className={p.route}>

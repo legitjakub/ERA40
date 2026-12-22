@@ -19,7 +19,7 @@ const check = (name, ok, detail) => {
   if (!ok) console.log("FAIL", name, JSON.stringify(detail ?? null).slice(0, 700));
 };
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-const browser = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const browser = await chromium.launch({ channel: "chrome", args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 let posts = 0;
 
 async function open(path, w = 1440, h = 900, { touch = false, reduced = false, init } = {}) {
@@ -167,7 +167,7 @@ for (const [w, h, touch] of SIZES) {
   // Spec 029: one map runs through the years, then shows where people go.
   const years = [], untidy = [];
   for (let k = 0; k < 9; k++) {
-    await to("#historie", k / 8); await wait(1200);
+    await to("#historie", k / 8); await wait(2400);
     years.push(await page.evaluate(() => ({
       year: [...document.querySelectorAll("#historie [data-digit]")].map((d) => Math.round(-new DOMMatrix(getComputedStyle(d).transform).m42 / d.getBoundingClientRect().height * 11) % 10).join(""),
       total: parseInt(document.querySelector("#historie [data-total]").textContent, 10),
@@ -178,7 +178,7 @@ for (const [w, h, touch] of SIZES) {
     const bad = await tidy(page, "#historie");
     // Names of the places are part of the drawing: on the screen and apart.
     const names = await page.evaluate(() => {
-      const all = [...document.querySelectorAll("#historie [data-set][data-on] text")].map((e) => [e.textContent, e.getBoundingClientRect()]);
+      const all = [...document.querySelectorAll("#historie [data-place][data-on]")].map((e) => [e.textContent, e.getBoundingClientRect()]);
       return all.flatMap(([n, a], i) => [...(a.left < 0 || a.right > innerWidth || a.bottom > innerHeight ? [[n, "outside"]] : []), ...all.slice(i + 1).filter(([, b]) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6).map(([m]) => [n, m])]);
     });
     if (bad.length || names.length) untidy.push([k, bad, names]);
@@ -189,12 +189,15 @@ for (const [w, h, touch] of SIZES) {
   // Spec 029: the number scenes come one at a time, each with its crowd.
   const scenes = [], messy = [];
   for (let k = 0; k <= 10; k++) {
-    await to("#cisla", k / 10); await wait(k % 2 ? 0 : 1100);
+    await to("#cisla", k / 10); await wait(k % 2 ? 0 : 2400);
     scenes.push(await page.evaluate(() => [...document.querySelectorAll("#cisla [data-scene]")].filter((e) => +getComputedStyle(e).opacity > 0.05 && getComputedStyle(e).visibility === "visible").length));
     if (k % 2) continue;
     const bad = await tidy(page, "#cisla");
-    const ink = await page.evaluate(() => { const from = document.querySelector("#cisla canvas"), c = new OffscreenCanvas(from.width >> 1, from.height >> 1), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(from, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; return +(400 * n / d.length).toFixed(2); });
-    if (bad.length || ink < 0.3) messy.push([k / 2, bad, ink]);
+    // The crowd is drawn by the graphics card, so it is counted in the picture itself.
+    const ink = await page.evaluate(async (shot) => { const image = await createImageBitmap(await (await fetch(shot)).blob()), c = new OffscreenCanvas(image.width >> 1, image.height >> 1), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(image, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 90 && d[i + 2] > 110 && d[i + 2] < 215) n++; return +(400 * n / d.length).toFixed(2); }, `data:image/png;base64,${(await page.screenshot()).toString("base64")}`);
+    const said = await page.evaluate(() => [...document.querySelectorAll("#cisla [data-scene][data-here] :is(h3, p)")].filter((e) => +getComputedStyle(e).opacity > 0.9).length);
+    if (!said) messy.push([k / 2, "no words"]);
+    if (bad.length || ink < 1) messy.push([k / 2, bad, ink]);
     await page.screenshot({ path: `${out}/cisla-${w}-${k / 2}.png` });
   }
   check(`home numbers ${w}x${h}: never two scenes at once`, scenes.every((n) => n <= 1), scenes);
@@ -220,21 +223,34 @@ for (const [w, h, touch] of SIZES) {
   check("home: seven chapters keep their anchors and order, #tehdy-ted still lands", (await page.evaluate(() => ["hero", "pribehy-intro", "historie", "mapa", "pribehy", "cisla", "budoucnost"].map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? NaN).every((y, i, all) => Number.isFinite(y) && (!i || y > all[i - 1])) && Math.abs(document.getElementById("tehdy-ted").getBoundingClientRect().top - document.getElementById("cisla").getBoundingClientRect().top) < 2)));
   await page.evaluate(() => scrollTo({ top: document.getElementById("historie").getBoundingClientRect().top + scrollY + 10, behavior: "instant" })); await wait(2200);
   const shown = () => page.evaluate(() => [document.querySelector("#historie input").value, document.querySelector("#historie [data-total]").textContent, document.querySelector("#historie [data-moment][data-here] h3").textContent.slice(0, 4)].join());
-  await page.focus("#historie input"); for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowRight"); await wait(900);
+  await page.focus("#historie input"); for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowRight"); await wait(2200);
   check("home years: the keyboard moves the year, the map and its words follow", (await shown()) === "1995,19 zemí,1992", await shown());
-  const finland = await page.locator("#historie [data-country=fi]").boundingBox();
-  await page.mouse.move(finland.x + finland.width / 2, finland.y + finland.height * 0.65); await wait(400);
-  check("home years: a country under the pointer says its name and year", /Finsko.*1992/.test(await page.evaluate(() => [...document.querySelectorAll("#historie svg > g > text")].map((e) => e.textContent).join())), await page.evaluate(() => [...document.querySelectorAll("#historie svg > g > text")].map((e) => e.textContent)));
+  const [fx, fy] = await page.evaluate(() => window.__eraMap("fi"));
+  await page.mouse.move(fx, fy); await wait(900);
+  const said = () => page.evaluate(() => [...document.querySelectorAll("#historie [data-named][data-on]")].map((e) => e.textContent).join());
+  check("home years: a country under the pointer says its name and year", /Finsko.*1992/.test(await said()), await said());
+  await page.mouse.down(); await page.mouse.move(fx - 160, fy, { steps: 6 }); await wait(900);
+  const turned = await page.evaluate(() => window.__eraMap("fi")); await page.mouse.up();
+  check("home years: a hand turns the map", Math.hypot(turned[0] - fx, turned[1] - fy) > 40, [fx, fy, turned]);
   await page.evaluate(() => scrollTo({ top: document.getElementById("mapa").getBoundingClientRect().top + scrollY, behavior: "instant" })); await wait(2200);
-  await page.getByRole("button", { name: "V roce 2023" }).click(); await wait(1200);
-  check("home map: the switch changes the journeys", (await page.evaluate(() => [...document.querySelectorAll("#historie [data-set][data-on] text")].map((e) => e.textContent).sort().join())) === "Itálie,Německo,Portugalsko,Slovensko,Španělsko" && (await page.getByRole("button", { name: "V roce 2023" }).getAttribute("aria-pressed")) === "true");
+  await page.getByRole("button", { name: "V roce 2023" }).click(); await wait(3000);
+  check("home map: the switch changes the journeys", (await page.evaluate(() => [...document.querySelectorAll("#historie [data-city][data-on]")].map((e) => e.textContent).sort().join())) === "Itálie,Německo,Portugalsko,Slovensko,Španělsko" && (await page.getByRole("button", { name: "V roce 2023" }).getAttribute("aria-pressed")) === "true");
   await page.evaluate(() => { const r = document.getElementById("cisla").getBoundingClientRect(); scrollTo({ top: r.top + scrollY + 0.4 * (r.height - innerHeight), behavior: "instant" }); }); await wait(2600);
   await page.getByRole("button", { name: /Odborné vzdělávání/ }).click(); await wait(500);
   check("home numbers: a group says who belongs to it", (await page.locator("#cisla [aria-pressed=true]").count()) === 1 && !(await page.locator("#cisla [aria-live]").textContent()).startsWith("Klepni"), await page.locator("#cisla [aria-live]").textContent());
   // The crowds draw only while someone can see them move.
-  const strokes = async (sel, f) => { await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + k * Math.max(0, r.height - innerHeight), behavior: "instant" }); }, [sel, f]); await wait(4200); return page.evaluate(async () => { const real = CanvasRenderingContext2D.prototype.clearRect; let n = 0; CanvasRenderingContext2D.prototype.clearRect = function (...a) { n++; return real.apply(this, a); }; await new Promise((done) => setTimeout(done, 1000)); CanvasRenderingContext2D.prototype.clearRect = real; return n; }); };
-  const drawn = { dopad: await strokes("[data-chain]", 1), numbers: await strokes("#cisla", 0.6), end: await strokes("#budoucnost", 0) };
-  check("home crowds: the wave runs, still numbers and hidden canvases do not draw", drawn.dopad > 5 && drawn.numbers <= 2 && drawn.end === 0, drawn);
+  const strokes = async (sel, f) => {
+    await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + k * Math.max(0, r.height - innerHeight), behavior: "instant" }); }, [sel, f]); await wait(4200);
+    return page.evaluate(async () => {
+      let n = 0; const flat = CanvasRenderingContext2D.prototype, deep = WebGL2RenderingContext.prototype, { clearRect } = flat, { clear } = deep;
+      flat.clearRect = function (...a) { n++; return clearRect.apply(this, a); }; deep.clear = function (...a) { n++; return clear.apply(this, a); };
+      await new Promise((done) => setTimeout(done, 1000));
+      flat.clearRect = clearRect; deep.clear = clear;
+      return n;
+    });
+  };
+  const drawn = { dopad: await strokes("[data-chain]", 1), map: await strokes("#historie", 0.5), numbers: await strokes("#cisla", 0.6), end: await strokes("#budoucnost", 0) };
+  check("home crowds: everything in sight lives, nothing out of sight draws", drawn.dopad > 1 && drawn.map > 1 && drawn.numbers > 1 && drawn.end === 0, drawn);
   await page.evaluate(() => document.getElementById("pribehy").scrollIntoView()); await wait(1500);
   await page.locator("#pribehy ol a").nth(3).hover(); await wait(1300); await page.locator("#pribehy ol a").nth(3).click();
   await page.waitForURL("**/pribehy/porto-sos", { timeout: 8000 }); await wait(1500);
@@ -439,6 +455,23 @@ for (const [w, h, touch] of SIZES) {
   check("years: the arrows move one cover at a time", (await page.textContent("[data-now]")).startsWith("03"), await page.textContent("[data-now]"));
   check("years: archive photos are credited as such", (await page.locator("[data-cover]").first().textContent()).includes("Dobová fotografie"));
   check("years: console clean", !errors.length, errors);
+  await context.close();
+}
+
+/* ---- Spec 030: people walk through the footer to the yellow button ---- */
+for (const [w, h, touch] of SIZES) {
+  const { context, page, errors } = await open("/tvoje-era", w, h, { touch });
+  const before = await page.evaluate(() => document.querySelector("[data-lively] svg:nth-of-type(3)")?.innerHTML);
+  await wait(6500);
+  check(`quiz ${w}x${h}: the figure keeps turning into someone else`, before && before !== (await page.evaluate(() => document.querySelector("[data-lively] svg:nth-of-type(3)")?.innerHTML)));
+  await page.evaluate(() => document.querySelector("footer a.pill").scrollIntoView({ block: "center", behavior: "instant" })); await wait(3200);
+  const call = await page.evaluate(() => {
+    const pill = document.querySelector("footer a.pill"), r = pill.getBoundingClientRect(), people = pill.parentElement.querySelector("canvas")?.getBoundingClientRect(), ask = pill.parentElement.previousElementSibling.getBoundingClientRect();
+    return { canvas: Boolean(people && people.width >= innerWidth - 1), inside: r.left > 0 && r.right < innerWidth && r.top > ask.bottom && r.bottom < pill.parentElement.getBoundingClientRect().bottom + 1, touch: r.height };
+  });
+  check(`footer ${w}x${h}: the crowd ends at the button, the button stands clear`, call.canvas && call.inside && call.touch >= 44, call);
+  if (deep(w)) await page.screenshot({ path: `${out}/paticka-${w}.png` });
+  check(`footer ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
   await context.close();
 }
 

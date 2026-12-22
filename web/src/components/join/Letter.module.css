@@ -151,6 +151,23 @@
   bottom: calc(50% - 1.7em);
   rotate: 180deg;
 }
+/* The letter breathes in the hand; the script folds it through "transform". */
+.post[data-lively] .letter {
+  animation: hover 6.5s var(--ease-in-out) infinite alternate;
+}
+@keyframes hover {
+  from {
+    rotate: 0.3 1 0 -9deg;
+    translate: 0 6px;
+  }
+  to {
+    rotate: 0.2 1 0 10deg;
+    translate: 0 -8px;
+  }
+}
+.post[data-leaving] .letter {
+  animation-play-state: paused;
+}
 .post[data-leaving] {
   z-index: 5;
 }

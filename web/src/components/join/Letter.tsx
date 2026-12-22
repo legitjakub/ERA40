@@ -1,6 +1,8 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { stories } from "@/content/stories";
+import { useBeat } from "@/hooks/useBeat";
 import { gsap } from "@/lib/gsap/setup";
 import s from "./Letter.module.css";
 
@@ -8,14 +10,16 @@ export type LetterText = { from: string; to: string; year: string; body: string;
 export type LetterHandle = { send: () => Promise<void> };
 
 /** A picture of what the form already says, so it is hidden from screen readers. */
-export const Letter = forwardRef<LetterHandle, { text: LetterText; still: boolean; turn: string }>(
-  function Letter({ text, still, turn }, ref) {
+export const Letter = forwardRef<LetterHandle, { text: LetterText; still: boolean; turn: string; waiting: boolean }>(
+  function Letter({ text, still, turn, waiting }, ref) {
     const post = useRef<HTMLDivElement>(null);
     const sheet = useRef<HTMLDivElement>(null);
     const wake = useRef<SVGSVGElement>(null);
     const leaving = useRef(false);
     const shown = useRef(turn);
-    const content = Object.values(text).join("\n");
+    // Until someone writes, one route after another shows what belongs here.
+    const beat = useBeat(post, 3000, waiting), sample = waiting && beat ? stories[(beat - 1) % stories.length] : null;
+    const content = Object.values(text).join("\n") + (sample?.id ?? "");
 
     useEffect(() => {
       const letter = sheet.current!;
@@ -111,17 +115,17 @@ export const Letter = forwardRef<LetterHandle, { text: LetterText; still: boolea
       <>
       {/* Outside the perspective box, which would capture a fixed child. */}
       <svg ref={wake} className={s.wake} aria-hidden="true"><path /></svg>
-      <div ref={post} className={s.post} aria-hidden="true">
+      <div ref={post} className={s.post} data-lively={!still || undefined} aria-hidden="true">
         <div className={s.stage}>
           <div ref={sheet} className={s.letter}>
             <div className={s.fold}>
               <div className={s.face}>
                 <p className={s.route}>
-                  <span {...line(text.from, "Odkud")} />
+                  <span {...line(text.from, sample?.from ?? "Odkud")} />
                   <svg viewBox="0 0 120 40" preserveAspectRatio="none"><path d="M2 26C40 26 44 10 70 10S100 20 118 14" /></svg>
-                  <span {...line(text.to, "Kam")} />
+                  <span {...line(text.to, sample?.to ?? "Kam")} />
                 </p>
-                <p className={s.year} {...line(text.year, "Rok")} />
+                <p className={s.year} {...line(text.year, sample?.year ?? "Rok")} />
               </div>
               <div className={s.back}><b className={s.stamp}>40</b></div>
             </div>

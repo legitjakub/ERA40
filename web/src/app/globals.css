@@ -141,8 +141,14 @@ figcaption {
   *::after {
     scroll-behavior: auto !important;
   }
+  .drift {
+    animation: none;
+  }
 }
 /* The exhibition's motion switch applies to CSS entrances as well as GSAP. */
+html[data-reduced-motion="true"] :is(.band-head > .chapter-title, .opens, .drift) {
+  animation: none !important;
+}
 html[data-reduced-motion="true"] *,
 html[data-reduced-motion="true"] *::before,
 html[data-reduced-motion="true"] *::after {
@@ -220,6 +226,55 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
  */
 .band {
   padding: var(--band-y) var(--side);
+}
+/* Spec 030: a still photograph is filmed, a slow camera over a larger print. */
+.drift {
+  animation: drift 13s var(--ease-in-out) infinite alternate;
+}
+@keyframes drift {
+  from {
+    scale: 1.04;
+    translate: -1.6% 0.8%;
+  }
+  to {
+    scale: 1.16;
+    translate: 3% -2.6%;
+  }
+}
+/* A title and the pictures of a section arrive with the scroll itself: the
+   words come up from behind their line, every picture opens like a window.
+   Browsers without scroll timelines show them standing. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .band-head > .chapter-title {
+      animation: from-line linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 34%;
+    }
+    .opens {
+      animation: open-window linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+  }
+}
+@keyframes from-line {
+  from {
+    clip-path: inset(-20% -5% 100% -5%);
+    transform: translateY(0.9em);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+    transform: none;
+  }
+}
+@keyframes open-window {
+  from {
+    clip-path: inset(34% 22% 34% 22% round var(--radius-card));
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius-card));
+  }
 }
 .band-head {
   display: grid;
