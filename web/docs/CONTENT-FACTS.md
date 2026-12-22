@@ -1,7 +1,7 @@
 # CONTENT-FACTS.md — ověřená fakta a čísla
 
 > Agent: use only what is listed here. Anything else needs a visible `DATA PLACEHOLDER`. Status: ✅ verified with source · ⚠️ needs update before launch · 🟡 placeholder.
-> Last check: 13. 11. 2026.
+> Last check: 22. 12. 2026.
 
 ## 1. Výročí a pojmenování
 | Fakt | Status | Zdroj |
@@ -22,7 +22,23 @@
 | 2021–2027 | Současné programové období, rozpočet 26,2 mld. € | ✅ DZS TZ 2022 |
 | 2028–2034 | Návrh EK na nový Erasmus+ po roce 2027 (v legislativním procesu, NEPREZENTOVAT jako schválený) | ⚠️ [EK – Commission proposes new Erasmus+ beyond 2027](https://erasmus-plus.ec.europa.eu/whats-new/news/commission-proposes-new-erasmus-beyond-2027) |
 
-Doplnit z archivu DZS (🟡): první česká mobilita (rok 1998/99), Tempus jako předchůdce v 90. letech (ověřit u DZS, ne z hlavy).
+### Země programu podle roku vstupu (spec 029, `src/content/erasmus-countries.ts`)
+| Rok | Země | Status |
+|---|---|---|
+| 1987 | Belgie, Dánsko, Německo, Řecko, Francie, Irsko, Itálie, Nizozemsko, Portugalsko, Španělsko, Velká Británie; 3 244 studentů v prvním roce | ✅ [Sapienza](https://coris.web.uniroma1.it/en/what-erasmus) |
+| 1988–2009 | další země podle téhož seznamu (1992 severské země, Rakousko a Švýcarsko; 1998 Česko) | ✅ tamtéž |
+| 2014 | Severní Makedonie; Švýcarsko odchází | ✅ EK (Facts, Figures & Trends), [Movetia](https://www.movetia.ch/en/erasmus) |
+| 2019 | Srbsko | ✅ erasmusplus.rs |
+| 2021 | Velká Británie odchází | ✅ [Commons Library](https://commonslibrary.parliament.uk/research-briefings/cbp-10449/) |
+| 2027 | Velká Británie a Švýcarsko se vracejí | ✅ [EK](https://erasmus-plus.ec.europa.eu/whats-new/news/european-union-and-united-kingdom-take-decisive-step-towards-erasmus-association-in-2027), [Movetia](https://www.movetia.ch/en/erasmus) |
+| 2027 | „Poprvé všech 35 zemí najednou“ | ✅ vlastní odvození: Švýcarsko odešlo v roce 2014, Srbsko vstoupilo až v roce 2019 |
+
+Přehled EK „30 Years of Erasmus“ roky potvrzuje, ale je označený jako interní. Neodkazovat na něj.
+
+První česká mobilita: v roce 1998/1999 vyjelo **879** studentů ✅ [Univerzita Karlova, iForum](https://iforum.cuni.cz/IFORUMENG-631.html).
+Procenta u nejčastějších cílů v infografice DZS nejdou spolehlivě přiřadit k zemím, proto se neukazují ani jako pořadí.
+
+Doplnit z archivu DZS (🟡): Tempus jako předchůdce v 90. letech (ověřit u DZS, ne z hlavy).
 
 ## 3. Čísla
 | Údaj | Hodnota | Období / definice | Status | Zdroj |

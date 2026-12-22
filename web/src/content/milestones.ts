@@ -16,6 +16,7 @@ interface TimelineMilestone {
   status: "verified" | "proposal";
   source: typeof infographic;
   mediaId: string;
+  action?: { label: string; href: string };
 }
 
 export const milestones: TimelineMilestone[] = [
@@ -78,8 +79,12 @@ export const milestones: TimelineMilestone[] = [
     year: 2027,
     line: "eu",
     title: "Čtyřicet let Erasmu",
-    text: "Od vzniku evropského programu uplyne čtyřicet let. České zapojení má v\u00a0témže roce za sebou dvacet devět let.",
-    source: infographic,
+    text: "Do programu se vracejí Británie a\u00a0Švýcarsko a\u00a0všech 35 zemí je poprvé pohromadě. Pro Česko je to dvacátý devátý rok.",
+    source: {
+      label: "Evropská komise",
+      url: "https://erasmus-plus.ec.europa.eu/whats-new/news/european-union-and-united-kingdom-take-decisive-step-towards-erasmus-association-in-2027",
+    },
+    action: { label: "Chystáš vlastní oslavu? Napiš nám", href: "/zapojte-se#organizace" },
     mediaId: "ph-celebration",
     status: "verified",
   },

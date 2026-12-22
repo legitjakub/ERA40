@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties } from "react";
-import { fields } from "@/content/fields";
 import { getStory } from "@/content/stories";
 import { storyFilm } from "@/content/story-films";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { wave } from "@/lib/dots";
 import { gsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { scrollToPosition } from "@/lib/motion/scroll";
@@ -17,25 +17,33 @@ const story = getStory("ucitelka")!;
 const film = storyFilm(story.id);
 // Every sentence comes from this model story (stories, story-details, story-impact).
 const steps = [
-  { word: "Zážitek", text: "Týden ve finské škole. Počítalo se, diskutovalo a hledala se slova pro věci venku.", field: fields.sky },
-  { word: "Zkušenost", text: `„${story.quote}“`, field: fields.sky },
-  { word: "Změna", text: "Doma vzala jednu třídu na hodinu ven. Další pátek to zkusila znovu.", field: fields.sky },
-  { word: "Dopad", text: "Dnes učí venku každý pátek. Jedna cesta tak změnila i dny dětem, které nikam nejely.", field: fields.sky },
+  { word: "Zážitek", text: "Týden ve finské škole. Počítalo se, diskutovalo a hledala se slova pro věci venku." },
+  { word: "Zkušenost", text: `„${story.quote}“` },
+  { word: "Změna", text: "Doma vzala jednu třídu na hodinu ven. Další pátek to zkusila znovu." },
+  { word: "Dopad", text: "Dnes učí venku každý pátek. Jedna cesta tak změnila i dny dětem, které nikam nejely." },
 ];
-const COLUMNS = 8;
 const FACE = 0.38; // how high in the film the faces are
 
-type Frame = [left: number, top: number, right: number, bottom: number, gap: number];
-/** The film's window in each step, as parts of the screen. The last one splits. */
-const wide: Frame[] = [[0, 0, 1, 1, 0], [0.06, 0.15, 0.44, 0.94, 0], [0.56, 0.15, 0.94, 0.94, 0], [0.06, 0.56, 0.94, 0.94, 0.02]];
-// Phones: the window keeps the page's margins (Jakub 17. 12.: flush to one edge looked cut off).
-const tall: Frame[] = [[0, 0, 1, 1, 0], [0.06, 0.12, 0.78, 0.52, 0], [0.22, 0.12, 0.94, 0.52, 0], [0.05, 0.6, 0.95, 0.94, 0.02]];
+/** The film's window in each step: centre and size as parts of the screen, or a circle. */
+type Frame = { cx: number; cy: number; w: number; h: number; round: number; zoom: number; reach: number };
+const FULL: Frame = { cx: 0.5, cy: 0.5, w: 1, h: 1, round: 0, zoom: 1, reach: 0 };
+const frame = (W: number, H: number, wide: boolean): Frame[] => {
+  // Circles are measured by the shorter side, so they stay round.
+  const disc = (cx: number, cy: number, size: number, zoom: number, reach: number): Frame => {
+    const d = Math.min(W, H) * size;
+    return { cx, cy, w: d / W, h: d / H, round: 1, zoom, reach };
+  };
+  return wide
+    ? [FULL, { cx: 0.25, cy: 0.545, w: 0.38, h: 0.79, round: 0, zoom: 1, reach: 0 }, disc(0.72, 0.55, 0.52, 0.72, 0.2), disc(0.72, 0.55, 0.2, 0.42, 1)]
+    : [FULL, { cx: 0.5, cy: 0.355, w: 0.88, h: 0.46, round: 0, zoom: 1, reach: 0 }, disc(0.5, 0.36, 0.66, 0.66, 0.15), disc(0.5, 0.68, 0.24, 0.34, 1)];
+};
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /*
- * Spec 022: one experience in four steps, because the value of a journey
- * starts after the return. One film, one window: it narrows, moves and in
- * the end becomes eight, the same eight windows as the stories.
+ * Spec 022, since spec 029 with a wave: one experience in four steps, because
+ * the value of a journey starts after the return. One film, one window: it
+ * narrows, becomes one person, and what she brought back spreads to everyone
+ * around her, the same dots that are people in the numbers.
  */
 export function ImpactChain() {
   const root = useRef<HTMLElement>(null);
@@ -50,50 +58,52 @@ export function ImpactChain() {
       const stage = host.querySelector<HTMLElement>("[data-chain-stage]")!;
       const box = host.querySelector<HTMLElement>("[data-chain-film]")!;
       const view = box.firstElementChild as HTMLElement;
+      const canvas = host.querySelector("canvas")!, context = canvas.getContext("2d")!;
       const words = [...host.querySelectorAll<HTMLElement>("li")];
       const smooth = gsap.parseEase("power2.inOut");
+      let people = { cx: 0, cy: 0, inner: 0, reach: 0 }, blocked: DOMRect | null = null, loop = 0, seen = false, size = "";
+      const crowd = (time: number) => {
+        wave(context, stage.clientWidth, stage.clientHeight, people.cx, people.cy, people.inner, people.reach, time / 1000, blocked ? [blocked] : []);
+        loop = seen && people.reach > 0.01 ? requestAnimationFrame(crowd) : 0;
+      };
       const draw = (progress: number) => {
-        const W = stage.clientWidth, H = stage.clientHeight;
-        const frames = W >= 1024 && W > H ? wide : tall;
-        // Each step rests for half of its scroll.
-        const at = progress * (steps.length - 1), i = Math.min(steps.length - 2, Math.floor(at));
-        const t = smooth(gsap.utils.clamp(0, 1, (at - i - 0.25) / 0.5)), now = i + t;
-        const [l, top, r, b, g] = frames[i].map((value, k) => mix(value, frames[i + 1][k], t));
-        const width = ((r - l - g * (COLUMNS - 1)) / COLUMNS) * W;
-        let path = "";
-        for (let c = 0; c < COLUMNS; c++) {
-          // Half a pixel of overlap hides the seams while the window is whole.
-          const x = l * W + c * (width + g * W), end = x + width + (g * W < 1 ? 0.5 : 0);
-          path += `M${x.toFixed(1)} ${(top * H).toFixed(1)}H${end.toFixed(1)}V${(b * H).toFixed(1)}H${x.toFixed(1)}Z`;
+        const W = stage.clientWidth, H = stage.clientHeight, wide = W > H;
+        const ratio = Math.min(2, devicePixelRatio || 1);
+        if (size !== `${W}/${H}/${ratio}`) {
+          size = `${W}/${H}/${ratio}`;
+          canvas.width = W * ratio; canvas.height = H * ratio;
+          context.setTransform(ratio, 0, 0, ratio, 0, 0);
         }
-        box.style.clipPath = `path("${path}")`;
+        const frames = frame(W, H, wide), at = progress * (steps.length - 1), i = Math.min(steps.length - 2, Math.floor(at));
+        // Each step rests for half of its scroll.
+        const t = smooth(gsap.utils.clamp(0, 1, (at - i - 0.25) / 0.5)), now = i + t, a = frames[i], b = frames[i + 1];
+        const cx = mix(a.cx, b.cx, t) * W, cy = mix(a.cy, b.cy, t) * H, w = mix(a.w, b.w, t) * W, h = mix(a.h, b.h, t) * H;
+        const left = cx - w / 2, top = cy - h / 2, card = now > 0.02 ? Math.min(28, now * 60) : 0;
+        const round = mix(card, Math.min(w, h) / 2, mix(a.round, b.round, t));
+        box.style.clipPath = `inset(${top.toFixed(1)}px ${(W - left - w).toFixed(1)}px ${(H - top - h).toFixed(1)}px ${left.toFixed(1)}px round ${round.toFixed(1)}px)`;
         // What matters in the picture stays in the middle of the window.
-        const filmWidth = Math.max(view.offsetWidth, (H * 16) / 9); // the sides may be cut off
-        const room = (view.offsetWidth - W) / 2;
-        const aim = (index: number) => {
-          const [fl, , fr] = frames[index];
-          return index === 0 || index === 3 ? 0 : ((fl + fr) / 2 - 0.5) * W - (film.focus - 0.5) * filmWidth;
-        };
-        const x = mix(aim(i), aim(i + 1), t);
-        const limitLeft = l * W + room, limitRight = (r - 1) * W - room;
-        const lift = (index: number) => (index === 0 ? 0 : (frames[index][1] + frames[index][3]) / 2 - FACE);
-        const y = mix(lift(i), lift(i + 1), t) * H;
-        const roomY = [(b - 1) * H, top * H];
-        view.style.transform = `translate(calc(-50% + ${gsap.utils.clamp(limitRight, limitLeft, x).toFixed(1)}px), ${gsap.utils.clamp(roomY[0], roomY[1], y).toFixed(1)}px)`;
-        // The next colour rises as one flat plane; the two never mix.
-        const edge = `${(t * 100).toFixed(2)}%`;
-        stage.style.background = `linear-gradient(to top, ${steps[i + 1].field} ${edge}, ${steps[i].field} ${edge})`;
+        const VW = view.offsetWidth, zoom = mix(a.zoom, b.zoom, t), filmWidth = Math.max(VW, (H * 16) / 9);
+        const faceX = VW / 2 + (film.focus - 0.5) * filmWidth, aimed = Math.min(1, now);
+        const x = gsap.utils.clamp(left + w - VW * zoom, left, mix((W - VW) / 2, cx - faceX * zoom, aimed));
+        const y = gsap.utils.clamp(top + h - H * zoom, top, mix(0, cy - FACE * H * zoom, aimed));
+        view.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
         box.style.setProperty("--shade", String(Math.max(0, 1 - now * 2)));
         words.forEach((word, k) => {
           // Words come only once the window has cleared their place.
-          const seen = gsap.utils.clamp(0, 1, 1 - (Math.abs(now - k) - 0.02) * 14);
-          word.style.opacity = seen.toFixed(3);
-          word.toggleAttribute("data-on", seen > 0.5);
+          const shown = gsap.utils.clamp(0, 1, 1 - (Math.abs(now - k) - 0.02) * 14);
+          word.style.opacity = shown.toFixed(3);
+          word.toggleAttribute("data-on", shown > 0.5);
           // Hidden, not only transparent: Safari on the iPhone kept faded
           // words of earlier steps painted under the current one.
-          word.style.visibility = seen > 0 ? "visible" : "hidden";
-          if (seen > 0) word.style.transform = `translateY(${((k - now) * 60).toFixed(1)}px)`;
+          word.style.visibility = shown > 0 ? "visible" : "hidden";
+          if (shown > 0) word.style.transform = `translateY(${((k - now) * 60).toFixed(1)}px)`;
         });
+        // The box the words will stand in, without their own small movement.
+        const li = words[now > 2.5 ? 3 : 2];
+        blocked = new DOMRect(li.offsetLeft, li.offsetTop, li.offsetWidth, li.offsetHeight);
+        people = { cx, cy, inner: Math.min(w, h) / 2, reach: mix(a.reach, b.reach, t) };
+        if (people.reach > 0.01 && seen) loop ||= requestAnimationFrame(crowd);
+        else if (people.reach <= 0.01) context.clearRect(0, 0, W, H);
       };
       // The scroll picks the step, the window then moves in time (lib/motion/steps).
       const chain = sceneSteps(steps.length, draw, 1.4);
@@ -103,9 +113,16 @@ export function ImpactChain() {
         onRefresh: (self) => chain.update(self.progress, true),
       });
       chain.update(trigger.progress);
+      const observer = new IntersectionObserver(([entry]) => {
+        seen = entry.isIntersecting;
+        if (seen && people.reach > 0.01) loop ||= requestAnimationFrame(crowd);
+      });
+      observer.observe(stage);
       return () => {
         chain.kill();
         trigger.kill();
+        observer.disconnect();
+        cancelAnimationFrame(loop);
         delete host.dataset.live;
         for (const element of [stage, box, view, ...words]) element.removeAttribute("style");
         for (const word of words) word.removeAttribute("data-on");
@@ -145,6 +162,7 @@ export function ImpactChain() {
   return (
     <section ref={root} className={s.chain} aria-label="Jedna zkušenost ve čtyřech krocích" data-chain>
       <div className={s.stage} data-chain-stage>
+        <canvas className={s.people} aria-hidden="true" />
         <div className={s.film} data-chain-film>
           <div className={s.view}>
             <Image src={film.poster} alt="" fill sizes="100vw" />

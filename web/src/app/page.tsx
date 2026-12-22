@@ -2,11 +2,9 @@ import { Hero } from "@/components/hero/Hero";
 import { HomeStage } from "@/components/home/HomeStage";
 import { PeopleIntro } from "@/components/people/PeopleIntro";
 import { ImpactChain } from "@/components/impact/ImpactChain";
-import { YearsFlight } from "@/components/years/YearsFlight";
 import { StoryWindows } from "@/components/archive/StoryWindows";
-import { MapLand } from "@/components/map/MapLand";
-import { EuropeMap } from "@/components/map/EuropeMap";
-import { NumbersWrapped } from "@/components/wrapped/HomeWrapped";
+import { EuropeYears } from "@/components/map/EuropeYears";
+import { DotNumbers } from "@/components/dots/DotNumbers";
 import { Future } from "@/components/future/Future";
 
 export default function HomePage() {
@@ -30,12 +28,11 @@ export default function HomePage() {
         <HomeStage />
         <PeopleIntro />
         <ImpactChain />
-        <YearsFlight />
+        <EuropeYears />
         <StoryWindows chapter />
-        <EuropeMap land={<MapLand />} />
         {/* Návrat (#tehdy-ted) was removed on 17. 12. 2026; old links land here. */}
-        <span id="tehdy-ted" aria-hidden="true" />
-        <NumbersWrapped />
+        <span id="tehdy-ted" aria-hidden="true" style={{ position: "absolute", marginTop: "calc(var(--sheet-r) * -1)" }} />
+        <DotNumbers />
         <Future />
     </main>
   );

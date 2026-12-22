@@ -155,30 +155,43 @@
 }
 /* Jakub 17. 12.: the story ends on its own colour, without a white band
    and without a fourth headline the size of the quote. */
+/* Spec 029: what goes on after the return, as a wave of people round one. */
 .after {
-  padding: 4svh var(--side) 16svh;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 5vw;
+  min-height: 100svh;
+  box-sizing: border-box;
+  overflow: clip;
+  padding: 10svh var(--side) calc(10svh + var(--sheet-r));
   background: var(--field);
 }
-.after .invite {
-  margin: 7svh 0 0;
-  font-size: var(--fs-lead);
+.source {
+  position: relative;
+  grid-area: 1 / 2;
+  justify-self: center;
+  width: min(19vw, 34svh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
 }
-.invite a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 52px;
-  margin-left: 16px;
-  padding: 0 24px;
-  background: var(--c-eu-blue);
-  color: white;
-  font-size: 1rem;
-  font-weight: var(--wght-ui);
-  text-decoration: none;
+.source img {
+  object-fit: cover;
 }
-@media (hover: hover) and (pointer: fine) {
-  .invite a:hover {
-    background: var(--c-ink);
-  }
+.words {
+  position: relative;
+  grid-area: 1 / 1;
+}
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 5svh 0 0;
+}
+.share {
+  color: var(--c-heading);
 }
 @keyframes rise {
   from {
@@ -201,10 +214,16 @@
     min-height: 0;
   }
   .after {
-    padding-block: 2svh 12svh;
+    grid-template: auto minmax(46svh, 1fr) / minmax(0, 1fr);
+    gap: 0;
+    padding-block: calc(clamp(64px, 8vh, 80px) + 24px) var(--sheet-r);
   }
-  .invite a {
-    margin: 16px 0 0;
+  .words {
+    grid-area: 1 / 1;
+  }
+  .source {
+    grid-area: 2 / 1;
+    width: 27vw;
   }
 }
 @media (prefers-reduced-motion: reduce) {

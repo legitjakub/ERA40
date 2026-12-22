@@ -1,0 +1,467 @@
+/* Spec 029 · Historie and Mapa on one map. Without a script: the map, then
+   every step under each other. */
+.years {
+  position: relative;
+  color: var(--c-ink);
+}
+.stage {
+  display: grid;
+  gap: 24px;
+  padding: 14svh var(--side) 8svh;
+}
+.map {
+  display: block;
+  width: 100%;
+  max-height: 80svh;
+}
+.title {
+  margin: 0;
+}
+.now,
+.time,
+.switch,
+.anchor,
+.snap {
+  display: none;
+}
+.words ol {
+  display: grid;
+  gap: 4svh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.words h3 {
+  margin: 0 0 8px;
+  color: var(--c-heading);
+  font-size: clamp(1.5rem, 2.3vw, 2.4rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.words p {
+  max-width: 30em;
+  margin: 0;
+  font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
+  line-height: 1.4;
+}
+.words .source {
+  display: block;
+  margin-top: 6px;
+  color: var(--c-mute);
+  font-size: 0.8125rem;
+}
+.all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-eu-blue);
+  font-weight: var(--wght-ui);
+  text-underline-offset: 5px;
+}
+
+/* ---- The map ---- */
+.rest {
+  fill: color-mix(in srgb, white 46%, var(--f-sky));
+}
+.land {
+  fill: white;
+  stroke: var(--f-sky);
+  stroke-width: 0.9;
+  transition: fill 0.7s var(--ease-out);
+}
+.land[data-in] {
+  fill: var(--c-eu-blue);
+}
+.trips {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out), visibility 0s 0.35s;
+}
+/* White while Czechia still waits outside, yellow once it is in. */
+.home circle {
+  fill: white;
+  transition: fill 0.6s var(--ease-out);
+  stroke: var(--c-eu-blue);
+  stroke-width: calc(2.4px * var(--u));
+}
+.years[data-czech] .home circle {
+  fill: var(--c-yellow);
+}
+.name {
+  pointer-events: none;
+}
+.name text,
+.place {
+  fill: var(--c-ink);
+  stroke: white;
+  stroke-width: calc(5px * var(--u) / var(--zoom, 1));
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: calc(17px * var(--u) / var(--zoom, 1)); /* the zoom enlarges the land, not the names */
+  font-weight: var(--wght-heading);
+}
+.name tspan + tspan {
+  font-size: calc(14px * var(--u));
+  font-weight: var(--wght-ui);
+}
+
+/* ---- Live: one stage, the scroll picks the year. ---- */
+.years[data-live] {
+  height: calc((var(--steps) - 1) * 66svh + 100svh);
+}
+.years[data-live] .stage {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  height: 100svh;
+  overflow: clip;
+  grid-template: auto auto auto 1fr auto auto / minmax(0, 33vw) minmax(0, 1fr);
+  gap: 0;
+  padding: calc(clamp(64px, 8vh, 80px) + 5vh) 0 4vh var(--side);
+}
+.years[data-live] .anchor,
+.years[data-live] .snap {
+  display: block;
+  position: absolute;
+  top: calc(var(--k) * (100% - 100svh) / (var(--steps) - 1));
+}
+.years[data-live] .map {
+  grid-area: 1 / 2 / -1 / 3;
+  align-self: stretch;
+  width: 100%;
+  height: calc(100% + 9vh);
+  max-height: none;
+  margin-top: -5vh;
+  overflow: visible;
+  transform-origin: 22% 66%;
+  transition: transform 1.4s var(--ease-in-out);
+}
+.years[data-live] :is(.head, .now, .words, .time, .all) {
+  z-index: 1;
+  grid-column: 1;
+}
+.years[data-live] .head {
+  grid-row: 1;
+  display: grid;
+}
+.years[data-live] .title {
+  grid-area: 1 / 1;
+  font-size: min(5vw, 9svh);
+}
+/* One of two states stands; the other is gone, also for a keyboard. */
+.years[data-live] :is(.title, .now, .time, .all) {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out), visibility 0s 0.35s;
+}
+.years[data-live] :is(.title, .now, .time, .all)[data-on],
+.trips[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.5s var(--ease-out) 0.3s, visibility 0s;
+}
+.years[data-live] .now {
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1.3vw;
+  margin-top: 4svh;
+  color: var(--c-heading);
+}
+.counter {
+  display: flex;
+  margin: 0;
+  font-size: min(11vw, 22svh);
+  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.wheel {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+.wheel > span {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+.wheel > span > span {
+  height: 1em;
+  text-align: center;
+}
+.total {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.2vw, 2.3rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.years[data-live] .words {
+  grid-row: 3;
+  display: grid;
+  margin-top: 3svh;
+}
+.years[data-live] .words > *,
+.years[data-live] .words li,
+.years[data-live] .where p {
+  grid-area: 1 / 1;
+}
+.years[data-live] .words ol,
+.years[data-live] .where {
+  display: grid;
+  align-content: start;
+  gap: 0;
+}
+.years[data-live] .words :is(li, .where),
+.years[data-live] .words .where p {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out), visibility 0s 0.25s;
+}
+.years[data-live] .words :is(li, .where)[data-here],
+.years[data-live] .words .where p[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s var(--ease-out) 0.35s, transform 0.5s var(--ease-out) 0.35s, visibility 0s;
+}
+.years[data-live] .words .where p {
+  grid-area: 2 / 1;
+}
+/* The big counter already says the year; screen readers still hear it. */
+.years[data-live] .year {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.years[data-live] .switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.switch button {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--c-heading);
+  color: var(--c-heading);
+  font: inherit;
+  font-weight: var(--wght-ui);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+.switch button[aria-pressed="true"] {
+  background: var(--c-heading);
+  color: white;
+}
+.switch button:focus-visible {
+  outline: 3px solid var(--c-focus-outer);
+  outline-offset: 3px;
+}
+
+/* Forty years as the Trasa: travelled solid, the yellow stop is now. */
+.years[data-live] .time {
+  position: relative;
+  grid-row: 5;
+  display: block;
+  height: 44px;
+  margin-right: 2vw;
+}
+.ticks {
+  position: absolute;
+  inset: 0 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ticks i {
+  width: 2px;
+  height: 10px;
+  margin-inline: -1px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--c-heading) 34%, transparent);
+  transition: background-color 0.3s var(--ease-out);
+}
+.ticks i[data-stop] {
+  height: 22px;
+}
+.ticks i[data-past] {
+  background: var(--c-heading);
+}
+.time input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.time input:active {
+  cursor: grabbing;
+}
+.time input::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--c-eu-blue);
+  border-radius: 50%;
+  background: var(--c-yellow);
+}
+.time input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--c-eu-blue);
+  border-radius: 50%;
+  background: var(--c-yellow);
+}
+.time input:focus-visible {
+  outline: 3px solid var(--c-focus-outer);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+.years[data-live] .all {
+  grid-row: 6;
+  justify-self: start;
+}
+
+/* ---- Where people go: the same map, only the journeys speak. ---- */
+.years[data-travel] .land,
+.years[data-travel] .land[data-in] {
+  fill: white;
+}
+.years[data-travel] .land[data-country="cz"] {
+  fill: var(--c-eu-blue);
+}
+.years[data-live][data-travel] .map {
+  --zoom: 1.28;
+  transform: scale(var(--zoom));
+}
+.goal {
+  fill: color-mix(in srgb, var(--c-eplus) 52%, white);
+}
+.trip {
+  fill: none;
+  stroke: var(--c-eu-blue);
+  stroke-width: calc(2.4px * var(--u));
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+}
+.trips[data-on] .trip {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s var(--ease-in-out) calc(0.45s + var(--i) * 0.12s);
+}
+/* The way back: they return, by another line. */
+.back {
+  fill: none;
+  stroke: color-mix(in srgb, var(--c-eu-blue) 34%, transparent);
+  stroke-width: calc(1.2px * var(--u));
+  opacity: 0;
+}
+.trips[data-on] .back {
+  opacity: 1;
+  transition: opacity 0.6s linear 1.4s;
+}
+.person {
+  fill: var(--c-eu-blue);
+  opacity: 0;
+}
+.trips[data-on] .person {
+  opacity: 1;
+  transition: opacity 0.4s linear 1.6s;
+}
+.stop {
+  fill: white;
+  stroke: var(--c-eu-blue);
+  stroke-width: calc(2.4px * var(--u));
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .years[data-live] {
+    height: calc((var(--steps) - 1) * 74svh + 100svh);
+  }
+  .years[data-live] .stage {
+    grid-template: auto auto minmax(0, 1fr) auto auto auto / minmax(0, 1fr);
+    padding: calc(clamp(64px, 8vh, 80px) + 14px) var(--side) calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .years[data-live] .title {
+    font-size: min(10.5vw, 6svh);
+  }
+  .years[data-live] .now {
+    justify-content: space-between;
+    margin-top: 1.2svh;
+  }
+  .counter {
+    font-size: min(19vw, 11svh);
+  }
+  .total {
+    font-size: min(8vw, 4.4svh);
+  }
+  .years[data-live] .map {
+    grid-area: 3 / 1;
+    width: calc(100% + 2 * var(--side));
+    height: 100%;
+    margin: 0 calc(var(--side) * -1);
+  }
+  .years[data-live] .words {
+    grid-row: 4;
+    margin-top: 1.4svh;
+  }
+  .words h3 {
+    margin-bottom: 4px;
+    font-size: min(6.6vw, 3.6svh);
+  }
+  .words p {
+    font-size: min(1.0625rem, 2.3svh);
+    line-height: 1.36;
+  }
+  .words .source {
+    margin-top: 4px;
+  }
+  .years[data-live] .switch {
+    margin-bottom: 12px;
+  }
+  .years[data-live] .time {
+    grid-row: 5;
+    margin: 6px 0 0;
+  }
+  .years[data-live] .all {
+    grid-row: 6;
+  }
+  /* The year's row is empty now: the map grows into it, Lisbon stays put. */
+  .years[data-live][data-travel] .map {
+    --zoom: 1.26;
+    transform-origin: 5% 74%;
+  }
+}
+/* A phone on its side. */
+@media (max-height: 480px) {
+  .years[data-live] .stage { padding-top: calc(64px + 2vh); padding-bottom: 0; }
+  .years[data-live][data-travel] .map { --zoom: 1.06; }
+  .years[data-live] .now { margin-top: 1svh; }
+  .years[data-live] .words { margin-top: 1svh; }
+  .words p { font-size: 0.875rem; }
+  .words h3 { margin-bottom: 2px; font-size: 1.1rem; }
+  .years[data-live] .all { display: none; }
+  .years[data-live] .switch { margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .years *,
+  .years[data-live] * {
+    transition: none !important;
+  }
+}

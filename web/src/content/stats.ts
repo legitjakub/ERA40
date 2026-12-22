@@ -56,10 +56,18 @@ export const stats: Stat[] = [
   },
 ];
 
+/** First Czech year in Erasmus; the same figure in Charles University's yearly tables. */
+export const firstYear = {
+  value: 879,
+  status: "verified",
+  checkedAt: "2026-12-22",
+  source: { label: "Univerzita Karlova, iForum", url: "https://iforum.cuni.cz/IFORUMENG-631.html" },
+};
+
 export const sectorBreakdown = [
-  { id: "he", label: "Vysoké školy", value: 178700 },
-  { id: "youth", label: "Neformální vzdělávání mládeže", value: 111000 },
-  { id: "vet", label: "Odborné vzdělávání", value: 68900 },
-  { id: "school", label: "Školní vzdělávání", value: 43800 },
-  { id: "adult", label: "Vzdělávání dospělých", value: 9000 },
+  { id: "he", label: "Vysoké školy", value: 178700, detail: "110\u00a0000 studentů, 19\u00a0700 stážistů a\u00a049\u00a0000 zaměstnanců vysokých škol." },
+  { id: "youth", label: "Neformální vzdělávání mládeže", value: 111000, detail: "Mladí lidé, pracovníci s\u00a0mládeží a\u00a0dobrovolníci." },
+  { id: "vet", label: "Odborné vzdělávání", value: 68900, detail: "55\u00a0800 žáků a\u00a013\u00a0100 zaměstnanců odborných škol." },
+  { id: "school", label: "Školní vzdělávání", value: 43800, detail: "Žáci a\u00a0jejich učitelé." },
+  { id: "adult", label: "Vzdělávání dospělých", value: 9000, detail: "Zaměstnanci organizací, které učí dospělé." },
 ];

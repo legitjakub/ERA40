@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRef, type CSSProperties } from "react";
 import media from "@/content/media-images.json";
 import { milestones } from "@/content/milestones";
@@ -103,6 +104,7 @@ export function YearsStack() {
                     <p className={s.note}>
                       {photoNote(milestone.mediaId)} Zdroj: <a href={milestone.source.url}>{milestone.source.label}</a>.
                     </p>
+                    {milestone.action && <Link className={s.action} href={milestone.action.href}>{milestone.action.label}</Link>}
                   </div>
                 </article>
               </li>

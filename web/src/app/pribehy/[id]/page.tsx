@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
@@ -7,6 +8,8 @@ import { StoryFilm } from "@/components/archive/StoryFilm";
 import { StoryLabel } from "@/components/archive/StoryLabel";
 import { StoryImpact } from "@/components/archive/StoryImpact";
 import { NextStory } from "@/components/archive/NextStory";
+import { Ripple } from "@/components/dots/Ripple";
+import { ShareButton } from "@/components/ui/ShareButton";
 import { StoryDetailScene } from "@/components/archive/StoryDetailScene";
 import { StorySwipe } from "@/components/archive/StorySwipe";
 import { storyDetails } from "@/content/story-details";
@@ -139,10 +142,17 @@ async function StoryContent({
         </section>
 
         <section className={s.after}>
-          <StoryImpact story={story} large />
-          <p className={s.invite}>
-            Máš podobnou zkušenost? <Link className="pill" href="/zapojte-se#pribeh">Přidat svůj příběh</Link>
-          </p>
+          <Ripple />
+          <div className={s.source} data-source>
+            <Image src={`/media/stories/${story.id}.jpg`} alt="" fill sizes="(max-width: 1023px) 40vw, 20vw" />
+          </div>
+          <div className={s.words} data-clear>
+            <StoryImpact story={story} large />
+            <p className={s.invite}>
+              <Link className="pill" href="/zapojte-se#pribeh">Přidat svůj příběh</Link>
+              <ShareButton className={`pill pill--ghost ${s.share}`} title={`${story.name}, ${story.from} – ${story.to}`} label="Sdílet příběh" />
+            </p>
+          </div>
         </section>
       </article>
 

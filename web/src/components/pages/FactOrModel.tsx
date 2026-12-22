@@ -19,19 +19,18 @@ type Kind = "fakt" | "model";
 type Card = { text: string; kind: Kind; photo: string; alt: string; note: string; link: { href: string; label: string } };
 
 const count = new Intl.NumberFormat("cs-CZ").format(stats.find((stat) => stat.id === "outgoing-cz")?.value ?? 0);
-const start = milestones.find((m) => m.year === 1987)!;
 const join = milestones.find((m) => m.year === 1998)!;
 const tereza = getStory("valencie");
 const jana = getStory("ucitelka");
 
 const cards: Card[] = [
   {
-    text: "Program Erasmus začal v\u00a0roce 1987.",
+    text: "V\u00a0roce 2027 bude v\u00a0Erasmu poprvé všech 35 zemí najednou.",
     kind: "fakt",
-    photo: "/media/archive/ar-1987-rada.jpg",
-    alt: "Brusel, 30. června 1987: zasedání Evropské rady",
-    note: "Tak to bylo. Ten rok se zapojilo jedenáct evropských zemí.",
-    link: { href: start.source.url, label: start.source.label },
+    photo: "/media/placeholders/ph-eu-flag.jpg",
+    alt: "Vlajka Evropské unie",
+    note: "Vracejí se Británie i\u00a0Švýcarsko. Dřív vždycky aspoň jedna země chyběla.",
+    link: { href: "/#historie", label: "Podívat se na mapu" },
   },
   {
     text: `${tereza?.name} vyjela do Valencie a\u00a0poprvé tam řekla nahlas, co si myslí, v\u00a0cizím jazyce.`,

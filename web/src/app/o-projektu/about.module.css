@@ -1,137 +1,9 @@
-/* Spec 024 · O výročí: after the gate, facts and words as big cards.
-   Spec 028: on the site's sky, in the shared bands (globals.css). */
-.facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: var(--band-y) var(--side) 0;
-  list-style: none;
-}
-.facts li {
-  display: grid;
-  align-content: end;
-  gap: 10px;
-  min-height: clamp(220px, 34svh, 360px);
-  padding: clamp(20px, 2.4vw, 34px);
-  border-radius: var(--radius-card);
-  /* Jakub 17. 12.: one card colour on the page, not four. */
-  background: white;
-}
-.facts strong {
-  color: var(--c-heading);
-  font-size: min(9vw, 15svh, 9rem);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 0.86;
-  white-space: nowrap;
-}
-.facts span {
-  font-size: clamp(1rem, 1.3vw, 1.25rem);
-  line-height: 1.35;
-}
-.facts small {
-  font-size: var(--fs-meta);
-}
-.facts a {
-  color: inherit;
-}
-/* Jakub 20. 12. 2026 (spec 027): pictures and things to do instead of four
-   text cards. */
-.why {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 64px);
-  align-items: center;
-  padding-bottom: 0;
-}
-.whyPhoto {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-}
-.whyPhoto img,
-.stepPhoto img {
-  object-fit: cover;
-}
-.whyText {
-  display: grid;
-  justify-items: start;
-  gap: 16px;
-}
-.whyText p {
-  max-width: 46ch;
-  margin: 0;
-  line-height: 1.5;
-}
-.whyText .lead {
-  font-size: var(--fs-lead);
-  line-height: 1.35;
-}
-/* Three stations on one route: the line runs under the photos. */
-.how {
-  padding-bottom: calc(var(--band-y) + var(--sheet-r));
-}
-.steps {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 2.4vw, 32px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.steps li {
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: 10px;
-}
-/* A station above each photo, joined by the route: travelled solid, the
-   last one (your story out in the world) yellow and dotted ahead. */
-.steps li::before {
-  content: "";
-  width: 14px;
-  height: 14px;
-  margin-bottom: 6px;
-  border-radius: 50%;
-  background: var(--c-heading);
-}
-.steps li:last-child::before {
-  background: var(--c-yellow);
-  box-shadow: 0 0 0 2px var(--c-heading);
-}
-.steps li::after {
-  content: "";
-  position: absolute;
-  left: 14px;
-  right: calc(clamp(16px, 2.4vw, 32px) * -1);
-  top: 6px;
-  border-top: 2px solid var(--c-heading);
-}
-.steps li:last-child::after {
-  border-top-style: dotted;
-  right: 0;
-}
-.stepPhoto {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-}
-.steps h3,
-.steps p {
-  margin: 0;
-}
-.steps h3 {
-  color: var(--c-heading);
-  font-size: clamp(1.3rem, 1.8vw, 1.7rem);
-  line-height: 1.15;
-}
-.steps p {
-  max-width: 36ch;
-  line-height: 1.45;
+/* O výročí: the gate, the game and who stands behind it (spec 024, 027).
+   Spec 028: on the site's sky, in the shared bands (globals.css). Spec 029:
+   the facts, the reasons and the three steps are gone. */
+/* Room for the round top of the sheet that follows. */
+.game {
+  padding-bottom: var(--sheet-r);
 }
 .who {
   padding-bottom: calc(var(--band-y) + var(--sheet-r));
@@ -177,41 +49,9 @@
   margin: 0;
   line-height: 1.5;
 }
-@media (max-width: 900px) {
-  .facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .facts strong {
-    font-size: min(22vw, 13svh);
-  }
-}
 @media (max-width: 767px) {
-  .why,
   .logos {
     grid-template-columns: minmax(0, 1fr);
-  }
-  /* Phones: the stations go down the page, the route on their left. */
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-    padding-left: 30px;
-  }
-  .steps li::before {
-    position: absolute;
-    left: -30px;
-    top: 0;
-    margin: 0;
-  }
-  .steps li::after {
-    left: -24px;
-    right: auto;
-    top: 14px;
-    bottom: -32px;
-    border-top: 0;
-    border-left: 2px solid var(--c-heading);
-  }
-  .steps li:last-child::after {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

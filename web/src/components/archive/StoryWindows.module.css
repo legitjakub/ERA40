@@ -91,7 +91,7 @@
   position: absolute;
   z-index: 2;
   left: 50%;
-  bottom: 40px;
+  bottom: calc(40px + var(--under, 0px));
   font-size: clamp(1.6rem, 2.5vw, 2.6rem);
   font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
   letter-spacing: var(--ls-display);
@@ -111,7 +111,7 @@
   position: absolute;
   z-index: 2;
   left: clamp(24px, 2.6vw, 44px);
-  bottom: 44px;
+  bottom: calc(44px + var(--under, 0px));
   display: grid;
   justify-items: start;
   width: 33vw;
@@ -331,7 +331,7 @@
     display: flex;
     gap: 10px;
     overflow-x: auto;
-    padding: 0 var(--side) 32px;
+    padding: 0 var(--side) calc(32px + var(--under));
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--side);
     scrollbar-width: none;
@@ -434,6 +434,21 @@
   .windows * {
     transition-duration: 0.01s !important;
     transition-delay: 0s !important;
+  }
+}
+
+/* On the homepage the films are an ink sheet over the sky, and the numbers
+   come back over them the same way (spec 028, 029). The ground used to change
+   for the whole screen at once, and took the words of the map with it. */
+.windows[data-chapter] {
+  --under: var(--sheet-r);
+  z-index: 1;
+  margin-top: calc(var(--sheet-r) * -1);
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .windows[data-chapter] {
+    height: calc(100svh + var(--under));
   }
 }
 

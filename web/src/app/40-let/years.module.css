@@ -1,22 +1,7 @@
 .page {
   /* Spec 028: the one sky ground; flow-root keeps the card's margin inside. */
   display: flow-root;
+  padding-bottom: var(--sheet-r);
   background: var(--f-sky);
   color: var(--c-ink);
-}
-/* The celebrations follow the last cover on the same sky, in the shared
-   band (globals.css); the close arrives over it as a sheet. */
-.party {
-  padding-bottom: calc(var(--band-y) + var(--sheet-r));
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 28px;
-}
-.more {
-  color: var(--c-heading);
-  font-weight: var(--wght-ui);
-  text-underline-offset: 0.2em;
 }

@@ -80,6 +80,21 @@
   inset: 0;
   height: auto;
 }
+.chain[data-live] .view {
+  left: 0;
+  transform-origin: 0 0;
+}
+/* The people the experience reaches; without motion the words say it alone. */
+.people {
+  display: none;
+}
+.chain[data-live] .people {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 /* As on the opening film: ink only behind the words, only full screen. */
 .chain[data-live] .film::after {
   content: "";
@@ -112,27 +127,21 @@
   bottom: 12svh;
 }
 .chain[data-live] li:nth-child(3) {
-  right: 48vw;
+  right: auto;
   bottom: 12svh;
+  width: 37vw;
 }
 .chain[data-live] li:nth-child(2) h3,
 .chain[data-live] li:nth-child(3) h3 {
   font-size: min(8.6vw, 24svh);
 }
 .chain[data-live] li:nth-child(4) {
-  display: grid;
-  grid-template: 1fr auto / auto minmax(0, 1fr);
-  align-items: end;
-  column-gap: 4vw;
-  top: 13svh;
-  height: 39svh;
+  right: auto;
+  bottom: 12svh;
+  width: 34vw;
 }
 .chain[data-live] li:nth-child(4) h3 {
-  grid-row: span 2;
-  align-self: end;
-  margin-bottom: 0.1em;
-  font-size: min(15vw, 30svh);
-  line-height: 1;
+  font-size: min(12vw, 28svh);
 }
 .chain[data-live] li[data-on] a {
   pointer-events: auto;
@@ -142,7 +151,7 @@
 .chain[data-live] li a {
   visibility: visible;
 }
-@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+@media (max-aspect-ratio: 1/1) {
   .chain[data-live] {
     height: 360svh;
   }
@@ -163,12 +172,18 @@
   }
   .chain[data-live] li:nth-child(2),
   .chain[data-live] li:nth-child(3) {
-    top: 56svh;
+    top: 64svh;
     bottom: auto;
+    width: auto;
   }
   .chain[data-live] li:nth-child(4) {
-    display: block;
-    top: 13svh;
-    height: auto;
+    top: 12svh;
+    bottom: auto;
+    width: auto;
   }
+}
+/* A phone on its side. */
+@media (max-height: 480px) {
+  .steps p { font-size: 1rem; }
+  .chain[data-live] li:nth-child(n) { bottom: 6svh; }
 }

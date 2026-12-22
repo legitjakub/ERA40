@@ -37,6 +37,4 @@ Licence Pexels umožňuje bezplatné použití a úpravy za svých podmínek. [P
 | vm-prague-tram | video | Pražská tramvaj | [Pexels](https://www.pexels.com/video/34900857/) | Autor uveden u zdroje, Pexels License |
 | vm-train-city | video | Město z okna vlaku | [Pexels](https://www.pexels.com/video/27874072/) | Autor uveden u zdroje, Pexels License |
 
-Další čtyři fotografie v porovnání mají zdroje v `src/content/comparisons.ts` a na stránce `/credits`.
-
-Mapa vychází z Natural Earth 1:110m. Data jsou [ve veřejné doméně](https://www.naturalearthdata.com/about/terms-of-use/). Písmo Roboto Flex je distribuováno podle SIL Open Font License. Text licence je uložený v `public/fonts/OFL.txt`.
+Mapy vycházejí z Natural Earth: mapa příběhů 1:110m, mapa zemí Erasmu 1:50m a 1:10m (balíček `world-atlas` 2.0.2, `scripts/build-erasmus-map.mjs`). Data jsou [ve veřejné doméně](https://www.naturalearthdata.com/about/terms-of-use/). Písmo Roboto Flex je distribuováno podle SIL Open Font License. Text licence je uložený v `public/fonts/OFL.txt`.
