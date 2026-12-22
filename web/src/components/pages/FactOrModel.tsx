@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { milestones } from "@/content/milestones";
-import { stats } from "@/content/stats";
+import { stats, totalsPeriod, totalsSource } from "@/content/stats";
 import { getStory } from "@/content/stories";
 import s from "./FactOrModel.module.css";
 
@@ -45,8 +45,8 @@ const cards: Card[] = [
     kind: "fakt",
     photo: "/media/placeholders/ph-map-pins.jpg",
     alt: "Špendlíky na mapě Evropy",
-    note: "Výzvy 1998–2023, evidence k\u00a031.\u00a012.\u00a02023.",
-    link: { href: join.source.url, label: join.source.label },
+    note: totalsPeriod,
+    link: { href: totalsSource.url, label: totalsSource.label },
   },
   {
     text: "Na fotografiích jsou skuteční účastníci Erasmu.",

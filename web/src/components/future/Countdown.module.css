@@ -1,0 +1,61 @@
+/* Spec 031 · the days until 15 June 2027, as a ring that turns round their number. */
+.countdown {
+  padding: var(--band-y) var(--side) clamp(20px, 4vh, 48px);
+  border-top: 1px solid color-mix(in srgb, var(--c-heading) 20%, transparent);
+  text-align: center;
+}
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(320px, 68svh, 780px);
+  margin-inline: calc(var(--side) * -1);
+  overflow: clip;
+  touch-action: pan-y;
+}
+.ring canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.before {
+  z-index: 2;
+}
+.number {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.6svh;
+  margin: 0;
+  color: var(--c-heading);
+}
+.number span {
+  font-size: clamp(1.25rem, 2.2vw, 2.2rem);
+  font-weight: var(--wght-ui);
+  line-height: 1.1;
+}
+.number b {
+  font-size: min(17vw, 22svh);
+  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 0.92;
+  white-space: nowrap;
+}
+.why {
+  max-width: 36em;
+  margin: 3svh auto 0;
+  font-size: clamp(1.0625rem, 1.4vw, 1.375rem);
+  line-height: 1.42;
+  text-wrap: balance;
+}
+.source {
+  margin: 14px 0 0;
+  color: var(--c-mute);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.source a {
+  color: inherit;
+}

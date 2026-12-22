@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { useBeat } from "@/hooks/useBeat";
+import { Countdown } from "./Countdown";
 import s from "./Future.module.css";
 import { siteName } from "@/components/layout/SiteFooter";
 import { ShareButton } from "@/components/ui/ShareButton";
@@ -62,6 +63,7 @@ export function Future() {
           <span className={s.call}>Jaký jsi Erasmák?</span>
         </Link>
       </div>
+      <Countdown />
       <div className={s.more}>
         <div className={s.links}>
           <a href="https://www.dzs.cz/program/erasmus">Vyrazit s&nbsp;Erasmus+</a>

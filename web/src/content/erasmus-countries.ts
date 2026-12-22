@@ -48,7 +48,7 @@ export const yearSteps: Step[] = [
   { year: 1998, title: "Česko je uvnitř", text: "První čeští studenti vyjíždějí šest let před vstupem do Evropské unie.", source: { label: "Infografika DZS (PDF)", url: "https://www.dzs.cz/sites/default/files/2024-03/Infografika_20let_finalA4.pdf" } },
   { year: 2004, title: "Česko vstupuje do Unie", text: "Na mapě už svítí i\u00a0Pobaltí, Slovinsko, Bulharsko, Malta a\u00a0Turecko.", source: history },
   { year: 2014, title: "Z\u00a0Erasmu je Erasmus+", text: "Nejezdí jen vysokoškoláci. Zapojují se školy, učni, pracovníci s\u00a0mládeží i\u00a0sportovní organizace. Švýcarsko odchází.", source: { label: "DZS o\u00a0historii Erasmu (PDF)", url: "https://www.dzs.cz/sites/default/files/press_release/2022-10/Erasmus%2B%20slav%C3%AD%2035.%20narozeniny.pdf" } },
-  { year: 2021, title: "Británie chybí", text: "Po brexitu do nového období programu nevstoupila.", source: { label: "Knihovna britského parlamentu", url: "https://commonslibrary.parliament.uk/research-briefings/cbp-10449/" } },
+  { year: 2021, title: "Británie chybí", text: "V\u00a0roce 2019 tam z\u00a0českých vysokých a\u00a0odborných škol vyjelo 1\u00a0441 lidí. V\u00a0roce 2024 už jen 224.", source: { label: "DZS o\u00a0návratu Británie", url: "https://www.dzs.cz/clanek/navrat-spojeneho-kralovstvi-do-erasmus-otevre-nove-moznosti-pro-ceske-skoly-organizace" } },
   { year: 2027, title: "Všech 35 poprvé pohromadě", text: "Británie i\u00a0Švýcarsko se vracejí právě v\u00a0roce, kdy je Erasmu čtyřicet.", source: { label: "Evropská komise", url: "https://erasmus-plus.ec.europa.eu/whats-new/news/european-union-and-united-kingdom-take-decisive-step-towards-erasmus-association-in-2027" } },
 ];
 

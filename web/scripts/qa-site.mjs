@@ -188,8 +188,8 @@ for (const [w, h, touch] of SIZES) {
   check(`home years ${w}x${h}: every step is tidy`, !untidy.length, untidy);
   // Spec 029: the number scenes come one at a time, each with its crowd.
   const scenes = [], messy = [];
-  for (let k = 0; k <= 10; k++) {
-    await to("#cisla", k / 10); await wait(k % 2 ? 0 : 2400);
+  for (let k = 0; k <= 12; k++) {
+    await to("#cisla", k / 12); await wait(k % 2 ? 0 : 2400);
     scenes.push(await page.evaluate(() => [...document.querySelectorAll("#cisla [data-scene]")].filter((e) => +getComputedStyle(e).opacity > 0.05 && getComputedStyle(e).visibility === "visible").length));
     if (k % 2) continue;
     const bad = await tidy(page, "#cisla");
@@ -202,6 +202,11 @@ for (const [w, h, touch] of SIZES) {
   }
   check(`home numbers ${w}x${h}: never two scenes at once`, scenes.every((n) => n <= 1), scenes);
   check(`home numbers ${w}x${h}: every scene is tidy and has its crowd`, !messy.length, messy);
+  // Spec 031: the countdown stands whole on the screen, its words inside it.
+  await page.evaluate(() => document.querySelector("[data-countdown] canvas").parentElement.scrollIntoView({ block: "center", behavior: "instant" })); await wait(1500);
+  const ring = await page.evaluate(() => { const box = document.querySelector("[data-countdown] canvas").parentElement.getBoundingClientRect(), words = document.querySelector("[data-days]").getBoundingClientRect(); return { fits: words.left > 8 && words.right < innerWidth - 8 && words.top > box.top && words.bottom < box.bottom && box.height <= innerHeight, w: words.width }; });
+  check(`home countdown ${w}x${h}: the number fits its ring`, ring.fits, ring);
+  if ([1440, 390, 320].includes(w)) await page.screenshot({ path: `${out}/odpocet-${w}.png` });
   // Every chapter opens the same way.
   const heads = await page.evaluate(() => ["pribehy-intro", "historie", "pribehy", "cisla", "budoucnost"].map((id) => { const c = document.getElementById(id), k = c?.querySelector(".chapter-kicker"), t = c?.querySelector(".chapter-title"); return [id, k?.textContent.slice(0, 2), t ? getComputedStyle(t).fontWeight + "/" + getComputedStyle(t).fontVariationSettings : null]; }));
   // Jakub 17. 12.: no numbered kickers; every chapter opens with its title alone.
@@ -235,10 +240,17 @@ for (const [w, h, touch] of SIZES) {
   await page.evaluate(() => scrollTo({ top: document.getElementById("mapa").getBoundingClientRect().top + scrollY, behavior: "instant" })); await wait(2200);
   await page.getByRole("button", { name: "V roce 2023" }).click(); await wait(3000);
   check("home map: the switch changes the journeys", (await page.evaluate(() => [...document.querySelectorAll("#historie [data-city][data-on]")].map((e) => e.textContent).sort().join())) === "Itálie,Německo,Portugalsko,Slovensko,Španělsko" && (await page.getByRole("button", { name: "V roce 2023" }).getAttribute("aria-pressed")) === "true");
-  await page.evaluate(() => { const r = document.getElementById("cisla").getBoundingClientRect(); scrollTo({ top: r.top + scrollY + 0.4 * (r.height - innerHeight), behavior: "instant" }); }); await wait(2600);
+  await page.evaluate(() => { const r = document.getElementById("cisla").getBoundingClientRect(); scrollTo({ top: r.top + scrollY + (2 / 6) * (r.height - innerHeight), behavior: "instant" }); }); await wait(2600);
   await page.getByRole("button", { name: /Odborné vzdělávání/ }).click(); await wait(500);
-  check("home numbers: a group says who belongs to it", (await page.locator("#cisla [aria-pressed=true]").count()) === 1 && !(await page.locator("#cisla [aria-live]").textContent()).startsWith("Klepni"), await page.locator("#cisla [aria-live]").textContent());
+  check("home numbers: a group says who belongs to it", (await page.locator('#cisla [data-scene="2"] [aria-pressed=true]').count()) === 1 && !(await page.locator('#cisla [data-scene="2"] [aria-live]').textContent()).startsWith("Klepni"), await page.locator('#cisla [data-scene="2"] [aria-live]').textContent());
   // The crowds draw only while someone can see them move.
+  await page.evaluate(() => { const r = document.getElementById("cisla").getBoundingClientRect(); scrollTo({ top: r.top + scrollY + 0.5 * (r.height - innerHeight), behavior: "instant" }); }); await wait(2600);
+  await page.getByRole("button", { name: /^2021: vyjelo/ }).click(); await wait(500);
+  const chosen = await page.locator('#cisla [data-scene="3"] [aria-live]').textContent();
+  check("home numbers: a year says how many left and how many came", /2021: vyjelo 5\s710, přijelo 7\s638/.test(chosen), chosen);
+  await page.evaluate(() => document.querySelector("[data-countdown]").scrollIntoView({ block: "center", behavior: "instant" })); await wait(1500);
+  const left = Math.max(0, Math.round((Date.UTC(2027, 5, 15) - Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 864e5));
+  check("home countdown: the days to 15 June 2027 are right", (await page.locator("[data-days]").textContent()).startsWith(left ? String(left) : "40 let"), await page.locator("[data-days]").textContent());
   const strokes = async (sel, f) => {
     await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + k * Math.max(0, r.height - innerHeight), behavior: "instant" }); }, [sel, f]); await wait(4200);
     return page.evaluate(async () => {
@@ -249,7 +261,7 @@ for (const [w, h, touch] of SIZES) {
       return n;
     });
   };
-  const drawn = { dopad: await strokes("[data-chain]", 1), map: await strokes("#historie", 0.5), numbers: await strokes("#cisla", 0.6), end: await strokes("#budoucnost", 0) };
+  const drawn = { dopad: await strokes("[data-chain]", 1), map: await strokes("#historie", 0.5), numbers: await strokes("#cisla", 0.5), end: await strokes("#budoucnost", 0) };
   check("home crowds: everything in sight lives, nothing out of sight draws", drawn.dopad > 1 && drawn.map > 1 && drawn.numbers > 1 && drawn.end === 0, drawn);
   await page.evaluate(() => document.getElementById("pribehy").scrollIntoView()); await wait(1500);
   await page.locator("#pribehy ol a").nth(3).hover(); await wait(1300); await page.locator("#pribehy ol a").nth(3).click();

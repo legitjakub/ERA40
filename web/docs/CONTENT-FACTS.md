@@ -43,14 +43,16 @@ Doplnit z archivu DZS (🟡): Tempus jako předchůdce v 90. letech (ověřit u 
 ## 3. Čísla
 | Údaj | Hodnota | Období / definice | Status | Zdroj |
 |---|---|---|---|---|
-| Účastníci z ČR celkem | **411 400** | výzvy 1998–2023, evidence k 31. 12. 2023 | ✅ ⚠️ aktualizovat | [DZS infografika 2024](https://www.dzs.cz/sites/default/files/2024-03/Infografika_20let_finalA4.pdf) |
-| z toho vysoké školy | 178 700 (110 000 studentů, 19 700 stážistů, 49 000 pracovníků) | dtto | ✅ | dtto |
-| mládež (neformální vzdělávání) | 111 000 | dtto | ✅ | dtto |
-| odborné vzdělávání | 68 900 (55 800 žáků, 13 100 pracovníků) | dtto | ✅ | dtto |
-| školy | 43 800 žáků a učitelů | dtto | ✅ | dtto |
-| vzdělávání dospělých | 9 000 pracovníků | dtto | ✅ | dtto |
-| Příchozí do ČR | cca 450 000 | od 1998, k 31. 12. 2023 | ✅ ⚠️ | dtto |
-| Nejčastější destinace (2023) | Itálie, Portugalsko, Německo, Španělsko, Slovensko | rok 2023 | ✅ | dtto |
+| Účastníci z ČR celkem | **452 900** | od roku 1998, zveřejněno 31. 3. 2026; publikace neuvádí den uzávěrky | ✅ (stejně [Deník 14. 12. 2026](https://www.denik.cz/skolstvi-a-vzdelavani/erasmus-po-sedmdesatce-ostravska-univerzita-vysila-seniory-do-vidne/)) | [DZS, Mezinárodní vzdělávání v číslech a obrazech II](https://www.dzs.cz/sites/default/files/2026-03/DZS-v-cislech-a-obrazech-II_0.pdf), s. 18–19 |
+| Příchozí do ČR | **489 700** | dtto | ✅ | dtto |
+| Rozdělení podle oblastí | VŠ 192 400 (117 000 studentů, 22 200 stážistů, 53 200 pracovníků), mládež 115 500, odborné 75 200 (61 200 žáků, 14 000 pracovníků), školy 52 900, dospělí 10 000 | výzvy 1998–2024, k 24. 2. 2025, celkem 446 200 | ⚠️ **zkontrolovat očima v PDF**: text neurčuje, které číslo patří ke které oblasti. Přiřazeno součty (117 000 + 22 200 + 53 200 = 192 400; 61 200 + 14 000 = 75 200) a pořadím ve starší infografice | [DZS Mozaika, jaro 2025](https://www.dzs.cz/sites/default/files/mosaic/2025-03/Mozaika_2025-JARO.pdf) |
+| VŠ výjezdy po letech 2014–2024 | 10 940, 11 280, 10 762, 10 820, 11 358, 12 127, 6 618, 5 710, 11 433, 13 501, 14 003 | studenti i zaměstnanci | ✅ | [DZS, Mezinárodní vzdělávání v číslech a obrazech II](https://www.dzs.cz/sites/default/files/2026-03/DZS-v-cislech-a-obrazech-II_0.pdf), s. 22–25 |
+| VŠ příjezdy po letech 2014–2024 | 10 858, 10 796, 12 071, 13 759, 14 716, 15 242, 9 985, 7 638, 15 056, 16 790, 17 353 | studenti i zaměstnanci | ✅ | dtto, s. 26–27 |
+| Výjezdy do Velké Británie | 1 441 (2019, VŠ a odborné školy), 224 (2024), 242 (2025) | | ✅ | [DZS 4. 5. 2026](https://www.dzs.cz/clanek/navrat-spojeneho-kralovstvi-do-erasmus-otevre-nove-moznosti-pro-ceske-skoly-organizace) |
+| Erasmus Days 2026 | 250 organizací, 280 akcí v Česku | 12.–17. 10. 2026 | ✅ | [DZS TZ 10/2026](https://www.dzs.cz/sites/default/files/press_release/2026-10/TZ_Erasmus_Days_2026.pdf) |
+| Schválení Erasmu | 15. června 1987 | rozhodnutí Rady 87/327/EHS | ✅ | [EUR-Lex](https://eur-lex.europa.eu/eli/dec/1987/327/oj) |
+| Starší součty (už se nepoužívají) | 411 400 a cca 450 000 | k 31. 12. 2023 | ✅ | [DZS infografika 2024](https://www.dzs.cz/sites/default/files/2024-03/Infografika_20let_finalA4.pdf) |
+| Nejčastější destinace (2023) | Itálie, Portugalsko, Německo, Španělsko, Slovensko | rok 2023 | ✅ | DZS infografika 2024 |
 | Nejčastější destinace (předchozí dekáda) | Velká Británie, Německo, Francie, Španělsko, Slovensko | dle infografiky | ✅ | dtto |
 | Rozpočet Erasmus+ pro ČR 2026 | téměř 103 mil. € (92 mil. mobility, 11 mil. partnerství) | výzva 2026 | ✅ | [DZS TZ 11/2025](https://www.dzs.cz/sites/default/files/press_release/2025-11/TZ_V%C3%BDzva_Rozpo%C4%8Det_Erasmus_26_DZS.pdf) |
 | Rozpočet ČR 2014 vs 2024 | 32,6 mil. € → 89,8 mil. € | | ⚠️ ověřit přiřazení let s DZS (infografika je neoznačuje jednoznačně) | DZS infografika |

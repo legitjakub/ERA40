@@ -161,19 +161,19 @@
   pointer-events: auto;
 }
 /* Words leave at once and come when the crowd has nearly arrived. */
-.numbers[data-live] .scene > :not(.area):not(.who),
-.numbers[data-live] .who button {
+.numbers[data-live] .scene > :not(.area):not(.who):not(.chart),
+.numbers[data-live] :is(.who, .years) button {
   opacity: 0;
   transform: translateY(14px);
 }
-.numbers[data-live] .scene[data-here] > :not(.area):not(.who),
-.numbers[data-live] .scene[data-here] .who button {
+.numbers[data-live] .scene[data-here] > :not(.area):not(.who):not(.chart),
+.numbers[data-live] .scene[data-here] :is(.who, .years) button {
   opacity: 1;
   transform: none;
   transition: opacity 0.45s var(--ease-out) 0.1s, transform 0.45s var(--ease-out) 0.1s;
 }
-.numbers[data-live][data-flying] .scene[data-here] > :not(.area):not(.who),
-.numbers[data-live][data-flying] .scene[data-here] .who button {
+.numbers[data-live][data-flying] .scene[data-here] > :not(.area):not(.who):not(.chart),
+.numbers[data-live][data-flying] .scene[data-here] :is(.who, .years) button {
   opacity: 0;
   transition: opacity 0.18s var(--ease-out);
 }
@@ -181,17 +181,17 @@
   align-self: stretch;
   min-height: 0;
 }
-.numbers[data-live] :is(.scene0, .scene3, .scene4) .say {
+.numbers[data-live] :is(.scene0, .scene4, .scene5) .say {
   grid-area: 1 / 1;
 }
-.numbers[data-live] :is(.scene0, .scene3, .scene4) .area {
+.numbers[data-live] :is(.scene0, .scene4, .scene5) .area {
   grid-area: 1 / 2;
 }
 .numbers[data-live] .scene1 {
   grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   gap: 3vh;
 }
-.numbers[data-live] .scene2 {
+.numbers[data-live] :is(.scene2, .scene3) {
   grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
   gap: 1.4vh;
   align-items: stretch;
@@ -244,12 +244,62 @@
   font-size: clamp(1rem, 1.3vw, 1.3rem);
   line-height: 1.35;
 }
-.numbers[data-live] .scene2 .source {
+.numbers[data-live] :is(.scene2, .scene3) .source {
   margin: 0;
 }
-.numbers[data-live] .scene5 {
+.numbers[data-live] .scene6 {
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   gap: 0;
+}
+
+/* Spec 031 · year by year: those who left above the line of years, those who came below it. */
+.years {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chart {
+  position: relative;
+}
+.years button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-heading);
+  font: inherit;
+  font-size: clamp(0.9375rem, 1.3vw, 1.3rem);
+  font-weight: var(--wght-ui);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.years button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.years button:focus-visible {
+  outline: 3px solid var(--c-focus-outer);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.numbers[data-live] .chart {
+  display: grid;
+  /* The two sides share the height by their fullest years: 140 and 174 dots. */
+  grid-template-rows: minmax(0, 140fr) auto minmax(0, 174fr);
+  min-height: 0;
+}
+/* The whole column answers, not only the two digits. */
+.numbers[data-live] .years button::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: calc(100% / 11);
+  transform: translateX(-50%);
+  margin-left: -0.6em;
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -264,14 +314,14 @@
     --top: calc(clamp(64px, 8vh, 80px) + 56px);
     padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   }
-  .numbers[data-live] :is(.scene0, .scene1, .scene3, .scene4) {
+  .numbers[data-live] :is(.scene0, .scene1, .scene4, .scene5) {
     grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
     gap: 24px;
   }
-  .numbers[data-live] :is(.scene0, .scene3, .scene4) .area {
+  .numbers[data-live] :is(.scene0, .scene4, .scene5) .area {
     grid-area: 1 / 1;
   }
-  .numbers[data-live] :is(.scene0, .scene3, .scene4) .say {
+  .numbers[data-live] :is(.scene0, .scene4, .scene5) .say {
     grid-area: 2 / 1;
   }
   .say .big {
@@ -280,7 +330,7 @@
   .numbers[data-live] .ask {
     font-size: min(9.6vw, 5.4svh);
   }
-  .numbers[data-live] .scene2 {
+  .numbers[data-live] :is(.scene2, .scene3) {
     gap: 8px;
   }
   .numbers[data-live] .who {
@@ -305,6 +355,12 @@
   .last {
     font-size: min(13vw, 8svh);
   }
+  .years button span {
+    display: none;
+  }
+  .numbers[data-live] .scene3 .ask {
+    font-size: min(8.4vw, 4.8svh);
+  }
 }
 @media (max-width: 359px) {
   .numbers[data-live] .head {
@@ -320,7 +376,7 @@
 /* A phone on its side. */
 @media (max-height: 480px) {
   .numbers[data-live] .scene { --top: calc(64px + 3vh + 24px); gap: 3vw; }
-  .numbers[data-live] :is(.scene1, .scene2) { gap: 6px; }
+  .numbers[data-live] :is(.scene1, .scene2, .scene3) { gap: 6px; }
   .numbers[data-live] .who { gap: 4px; }
   .numbers[data-live] .who li { flex-basis: 20px; }
   .numbers[data-live] .who button { flex-direction: row; justify-content: space-between; width: 100%; font-size: 0.8125rem; }

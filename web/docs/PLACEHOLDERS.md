@@ -12,7 +12,7 @@ Před veřejným uvedením potvrdit vhodnost zobrazení osob v kontextu programu
 
 ## Statistiky
 
-Účastnická evidence platí k 31. 12. 2023, rozpočet k výzvě 2026. Kontrola zdrojů proběhla 13. 11. 2026. Čísla nepředstavují stav roku 2027. Před uvedením projektu aktualizovat nebo ponechat toto časové označení.
+Celkové součty jsou z publikace DZS z března 2026, rozdělení podle oblastí platí k 24. 2. 2025, řada po letech končí rokem 2024, rozpočet k výzvě 2026. Kontrola zdrojů proběhla 22. 12. 2026. Čísla nepředstavují stav roku 2027. Před uvedením projektu aktualizovat nebo ponechat toto časové označení.
 
 ## Branding a vydavatel
 

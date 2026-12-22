@@ -12,7 +12,7 @@ export type Trail = { end: number; middle: number; bend: number; thick: number }
 
 const VERTEX = `
 in vec2 aCorner; in vec4 aFrom; in vec4 aTo; in vec4 aSeed;
-uniform vec2 uScreen; uniform float uTime, uMix, uFrom, uTo, uPick, uPicking; uniform vec4 uTrail; uniform vec4 uBox[6]; uniform vec3 uHand; uniform vec2 uLean;
+uniform vec2 uScreen; uniform float uTime, uMix, uFrom, uTo, uPick, uPicking; uniform vec4 uTrail; uniform vec4 uBox[7]; uniform vec3 uHand; uniform vec2 uLean;
 out vec2 vAt; out float vTone, vEdge;
 const float PI = 3.14159265;
 
@@ -54,6 +54,14 @@ vec4 stand(float scene, vec4 s, out float tone) {
     at += vec3(cos(side) * box.z * 0.75, sin(side) * box.z * 0.5 - box.w * 0.25, 260.0) * coming * coming;
     at.z += pow(max(0.0, sin(length(from) / box.z * 12.0 - uTime * 1.7)), 4.0) * 26.0;
     r *= (1.0 - 0.25 * coming) * smoothstep(box.y - 34.0, box.y + 24.0, at.y);
+  } else if (scene > 5.5) {
+    // Eleven years: those who left stand above the line, those who came below it. Someone is always leaving or coming.
+    float column = floor((s.x - box.x) / box.z * 11.0), away = s.w < 0.5 ? -1.0 : 1.0;
+    float k = pow(max(0.0, sin(column * 0.62 - uTime * 1.7)), 4.0);
+    r *= 1.0 + k * 0.32; at.z = k * 14.0;
+    float t = fract(uTime * 0.16 + aSeed.y * 9.0), going = step(aSeed.z, 0.05) * smoothstep(0.35, 1.0, t);
+    at.y += away * going * box.w * 0.1; r *= 1.0 - going;
+    r *= 1.0 - 0.55 * uPicking * step(0.5, abs(column - uPick));
   } else {
     // s.x: place in the stream 0–1, s.y: across it −1…1. The stream keeps its shape while it flows.
     if (s.w > 1.5) { at.xy = vec2(s.x, lineAt(s.x)); r *= 0.75 + 0.5 * pow(max(0.0, sin(uTime * 2.6 - (s.x - uTrail.x) * 0.02)), 2.0); tone = 0.0; }
@@ -121,7 +129,7 @@ export function crowd(canvas: HTMLCanvasElement, seeds: Float32Array, look: Crow
   const all = program(gl, VERTEX, FRAGMENT), one = program(gl, YOU, YOU_TONE);
   const buffer = (content: Float32Array) => { const made = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, made); gl.bufferData(gl.ARRAY_BUFFER, content, gl.STATIC_DRAW); return made; };
   const corners = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])), seedBuffer = buffer(seeds);
-  const boxes = new Float32Array(24);
+  const boxes = new Float32Array(28);
   let scenes: WebGLBuffer[] = [], kinds: number[] = [], trail: Trail = { end: 0, middle: 0, bend: 0, thick: 0 };
   const sharp = sharpness();
   let time = 0, picking = 0, picked = 0, lost = false;

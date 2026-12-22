@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import czechia from "@/content/czechia-outline.json";
-import { firstYear, participationPeriod, participationSource, sectorBreakdown, stats } from "@/content/stats";
+import { firstYear, sectorBreakdown, sectorPeriod, sectorSource, stats, totalsPeriod, totalsSource, yearByYear } from "@/content/stats";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { figures, fill, painted, type Box, type Spot } from "@/lib/dots";
 import type { Crowd, Trail } from "@/lib/gl/crowd";
@@ -14,8 +14,8 @@ import s from "./DotNumbers.module.css";
 
 /*
  * Spec 029 · Čísla. One dot is a hundred people, and it is the same crowd all
- * the way: nine dots leave in 1998, become 411 400, sort themselves by who they
- * were, answer a survey, fill Czechia as the people who came here, and end as
+ * the way: nine dots leave in 1998, become 452 900, sort themselves by who they
+ * were, line up year by year (spec 031), answer a survey, fill Czechia as the people who came here, and end as
  * the Trasa with one place left for you. Spec 030: the scroll carries the crowd
  * from scene to scene, in depth, and between two scrolls it goes on living
  * (lib/gl/crowd). Without WebGL and for reduced motion each scene is a still.
@@ -25,7 +25,11 @@ const stat = (id: string) => stats.find((item) => item.id === id)!;
 const outgoing = stat("outgoing-cz"), incoming = stat("incoming-cz"), satisfaction = stat("satisfaction");
 const LEFT = Math.round(outgoing.value / PER), CAME = Math.round(incoming.value / PER);
 const N = Math.max(LEFT, CAME);
-const SCENES = 6, WHO = 2, AHEAD = 9;
+const SCENES = 7, WHO = 2, YEARS = 3, AHEAD = 9;
+/** Which way of moving each scene has (lib/gl/crowd). */
+const HOW = [0, 1, 2, 6, 3, 4, 5];
+const columnAt = (box: Box, x: number) => Math.floor(((x - box.x) / box.w) * yearByYear.length);
+const around = (boxes: Box[]): Box => { const x = Math.min(...boxes.map((b) => b.x)), y = Math.min(...boxes.map((b) => b.y)); return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y }; };
 const format = (n: number) => new Intl.NumberFormat("cs-CZ").format(n);
 const groups = sectorBreakdown.map(({ value }) => Math.round(value / PER));
 const groupOf = new Uint8Array(N).fill(9);
@@ -45,7 +49,7 @@ function place(scene: number, areas: Box[], width: number, family: string): Floa
       put(i, { x: cx, y: cy, r: i < first ? pitch * 0.3 : 0 });
     }
   } else if (scene === 1) {
-    const lines = box.w > box.h * 1.7 ? ["411 400"] : ["411", "400"];
+    const lines = box.w > box.h * 1.7 ? ["452 900"] : ["452", "900"];
     const spots = fill(box, LEFT, figures(box, lines, family));
     spots.forEach((spot, i) => put(i, spot));
     rest(spots, LEFT);
@@ -60,13 +64,30 @@ function place(scene: number, areas: Box[], width: number, family: string): Floa
       for (let k = 0; k < groups[g]; k++, i++) put(i, { x: area.x + ((k % columns) + 0.5) * pitch, y: area.y + (Math.floor(k / columns) + 0.5) * pitch, r: pitch * 0.38 });
     });
     for (; i < N; i++) put(i, { x: to[(i % LEFT) * 4], y: to[(i % LEFT) * 4 + 1], r: 0 });
-  } else if (scene === 3) {
+  } else if (scene === YEARS) {
+    // One pitch above and below the line, so the two sides can be compared.
+    const [up, down] = areas, wide = up.w / yearByYear.length, most = (key: "out" | "in") => Math.max(...yearByYear.map((one) => Math.round(one[key] / PER)));
+    let pitch = 0, across = 1;
+    for (let c = 2; c < 26; c++) {
+      const p = Math.min((wide * 0.82) / c, up.h / Math.ceil(most("out") / c), down.h / Math.ceil(most("in") / c));
+      if (p > pitch) { pitch = p; across = c; }
+    }
+    let i = 0;
+    yearByYear.forEach((one, y) => {
+      const left = up.x + wide * (y + 0.5) - (across * pitch) / 2;
+      for (const key of ["out", "in"] as const) for (let k = 0; k < Math.round(one[key] / PER); k++, i++) {
+        const row = (Math.floor(k / across) + 0.5) * pitch;
+        put(i, { x: left + ((k % across) + 0.5) * pitch, y: key === "out" ? up.y + up.h - row : down.y + row, r: pitch * 0.38 }, key === "out" ? 0 : 1);
+      }
+    });
+    for (const shown = i; i < N; i++) put(i, { x: to[(i % shown) * 4], y: to[(i % shown) * 4 + 1], r: 0 });
+  } else if (scene === 4) {
     const pitch = Math.min(box.w, box.h) / 10, left = box.x + (box.w - pitch * 10) / 2, top = box.y + (box.h - pitch * 10) / 2;
     for (let i = 0; i < N; i++) {
       const cell = Math.floor((i * 100) / N), column = Math.floor(cell / 10), row = cell % 10;
       put(i, { x: left + (column + 0.5) * pitch, y: top + (row + 0.5) * pitch, r: pitch * 0.36 }, row * 10 + column >= satisfaction.value ? 1 : 0);
     }
-  } else if (scene === 4) {
+  } else if (scene === 5) {
     const k = Math.min(box.w / czechia.width, box.h / czechia.height), w = czechia.width * k, h = czechia.height * k;
     const shape = { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
     fill(shape, CAME, painted(shape, (context) => {
@@ -86,7 +107,7 @@ const trasa = (box: Box, width: number): Trail => ({ end: width * 0.74, middle: 
 const lineAt = (trail: Trail, x: number, width: number) => trail.middle + Math.sin((x / width) * Math.PI * 2.1 + 0.5) * trail.bend;
 
 /** One scene as a still picture, for reduced motion and browsers without WebGL2. */
-function still(canvas: HTMLCanvasElement, layout: Float32Array, scene: number, trail: Trail, pick: number | null) {
+function still(canvas: HTMLCanvasElement, layout: Float32Array, scene: number, trail: Trail, pick: number | null, box: Box) {
   const context = canvas.getContext("2d");
   if (!context) return;
   const ratio = Math.min(2, devicePixelRatio || 1), width = canvas.clientWidth;
@@ -97,7 +118,7 @@ function still(canvas: HTMLCanvasElement, layout: Float32Array, scene: number, t
     for (let i = 0; i < N; i++) {
       let [x, y] = [layout[i * 4], layout[i * 4 + 1]];
       const r = layout[i * 4 + 2], own = scene === WHO && pick !== null ? Number(groupOf[i] !== pick) : layout[i * 4 + 3] === 1 ? 1 : 0;
-      if (r < 0.15 || own !== tone) continue;
+      if (r < 0.15 || own !== tone || (scene === YEARS && pick !== null && columnAt(box, x) !== pick)) continue;
       if (scene === SCENES - 1) {
         if (i >= N - AHEAD) y = lineAt(trail, x, width);
         else { const way = 1 - (1 - x) ** (1 / 1.85), across = y * (3 + trail.thick * (1 - way) ** 0.85); x = -30 + way * (trail.end - 4); y = lineAt(trail, x, width) + across; }
@@ -121,9 +142,10 @@ export function DotNumbers() {
   const reduced = usePrefersReducedMotion();
   const [at, setAt] = useState(0);
   const [who, setWho] = useState<number | null>(null);
+  const [when, setWhen] = useState<number | null>(null);
   const [live, setLive] = useState(false);
   const [way] = useState(() => follower(SCENES));
-  const now = useRef<{ who: number | null; at: number }>({ who: null, at: 0 });
+  const now = useRef<{ pick: number | null; at: number }>({ pick: null, at: 0 });
   const repaint = useRef<(() => void) | null>(null);
 
   useScene(
@@ -143,13 +165,13 @@ export function DotNumbers() {
     },
     { scope: root },
   );
-  useEffect(() => { now.current = { who, at }; repaint.current?.(); }, [who, at]);
+  useEffect(() => { now.current = { pick: at === WHO ? who : at === YEARS ? when : null, at }; repaint.current?.(); }, [who, when, at]);
 
   useEffect(() => {
     const host = root.current, stage = host?.firstElementChild as HTMLElement | null;
     if (!live || !host || !stage) return;
     let canvas: HTMLCanvasElement, people: Crowd | null = null, layouts: Float32Array[] = [], trail: Trail = { end: 0, middle: 0, bend: 0, thick: 0 };
-    let width = 0, height = 0, frame = 0, last = 0, seen = false, stopped = false;
+    let years: Box = { x: 0, y: 0, w: 1, h: 1 }, width = 0, height = 0, frame = 0, last = 0, seen = false, stopped = false;
     const fresh = () => {
       canvas?.remove();
       canvas = document.createElement("canvas");
@@ -166,14 +188,15 @@ export function DotNumbers() {
       }));
       trail = trasa(areas[SCENES - 1][0], width);
       layouts = areas.map((boxes, k) => place(k, boxes, width, family));
-      people?.place(layouts, areas.map((boxes) => boxes[0]), trail);
+      years = around(areas[YEARS]);
+      people?.place(layouts, areas.map(around), trail, HOW);
     };
-    const paint = () => { if (!people && layouts.length) still(canvas, layouts[now.current.at], now.current.at, trail, now.current.who); };
+    const paint = () => { if (!people && layouts.length) still(canvas, layouts[now.current.at], now.current.at, trail, now.current.pick, years); };
     const loop = (time: number) => {
       const past = Math.min(0.3, last ? (time - last) / 1000 : 0.016), dt = Math.min(0.06, past);
       last = time;
       const here = way.tick(past, time), size = Math.max(13, Math.min(width, height) * 0.024);
-      people?.draw({ at: here, pick: now.current.at === WHO ? now.current.who : null, you: { x: trail.end, y: lineAt(trail, trail.end, width), r: size * smooth(4.55, 4.95, here) } }, dt);
+      people?.draw({ at: here, pick: now.current.pick, you: { x: trail.end, y: lineAt(trail, trail.end, width), r: size * smooth(SCENES - 1.45, SCENES - 1.05, here) } }, dt);
       // Words wait until the crowd has nearly landed; nobody flies through a sentence.
       host.toggleAttribute("data-flying", Boolean(people) && Math.abs(here - Math.round(here)) > 0.2);
       frame = seen && people ? requestAnimationFrame(loop) : 0;
@@ -222,7 +245,8 @@ export function DotNumbers() {
     };
   }, [live, reduced, way]);
 
-  const source = <p className={s.source}>{participationPeriod} Zdroj: <a href={participationSource.url}>{participationSource.label}</a>.</p>;
+  const source = (period: string, from: { url: string; label: string }) => <p className={s.source}>{period} Zdroj: <a href={from.url}>{from.label}</a>.</p>;
+  const year = when === null ? null : yearByYear[when];
   const scene = (k: number) => ({ className: `${s.scene} ${s[`scene${k}`] ?? ""}`, "data-scene": k, "data-here": at === k || undefined });
   const group = who === null ? null : sectorBreakdown[who];
 
@@ -231,7 +255,7 @@ export function DotNumbers() {
       <div className={s.stage}>
         <header className={s.head}>
           <h2 id="cisla-title">Erasmus v&nbsp;číslech</h2>
-          <p className={s.key}><i aria-hidden="true" />{at === 3 ? "1 tečka = 1 ze 100" : `1 tečka = ${PER} lidí`}</p>
+          <p className={s.key}><i aria-hidden="true" />{at === 4 ? "1 tečka = 1 ze 100" : `1 tečka = ${PER} lidí`}</p>
         </header>
 
         <div {...scene(0)}>
@@ -245,8 +269,8 @@ export function DotNumbers() {
         <div {...scene(1)}>
           <div className={s.area} data-area="1" />
           <div className={s.say}>
-            <p><span className="visually-hidden">{format(outgoing.value)} </span>lidí z&nbsp;Česka vyjelo do konce roku 2023.</p>
-            {source}
+            <p><span className="visually-hidden">{format(outgoing.value)} </span>lidí z&nbsp;Česka už s&nbsp;Erasmem vyjelo.</p>
+            {source(totalsPeriod, totalsSource)}
           </div>
         </div>
         <div {...scene(WHO)}>
@@ -262,27 +286,45 @@ export function DotNumbers() {
             ))}
           </ul>
           <p className={s.detail} aria-live="polite">{group ? group.detail : "Klepni na skupinu a\u00a0uvidíš, kdo do ní patří."}</p>
-          {source}
+          {source(sectorPeriod, sectorSource)}
         </div>
-        <div {...scene(3)}>
-          <div className={s.area} data-area="3" />
+        <div {...scene(YEARS)}>
+          <h3 className={s.ask}>Pandemie je zastavila. Ne&nbsp;nadlouho.</h3>
+          <div className={s.chart}>
+            <div className={s.area} data-area={YEARS} />
+            <ol className={s.years}>
+              {yearByYear.map((one, y) => (
+                <li key={one.year}>
+                  <button type="button" aria-pressed={when === y} aria-label={`${one.year}: vyjelo ${format(one.out)}, přijelo ${format(one.in)}`} onClick={() => setWhen(when === y ? null : y)}><span>20</span>{String(one.year).slice(2)}</button>
+                </li>
+              ))}
+            </ol>
+            <div className={s.area} data-area={YEARS} />
+          </div>
+          <p className={s.detail} aria-live="polite">
+            {year ? <><b>{year.year}:</b> vyjelo {format(year.out)}, přijelo {format(year.in)} lidí z&nbsp;vysokých škol.</> : <>Nahoře ti, kdo z&nbsp;vysokých škol vyjeli, dole ti, kdo přijeli k&nbsp;nám. Klepni na rok.</>}
+          </p>
+          {source("Studenti i\u00a0zaměstnanci, 2014–\u20602024.", totalsSource)}
+        </div>
+        <div {...scene(4)}>
+          <div className={s.area} data-area="4" />
           <div className={s.say}>
             <p className={s.big}>{satisfaction.value} ze 100</p>
             <p>účastníků říká, že jim výjezd přidal ke spokojenosti se životem.</p>
             <p className={s.source}>Šetření DZS a&nbsp;STEM/MARK, 2022. Zdroj: <a href={satisfaction.sources[0].url}>{satisfaction.sources[0].label}</a>.</p>
           </div>
         </div>
-        <div {...scene(4)}>
-          <div className={s.area} data-area="4" />
+        <div {...scene(5)}>
+          <div className={s.area} data-area="5" />
           <div className={s.say}>
             <p className={s.big}>{format(incoming.value)}</p>
-            <p>Přibližně tolik lidí za tu dobu přijelo k&nbsp;nám.</p>
-            <p className={s.source}>{incoming.period} Zdroj: <a href={participationSource.url}>{participationSource.label}</a>.</p>
+            <p>lidí si za tu dobu vybralo Česko.</p>
+            {source(totalsPeriod, totalsSource)}
           </div>
         </div>
-        <div {...scene(5)}>
+        <div {...scene(6)}>
           <h3 className={s.last}>Další tečka je&nbsp;tvoje.</h3>
-          <div className={s.area} data-area="5" />
+          <div className={s.area} data-area="6" />
         </div>
       </div>
       {Array.from({ length: SCENES }, (_, k) => <i key={k} className={s.snap} data-snap aria-hidden="true" style={{ "--k": k } as CSSProperties} />)}
