@@ -71,7 +71,8 @@ const tidy = (page, scene) => page.evaluate((q) => {
   const head = document.querySelector("header[data-film]").getBoundingClientRect().bottom, bad = [];
   const boxes = [...document.querySelectorAll(`${q} :is(h2, h3, p, a, button, input)`)].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest("svg, .visually-hidden") && !e.querySelector("[data-digit]") && (e.textContent.trim() || e.matches("input"))).map((e) => {
     const g = document.createRange(); g.selectNodeContents(e);
-    return { e, name: (e.textContent || e.tagName).trim().slice(0, 24), r: (e.matches("input") ? e : g).getBoundingClientRect() };
+    // Display figures (over 64 px) set line-height under 1: their text range is taller than the digits, so the line box stands for them.
+    return { e, name: (e.textContent || e.tagName).trim().slice(0, 24), r: (e.matches("input") || parseFloat(getComputedStyle(e).fontSize) > 64 ? e : g).getBoundingClientRect() };
   }).filter(({ r }) => r.width > 2);
   boxes.forEach((a, i) => {
     if (a.r.top < head - 1 || a.r.bottom > innerHeight + 1 || a.r.left < 0 || a.r.right > innerWidth + 1) bad.push([a.name, "outside", Math.round(a.r.top), Math.round(a.r.bottom), Math.round(a.r.right)]);

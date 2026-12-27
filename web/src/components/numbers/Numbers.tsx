@@ -112,8 +112,8 @@ export function Numbers() {
               >
                 <i className={s.up} aria-hidden="true" />
                 <i className={s.down} aria-hidden="true" />
-                <span className={s.year} aria-hidden="true">{`’${String(one.year).slice(2)}`}</span>
               </button>
+              <span className={s.year} aria-hidden="true">{`’${String(one.year).slice(2)}`}</span>
             </li>
           ))}
         </ol>

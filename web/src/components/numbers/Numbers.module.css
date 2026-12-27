@@ -96,7 +96,9 @@
 .chart {
   display: grid;
   grid-template-columns: repeat(11, minmax(0, 1fr));
-  height: min(52svh, 46vw);
+  /* The whole scene, legend to source, fits one screen even when it is short. */
+  height: min(52svh, 46vw, calc(100svh - 25rem));
+  min-height: 9rem;
   margin: 0 0 1.8em;
   padding: 0;
   list-style: none;
@@ -141,6 +143,7 @@
 }
 .year {
   position: absolute;
+  pointer-events: none;
   left: 0;
   right: 0;
   top: 100%;
@@ -225,8 +228,11 @@
   .big {
     font-size: 19vw;
   }
+  .years {
+    padding-top: max(10svh, 84px);
+  }
   .chart {
-    height: 44svh;
+    height: min(44svh, calc(100svh - 26.5rem));
   }
   .up,
   .down {

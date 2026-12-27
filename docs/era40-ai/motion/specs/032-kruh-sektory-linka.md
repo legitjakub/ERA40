@@ -1,6 +1,6 @@
 # Spec 032 · Kruh, Sektory, Linka (místo teček)
 
-Stav: **schváleno a zapojeno do webu** na větvi `creative/032-kruh-linka-sektory` (Jakub 27. 12. 2026: „Ano, do webu“). Na `main` zatím není.
+Stav: **schváleno a na webu**. Na `main` je od 27. 12. 2026 jako `310eb6c` (Jakub: „Ano, do webu“, push „dodělej to a pak pushni na main“). Následná oprava řeší přístupnost grafu let a nízké obrazovky (1280 × 640, 360 × 740 a 320 × 568).
 
 ## Proč
 Jakub 27. 12. 2026: animační prvky s tečkami jsou mimo brand a k tématu divné, nejvíc úvod od „Změny“. Oficiální manuál Erasmus+ 2021–27 tečky nepoužívá. Jeho prvek je **kruh s fotkou Erasmus+ momentu vsazený do fotky „předtím“** (str. 4), sedm barev témat (str. 7, výslovně jen návrh, bez vazby na sektor), obtažená pilulka zvoleného sektoru (str. 8) a přechod bílá → modrá (str. 9).
