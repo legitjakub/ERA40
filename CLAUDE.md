@@ -33,7 +33,7 @@ Skilly pomáhají provedení. Nemění schválený brief ani identitu: Erasmus+ 
 ## Kreativní vývoj: znalostní báze a skilly (od 14. 11. 2026)
 
 Před každou kreativní nebo pohybovou úlohou:
-1. Přečti `docs/era40-ai/README.md`, `docs/era40-ai/motion/MOTION.md` a `docs/era40-ai/decisions/decision-log.md`.
+1. Přečti `docs/era40-ai/README.md`, `docs/era40-ai/motion/MOTION.md`, `docs/era40-ai/decisions/decision-log.md` a `docs/era40-ai/references/creative-tools.md`. Při rešerši používej tento katalog aktivně: nejdřív otevři živé ukázky, porovnej desktop a mobil a rozliš pozorování od odhadu.
 2. Použij projektové skilly v `.claude/skills/` v tomto pořadí:
    - `era40-reference-analyst` (nová reference),
    - `era40-motion-director` (specifikace),
