@@ -33,7 +33,7 @@ Skilly pomáhají provedení. Nemění schválený brief ani identitu: Erasmus+ 
 
 ## Fáze 11 — platný postup od 14. 11. 2026
 
-Při počátečním studiu, auditu a nastavování neměň produkční komponenty ani runtime závislosti. Vstupní bod: `docs/era40-ai/README.md`; ověřovací dodatek Codexu: `docs/era40-ai/SETUP-VERIFICATION.md`. Projektové skilly jsou sdílené: Claude je načítá z `.claude/skills`, Codex z `.agents/skills` (odkazy na stejné soubory).
+Při počátečním studiu, auditu a nastavování neměň produkční komponenty ani runtime závislosti. Vstupní bod: `docs/era40-ai/README.md`; pro rešerši a kreativní inspiraci používej také `docs/era40-ai/references/creative-tools.md`; ověřovací dodatek Codexu: `docs/era40-ai/SETUP-VERIFICATION.md`. Projektové skilly jsou sdílené: Claude je načítá z `.claude/skills`, Codex z `.agents/skills` (odkazy na stejné soubory).
 
 Nová významná animace jde přes skutečně prohlédnutou referenci → technický rozbor → původní ERA40 choreografii → izolovaný prototyp → vizuální revizi → výslovné schválení konkrétní specifikace → úpravu existujícího webu → prohlížečové QA → poučení. Schválení prototypu není schválení produkční integrace. Instalovaný skill ani přečtený tutoriál nejsou důkazem zvládnutého a ověřeného 3D efektu.
 
