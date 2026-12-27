@@ -1,9 +1,17 @@
 # Index zdrojů
 
-Typ: **OD** oficiální dokumentace · **TUT** praktický tutoriál · **KOM** komunitní experiment / skill · **NÁZOR** názor autora. Stav: ✅ přečteno celé · 🟡 jen části nebo shrnutí · ❌ nedostupné. Datum = kdy jsme zdroj četli.
+Typ: **OD** oficiální dokumentace · **TUT** praktický tutoriál · **KOM** komunitní experiment / skill · **NÁSTROJ** katalog nebo služba · **NÁZOR** názor autora. Stav: ✅ přečteno celé · 🟡 jen části nebo shrnutí · ❌ nedostupné. Datum = kdy jsme zdroj četli.
 
 | Zdroj | Typ | Stav | Čteno | Kde je shrnutí |
 |---|---|---|---|---|
+| [Built for Motion — ScrollTrigger examples](https://www.builtformotion.online/collections/scrolltrigger-examples) | KOM / nástroj | 🟡 katalog a popis ověřen; jednotlivé příklady neauditovány | 27. 12. 2026 | `references/creative-tools.md` |
+| [GSAP Demos](https://gsapdemos.com/) | KOM / nástroj | 🟡 katalog a rozsah ověřen; jednotlivé komponenty neauditovány | 27. 12. 2026 | `references/creative-tools.md` |
+| [MotionSites.ai MCP](https://www.motionsites.ai/mcp) | NÁSTROJ / MCP | 🟡 oficiální doména, MCP a přístupové podmínky ověřeny; nepřipojeno | 27. 12. 2026 | `references/creative-tools.md` |
+| [Details.so](https://www.details.so/inspo?mcp=1) | NÁSTROJ / MCP | 🟡 knihovna, Vault a MCP ověřeny; nepřipojeno | 27. 12. 2026 | `references/creative-tools.md` |
+| [GetLayers](https://www.getlayers.ai/mcp) | NÁSTROJ / MCP | 🟡 katalog, MCP a požadavek Full Stack Lifetime ověřeny; nepřipojeno | 27. 12. 2026 | `references/creative-tools.md` |
+| [Scrollhaus MCP](https://scrollhaus.ai/mcp/) | NÁSTROJ / MCP | 🟡 katalog, MCP a přístupové podmínky ověřeny; nepřipojeno | 27. 12. 2026 | `references/creative-tools.md` |
+| [The Book of Shaders](https://thebookofshaders.com/) | TUT | 🟡 obsah a kapitoly ověřeny; kurz zatím neprostudován celý | 27. 12. 2026 | `references/creative-tools.md` |
+| [Shadertoy](https://www.shadertoy.com/) | KOM / galerie | 🟡 zařazeno jako experimentální galerie; jednotlivé shadery a licence neauditovány | 27. 12. 2026 | `references/creative-tools.md` |
 | [GSAP ScrollTrigger docs](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) | OD | ✅ (přes WebFetch shrnutí stránky) | 14. 11. 2026 | `technical/scrolltrigger.md` |
 | [GSAP docs](https://gsap.com/docs/) + greensock/gsap-skills (gsap-core, timeline, plugins, react, performance, utils) | OD | ✅ skilly přečteny při instalaci 13. 11., dnes ověřena shoda verzí | 14. 11. 2026 | `technical/gsap.md` |
 | [greensock/gsap-skills](https://github.com/greensock/gsap-skills) @aed9cfd | OD/KOM | ✅ | 14. 11. 2026 | `SKILL_REGISTRY.md` |
