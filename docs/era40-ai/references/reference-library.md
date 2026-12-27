@@ -2,6 +2,7 @@
 
 Hlavní zdroje pravdy jsou v repozitáři a tady se **neduplikují**:
 - `docs/04-top-10-references.md`: žebříček 10 referencí se skóre (story fit, výročí, motion craft, proveditelnost, emoce, evidence),
+- [`creative-tools.md`](creative-tools.md): samostatný katalog nástrojů a zdrojů pro React/GSAP, design discovery, WebGL/GLSL a UX; včetně MCP přístupových podmínek,
 - `docs/03-reference-library.md`: širší knihovna,
 - `web/MOTION-REFERENCE-ANALYSIS.md`: živě ověřené techniky (tabulka web → technika → použití v ERA40), včetně mrtvých odkazů,
 - `web/docs/REFERENCE-NOTES.md` a `web/docs/DESIGN.md` §5: matice reference → technika.
