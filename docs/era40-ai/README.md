@@ -16,6 +16,7 @@ Trvalá znalostní báze pro vylepšování **existujícího** webu ERA40 (40 le
 | `SKILL_REGISTRY.md` | Projektové a globální skilly, verze, kdy co použít, konflikty |
 | `SOURCE_INDEX.md` | Všechny zdroje se stavem (přečteno / nedostupné) |
 | `references/` | Knihovna referencí, analýzy, screenshoty |
+| `references/creative-tools.md` | Ověřené katalogy inspirace, React/GSAP ukázky, WebGL/GLSL zdroje a pravidla pro jejich použití |
 | `tutorials/` | Shrnutí tutoriálů a implementační poznámky |
 | `motion/` | MOTION.md, vzory, recepty, přechody, výkon |
 | `technical/` | GSAP, ScrollTrigger, Three.js, WebGL, shadery, Playwright |
