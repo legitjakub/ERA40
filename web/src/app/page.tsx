@@ -1,10 +1,11 @@
 import { Hero } from "@/components/hero/Hero";
 import { HomeStage } from "@/components/home/HomeStage";
 import { PeopleIntro } from "@/components/people/PeopleIntro";
-import { ImpactChain } from "@/components/impact/ImpactChain";
+import { BeforeAfter } from "@/components/circle/BeforeAfter";
 import { StoryWindows } from "@/components/archive/StoryWindows";
 import { EuropeYears } from "@/components/map/EuropeYears";
-import { DotNumbers } from "@/components/dots/DotNumbers";
+import { Numbers } from "@/components/numbers/Numbers";
+import { OnwardLine } from "@/components/line/OnwardLine";
 import { Future } from "@/components/future/Future";
 
 export default function HomePage() {
@@ -27,12 +28,13 @@ export default function HomePage() {
         <Hero />
         <HomeStage />
         <PeopleIntro />
-        <ImpactChain />
+        <BeforeAfter />
         <EuropeYears />
         <StoryWindows chapter />
         {/* Návrat (#tehdy-ted) was removed on 17. 12. 2026; old links land here. */}
         <span id="tehdy-ted" aria-hidden="true" style={{ position: "absolute", marginTop: "calc(var(--sheet-r) * -1)" }} />
-        <DotNumbers />
+        <Numbers />
+        <OnwardLine />
         <Future />
     </main>
   );

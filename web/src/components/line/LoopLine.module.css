@@ -1,0 +1,25 @@
+/* Spec 032 · a line with one loop under the words of its parent. */
+.line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.line path {
+  fill: none;
+  stroke: var(--loop-ink, var(--c-heading));
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.line circle {
+  fill: var(--c-yellow);
+  stroke: var(--loop-ink, var(--c-heading));
+  stroke-width: 4;
+  opacity: 0;
+}
+.footer {
+  --loop-ink: rgb(255 255 255 / 0.55);
+}

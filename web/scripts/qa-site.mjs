@@ -80,12 +80,6 @@ const tidy = (page, scene) => page.evaluate((q) => {
   });
   return bad;
 }, scene);
-/* The film's window in the chain, read from its clip path: a box with round corners. */
-const chainWindow = () => {
-  const [sides, round = "0"] = getComputedStyle(document.querySelector("[data-chain-film]")).clipPath.replace(/^inset\(|\)$/g, "").split(" round ");
-  const [t, r = t, b = t, l = r] = sides.split(" ").map(parseFloat);
-  return { l, t, r: innerWidth - r, b: innerHeight - b, round: parseFloat(round) };
-};
 const submit = "main form button[type=submit]";
 const SIZES = [[1920, 1080], [1440, 900], [1280, 640], [1100, 800], [768, 1024, true], [390, 844, true], [360, 740, true], [320, 568, true]];
 const TYPES = ["dobrodruh", "spojovatel", "snilek", "menic", "kuchyn", "slova"];
@@ -114,11 +108,8 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
     await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), Math.round((max * i) / 22));
     await wait(1000);
     const found = await page.evaluate(async () => (await window.axe.run(document.querySelector("main"), { runOnly: ["color-contrast"] })).violations.flatMap((v) => v.nodes.filter((n) => {
-      // Copy on its way out in a chapter handover is meant to fade.
-      const copy = document.querySelector(n.target[0])?.closest("[data-handoff-copy]");
-      // axe ignores clip paths, so it sees the hidden film behind steps 2–4;
-      // "words never touch the film" below measures those instead.
-      if (document.querySelector(n.target[0])?.closest("[data-chain] li:not(:first-child)")) return false;
+      // Copy on its way in or out (a chapter handover, the words and the call of the line) is meant to fade.
+      const copy = document.querySelector(n.target[0])?.closest("[data-handoff-copy], [data-line-words], [data-line-call]");
       return !copy || getComputedStyle(copy).opacity === "1";
     }).map((n) => [n.target.join(" "), n.any[0]?.data?.contrastRatio, n.any[0]?.data?.fgColor, n.any[0]?.data?.bgColor])));
     for (const f of found) bad.set(f[0], [...f, i]);
@@ -131,39 +122,27 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
 for (const [w, h, touch] of SIZES) {
   const { context, page, errors } = await open("/", w, h, { touch });
   const to = async (sel, f) => { await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + k * Math.max(0, r.height - innerHeight), behavior: "instant" }); }, [sel, f]); await wait(1500); };
-  const problems = [];
-  await page.evaluate(`window.__chain = ${chainWindow}`);
-  for (let i = 0; i < 4; i++) {
-    await to("[data-chain]", i / 3); await wait(500);
+  // Spec 032 · Kruh: one picture opens inside the last, one caption at a time, the card stays whole.
+  const circle = [];
+  for (const [k, [f, step]] of [[0.04, 0], [0.36, 1], [0.8, 2], [1, 2]].entries()) {
+    await to("[data-circle]", f); await wait(900);
     const state = await page.evaluate(() => {
-      const view = document.querySelector("[data-chain-film] video").getBoundingClientRect(), hole = window.__chain();
-      return { seen: [...document.querySelectorAll("[data-chain] li")].map((e) => +(+getComputedStyle(e).opacity).toFixed(2)), hole, covered: view.left <= hole.l + 1 && view.right >= hole.r - 1 && view.top <= hole.t + 1 && view.bottom >= hole.b - 1 };
+      const host = document.querySelector("[data-circle]"), card = host.querySelector("[class*=card]").getBoundingClientRect(), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
+      return { live: host.hasAttribute("data-live"), step: host.dataset.step, on: [...host.querySelectorAll("[data-caption]")].filter((c) => c.hasAttribute("data-on") && +getComputedStyle(c).opacity > 0.99).length, card: card.top >= head - 1 && card.bottom <= innerHeight + 1 && card.left >= 0 && card.right <= innerWidth + 1 };
     });
-    const bad = await tidy(page, "[data-chain]");
-    if (bad.length || !state.covered || state.seen[i] < 0.99 || state.seen.some((v, k) => k !== i && v > 0.01)) problems.push({ i, bad, ...state });
-    if (i > 1) await page.screenshot({ path: `${out}/retez-${w}-${i}.png` });
+    const bad = await tidy(page, "[data-circle-stage]");
+    if (!state.live || state.step !== String(step) || state.on !== 1 || !state.card || bad.length) circle.push({ f, step, ...state, bad });
+    if (deep(w)) await page.screenshot({ path: `${out}/kruh-${w}-${k}.png` });
   }
-  check(`chain ${w}x${h}: one step at a time, all of it on screen, the film fills its window`, !problems.length, problems);
-  const touching = [];
-  for (let k = 0; k <= 60; k++) {
-    await page.evaluate((f) => { const r = document.querySelector("[data-chain]").getBoundingClientRect(); scrollTo({ top: r.top + scrollY + f * (r.height - innerHeight), behavior: "instant" }); }, k / 60);
+  check(`circle ${w}x${h}: one step at a time, its caption and the card on screen`, !circle.length, circle);
+  const slipping = [];
+  for (let k = 0; k <= 30; k++) {
+    await page.evaluate((f) => { const r = document.querySelector("[data-circle]").getBoundingClientRect(); scrollTo({ top: r.top + scrollY + f * (r.height - innerHeight), behavior: "instant" }); }, k / 30);
     await wait(90);
-    const hit = await page.evaluate(() => {
-      const n = window.__chain();
-      return [...document.querySelectorAll("[data-chain] li")].slice(1).flatMap((li, i) => +getComputedStyle(li).opacity < 0.05 ? [] : [...li.children].filter((e) => {
-        const g = document.createRange(); g.selectNodeContents(e);
-        return [...g.getClientRects()].some((r) => {
-          // Inside the line box, capitals and accents take about the middle three quarters.
-          const pad = r.height * 0.12, top = r.top + pad, bottom = r.bottom - pad;
-          // The nearest point of the window without its round corners.
-          const dx = Math.max(0, n.l + n.round - r.right, r.left - (n.r - n.round)), dy = Math.max(0, n.t + n.round - bottom, top - (n.b - n.round));
-          return Math.hypot(dx, dy) < n.round || (!n.round && !dx && !dy);
-        });
-      }).map((e) => [i + 2, e.tagName]));
-    });
-    if (hit.length) touching.push([k, hit]);
+    const off = await page.evaluate(() => { const r = document.querySelector("[data-circle] [class*=card]").getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.top < document.querySelector("header[data-film]").getBoundingClientRect().bottom - 1; });
+    if (off) slipping.push(k);
   }
-  check(`chain ${w}x${h}: words never touch the film on the way`, !touching.length, touching);
+  check(`circle ${w}x${h}: the card never leaves the screen on the way`, !slipping.length, slipping);
   // Spec 029: one map runs through the years, then shows where people go.
   const years = [], untidy = [];
   for (let k = 0; k < 9; k++) {
@@ -186,27 +165,45 @@ for (const [w, h, touch] of SIZES) {
   }
   check(`home years ${w}x${h}: seven years, the counted countries are the lit ones`, JSON.stringify(years.slice(0, 7).map((y) => [y.year, y.total])) === '[["1987",11],["1992",18],["1998",25],["2004",32],["2014",33],["2021",33],["2027",35]]' && years.every((y, k) => y.lit === y.total && y.words === +(k < 7) && y.trips === +(k > 6)), years);
   check(`home years ${w}x${h}: every step is tidy`, !untidy.length, untidy);
-  // Spec 029: the number scenes come one at a time, each with its crowd.
-  const scenes = [], messy = [];
-  for (let k = 0; k <= 12; k++) {
-    await to("#cisla", k / 12); await wait(k % 2 ? 0 : 2400);
-    scenes.push(await page.evaluate(() => [...document.querySelectorAll("#cisla [data-scene]")].filter((e) => +getComputedStyle(e).opacity > 0.05 && getComputedStyle(e).visibility === "visible").length));
-    if (k % 2) continue;
-    const bad = await tidy(page, "#cisla");
-    // The crowd is drawn by the graphics card, so it is counted in the picture itself.
-    const ink = await page.evaluate(async (shot) => { const image = await createImageBitmap(await (await fetch(shot)).blob()), c = new OffscreenCanvas(image.width >> 1, image.height >> 1), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(image, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 90 && d[i + 2] > 110 && d[i + 2] < 215) n++; return +(400 * n / d.length).toFixed(2); }, `data:image/png;base64,${(await page.screenshot()).toString("base64")}`);
-    const said = await page.evaluate(() => [...document.querySelectorAll("#cisla [data-scene][data-here] :is(h3, p)")].filter((e) => +getComputedStyle(e).opacity > 0.9).length);
-    if (!said) messy.push([k / 2, "no words"]);
-    if (bad.length || ink < 1) messy.push([k / 2, bad, ink]);
-    await page.screenshot({ path: `${out}/cisla-${w}-${k / 2}.png` });
+  // Spec 032 · Čísla: every figure stands tidy and reaches its value; the chart and the ring end whole.
+  const figures = [];
+  for (const name of ["first", "outgoing", "years", "share", "incoming"]) {
+    const q = `#cisla [data-scene="${name}"]`;
+    await to(q, 0); await wait(2000);
+    const bad = await tidy(page, q);
+    const value = await page.evaluate((s) => { const e = document.querySelector(`${s} [data-count]`); return e ? [e.textContent.replace(/\s/g, ""), e.dataset.count] : null; }, q);
+    if (bad.length || (value && value[0] !== value[1])) figures.push([name, bad, value]);
+    if (deep(w)) await page.screenshot({ path: `${out}/cisla-${w}-${name}.png` });
   }
-  check(`home numbers ${w}x${h}: never two scenes at once`, scenes.every((n) => n <= 1), scenes);
-  check(`home numbers ${w}x${h}: every scene is tidy and has its crowd`, !messy.length, messy);
-  // Spec 031: the countdown stands whole on the screen, its words inside it.
-  await page.evaluate(() => document.querySelector("[data-countdown] canvas").parentElement.scrollIntoView({ block: "center", behavior: "instant" })); await wait(1500);
-  const ring = await page.evaluate(() => { const box = document.querySelector("[data-countdown] canvas").parentElement.getBoundingClientRect(), words = document.querySelector("[data-days]").getBoundingClientRect(); return { fits: words.left > 8 && words.right < innerWidth - 8 && words.top > box.top && words.bottom < box.bottom && box.height <= innerHeight, w: words.width }; });
-  check(`home countdown ${w}x${h}: the number fits its ring`, ring.fits, ring);
-  if ([1440, 390, 320].includes(w)) await page.screenshot({ path: `${out}/odpocet-${w}.png` });
+  const whole = await page.evaluate(() => ({ bars: [...document.querySelectorAll("#cisla [data-years] li")].map((li) => li.style.getPropertyValue("--g")).join(), ring: parseFloat(document.querySelector("#cisla [data-arc]").style.strokeDasharray) }));
+  check(`home numbers ${w}x${h}: every figure is tidy and counted, the chart and the ring end whole`, !figures.length && whole.bars === Array(11).fill("1.000").join() && whole.ring > 470, { figures, whole });
+  // Sektory: the scroll moves through the five groups; ground, pill and photo follow.
+  const groups = [], grounds = new Set();
+  for (let i = 0; i < 5; i++) {
+    await page.evaluate((k) => { const r = document.querySelector('[data-scene="sectors"]').getBoundingClientRect(); scrollTo({ top: r.top + scrollY + ((k + 0.3) / 5) * (r.height - innerHeight), behavior: "instant" }); }, i); await wait(1600);
+    const state = await page.evaluate(() => {
+      const host = document.querySelector('[data-scene="sectors"]'), current = [...host.querySelectorAll("[data-sector]")].filter((b) => b.getAttribute("aria-current") === "true"), pill = host.querySelector("[data-pill]").getBoundingClientRect(), b = current[0]?.getBoundingClientRect();
+      return { at: host.dataset.at, current: current.length, pill: Boolean(b) && Math.abs(pill.left - b.left) < 3 && Math.abs(pill.width - b.width) < 3, ground: getComputedStyle(host.querySelector("[data-sectors-stage]")).backgroundColor };
+    });
+    const bad = await tidy(page, '[data-scene="sectors"]');
+    grounds.add(state.ground);
+    if (state.at !== String(i) || state.current !== 1 || !state.pill || bad.length) groups.push({ i, ...state, bad });
+    if (deep(w)) await page.screenshot({ path: `${out}/sektory-${w}-${i}.png` });
+  }
+  check(`home sectors ${w}x${h}: the scroll walks through five groups, each with its own ground`, !groups.length && grounds.size === 5, { groups, grounds: [...grounds] });
+  // Spec 032 · Linka: the line runs to the empty circle; at the end the call stands clear of it.
+  const line = [];
+  for (const f of [0, 0.5, 1]) {
+    await to("[data-line] [data-line-track]", f); await wait(2600);
+    const state = await page.evaluate(() => {
+      const host = document.querySelector("[data-line]"), call = host.querySelector("[data-line-call]"), c = call.getBoundingClientRect(), g = host.querySelector("[data-goal]").getBoundingClientRect();
+      return { drawn: +host.dataset.drawn, on: call.hasAttribute("data-on"), goal: g.left >= 0 && g.right <= innerWidth + 1 && g.top >= 0 && g.bottom <= innerHeight + 1, apart: Math.min(c.right, g.right) - Math.max(c.left, g.left) <= 2 || Math.min(c.bottom, g.bottom) - Math.max(c.top, g.top) <= 2, call: c.left >= 0 && c.right <= innerWidth + 1 && c.bottom <= innerHeight + 1 };
+    });
+    const bad = await tidy(page, "[data-line-stage]");
+    if (bad.length || (f === 1 && (state.drawn < 0.95 || !state.on || !state.goal || !state.apart || !state.call)) || (f === 0 && state.on)) line.push({ f, ...state, bad });
+    if (deep(w) || w === 320) await page.screenshot({ path: `${out}/linka-${w}-${f * 2}.png` });
+  }
+  check(`home line ${w}x${h}: drawn to the empty circle, the call comes at the end and stands clear`, !line.length, line);
   // Every chapter opens the same way.
   const heads = await page.evaluate(() => ["pribehy-intro", "historie", "pribehy", "cisla", "budoucnost"].map((id) => { const c = document.getElementById(id), k = c?.querySelector(".chapter-kicker"), t = c?.querySelector(".chapter-title"); return [id, k?.textContent.slice(0, 2), t ? getComputedStyle(t).fontWeight + "/" + getComputedStyle(t).fontVariationSettings : null]; }));
   // Jakub 17. 12.: no numbered kickers; every chapter opens with its title alone.
@@ -221,9 +218,12 @@ for (const [w, h, touch] of SIZES) {
 }
 {
   const { context, page, errors } = await open("/");
-  await page.evaluate(() => document.querySelector("[data-chain]").scrollIntoView()); await wait(1200);
-  await page.focus("[data-chain] a"); await wait(2600);
-  check("home chain: a focused link is brought into view", await page.evaluate(() => { const a = document.querySelector("[data-chain] a"), r = a.getBoundingClientRect(); return document.activeElement === a && getComputedStyle(a.parentElement).opacity === "1" && r.top > 80 && r.bottom < innerHeight; }));
+  // Spec 032: links inside the scenes can be reached and seen with the keyboard.
+  await page.evaluate(() => document.querySelector("[data-circle]").scrollIntoView()); await wait(1200);
+  await page.focus("[data-circle] [class*=card] a"); await wait(1500);
+  check("home circle: the focused story link is on screen", await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return a.matches("[data-circle] a") && a.getAttribute("href") === "/pribehy/ucitelka" && r.top > 80 && r.bottom < innerHeight; }));
+  await page.focus("[data-line-call] a"); await wait(3200);
+  check("home line: a focused call is brought into view and shown", await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return a.matches("[data-line-call] a") && +getComputedStyle(a.closest("[data-line-call]")).opacity > 0.99 && r.top > 80 && r.bottom < innerHeight; }));
   // Jakub 17. 12. 2026: seven chapters; the removed Návrat's anchor still lands on the numbers.
   check("home: seven chapters keep their anchors and order, #tehdy-ted still lands", (await page.evaluate(() => ["hero", "pribehy-intro", "historie", "mapa", "pribehy", "cisla", "budoucnost"].map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? NaN).every((y, i, all) => Number.isFinite(y) && (!i || y > all[i - 1])) && Math.abs(document.getElementById("tehdy-ted").getBoundingClientRect().top - document.getElementById("cisla").getBoundingClientRect().top) < 2)));
   await page.evaluate(() => scrollTo({ top: document.getElementById("historie").getBoundingClientRect().top + scrollY + 10, behavior: "instant" })); await wait(2200);
@@ -240,17 +240,17 @@ for (const [w, h, touch] of SIZES) {
   await page.evaluate(() => scrollTo({ top: document.getElementById("mapa").getBoundingClientRect().top + scrollY, behavior: "instant" })); await wait(2200);
   await page.getByRole("button", { name: "V roce 2023" }).click(); await wait(3000);
   check("home map: the switch changes the journeys", (await page.evaluate(() => [...document.querySelectorAll("#historie [data-city][data-on]")].map((e) => e.textContent).sort().join())) === "Itálie,Německo,Portugalsko,Slovensko,Španělsko" && (await page.getByRole("button", { name: "V roce 2023" }).getAttribute("aria-pressed")) === "true");
-  await page.evaluate(() => { const r = document.getElementById("cisla").getBoundingClientRect(); scrollTo({ top: r.top + scrollY + (2 / 6) * (r.height - innerHeight), behavior: "instant" }); }); await wait(2600);
-  await page.getByRole("button", { name: /Odborné vzdělávání/ }).click(); await wait(500);
-  check("home numbers: a group says who belongs to it", (await page.locator('#cisla [data-scene="2"] [aria-pressed=true]').count()) === 1 && !(await page.locator('#cisla [data-scene="2"] [aria-live]').textContent()).startsWith("Klepni"), await page.locator('#cisla [data-scene="2"] [aria-live]').textContent());
-  // The crowds draw only while someone can see them move.
-  await page.evaluate(() => { const r = document.getElementById("cisla").getBoundingClientRect(); scrollTo({ top: r.top + scrollY + 0.5 * (r.height - innerHeight), behavior: "instant" }); }); await wait(2600);
+  await page.evaluate(() => { const r = document.querySelector('[data-scene="sectors"]').getBoundingClientRect(); scrollTo({ top: r.top + scrollY + 0.06 * (r.height - innerHeight), behavior: "instant" }); }); await wait(1800);
+  await page.getByRole("button", { name: /Odborné vzdělávání/ }).click(); await wait(2600);
+  const group = await page.evaluate(() => { const host = document.querySelector('[data-scene="sectors"]'); return [host.dataset.at, host.querySelector("[data-sector][aria-current=true]")?.textContent.slice(0, 8), host.querySelector("[data-figure]").textContent.replace(/\s/g, "")]; });
+  check("home sectors: a click goes to the group, its number follows", group.join() === "2,Odborné ,75200", group);
+  await page.evaluate(() => document.querySelector('#cisla [data-scene="years"]').scrollIntoView({ block: "center", behavior: "instant" })); await wait(2000);
   await page.getByRole("button", { name: /^2021: vyjelo/ }).click(); await wait(500);
-  const chosen = await page.locator('#cisla [data-scene="3"] [aria-live]').textContent();
+  const chosen = await page.locator('#cisla [data-scene="years"] [aria-live]').textContent();
   check("home numbers: a year says how many left and how many came", /2021: vyjelo 5\s710, přijelo 7\s638/.test(chosen), chosen);
-  await page.evaluate(() => document.querySelector("[data-countdown]").scrollIntoView({ block: "center", behavior: "instant" })); await wait(1500);
   const left = Math.max(0, Math.round((Date.UTC(2027, 5, 15) - Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 864e5));
-  check("home countdown: the days to 15 June 2027 are right", (await page.locator("[data-days]").textContent()).startsWith(left ? String(left) : "40 let"), await page.locator("[data-days]").textContent());
+  const days = await page.locator("[data-line] [data-days]").textContent();
+  check("home line: the days to 15 June 2027 are right", days.includes(left ? `zbývá ${left} ` : "40 let"), days);
   const strokes = async (sel, f) => {
     await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + k * Math.max(0, r.height - innerHeight), behavior: "instant" }); }, [sel, f]); await wait(4200);
     return page.evaluate(async () => {
@@ -261,8 +261,8 @@ for (const [w, h, touch] of SIZES) {
       return n;
     });
   };
-  const drawn = { dopad: await strokes("[data-chain]", 1), map: await strokes("#historie", 0.5), numbers: await strokes("#cisla", 0.5), end: await strokes("#budoucnost", 0) };
-  check("home crowds: everything in sight lives, nothing out of sight draws", drawn.dopad > 1 && drawn.map > 1 && drawn.numbers > 1 && drawn.end === 0, drawn);
+  const drawn = { map: await strokes("#historie", 0.5), numbers: await strokes("#cisla", 0.5), end: await strokes("#budoucnost", 0) };
+  check("home drawing: the map lives in sight, nothing else draws", drawn.map > 1 && drawn.numbers === 0 && drawn.end === 0, drawn);
   await page.evaluate(() => document.getElementById("pribehy").scrollIntoView()); await wait(1500);
   await page.locator("#pribehy ol a").nth(3).hover(); await wait(1300); await page.locator("#pribehy ol a").nth(3).click();
   await page.waitForURL("**/pribehy/porto-sos", { timeout: 8000 }); await wait(1500);
@@ -287,7 +287,13 @@ for (const [w, h, touch] of SIZES) {
 }
 {
   const { context, page } = await open("/", 390, 844, { touch: true, reduced: true });
-  check("home reduced: all four steps can be read, no film plays", await page.evaluate(() => [...document.querySelectorAll("[data-chain] li")].every((e) => getComputedStyle(e).opacity === "1" && e.getBoundingClientRect().height > 60) && [...document.querySelectorAll("main video")].every((v) => v.paused)));
+  check("home reduced: the circle's three steps, every group's number and the call can be read, no film plays", await page.evaluate(() => {
+    const steps = [...document.querySelectorAll("[data-circle] ol li")];
+    return steps.length === 3 && steps.every((e) => e.getBoundingClientRect().height > 40 && e.checkVisibility({ opacityProperty: true }))
+      && [...document.querySelectorAll('[data-scene="sectors"] [data-sector]')].every((b) => /\d/.test(b.innerText))
+      && +getComputedStyle(document.querySelector("[data-line-call]")).opacity === 1
+      && [...document.querySelectorAll("main video")].every((v) => v.paused);
+  }));
   await context.close();
 }
 
@@ -416,6 +422,10 @@ for (const id of ["valencie", "pratelstvi", "ucitelka"]) for (const [w, h, touch
     return [...document.querySelectorAll("[data-clear] :is(h2, h3, p, a, button)")].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return [e.textContent.slice(0, 20), g.getBoundingClientRect()]; }).filter(([, r]) => r.left < 0 || r.right > innerWidth || Math.hypot(Math.max(0, r.left - x, x - r.right), Math.max(0, r.top - y, y - r.bottom)) < c.width / 2).map(([n]) => n);
   });
   check(`inside ${id} ${w}x${h}: the ending's words stay off the picture`, !end.length, end);
+  // Spec 032: from the picture a line with one loop runs on down the page.
+  await to(await page.evaluate(() => document.querySelector("[data-loop-line=story]").parentElement.getBoundingClientRect().bottom + scrollY - innerHeight)); await wait(600);
+  const loop = await page.evaluate(() => { const svg = document.querySelector("[data-loop-line=story]"), r = svg.querySelector("path").getBoundingClientRect(); return { drawn: +svg.dataset.drawn, inside: r.left >= 0 && r.right <= innerWidth + 1, long: r.height > 80 }; });
+  check(`inside ${id} ${w}x${h}: the line runs on from the picture, all of it on the page`, loop.drawn > 0.99 && loop.inside && loop.long, loop);
   if (id === "valencie") await page.screenshot({ path: `${out}/konec-${w}.png` });
   if (id === "valencie" && deep(w)) await a11y(page, `inside ${w}`);
   await to(await page.evaluate(() => document.querySelector("[data-next-story]").getBoundingClientRect().bottom + scrollY - innerHeight));
@@ -470,7 +480,7 @@ for (const [w, h, touch] of SIZES) {
   await context.close();
 }
 
-/* ---- Spec 030: people walk through the footer to the yellow button ---- */
+/* ---- Spec 032: the line runs through the footer to the yellow button ---- */
 for (const [w, h, touch] of SIZES) {
   const { context, page, errors } = await open("/tvoje-era", w, h, { touch });
   const before = await page.evaluate(() => document.querySelector("[data-lively] svg:nth-of-type(3)")?.innerHTML);
@@ -478,10 +488,10 @@ for (const [w, h, touch] of SIZES) {
   check(`quiz ${w}x${h}: the figure keeps turning into someone else`, before && before !== (await page.evaluate(() => document.querySelector("[data-lively] svg:nth-of-type(3)")?.innerHTML)));
   await page.evaluate(() => document.querySelector("footer a.pill").scrollIntoView({ block: "center", behavior: "instant" })); await wait(3200);
   const call = await page.evaluate(() => {
-    const pill = document.querySelector("footer a.pill"), r = pill.getBoundingClientRect(), people = pill.parentElement.querySelector("canvas")?.getBoundingClientRect(), ask = pill.parentElement.previousElementSibling.getBoundingClientRect();
-    return { canvas: Boolean(people && people.width >= innerWidth - 1), inside: r.left > 0 && r.right < innerWidth && r.top > ask.bottom && r.bottom < pill.parentElement.getBoundingClientRect().bottom + 1, touch: r.height };
+    const pill = document.querySelector("footer a.pill"), r = pill.getBoundingClientRect(), svg = pill.parentElement.querySelector("[data-loop-line=footer]"), box = svg?.getBoundingClientRect(), path = svg?.querySelector("path"), end = path?.getPointAtLength(path.getTotalLength()), ask = pill.parentElement.previousElementSibling.getBoundingClientRect();
+    return { line: Boolean(box && box.width >= innerWidth - 1), drawn: +(svg?.dataset.drawn ?? 0), meets: Boolean(end) && Math.hypot(box.left + end.x - r.left, box.top + end.y - (r.top + r.height / 2)) < 24, inside: r.left > 0 && r.right < innerWidth && r.top > ask.bottom && r.bottom < pill.parentElement.getBoundingClientRect().bottom + 1, touch: r.height };
   });
-  check(`footer ${w}x${h}: the crowd ends at the button, the button stands clear`, call.canvas && call.inside && call.touch >= 44, call);
+  check(`footer ${w}x${h}: the line ends at the button, the button stands clear`, call.line && call.drawn > 0.99 && call.meets && call.inside && call.touch >= 44, call);
   if (deep(w)) await page.screenshot({ path: `${out}/paticka-${w}.png` });
   check(`footer ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
   await context.close();

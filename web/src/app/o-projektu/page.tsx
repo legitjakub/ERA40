@@ -19,7 +19,7 @@ export default function AboutPage() {
         title="Čtyřicet let cest"
         lead="Erasmus+ navždy je digitální výstava ke 40 letům evropského programu Erasmus+ (1987–&#8288;2027). Česko je jeho součástí od roku 1998."
       />
-      {/* Spec 029: the facts are the homepage's dots now, the reasons and the
+      {/* Spec 029: the facts live in the homepage's numbers now, the reasons and the
           three stock photographs of "how we work" said nothing new. */}
       <div className={a.game}><FactOrModel /></div>
 

@@ -1,0 +1,250 @@
+/* Spec 032 · Čísla: one figure per screen, in type; the sky sheet of spec 028. */
+.numbers {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--sheet-r) * -1);
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  background: var(--f-sky);
+  color: var(--c-ink);
+}
+.head {
+  padding: 14svh var(--side) 0;
+}
+.head h2 {
+  margin: 0;
+  color: var(--c-heading);
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  line-height: 1.1;
+}
+.figure {
+  display: grid;
+  align-content: center;
+  gap: 2svh;
+  min-height: 78svh;
+  padding: 6svh var(--side);
+  box-sizing: border-box;
+}
+.big {
+  margin: 0;
+  color: var(--c-heading);
+  font-size: min(15vw, 26svh);
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 0.86;
+  white-space: nowrap;
+}
+.say {
+  max-width: 22em;
+  margin: 0;
+  font-size: clamp(1.25rem, 2.3vw, 2.2rem);
+  line-height: 1.25;
+}
+.source {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--c-mute);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.source a {
+  color: inherit;
+}
+.ask {
+  margin: 0;
+  color: var(--c-heading);
+  font-size: clamp(2.2rem, 4.6vw, 4.6rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+/* The years: above the line who left, below it who came; one scale. */
+.years {
+  display: grid;
+  gap: 2.4svh;
+  padding: 14svh var(--side) 10svh;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: var(--wght-ui);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.keyOut,
+.up {
+  background: var(--c-eu-blue);
+}
+.keyIn,
+.down {
+  background: var(--c-eplus);
+}
+.chart {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  height: min(52svh, 46vw);
+  margin: 0 0 1.8em;
+  padding: 0;
+  list-style: none;
+}
+.chart li {
+  --g: 1;
+  position: relative;
+  transition: opacity 0.3s var(--ease-out);
+}
+.chart li[data-off] {
+  opacity: 0.35;
+}
+.chart button {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+.chart button:focus-visible {
+  outline: 3px solid var(--c-ink);
+  outline-offset: 2px;
+}
+.up,
+.down {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  height: calc((50% - 2px) * var(--h) * var(--g));
+}
+.up {
+  --h: var(--out);
+  bottom: calc(50% + 1px);
+  border-radius: 4px 4px 0 0;
+}
+.down {
+  --h: var(--in);
+  top: calc(50% + 1px);
+  border-radius: 0 0 4px 4px;
+}
+.year {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  padding-top: 6px;
+  color: var(--c-mute);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.chart li[data-on] .year {
+  color: var(--c-ink);
+  font-weight: var(--wght-ui);
+}
+.detail {
+  min-height: 2.6em;
+  margin: 0;
+  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+}
+
+/* 86 of 100: a ring that is 86 % closed. */
+.share {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5vw;
+  min-height: 78svh;
+  padding: 6svh var(--side);
+  box-sizing: border-box;
+}
+.ring {
+  position: relative;
+  width: min(36vw, 52svh);
+  aspect-ratio: 1;
+}
+.ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.track,
+.arc {
+  fill: none;
+  stroke-width: 10;
+}
+.track {
+  stroke: rgb(0 68 148 / 0.16);
+}
+.arc {
+  stroke: var(--c-heading);
+  stroke-linecap: round;
+}
+.ringText {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  color: var(--c-heading);
+  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+  font-weight: var(--wght-ui);
+  text-align: center;
+}
+.ringText b {
+  font-size: min(12vw, 20svh);
+  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
+  font-weight: normal;
+  letter-spacing: var(--ls-display);
+  line-height: 0.9;
+}
+.share .say {
+  margin-bottom: 2svh;
+}
+
+@media (max-width: 767px) {
+  .head {
+    padding-top: 10svh;
+  }
+  .figure,
+  .share {
+    min-height: 64svh;
+  }
+  .big {
+    font-size: 19vw;
+  }
+  .chart {
+    height: 44svh;
+  }
+  .up,
+  .down {
+    left: 14%;
+    right: 14%;
+  }
+  .year {
+    font-size: 0.6875rem;
+  }
+  .share {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 4svh;
+  }
+  .ring {
+    width: min(64vw, 40svh);
+  }
+  .ringText b {
+    font-size: 18vw;
+  }
+}

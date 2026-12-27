@@ -21,3 +21,5 @@ Zdroj: [oficiální dokumentace](https://gsap.com/docs/v3/Plugins/ScrollTrigger/
 - QA: `window.__eraRanges()` v dev/QA vrací rozsahy pinů pro screenshoty v konkrétním progresu.
 - Max pin 250 vh desktop, 100 vh mobil (DESIGN §4).
 - Předek pinu bez transform/will-change/content-visibility.
+- **Nesahat na vlastní trigger v jeho callbacku přes proměnnou** (`const trigger = ScrollTrigger.create({ onRefresh: () => trigger.progress })`). ScrollTrigger může zavolat `onRefresh` už během `create()` (odložený start přes `useScene`, `refresh()` po fontech). Pak je `trigger` ještě v TDZ, padne `ReferenceError` a celá stránka skončí v chybové hranici („Tady se cesta přerušila“). Používat `self` z argumentu callbacku. Nalezeno ve specu 032 (Kruh) až v produkční sestavě. Izolovaný prototyp to neodhalil, protože neměl odložený start.
+- `SVGPathElement.getPointAtLength()` na prázdné cestě v Chromu hází `InvalidStateError`. Kreslení cesty, která se měří až v `ResizeObserver`, musí počkat na první změření (`if (!length) return`).

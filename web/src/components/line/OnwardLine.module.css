@@ -1,0 +1,190 @@
+/* Spec 032 · Linka. Without motion: the whole line drawn, the words above it,
+   the call under it. */
+.line {
+  position: relative;
+  background: white;
+  color: var(--c-ink);
+}
+.stage {
+  display: grid;
+  gap: 4svh;
+  padding: 12svh var(--side) 6svh;
+  background: linear-gradient(180deg, white 15%, #d9eaf6 100%);
+}
+.words {
+  display: grid;
+  gap: 14px;
+  max-width: 28rem;
+}
+.kicker {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  color: var(--c-heading);
+  font-size: 0.875rem;
+  font-weight: var(--wght-ui);
+}
+.title {
+  margin: 0;
+  color: var(--c-heading);
+  font-size: clamp(2.2rem, 4.4vw, 4.4rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1.02;
+}
+.drawing {
+  display: block;
+  width: 100%;
+  max-height: 80svh;
+  overflow: visible;
+}
+.route {
+  fill: none;
+  stroke: var(--c-eu-blue);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.halo {
+  fill: white;
+}
+.label {
+  fill: var(--c-ink);
+  font-size: 18px;
+  font-weight: var(--wght-ui);
+}
+.place {
+  fill: var(--c-mute);
+  font-size: 15px;
+  font-weight: 500;
+}
+.year {
+  fill: none;
+  stroke: var(--c-line);
+  stroke-width: 8;
+}
+.done {
+  fill: none;
+  stroke: var(--c-eplus);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.empty {
+  fill: white;
+  stroke: var(--c-eu-blue);
+  stroke-width: 3;
+}
+.your {
+  fill: var(--c-heading);
+  font-size: 40px;
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: -0.5px;
+  text-anchor: middle;
+}
+.head {
+  display: none;
+  fill: var(--c-yellow);
+  stroke: var(--c-eu-blue);
+  stroke-width: 4;
+}
+.call {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.count {
+  max-width: 30rem;
+  margin: 0;
+  color: var(--c-mute);
+  font-size: 0.9375rem;
+}
+.why {
+  max-width: 60ch;
+  margin: 0;
+  padding: 4svh var(--side) 14svh;
+  color: var(--c-mute);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  background: #d9eaf6;
+}
+.why a {
+  color: inherit;
+}
+
+/* With motion: one sticky screen; the line draws, the camera follows its head. */
+.line[data-live] .track {
+  height: 280svh;
+}
+.line[data-live] .stage {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 100svh;
+  padding: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.line[data-live] .drawing {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto !important;
+}
+.line[data-live] .head {
+  display: block;
+}
+.line[data-live] .words {
+  position: absolute;
+  z-index: 1;
+  left: var(--side);
+  top: 12svh;
+  transition: opacity 0.4s var(--ease-out);
+}
+.line[data-live] .words[data-off] {
+  opacity: 0;
+}
+.line[data-live] .call {
+  position: absolute;
+  z-index: 1;
+  right: var(--side);
+  bottom: 8svh;
+  justify-items: end;
+  text-align: right;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+}
+/* A keyboard reaches the call before the line does: focusing it brings the end. */
+.line[data-live] .call[data-on],
+.line[data-live] .call:focus-within {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+@media (max-width: 767px) {
+  .title {
+    font-size: 2.3rem;
+  }
+  .line[data-live] .track {
+    height: 260svh;
+  }
+  .line[data-live] .words {
+    left: 16px;
+    right: 16px;
+    top: 9svh;
+  }
+  .line[data-live] .call {
+    left: 16px;
+    right: 16px;
+    bottom: 5svh;
+    justify-items: start;
+    text-align: left;
+  }
+}

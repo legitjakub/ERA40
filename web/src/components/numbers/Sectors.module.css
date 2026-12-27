@@ -1,0 +1,232 @@
+/* Spec 032 · Sektory. Without motion: the list with every number, the
+   circle with the first picture. */
+.sectors {
+  position: relative;
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4vw;
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding: 10svh var(--side);
+  background-color: var(--ground);
+  transition: background-color 0.7s var(--ease-out);
+}
+.left {
+  display: grid;
+  gap: 3svh;
+}
+.ask {
+  margin: 0;
+  color: var(--c-heading);
+  font-size: clamp(2.2rem, 4.6vw, 4.6rem);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 1.02;
+}
+.listwrap {
+  position: relative;
+}
+.list {
+  display: grid;
+  gap: 0.15em;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(1.35rem, 2.35vw, 2.4rem);
+  list-style: none;
+}
+.list button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.12em 0.62em;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgb(11 27 51 / 0.72);
+  font: inherit;
+  font-variation-settings: "wdth" 70, "wght" 640;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.4s var(--ease-out);
+}
+.list button[aria-current="true"],
+.list button:hover {
+  color: var(--c-ink);
+}
+.list button:focus-visible {
+  outline: 3px solid var(--c-ink);
+  outline-offset: 3px;
+}
+.n {
+  color: var(--c-heading);
+  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
+}
+.pill {
+  display: none;
+}
+.figure {
+  display: grid;
+  gap: 6px;
+}
+.figure b {
+  color: var(--c-heading);
+  font-size: clamp(3rem, 6.4vw, 6.4rem);
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
+  font-weight: normal;
+  letter-spacing: var(--ls-display);
+  line-height: 0.95;
+}
+.figure p {
+  max-width: 30rem;
+  margin: 0;
+}
+.source {
+  margin-top: 0.6em !important;
+  color: var(--c-mute);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.source a {
+  color: inherit;
+}
+.right {
+  position: relative;
+  justify-self: center;
+  width: min(40vw, 70svh);
+  aspect-ratio: 1;
+  perspective: 900px;
+}
+.disc {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  transform-style: preserve-3d;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+}
+.photo img {
+  object-fit: cover;
+}
+.disc::after {
+  content: "";
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  border: 10px solid var(--sector);
+  border-radius: 50%;
+  transition: border-color 0.6s var(--ease-out);
+}
+
+/* With motion: one sticky screen, five sectors on the scroll. */
+.sectors[data-live] {
+  height: 450svh;
+}
+.sectors[data-live] .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 0;
+  padding-block: 0;
+  overflow: hidden;
+}
+.sectors[data-live] .n {
+  display: none;
+}
+.sectors[data-live] .pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  border: 2px solid var(--c-ink);
+  border-radius: 999px;
+  pointer-events: none;
+  transition: transform 0.6s var(--ease-in-out), width 0.6s var(--ease-in-out), height 0.6s var(--ease-in-out);
+}
+.sectors[data-live] .pill[data-instant] {
+  transition: none;
+}
+.sectors[data-live] .disc {
+  will-change: transform;
+}
+.sectors[data-live] .photo {
+  will-change: clip-path;
+}
+
+@media (max-width: 767px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 2.2svh;
+    padding: 9svh 16px 6svh;
+  }
+  .left {
+    display: contents;
+  }
+  .ask {
+    font-size: 2.3rem;
+  }
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 2px;
+    font-size: 1.05rem;
+  }
+  .list button {
+    padding: 0 0.7em;
+  }
+  .figure {
+    order: 3;
+  }
+  .figure b {
+    font-size: 3.4rem;
+  }
+  .figure p {
+    font-size: 0.98rem;
+  }
+  .right {
+    order: 2;
+    width: min(68vw, 34svh);
+  }
+  .disc::after {
+    border-width: 7px;
+  }
+  .sectors[data-live] {
+    height: 420svh;
+  }
+  .sectors[data-live] .stage {
+    padding-block: 9svh 4svh;
+  }
+}
+/* A phone on its side: the list and the number beside a smaller circle. */
+@media (max-height: 480px) {
+  .sectors[data-live] .stage {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-content: center;
+    padding-block: 3svh;
+  }
+  .left {
+    display: grid;
+    gap: 1.5svh;
+  }
+  .ask {
+    font-size: 1.6rem;
+  }
+  .list {
+    font-size: 0.95rem;
+  }
+  .figure b {
+    font-size: 2.4rem;
+  }
+  .right {
+    order: 0;
+    width: min(34vw, 62svh);
+  }
+}

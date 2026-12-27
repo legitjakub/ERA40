@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp 032 · Kruh, Sektory, Linka</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: "Roboto Flex"; src: url("../../../../web/public/fonts/roboto-flex-latin.woff2") format("woff2"); font-weight: 100 1000; font-stretch: 25% 151%; }
+  @font-face { font-family: "Roboto Flex"; src: url("../../../../web/public/fonts/roboto-flex-latin-ext.woff2") format("woff2"); font-weight: 100 1000; font-stretch: 25% 151%; unicode-range: U+0100-024F; }
+  :root {
+    --eu: #004494; --eplus: #007fc7; --eplus-ink: #006ba8; --yellow: #ffed00; --ink: #0b1b33; --mute: #3a475d; --sky: #eaf1f7; --line: #c9d6e3;
+    --side: clamp(20px, 6vw, 92px); --radius-card: clamp(18px, 2vw, 28px);
+    --fs-chapter: clamp(2.8rem, 6.2vw, 7rem); --fs-lead: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem); --fs-body: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+    --display: "wdth" 58, "wght" 820; --ls: -0.018em;
+    --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Roboto Flex", system-ui, sans-serif; color: var(--ink); background: #fff; font-size: var(--fs-body); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p { margin: 0; }
+  .display { color: var(--eu); font-variation-settings: var(--display); letter-spacing: var(--ls); line-height: 1.02; text-wrap: balance; }
+  .kicker { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border: 2px solid currentColor; border-radius: 999px; font-weight: 600; font-size: 0.875rem; letter-spacing: 0.01em; }
+  .note { color: var(--mute); font-size: 0.875rem; }
+  .note a { color: var(--eplus-ink); }
+  .sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+
+  /* Prototype frame */
+  .proto { padding: 12svh var(--side) 8svh; max-width: 70rem; }
+  .proto p { max-width: 40rem; margin-top: 1rem; color: var(--mute); }
+  .divider { padding: 10svh var(--side); background: #fff; }
+  .divider .display { font-size: clamp(2rem, 4vw, 3.4rem); max-width: 22ch; }
+  .divider .kicker { color: var(--eu); margin-bottom: 1.25rem; }
+
+  /* ── 1 · Kruh ─────────────────────────────────────────────── */
+  .kruh { height: 330svh; position: relative; }
+  .kruh .sticky { background: var(--ink); touch-action: pan-y; }
+  .layer { position: absolute; inset: 0; overflow: hidden; }
+  .layer img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; will-change: transform; }
+  .layer.moment, .layer.now { clip-path: circle(0 at 66% 46%); will-change: clip-path; }
+  .ring { position: absolute; left: 0; top: 0; border: 3px solid #fff; border-radius: 50%; pointer-events: none; will-change: transform, opacity; opacity: 0; }
+  .card { position: absolute; left: var(--side); bottom: 7svh; width: min(30rem, calc(100% - 2 * var(--side))); min-height: 13.5rem; padding: 26px 28px 24px; background: #fff; border-radius: var(--radius-card); box-shadow: 0 18px 50px rgb(11 27 51 / 0.18); }
+  .cap { position: absolute; inset: 26px 28px 24px; display: grid; align-content: start; gap: 14px; }
+  .cap .kicker { color: var(--eu); justify-self: start; }
+  .cap .display { font-size: clamp(1.9rem, 3vw, 2.9rem); }
+  .cap .note { margin-top: auto; }
+  .hint { position: absolute; right: var(--side); bottom: 7svh; color: #fff; font-weight: 600; font-size: 0.875rem; text-shadow: 0 1px 12px rgb(0 0 0 / 0.5); }
+
+  /* ── 2 · Sektory ──────────────────────────────────────────── */
+  .sektory { height: 450svh; position: relative; }
+  .sektory .sticky { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 4vw; padding: 0 var(--side); background: #e6f2fa; }
+  .s-left { display: grid; gap: 3svh; }
+  .s-left .display { font-size: clamp(2.2rem, 4.6vw, 4.6rem); }
+  .listwrap { position: relative; }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15em; font-size: clamp(1.35rem, 2.35vw, 2.4rem); }
+  .list button { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0.12em 0.62em; border-radius: 999px; font-variation-settings: "wdth" 70, "wght" 640; letter-spacing: -0.01em; color: rgb(11 27 51 / 0.55); transition: color 0.4s var(--ease-out); }
+  .list button[aria-current="true"] { color: var(--ink); }
+  .list button:hover { color: var(--ink); }
+  .list button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .list .n { display: none; }
+  .reduced .list .n { display: inline; color: var(--eu); font-variation-settings: "wdth" 58, "wght" 820; }
+  .pill { position: absolute; left: 0; top: 0; border: 2px solid var(--ink); border-radius: 999px; pointer-events: none; will-change: transform, width, height; }
+  .figure { display: grid; gap: 4px; }
+  .figure b { color: var(--eu); font-size: clamp(3rem, 6.4vw, 6.4rem); font-variation-settings: var(--display); letter-spacing: var(--ls); line-height: 0.95; font-variant-numeric: tabular-nums; font-weight: normal; }
+  .figure p { max-width: 30rem; }
+  .s-right { position: relative; justify-self: center; width: min(40vw, 70svh); aspect-ratio: 1; perspective: 900px; }
+  .disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; transform-style: preserve-3d; will-change: transform; box-shadow: 0 30px 80px rgb(11 27 51 / 0.18); }
+  .disc .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); }
+  .disc .pic.on { clip-path: inset(0); }
+  .disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 10px solid var(--sector, #007fc7); transition: border-color 0.6s var(--ease-out); }
+
+  /* ── 3 · Linka ────────────────────────────────────────────── */
+  .linka { height: 280svh; position: relative; }
+  .linka .sticky { background: linear-gradient(180deg, #fff 15%, #d9eaf6 100%); }
+  .linka svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .linka .route { fill: none; stroke: var(--eu); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .linka .halo { fill: #fff; stroke: #fff; stroke-width: 6; }
+  .linka .label { font: 600 18px "Roboto Flex", sans-serif; fill: var(--ink); text-anchor: middle; }
+  .linka .label.small { font-size: 15px; fill: var(--mute); font-weight: 500; }
+  .linka .empty { fill: #fff; stroke: var(--eu); stroke-width: 3; }
+  .linka .year-track { fill: none; stroke: var(--line); stroke-width: 8; }
+  .linka .year-done { fill: none; stroke: var(--eplus); stroke-width: 8; stroke-linecap: round; }
+  .linka .your { font: 820 40px "Roboto Flex", sans-serif; font-variation-settings: "wdth" 58, "wght" 820; fill: var(--eu); text-anchor: middle; letter-spacing: -0.5px; }
+  .linka .head { fill: var(--yellow); stroke: var(--eu); stroke-width: 4; }
+  .l-text { position: absolute; z-index: 1; left: var(--side); top: 12svh; max-width: 28rem; display: grid; gap: 14px; }
+  .l-text .display { font-size: clamp(2.2rem, 4.4vw, 4.4rem); }
+  .l-cta { position: absolute; z-index: 1; right: var(--side); bottom: 8svh; display: grid; justify-items: end; gap: 10px; text-align: right; }
+  .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 999px; background: var(--eu); color: #fff; font-weight: 600; text-decoration: none; transition: transform 0.4s var(--ease-out); }
+  .btn:hover { transform: translateY(-2px) scale(1.03); }
+  .btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 6px var(--ink); }
+
+  /* ── Mobile ───────────────────────────────────────────────── */
+  @media (max-width: 767px) {
+    .card { left: 16px; right: 16px; width: auto; bottom: 16px; min-height: 11.5rem; padding: 20px; }
+    .cap { inset: 20px; gap: 10px; }
+    .cap .display { font-size: 1.9rem; }
+    .hint { display: none; }
+    .sektory { height: 420svh; }
+    .sektory .sticky { grid-template-columns: 1fr; grid-template-rows: auto; align-content: start; gap: 2.2svh; padding: 9svh 16px 4svh; }
+    .s-left { display: contents; }
+    .s-left .display { font-size: 2.3rem; }
+    .list { grid-auto-flow: row; display: flex; flex-wrap: wrap; gap: 4px 2px; font-size: 1.05rem; }
+    .list button { padding: 0 0.7em; }
+    .figure { order: 3; }
+    .figure b { font-size: 3.4rem; }
+    .figure p { font-size: 0.98rem; }
+    .s-right { width: min(68vw, 34svh); order: 2; }
+    .disc::after { border-width: 7px; }
+    .linka { height: 260svh; }
+    .l-text { top: 9svh; left: 16px; right: 16px; }
+    .l-text .display { font-size: 2.3rem; }
+    .l-cta { left: 16px; right: 16px; bottom: 5svh; justify-items: start; text-align: left; }
+  }
+
+  /* ── Reduced motion: whole scenes, no scroll story ───────── */
+  .reduced .kruh, .reduced .sektory, .reduced .linka { height: auto; }
+  .reduced .sticky { position: relative; height: auto; min-height: 100svh; }
+  .reduced .kruh .sticky { height: 100svh; }
+  .reduced .linka .sticky { display: grid; gap: 4svh; padding: 10svh var(--side); }
+  .reduced .linka svg, .reduced .l-text, .reduced .l-cta { position: relative; inset: auto; }
+  .reduced .linka svg { height: auto; aspect-ratio: var(--ar, 16 / 9); max-height: 80svh; }
+  .reduced .l-cta { justify-items: start; text-align: left; }
+</style>
+</head>
+<body>
+
+<header class="proto">
+  <span class="kicker" style="color:var(--eu)">Prototyp 032 · návrh, produkce beze změny</span>
+  <h1 class="display" style="font-size:var(--fs-chapter);margin-top:1.2rem">Kruh, Sektory, Linka</h1>
+  <p>Tři prvky místo teček, podle manuálu Erasmus+ 2021–27: kruh s momentem ve fotce „předtím“, obtažená pilulka sektoru a barvy témat, jedna linka se smyčkou. Scrolluj. Myší nebo prstem pohneš kruhem. Jana je modelový příběh, fotografie jsou ilustrační.</p>
+</header>
+
+<!-- 1 · Kruh -->
+<section class="kruh" data-kruh aria-label="Kruh: předtím, týden v Tampere, teď">
+  <div class="sticky">
+    <div class="layer before"><img src="../../../../web/public/media/placeholders/ph-classroom.jpg" alt="Učitelka a žák u glóbu ve třídě"></div>
+    <div class="layer moment"><img src="../../../../web/public/media/placeholders/ph-pottery.jpg" alt="Výuka venku, učitelka se směje"></div>
+    <div class="layer now"><img src="../../../../web/public/media/stories/ucitelka.jpg" alt="Učitelka s dětmi při výuce venku na trávě"></div>
+    <i class="ring" data-ring="moment"></i>
+    <i class="ring" data-ring="now"></i>
+    <div class="card" aria-live="polite">
+      <div class="cap"><span class="kicker">Předtím</span><h2 class="display">Tábor. Hodina ve třídě.</h2><p class="note">Mgr. Jana učí na základní škole.</p></div>
+      <div class="cap"><span class="kicker">Týden v Tampere</span><h2 class="display">„Proč děti u&nbsp;nás tolik sedí?“</h2><p class="note">Job shadowing ve finské škole, 2023.</p></div>
+      <div class="cap"><span class="kicker">Teď</span><h2 class="display">Učí venku. Každý pátek.</h2><p class="note">Modelový příběh. Fotografie jsou ilustrační.</p></div>
+    </div>
+    <p class="hint" aria-hidden="true">Pohni kruhem</p>
+  </div>
+</section>
+
+<div class="divider"><span class="kicker">Kapitola Čísla</span><h2 class="display">Erasmus v&nbsp;číslech</h2></div>
+
+<!-- 2 · Sektory -->
+<section class="sektory" data-sektory aria-label="Kdo všechno jel, podle oblastí">
+  <div class="sticky">
+    <div class="s-left">
+      <h2 class="display">Kdo všechno jel?</h2>
+      <div class="listwrap"><i class="pill" aria-hidden="true"></i><ul class="list"></ul></div>
+      <div class="figure"><b data-num>0</b><p data-detail></p><p class="note">Výzvy 1998–2024, stav k&nbsp;24.&nbsp;2.&nbsp;2025. Zdroj: <a href="https://www.dzs.cz/sites/default/files/mosaic/2025-03/Mozaika_2025-JARO.pdf">DZS, Mozaika, jaro 2025 (PDF)</a>.</p></div>
+    </div>
+    <div class="s-right"><div class="disc"></div></div>
+  </div>
+</section>
+
+<!-- 3 · Linka -->
+<section class="linka" data-linka aria-label="Cesta pokračuje">
+  <div class="sticky">
+    <div class="l-text"><span class="kicker" style="color:var(--eu);justify-self:start">Co pokračuje dál</span><h2 class="display">Další příběh je tvůj.</h2></div>
+    <svg aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+      <defs></defs>
+      <g class="cam"></g>
+    </svg>
+    <div class="l-cta"><p class="note" data-count>Do čtyřicátin zbývá …</p><a class="btn" href="#">Zapoj se</a></div>
+  </div>
+</section>
+
+<footer class="proto"><p class="note">Reference: GSAP Circle Mask (Ivan Mayorov), Pinned image mask reveal (gridmorphic), Scroll-Driven SVG Map Animation (Tom Miller, Codrops). Převzato jen časování, ne vzhled.</p></footer>
+
+<script src="../../../../web/node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../../../web/node_modules/gsap/dist/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || new URLSearchParams(location.search).has("reduced");
+document.documentElement.classList.toggle("reduced", reduced);
+const small = () => innerWidth < 768;
+const clamp01 = gsap.utils.clamp(0, 1);
+const seg = (p, a, b) => clamp01((p - a) / (b - a));
+const easeOut = gsap.parseEase("power3.out"), sine = gsap.parseEase("sine.inOut");
+const czech = new Intl.NumberFormat("cs-CZ");
+window.__proto = {};
+
+/* ── 1 · Kruh ───────────────────────────────────────────────
+   Reference: circle(100px) → circle(hypot) with ease none and scrub over one
+   screen. Here the circle is the Erasmus+ moment set into the "before" photo
+   (manual p. 4), it grows twice: Tampere, then now. */
+(() => {
+  const root = document.querySelector("[data-kruh]"), stage = root.querySelector(".sticky");
+  const moment = root.querySelector(".moment"), now = root.querySelector(".now");
+  const rings = { moment: root.querySelector('[data-ring="moment"]'), now: root.querySelector('[data-ring="now"]') };
+  const imgs = [...root.querySelectorAll(".layer img")];
+  const caps = [...root.querySelectorAll(".cap")];
+  const lens = { x: 0, y: 0 };
+  const lx = gsap.quickTo(lens, "x", { duration: 0.6, ease: "expo.out" }), ly = gsap.quickTo(lens, "y", { duration: 0.6, ease: "expo.out" });
+  let shown = -1;
+  const show = (i) => {
+    if (i === shown) return;
+    const from = shown; shown = i;
+    caps.forEach((c, k) => { if (k !== i && k !== from) gsap.set(c, { autoAlpha: 0 }); });
+    if (from >= 0) gsap.to(caps[from], { autoAlpha: 0, y: -10, duration: 0.25, ease: "power2.in", overwrite: true });
+    gsap.fromTo(caps[i], { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, delay: from >= 0 ? 0.18 : 0, ease: "power3.out", overwrite: true });
+  };
+  if (reduced) {
+    const W = stage.clientWidth, H = stage.clientHeight;
+    moment.style.clipPath = `circle(${Math.min(W, H) * 0.26}px at ${small() ? 50 : 66}% ${small() ? 38 : 46}%)`;
+    caps.forEach((c, k) => gsap.set(c, { autoAlpha: k === 1 ? 1 : 0 }));
+    return;
+  }
+  const st = ScrollTrigger.create({ trigger: root, start: "top top", end: "bottom bottom", onToggle: () => gsap.delayedCall(0, draw) });
+  stage.addEventListener("pointermove", (e) => {
+    const r = stage.getBoundingClientRect();
+    lx(((e.clientX - r.left) / r.width - (small() ? 0.5 : 0.66)) * r.width * 0.5);
+    ly(((e.clientY - r.top) / r.height - (small() ? 0.4 : 0.46)) * r.height * 0.4);
+  });
+  stage.addEventListener("pointerleave", () => { lx(0); ly(0); });
+  const place = (ring, r, cx, cy, fade) => {
+    ring.style.width = ring.style.height = `${r * 2}px`;
+    ring.style.transform = `translate(${cx - r}px, ${cy - r}px)`;
+    ring.style.opacity = fade;
+  };
+  const draw = () => {
+    const W = stage.clientWidth, H = stage.clientHeight, p = st.progress;
+    const r0 = Math.min(W, H) * (small() ? 0.27 : 0.17);
+    const cx = W * (small() ? 0.5 : 0.66) + lens.x, cy = H * (small() ? 0.4 : 0.46) + lens.y;
+    const R = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 4;
+    const grow = (appear, g) => (g > 0 ? r0 + (R - r0) * g : r0 * easeOut(appear));
+    const r1 = grow(seg(p, 0.02, 0.12), seg(p, 0.14, 0.46));
+    const r2 = grow(seg(p, 0.52, 0.6), seg(p, 0.62, 0.9));
+    moment.style.clipPath = `circle(${r1}px at ${cx}px ${cy}px)`;
+    now.style.clipPath = `circle(${r2}px at ${cx}px ${cy}px)`;
+    const fade = (r) => (r <= 0 ? 0 : 1 - clamp01((r - r0 * 1.6) / (r0 * 1.4)));
+    place(rings.moment, r1, cx, cy, p < 0.6 ? fade(r1) : 0);
+    place(rings.now, r2, cx, cy, fade(r2));
+    // Depth: what is inside the circle moves against the lens, the "before" photo with it.
+    gsap.set(imgs[0], { x: lens.x * 0.03, y: lens.y * 0.03 });
+    gsap.set(imgs[1], { x: -lens.x * 0.06, y: -lens.y * 0.06 });
+    gsap.set(imgs[2], { x: -lens.x * 0.06, y: -lens.y * 0.06 });
+    show(p < 0.2 ? 0 : p < 0.58 ? 1 : 2);
+    window.__proto.kruh = { p, r1, r2, R };
+  };
+  gsap.ticker.add(() => { if (st.isActive || shown < 0) draw(); });
+  ScrollTrigger.addEventListener("refresh", draw);
+})();
+
+/* ── 2 · Sektory ────────────────────────────────────────────
+   Reference: the picture stays, the next one rises from below, every item has
+   its own light background. Here the item is a sector, the pill from the
+   manual (p. 8) moves along the list, the background takes a topic colour. */
+(() => {
+  const sectors = [
+    { label: "Vysoké školy", value: 192400, detail: "117\u00a0000 studentů, 22\u00a0200 stážistů a\u00a053\u00a0200 zaměstnanců vysokých škol.", color: "#007fc7", pic: "placeholders/ph-study-group.jpg", alt: "Studenti pracují společně v knihovně" },
+    { label: "Neformální vzdělávání mládeže", value: 115500, detail: "Mladí lidé, pracovníci s\u00a0mládeží a\u00a0dobrovolníci.", color: "#f59d2d", pic: "placeholders/ph-youth.jpg", alt: "Skupina mladých lidí při diskusi" },
+    { label: "Odborné vzdělávání", value: 75200, detail: "61\u00a0200 žáků a\u00a014\u00a0000 zaměstnanců odborných škol.", color: "#689f38", pic: "placeholders/ph-workshop.jpg", alt: "Mistr ukazuje učni postup v dílně" },
+    { label: "Školní vzdělávání", value: 52900, detail: "Žáci a\u00a0jejich učitelé.", color: "#5dbfbe", pic: "stories/ucitelka.jpg", alt: "Učitelka s dětmi při výuce venku" },
+    { label: "Vzdělávání dospělých", value: 10000, detail: "Zaměstnanci organizací, které učí dospělé.", color: "#e86f6f", pic: "placeholders/ph-painting-class.jpg", alt: "Lidé malují na společném kurzu" },
+  ];
+  const root = document.querySelector("[data-sektory]"), stage = root.querySelector(".sticky");
+  const list = root.querySelector(".list"), pill = root.querySelector(".pill"), disc = root.querySelector(".disc");
+  const num = root.querySelector("[data-num]"), detail = root.querySelector("[data-detail]");
+  const tint = (hex, k) => gsap.utils.interpolate("#ffffff", hex, k);
+  sectors.forEach((s, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<button type="button" aria-current="false">${s.label}<span class="n">\u00a0${czech.format(s.value)}</span></button>`;
+    list.appendChild(li);
+    const img = document.createElement("img");
+    img.className = "pic"; img.src = `../../../../web/public/media/${s.pic}`; img.alt = s.alt; img.loading = i ? "lazy" : "eager";
+    disc.appendChild(img);
+  });
+  const buttons = [...list.querySelectorAll("button")], pics = [...disc.querySelectorAll(".pic")];
+  const count = { v: 0 };
+  let at = -1;
+  const fit = (i, instant) => {
+    const b = buttons[i], box = { x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight };
+    gsap.to(pill, { x: box.x, y: box.y, width: box.w, height: box.h, duration: instant ? 0 : 0.6, ease: "power3.inOut", overwrite: true });
+  };
+  const go = (i, instant) => {
+    if (i === at) return;
+    at = i;
+    buttons.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+    fit(i, instant);
+    const s = sectors[i];
+    gsap.to(stage, { backgroundColor: tint(s.color, 0.16), duration: instant ? 0 : 0.7, ease: "power2.out", overwrite: true });
+    disc.style.setProperty("--sector", s.color);
+    if (instant || reduced || !st) pics.forEach((p, k) => { p.style.clipPath = k <= i ? "inset(0% 0% 0% 0%)" : "inset(100% 0% 0% 0%)"; });
+    gsap.to(count, { v: s.value, duration: instant || reduced ? 0 : 0.9, ease: "power2.out", overwrite: true, onUpdate: () => { num.textContent = czech.format(Math.round(count.v)); } });
+    detail.textContent = s.detail;
+    window.__proto.sektor = i;
+  };
+  const scrub = (self) => {
+    const f = Math.min(4.9999, self.progress * 5), i = Math.floor(f), t = f - i;
+    const r = i < 4 ? seg(t, 0.62, 1) : 0;
+    pics.forEach((p, k) => { p.style.zIndex = k; p.style.clipPath = k <= i ? "inset(0% 0% 0% 0%)" : k === i + 1 ? `inset(${(1 - r) * 100}% 0% 0% 0%)` : "inset(100% 0% 0% 0%)"; });
+    go(r > 0.5 ? i + 1 : i);
+    window.__proto.reveal = r;
+  };
+  let st = null;
+  st = reduced ? null : ScrollTrigger.create({ trigger: root, start: "top top", end: "bottom bottom", onUpdate: scrub, onRefresh: scrub });
+  buttons.forEach((b, i) => b.addEventListener("click", () => {
+    if (!st) return go(i);
+    const y = st.start + ((i + 0.3) / 5) * (st.end - st.start);
+    window.scrollTo({ top: y, behavior: "smooth" });
+  }));
+  if (at < 0) go(0, true);
+  addEventListener("resize", () => fit(at, true));
+  document.fonts.ready.then(() => fit(at, true));
+  if (reduced) return;
+  // The disc leans toward the pointer a little, like a coin under a finger.
+  const rx = gsap.quickTo(disc, "rotationX", { duration: 0.8, ease: "power3.out" }), ry = gsap.quickTo(disc, "rotationY", { duration: 0.8, ease: "power3.out" });
+  stage.addEventListener("pointermove", (e) => {
+    const r = disc.getBoundingClientRect();
+    ry(gsap.utils.clamp(-6, 6, ((e.clientX - (r.left + r.width / 2)) / r.width) * 10));
+    rx(gsap.utils.clamp(-6, 6, (-(e.clientY - (r.top + r.height / 2)) / r.height) * 10));
+  });
+  stage.addEventListener("pointerleave", () => { rx(0); ry(0); });
+})();
+
+/* ── 3 · Linka ──────────────────────────────────────────────
+   Reference: one timeline, scrub 1; the line draws and its head moves
+   linearly; the camera follows the head (quickTo 1 s expo) and zooms in and
+   back. Here the line leaves Jana's circle, makes one loop (the journey goes
+   on), passes the next stories and ends at the empty circle "Tvůj příběh",
+   whose ring is the year between Erasmus' 39th and 40th birthday. */
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const root = document.querySelector("[data-linka]"), stage = root.querySelector(".sticky"), svg = root.querySelector("svg"), cam = svg.querySelector(".cam"), defs = svg.querySelector("defs");
+  const layouts = {
+    wide: {
+      box: [0, 0, 1600, 900],
+      d: "M180 470 C330 470 480 580 650 510 C711 485 760 461 760 400 C760 339 711 290 650 290 C589 290 540 339 540 400 C540 490 600 550 720 580 C800 600 860 640 930 640 C1010 640 1080 580 1150 560 C1210 545 1260 470 1305 448",
+      stops: [
+        { x: 180, y: 470, r: 82, img: "stories/ucitelka.jpg", name: "Jana", place: "Tábor → Tampere" },
+        { x: 930, y: 640, r: 58, img: "stories/valencie.jpg", name: "Tereza", place: "Olomouc → Valencie" },
+        { x: 1150, y: 560, r: 58, img: "stories/porto-sos.jpg", name: "Jakub", place: "Zlín → Porto" },
+      ],
+      end: { x: 1410, y: 410, r: 112 },
+    },
+    tall: {
+      box: [0, 0, 400, 1420],
+      d: "M110 330 C110 450 120 560 210 560 C260 560 300 600 300 650 C300 700 260 740 210 740 C160 740 120 700 120 650 C120 590 200 540 260 570 C340 610 330 760 300 850 C280 920 110 900 110 960 C110 1030 200 1040 200 1068",
+      stops: [
+        { x: 110, y: 330, r: 62, img: "stories/ucitelka.jpg", name: "Jana", place: "Tábor → Tampere", side: 1 },
+        { x: 300, y: 850, r: 44, img: "stories/valencie.jpg", name: "Tereza", place: "Valencie", side: -1 },
+        { x: 110, y: 960, r: 44, img: "stories/porto-sos.jpg", name: "Jakub", place: "Porto", side: 1 },
+      ],
+      end: { x: 200, y: 1150, r: 82 },
+    },
+  };
+  const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); (parent || cam).appendChild(n); return n; };
+  // The year from the 39th to the 40th birthday (15 June 1987 + 39, + 40).
+  const DAY = 864e5, today = new Date(), t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const from = Date.UTC(2026, 5, 15), to = Date.UTC(2027, 5, 15);
+  const left = Math.max(0, Math.round((to - t0) / DAY)), year = Math.round((to - from) / DAY), done = clamp01(1 - left / year);
+  root.querySelector("[data-count]").textContent = left ? `Do čtyřicátin zbývá ${left} ${left === 1 ? "den" : left < 5 ? "dny" : "dní"}. Kruh se každý den o kousek uzavře.` : "Erasmu je 40 let.";
+  let L = 0, path, head, endGroup, layout, built;
+  const cta = { el: root.querySelector(".l-cta"), on: false }, words = { el: root.querySelector(".l-text"), on: true };
+  if (!reduced) gsap.set(cta.el, { autoAlpha: 0, y: 14 });
+  const viewCenter = { x: 0, y: 0 }, camPos = { x: 0, y: 0 }, lean = { x: 0, y: 0 }, pull = { x: 0, y: 0 };
+  const cx = gsap.quickTo(camPos, "x", { duration: 1, ease: "expo" }), cy = gsap.quickTo(camPos, "y", { duration: 1, ease: "expo" });
+  const lnx = gsap.quickTo(lean, "x", { duration: 1.2, ease: "power3.out" }), lny = gsap.quickTo(lean, "y", { duration: 1.2, ease: "power3.out" });
+  const pnx = gsap.quickTo(pull, "x", { duration: 0.9, ease: "elastic.out(1, 0.5)" }), pny = gsap.quickTo(pull, "y", { duration: 0.9, ease: "elastic.out(1, 0.5)" });
+  const build = () => {
+    const name = small() ? "tall" : "wide";
+    if (built === name) return; built = name; layout = layouts[name];
+    cam.replaceChildren(); defs.replaceChildren();
+    svg.setAttribute("viewBox", layout.box.join(" "));
+    svg.setAttribute("preserveAspectRatio", name === "tall" && !reduced ? "xMidYMid slice" : "xMidYMid meet");
+    svg.style.setProperty("--ar", `${layout.box[2]} / ${layout.box[3]}`);
+    viewCenter.x = layout.box[2] / 2; viewCenter.y = layout.box[3] / 2;
+    path = el("path", { d: layout.d, class: "route" });
+    L = path.getTotalLength();
+    path.style.strokeDasharray = `${L} ${L}`;
+    layout.stops.forEach((s, i) => {
+      const clip = el("clipPath", { id: `stop${i}` }, defs); el("circle", { cx: s.x, cy: s.y, r: s.r }, clip);
+      el("circle", { cx: s.x, cy: s.y, r: s.r + 4, class: "halo" });
+      el("image", { href: `../../../../web/public/media/${s.img}`, x: s.x - s.r * 1.8, y: s.y - s.r, width: s.r * 3.6, height: s.r * 2, preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#stop${i})` });
+      const lx = s.side ? s.x + s.side * (s.r + 14) : s.x, ly = s.side ? s.y - 4 : s.y + s.r + 30, anchor = s.side ? (s.side > 0 ? "start" : "end") : "middle";
+      el("text", { x: lx, y: ly, class: "label", "text-anchor": anchor, style: `text-anchor:${anchor}` }).textContent = s.name;
+      el("text", { x: lx, y: ly + 22, class: "label small", style: `text-anchor:${anchor}` }).textContent = s.place;
+    });
+    const e = layout.end;
+    endGroup = el("g", {});
+    el("circle", { cx: e.x, cy: e.y, r: e.r + 16, class: "year-track" }, endGroup);
+    const ringLen = 2 * Math.PI * (e.r + 16);
+    const doneArc = el("circle", { cx: e.x, cy: e.y, r: e.r + 16, class: "year-done", transform: `rotate(-90 ${e.x} ${e.y})` }, endGroup);
+    doneArc.style.strokeDasharray = `${ringLen * done} ${ringLen}`;
+    el("circle", { cx: e.x, cy: e.y, r: e.r, class: "empty" }, endGroup);
+    const t1 = el("text", { x: e.x, y: e.y - 2, class: "your" }, endGroup); t1.textContent = "Tvůj";
+    const t2 = el("text", { x: e.x, y: e.y + 38, class: "your" }, endGroup); t2.textContent = "příběh";
+    head = el("circle", { r: 10, class: "head" });
+    cam.insertBefore(path, cam.firstChild);
+  };
+  build();
+  const draw = (p) => {
+    const d = reduced ? 1 : seg(p, 0.04, 0.9);
+    path.style.strokeDashoffset = `${L * (1 - d)}`;
+    const pt = path.getPointAtLength(L * d);
+    head.setAttribute("cx", pt.x); head.setAttribute("cy", pt.y);
+    head.style.opacity = d > 0.995 ? 0 : 1;
+    // Zoom like the reference: in over 15 %, hold, out again before the end.
+    const tall = built === "tall", zoom = tall ? 0.12 : 0.35;
+    const s = reduced ? 1 : 1 + zoom * (sine(seg(p, 0, 0.15)) - sine(seg(p, 0.74, 0.9)));
+    // Desktop: the whole drawing fits, the camera only follows while zoomed in (like the reference).
+    // Phone: the drawing is taller than the screen, so the camera always follows the head, kept inside the drawing.
+    const f = tall ? 1 : (s - 1) / zoom;
+    let ty = viewCenter.y + (pt.y - viewCenter.y) * f;
+    if (tall) { const ctm = svg.getScreenCTM(), half = ctm ? stage.clientHeight / 2 / ctm.d / s : 0; ty = gsap.utils.clamp(half, layout.box[3] - half, pt.y); }
+    cx(tall ? viewCenter.x : viewCenter.x + (pt.x - viewCenter.x) * f); cy(ty);
+    const k = viewCenter.x * 0.04;
+    cam.setAttribute("transform", `translate(${viewCenter.x - lean.x * k} ${viewCenter.y - lean.y * k}) scale(${s}) translate(${-camPos.x} ${-camPos.y})`);
+    endGroup.setAttribute("transform", `translate(${pull.x} ${pull.y})`);
+    if (!reduced) {
+      const arrive = p > 0.84;
+      if (arrive !== cta.on) { cta.on = arrive; gsap.to(cta.el, { autoAlpha: arrive ? 1 : 0, y: arrive ? 0 : 14, duration: 0.5, ease: "power3.out", overwrite: true }); }
+      const lead = p < 0.12 || (!tall && p > 0.84);
+      if (lead !== words.on) { words.on = lead; gsap.to(words.el, { autoAlpha: lead ? 1 : 0, duration: 0.4, overwrite: true }); }
+    }
+    window.__proto.linka = { p, d, s };
+  };
+  if (reduced) { camPos.x = viewCenter.x; camPos.y = viewCenter.y; draw(1); return; }
+  const st = ScrollTrigger.create({ trigger: root, start: "top top", end: "bottom bottom" });
+  const smooth = { p: 0 };
+  gsap.ticker.add(() => {
+    // scrub: 1, as the reference: the drawing catches up with the scroll in about a second.
+    smooth.p += (st.progress - smooth.p) * Math.min(1, gsap.ticker.deltaRatio() * 0.05);
+    if (st.isActive || Math.abs(st.progress - smooth.p) > 1e-4) draw(smooth.p);
+  });
+  camPos.x = viewCenter.x; camPos.y = built === "tall" ? 0 : viewCenter.y;
+  if (built === "tall") { const ctm = svg.getScreenCTM(); camPos.y = ctm ? stage.clientHeight / 2 / ctm.d : viewCenter.y; }
+  draw(0);
+  stage.addEventListener("pointermove", (e) => {
+    const r = stage.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+    lnx(nx); lny(ny);
+    // The empty circle turns toward the visitor: a spring, at most 16 units.
+    const ctm = svg.getScreenCTM(), e2 = layout.end;
+    if (!ctm) return;
+    const ex = ctm.a * e2.x + ctm.e, ey = ctm.d * e2.y + ctm.f, dx = e.clientX - ex, dy = e.clientY - ey, dist = Math.hypot(dx, dy) || 1, m = Math.min(16, dist * 0.06);
+    pnx((dx / dist) * m); pny((dy / dist) * m);
+  });
+  stage.addEventListener("pointerleave", () => { lnx(0); lny(0); pnx(0); pny(0); });
+  addEventListener("resize", () => { build(); draw(smooth.p); });
+})();
+</script>
+</body>
+</html>

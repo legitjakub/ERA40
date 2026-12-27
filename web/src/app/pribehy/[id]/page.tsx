@@ -8,7 +8,7 @@ import { StoryFilm } from "@/components/archive/StoryFilm";
 import { StoryLabel } from "@/components/archive/StoryLabel";
 import { StoryImpact } from "@/components/archive/StoryImpact";
 import { NextStory } from "@/components/archive/NextStory";
-import { Ripple } from "@/components/dots/Ripple";
+import { LoopLine } from "@/components/line/LoopLine";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { StoryDetailScene } from "@/components/archive/StoryDetailScene";
 import { StorySwipe } from "@/components/archive/StorySwipe";
@@ -142,7 +142,7 @@ async function StoryContent({
         </section>
 
         <section className={s.after}>
-          <Ripple />
+          <LoopLine kind="story" />
           <div className={s.source} data-source>
             <Image src={`/media/stories/${story.id}.jpg`} alt="" fill sizes="(max-width: 1023px) 40vw, 20vw" />
           </div>
