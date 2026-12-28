@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERA40 · prototyp 033 · Kruh jako čočka</title>
+<style>
+  @font-face { font-family: "Roboto Flex"; src: url("../../../../web/public/fonts/roboto-flex-latin.woff2") format("woff2"); font-weight: 100 1000; font-stretch: 25% 151%; }
+  @font-face { font-family: "Roboto Flex"; src: url("../../../../web/public/fonts/roboto-flex-latin-ext.woff2") format("woff2"); font-weight: 100 1000; font-stretch: 25% 151%; unicode-range: U+0100-024F; }
+  :root { --blue: #004494; --eplus: #007fc7; --yellow: #ffed00; --ink: #0b1b33; --mute: #3a475d; --sky: #cfe4f5; --side: clamp(20px, 6vw, 92px); --radius: clamp(18px, 2vw, 28px); --out: cubic-bezier(0.25, 1, 0.5, 1); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Roboto Flex", system-ui, sans-serif; color: var(--ink); background: var(--sky); }
+  header { position: fixed; z-index: 20; inset: 0 0 auto; height: 70px; display: flex; align-items: center; padding: 0 var(--side); background: white; border-bottom: 2px solid var(--blue); color: var(--blue); font-weight: 640; font-size: 1.6rem; }
+  header b { margin-left: 14px; padding-left: 14px; border-left: 1px solid #c8d2e0; font-variation-settings: "wdth" 58, "wght" 820; }
+  .intro, .after { padding: 140px var(--side) 12svh; max-width: 62rem; }
+  .intro h1 { margin: 0 0 .4em; color: var(--blue); font-size: clamp(2.4rem, 5vw, 4.6rem); font-variation-settings: "wdth" 58, "wght" 820; letter-spacing: -0.018em; line-height: 1.02; }
+  .intro p, .after p { font-size: 1.15rem; line-height: 1.5; max-width: 40rem; }
+
+  /* Kruh: one sticky screen; the circle opens twice with the scroll. */
+  .kruh { position: relative; height: 330svh; }
+  .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--ink); touch-action: pan-y; }
+  .layer { position: absolute; inset: 0; overflow: hidden; }
+  .layer img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; will-change: transform; }
+  .layer.moment, .layer.now { -webkit-mask-image: radial-gradient(circle at 66% 46%, #000 0, transparent 0); mask-image: radial-gradient(circle at 66% 46%, #000 0, transparent 0); will-change: mask-image; }
+  /* A scrim at the foot so the Trasa reads on a light photo too. */
+  .stage::after { content: ""; position: absolute; z-index: 2; inset: auto 0 0; height: 34svh; background: linear-gradient(to top, rgb(11 27 51 / .62), rgb(11 27 51 / 0)); pointer-events: none; }
+  .ring, .echo { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; opacity: 0; }
+  .ring { border: 2px solid white; }
+  .echo { border: 1px solid white; }
+
+  .card { position: absolute; z-index: 3; left: var(--side); bottom: 7svh; display: grid; gap: 18px; width: min(30rem, calc(100% - 2 * var(--side))); padding: 26px 28px 22px; border-radius: var(--radius); background: white; }
+  .captions { display: grid; }
+  .caption { grid-area: 1 / 1; display: grid; align-content: start; gap: 12px; opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .25s ease-in, transform .25s ease-in, visibility 0s .25s; }
+  .caption.on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--out) .18s, transform .5s var(--out) .18s, visibility 0s; }
+  .kicker { justify-self: start; display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border: 2px solid currentColor; border-radius: 999px; color: var(--blue); font-size: .875rem; font-weight: 640; }
+  .title { margin: 0; color: var(--blue); font-size: clamp(1.9rem, 3vw, 2.9rem); font-variation-settings: "wdth" 58, "wght" 820; letter-spacing: -0.018em; line-height: 1.02; text-wrap: balance; }
+  .note { margin: 0; color: var(--mute); font-size: .875rem; }
+  .card a { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; color: var(--blue); font-weight: 640; text-underline-offset: 5px; }
+
+  /* Trasa under the scene: solid = past, yellow dot = now, dotted = ahead. */
+  .trasa { position: absolute; z-index: 3; right: var(--side); bottom: calc(7svh + 18px); left: calc(var(--side) + min(30rem, 100% - 2 * var(--side)) + 4vw); height: 40px; color: white; }
+  .trasa .ahead, .trasa .past { position: absolute; left: 0; top: 5px; height: 0; }
+  .trasa .ahead { right: 0; border-top: 2px dotted rgb(255 255 255 / .6); }
+  .trasa .past { width: 0; border-top: 2px solid white; }
+  .trasa .stop, .trasa .here { position: absolute; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
+  .trasa .stop { background: var(--ink); border: 2px solid white; }
+  .trasa .stop.done { background: white; }
+  .trasa .here { width: 14px; height: 14px; top: -1px; margin-left: -7px; background: var(--yellow); box-shadow: 0 0 0 3px rgb(11 27 51 / .35); }
+  .trasa ol { position: absolute; inset: 20px 0 auto; margin: 0; padding: 0; list-style: none; font-size: .8125rem; font-weight: 640; text-shadow: 0 1px 10px rgb(0 0 0 / .5); }
+  .trasa li { position: absolute; transform: translateX(-50%); white-space: nowrap; opacity: .7; transition: opacity .3s; }
+  .trasa li:first-child { transform: none; } .trasa li:last-child { transform: translateX(-100%); }
+  .trasa li.on { opacity: 1; }
+  .hint { position: absolute; z-index: 3; right: var(--side); top: 96px; margin: 0; color: white; font-size: .875rem; font-weight: 640; text-shadow: 0 1px 12px rgb(0 0 0 / .5); }
+
+  @media (max-width: 767px) {
+    .card { left: 16px; right: 16px; bottom: 16px; width: auto; gap: 10px; padding: 20px 20px 12px; }
+    .title { font-size: 1.75rem; }
+    .trasa { left: 16px; right: 16px; top: 88px; bottom: auto; }
+    .stage::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 24svh; background: linear-gradient(to bottom, rgb(11 27 51 / .55), rgb(11 27 51 / 0)); pointer-events: none; }
+    .hint { top: auto; bottom: calc(16px + var(--card-h, 220px) + 14px); right: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kruh { height: auto; } .stage { position: relative; height: 82svh; }
+    .layer.now, .ring, .echo, .trasa, .hint { display: none; }
+    .layer.moment { -webkit-mask-image: radial-gradient(circle at 66% 46%, #000 min(24vw, 24svh), transparent calc(min(24vw, 24svh) + 2px)); mask-image: radial-gradient(circle at 66% 46%, #000 min(24vw, 24svh), transparent calc(min(24vw, 24svh) + 2px)); }
+    .caption { grid-area: auto; opacity: 1; visibility: visible; transform: none; }
+    .captions { gap: 18px; }
+  }
+</style>
+</head>
+<body>
+<header>Erasmus+<b>40</b></header>
+<section class="intro">
+  <h1>Kruh jako čočka</h1>
+  <p>Prototyp 033 navazuje na spec 032. Kruh se otevírá podle scrollu: chvíli stojí, rozjede se a dojede. Má měkký okraj čočky a při otevírání kolem něj na chvíli projdou tři ozvěny. Pod scénou běží Trasa: Předtím, Týden v Tampere, Teď. Myší nebo vodorovným tahem prstu kruhem pohneš. Jana je modelový příběh, fotografie jsou ilustrační.</p>
+</section>
+
+<section class="kruh" data-kruh aria-label="Jedna zkušenost: předtím, týden v Tampere, teď">
+  <div class="stage">
+    <div class="layer before"><img src="../../../../web/public/media/placeholders/ph-classroom.jpg" alt="Učitelka a žák u glóbu ve třídě"></div>
+    <div class="layer moment"><img src="../../../../web/public/media/placeholders/ph-pottery.jpg" alt="Výuka venku, učitelka se směje"></div>
+    <div class="layer now"><img src="../../../../web/public/media/stories/ucitelka.jpg" alt="Učitelka s dětmi při výuce venku na trávě"></div>
+    <i class="echo" aria-hidden="true"></i><i class="echo" aria-hidden="true"></i><i class="echo" aria-hidden="true"></i>
+    <i class="ring" aria-hidden="true"></i>
+    <div class="trasa" aria-hidden="true">
+      <i class="ahead"></i><i class="past"></i><i class="stop"></i><i class="stop"></i><i class="stop"></i><i class="here"></i>
+      <ol><li>Předtím</li><li>Týden v Tampere</li><li>Teď</li></ol>
+    </div>
+    <div class="card">
+      <div class="captions">
+        <div class="caption"><span class="kicker">Předtím</span><p class="title">Brno. Hodina ve třídě.</p><p class="note">Jana učí na základní škole.</p></div>
+        <div class="caption"><span class="kicker">Týden v Tampere</span><p class="title">„Proč děti u&nbsp;nás tolik sedí?“</p><p class="note">Job shadowing ve finské škole.</p></div>
+        <div class="caption"><span class="kicker">Teď</span><p class="title">Učí venku. Každý pátek.</p><p class="note">Modelový příběh. Fotografie jsou ilustrační.</p></div>
+      </div>
+      <a href="#">Celý příběh</a>
+    </div>
+    <p class="hint" aria-hidden="true">Pohni kruhem</p>
+  </div>
+</section>
+
+<section class="after"><p>Za Kruhem pokračuje úvod.</p></section>
+
+<script src="../../../../web/node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../../../web/node_modules/gsap/dist/ScrollTrigger.min.js"></script>
+<script>
+/*
+ * Prototyp 033 · Kruh jako čočka.
+ * Reference Reva Prasetya, Headstart AU, „Before and after ring reveal“
+ * (references/reference-analysis/2026-12-28-reva-ring-reveal.md):
+ * hold, open with ease-in-out, hold; a 36 px soft edge; three echoes as a bell.
+ * The draggable lens is ERA40's own; the reference does not follow the pointer.
+ */
+gsap.registerPlugin(ScrollTrigger);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const root = document.querySelector("[data-kruh]"), stage = root.querySelector(".stage");
+const [, moment, now] = root.querySelectorAll(".layer");
+const pictures = [...root.querySelectorAll(".layer img")];
+const ring = root.querySelector(".ring"), echoes = [...root.querySelectorAll(".echo")];
+const captions = [...root.querySelectorAll(".caption")];
+const track = root.querySelector(".trasa"), past = track.querySelector(".past"), labels = [...track.querySelectorAll("li")];
+const stops = [...track.querySelectorAll(".stop")], here = track.querySelector(".here");
+const card = root.querySelector(".card");
+const clamp01 = (n) => Math.min(1, Math.max(0, n));
+const seg = (p, a, b) => clamp01((p - a) / (b - a));
+const appear = gsap.parseEase("power3.out"), open = gsap.parseEase("power2.inOut");
+const bell = (t) => Math.sin(Math.PI * clamp01(t));
+const lens = { x: 0, y: 0 };
+const toX = gsap.quickTo(lens, "x", { duration: 0.6, ease: "expo.out" }), toY = gsap.quickTo(lens, "y", { duration: 0.6, ease: "expo.out" });
+const small = () => stage.clientWidth < 768;
+const centre = () => (small() ? [0.5, 0.46] : [0.66, 0.46]);
+
+// Where the three stations sit on the Trasa (share of its width) and in the scroll.
+const STOPS = [0, 0.5, 1];
+// Timeline in scroll progress, after the reference's hold → open → hold.
+const T = { a1: [0.03, 0.11], o1: [0.18, 0.44], a2: [0.54, 0.6], o2: [0.64, 0.88] };
+
+let shown = -1, trigger;
+const mask = (el, r, f, cx, cy) => {
+  const v = r <= 0 ? "radial-gradient(circle, #000 0, transparent 0)" : `radial-gradient(circle at ${cx.toFixed(1)}px ${cy.toFixed(1)}px, #000 ${Math.max(0, r - f).toFixed(1)}px, transparent ${r.toFixed(1)}px)`;
+  el.style.webkitMaskImage = el.style.maskImage = v;
+};
+const place = (el, r, cx, cy, o) => {
+  el.style.width = el.style.height = `${(r * 2).toFixed(1)}px`;
+  el.style.transform = `translate(${(cx - r).toFixed(1)}px, ${(cy - r).toFixed(1)}px)`;
+  el.style.opacity = o.toFixed(3);
+};
+function draw() {
+  const W = stage.clientWidth, H = stage.clientHeight, p = trigger ? trigger.progress : 0, [fx, fy] = centre();
+  const phone = W < 768, F = phone ? 14 : 36; // soft edge, scaled down on the phone as in the reference
+  const r0 = Math.min(W, H) * (phone ? 0.27 : 0.17);
+  const cx = W * fx + lens.x, cy = H * fy + lens.y;
+  const R = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + F + 4;
+  const size = (a, o) => (o > 0 ? r0 + (R - r0) * open(o) : r0 * appear(a));
+  const o1 = seg(p, ...T.o1), o2 = seg(p, ...T.o2);
+  const r1 = size(seg(p, ...T.a1), o1), r2 = size(seg(p, ...T.a2), o2);
+  mask(moment, r1, Math.min(F, r1 * 0.3), cx, cy);
+  mask(now, r2, Math.min(F, r2 * 0.3), cx, cy);
+  // The white edge belongs to the small circle (the manual's moment); it fades while the circle opens.
+  const active = p < 0.5 ? r1 : r2, edge = 1 - clamp01((active - r0 * 1.15) / (r0 * 0.9));
+  place(ring, Math.max(0, active - F * 0.5), cx, cy, active > 0 ? edge * 0.9 : 0);
+  // Echoes: three rings outside the circle, only while it opens (a bell, weights 1, 2/3, 1/3).
+  const e = p < 0.5 ? bell(o1) : bell(o2);
+  echoes.forEach((el, k) => place(el, active + (k + 1) * (phone ? 22 : 46), cx, cy, e * 0.42 * (1 - k / 3)));
+  // Depth: the "before" photo moves a little with the lens, the inner photos against it.
+  pictures[0].style.transform = `translate(${(lens.x * 0.03).toFixed(1)}px, ${(lens.y * 0.03).toFixed(1)}px)`;
+  for (const img of pictures.slice(1)) img.style.transform = `translate(${(-lens.x * 0.06).toFixed(1)}px, ${(-lens.y * 0.06).toFixed(1)}px)`;
+  // Trasa: solid up to now, the yellow dot is where the story is.
+  const along = p < 0.5 ? STOPS[0] + (STOPS[1] - STOPS[0]) * open(o1) : STOPS[1] + (STOPS[2] - STOPS[1]) * open(o2);
+  past.style.width = `${(along * 100).toFixed(2)}%`;
+  stops.forEach((el, k) => { el.style.left = `${STOPS[k] * 100}%`; el.classList.toggle("done", along >= STOPS[k] - 0.001); });
+  here.style.left = `${(along * 100).toFixed(2)}%`;
+  labels.forEach((li, k) => { li.style.left = `${STOPS[k] * 100}%`; });
+  // Captions change halfway through each opening, as the reference's labels do.
+  const step = p < 0.31 ? 0 : p < 0.76 ? 1 : 2;
+  if (step !== shown) { shown = step; captions.forEach((c, k) => c.classList.toggle("on", k === step)); labels.forEach((li, k) => li.classList.toggle("on", k === step)); }
+  stage.style.setProperty("--card-h", `${card.offsetHeight}px`);
+  window.__proto = { p, r1, r2, R, along, step, echo: e };
+}
+
+if (reduced) {
+  captions.forEach((c) => c.classList.add("on"));
+} else {
+  trigger = ScrollTrigger.create({ trigger: root, start: "top top", end: "bottom bottom", onRefresh: (self) => { trigger = self; draw(); }, onToggle: (self) => { trigger = self; gsap.delayedCall(0, draw); } });
+  gsap.ticker.add(() => { if (trigger && trigger.isActive) draw(); });
+  // Mouse: the lens follows the pointer. Touch: a sideways drag moves it (pan-y keeps the page scrolling); on release it returns.
+  stage.addEventListener("pointermove", (ev) => {
+    const r = stage.getBoundingClientRect(), [fx, fy] = centre();
+    toX(((ev.clientX - r.left) / r.width - fx) * r.width * (ev.pointerType === "mouse" ? 0.5 : 0.7));
+    if (ev.pointerType === "mouse") toY(((ev.clientY - r.top) / r.height - fy) * r.height * 0.4);
+  }, { passive: true });
+  const rest = () => { toX(0); toY(0); };
+  stage.addEventListener("pointerleave", rest);
+  stage.addEventListener("pointerup", (ev) => { if (ev.pointerType !== "mouse") rest(); });
+  stage.addEventListener("pointercancel", rest);
+  draw();
+}
+</script>
+</body>
+</html>
