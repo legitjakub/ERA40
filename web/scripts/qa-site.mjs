@@ -125,17 +125,21 @@ for (const [w, h, touch] of SIZES) {
   const to = async (sel, f) => { await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + k * Math.max(0, r.height - innerHeight), behavior: "instant" }); }, [sel, f]); await wait(1500); };
   // Spec 032 · Kruh: one picture opens inside the last, one caption at a time, the card stays whole.
   const circle = [];
-  for (const [k, [f, step]] of [[0.04, 0], [0.36, 1], [0.8, 2], [1, 2]].entries()) {
+  // Spec 033: hold, open, hold; the Trasa underneath is where the story is (0, 1/2, 1 at the holds).
+  for (const [k, [f, step, along]] of [[0.04, 0, 0], [0.36, 1, null], [0.5, 1, 0.5], [0.8, 2, null], [1, 2, 1]].entries()) {
     await to("[data-circle]", f); await wait(900);
     const state = await page.evaluate(() => {
       const host = document.querySelector("[data-circle]"), card = host.querySelector("[class*=card]").getBoundingClientRect(), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
-      return { live: host.hasAttribute("data-live"), step: host.dataset.step, on: [...host.querySelectorAll("[data-caption]")].filter((c) => c.hasAttribute("data-on") && +getComputedStyle(c).opacity > 0.99).length, card: card.top >= head - 1 && card.bottom <= innerHeight + 1 && card.left >= 0 && card.right <= innerWidth + 1 };
+      const trasa = host.querySelector("[data-trasa]").getBoundingClientRect(), labels = [...host.querySelectorAll("[data-trasa] li")];
+      const apart = Math.min(trasa.right, card.right) - Math.max(trasa.left, card.left) <= 2 || Math.min(trasa.bottom, card.bottom) - Math.max(trasa.top, card.top) <= 2;
+      return { live: host.hasAttribute("data-live"), step: host.dataset.step, along: +host.dataset.along, on: [...host.querySelectorAll("[data-caption]")].filter((c) => c.hasAttribute("data-on") && +getComputedStyle(c).opacity > 0.99).length, card: card.top >= head - 1 && card.bottom <= innerHeight + 1 && card.left >= 0 && card.right <= innerWidth + 1,
+        trasa: trasa.width > 120 && trasa.top >= head - 1 && trasa.bottom <= innerHeight + 1 && trasa.left >= 0 && trasa.right <= innerWidth + 1 && apart && labels.filter((l) => l.hasAttribute("data-on")).length === 1 && labels.every((l) => { const r = l.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) };
     });
     const bad = await tidy(page, "[data-circle-stage]");
-    if (!state.live || state.step !== String(step) || state.on !== 1 || !state.card || bad.length) circle.push({ f, step, ...state, bad });
+    if (!state.live || state.step !== String(step) || state.on !== 1 || !state.card || !state.trasa || (along !== null && Math.abs(state.along - along) > 0.01) || bad.length) circle.push({ f, step, ...state, bad });
     if (deep(w)) await page.screenshot({ path: `${out}/kruh-${w}-${k}.png` });
   }
-  check(`circle ${w}x${h}: one step at a time, its caption and the card on screen`, !circle.length, circle);
+  check(`circle ${w}x${h}: one step at a time, its caption, the card and the Trasa on screen`, !circle.length, circle);
   const slipping = [];
   for (let k = 0; k <= 30; k++) {
     await page.evaluate((f) => { const r = document.querySelector("[data-circle]").getBoundingClientRect(); scrollTo({ top: r.top + scrollY + f * (r.height - innerHeight), behavior: "instant" }); }, k / 30);
@@ -289,7 +293,7 @@ for (const [w, h, touch] of SIZES) {
 {
   const { context, page } = await open("/", 390, 844, { touch: true, reduced: true });
   check("home reduced: the circle's three steps, every group's number and the call can be read, no film plays", await page.evaluate(() => {
-    const steps = [...document.querySelectorAll("[data-circle] ol li")];
+    const steps = [...document.querySelectorAll("[data-circle] > ol > li")];
     return steps.length === 3 && steps.every((e) => e.getBoundingClientRect().height > 40 && e.checkVisibility({ opacityProperty: true }))
       && [...document.querySelectorAll('[data-scene="sectors"] [data-sector]')].every((b) => /\d/.test(b.innerText))
       && +getComputedStyle(document.querySelector("[data-line-call]")).opacity === 1

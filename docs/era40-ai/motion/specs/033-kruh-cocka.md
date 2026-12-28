@@ -1,6 +1,6 @@
 # Spec 033 · Kruh jako čočka (zpřesnění Kruhu ze spec 032)
 
-**Stav:** návrh s prototypem, čeká na Jakubovo schválení. Produkční komponenty se nemění.
+**Stav:** schváleno 28. 12. 2026 („Ano, do webu“) a zapojeno do `BeforeAfter` na větvi `creative/032-kruh-linka-sektory`. Na `main` zatím není, push potřebuje Jakubův souhlas.
 
 **Prototyp:** `docs/era40-ai/prototypes/033-kruh-cocka/index.html`. Srovnání s referencí jsou ve stejné složce (`033-desktop-ref-vs-proto.jpg`, `033-phone-ref-vs-proto.jpg`).
 
@@ -36,7 +36,7 @@ Kruh na úvodu se otevírá jako čočka: chvíli stojí, rozjede se, dojede a z
 - **MOBILE:** stejná choreografie, kruh uprostřed, Trasa nahoře, karta dole. Scroll zůstává nativní.
 - **REDUCED:** statická fotka s kruhem a karta se všemi třemi kroky pod sebou. Bez ozvěn a bez Trasy.
 
-## Výjimky z DESIGN.md, které Jakub schvaluje spolu s prototypem
+## Výjimky z DESIGN.md (schváleno 28. 12. 2026)
 
 1. **Víc pohybu v jedné sekci.** Ve scéně se kromě kruhu hýbou ozvěny (doprovod jen při otevírání) a bod na Trase (průběh).
 2. **`mask-image` místo `clip-path`** pro měkký okraj. Měří se výkon, viz níže.

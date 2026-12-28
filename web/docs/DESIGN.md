@@ -51,6 +51,16 @@ Implementation: SVG `path` + DrawSVGPlugin (or `stroke-dashoffset`), 2 px stroke
 
 **Spec 032 · Kruh, Sektory, Linka (27 Dec 2026, approved by Jakub; replaces the dots of spec 029 outside the map):** three elements of the Erasmus+ visual guidelines carry the homepage, the story endings and the footer. **Kruh:** a round photo of one Erasmus+ moment set into the photo from before; the circle grows with the scroll until the moment fills the screen (`components/circle/BeforeAfter`). **Sektory:** the topic colours of the guidelines, at 16 % on white, are allowed only as the light ground of the sector scene, with the outlined pill of the chosen sector and its photo in a circle ringed in the full colour (`components/numbers/Sectors`); the other number scenes are type on sky. **Linka:** one solid line with a single loop, the way that goes on: through three stories to the empty circle „Tvůj příběh“, from the picture at the end of every story, and through the footer to the yellow button (`components/line/*`, `lib/line.ts`). No dots, waves or crowds anywhere else. Lengths: Kruh 330 svh, Sektory 450 svh (420 on phones), Linka 280 svh (260 on phones), all CSS sticky with the native scroll, never a GSAP pin. Without motion each scene is a still: the circle in the photo with its three steps as a list, every sector with its number, the whole line with its call.
 
+**Spec 033 · Kruh jako čočka (28 Dec 2026, approved by Jakub, refines the Kruh of 032):**
+- **Rhythm:** each opening holds, opens with `power2.inOut`, then holds again (18–44 % and 64–88 % of the scene). The captions change halfway through each opening.
+- **Approved exceptions:**
+  - a soft 36 px mask edge (14 px on phones), drawn with `mask-image` instead of `clip-path`;
+  - three faint echo rings that show only while the circle opens;
+  - the Trasa under the scene (Předtím · Týden v Tampere · Teď), with a solid line for the past, the yellow dot for now and a dotted line for what comes next;
+  - a dark scrim at the edge of the photo, so the Trasa stays readable.
+- **Input:** the lens follows the mouse. On touch, a sideways drag moves it and `pan-y` keeps the page scrolling.
+- **Reference:** Reva Prasetya, "Before and after ring reveal" (`references/reference-analysis/2026-12-28-reva-ring-reveal.md`).
+
 **Spec 030 · Nic nestojí (22 Dec 2026, replaces "one shared WebGL canvas" and the timed steps):** the scroll moves the picture at every pixel and, once it rests, the scene finishes by itself (`lib/motion/follow.ts`). A pinned scene also lives without scroll, and its movement says something: who jumps, who arrives, who is on the way. The map of the homepage is a relief in which height is the number of years in the programme. WebGL2 is our own small code (`lib/gl`), at most two canvases a page, drawn only while in sight, always with a flat drawing for reduced motion and for browsers without it. No glow, no shadows, no texture: flat Erasmus+ blue, white and yellow. Forms and long text stay calm.
 
 ### Typography

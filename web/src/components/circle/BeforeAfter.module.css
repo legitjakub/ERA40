@@ -21,6 +21,9 @@
   inset: -4% !important;
   width: 108% !important;
   height: 108% !important;
+  /* The global img rule caps width at 100 %, which left a dark strip on the right. */
+  max-width: none !important;
+  max-height: none !important;
   object-fit: cover;
 }
 .layer1 {
@@ -28,6 +31,8 @@
 }
 .layer2,
 .ring,
+.echo,
+.trasa,
 .card,
 .hint {
   display: none;
@@ -76,18 +81,114 @@
 .circle[data-live] .layer1,
 .circle[data-live] .layer2 {
   display: block;
-  clip-path: circle(0 at 66% 46%);
-  will-change: clip-path;
+  clip-path: none;
+  /* Spec 033: a soft-edged mask; the scene draws its radius. */
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 0);
+  mask-image: radial-gradient(circle, #000 0, transparent 0);
+  will-change: mask-image;
 }
-.circle[data-live] .ring {
+/* A scrim at the foot, so the Trasa reads on a light photo too. */
+.circle[data-live] .stage::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  height: 34svh;
+  background: linear-gradient(to top, rgb(11 27 51 / 0.62), rgb(11 27 51 / 0));
+  pointer-events: none;
+}
+.circle[data-live] .ring,
+.circle[data-live] .echo {
   position: absolute;
   left: 0;
   top: 0;
   display: block;
-  border: 3px solid white;
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
+}
+.circle[data-live] .ring {
+  border: 2px solid white;
+}
+.circle[data-live] .echo {
+  border: 1px solid white;
+}
+/* Spec 033 · the Trasa under the scene: solid = past, yellow dot = now, dotted = ahead. */
+.circle[data-live] .trasa {
+  position: absolute;
+  z-index: 3;
+  right: var(--side);
+  bottom: calc(7svh + 18px);
+  left: calc(var(--side) + min(30rem, 100% - 2 * var(--side)) + 4vw);
+  display: block;
+  height: 40px;
+  color: white;
+}
+.ahead,
+.past {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  height: 0;
+}
+.ahead {
+  right: 0;
+  border-top: 2px dotted rgb(255 255 255 / 0.6);
+}
+.past {
+  width: 0;
+  border-top: 2px solid white;
+}
+.stop,
+.here {
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.stop {
+  border: 2px solid white;
+  background: var(--c-ink);
+}
+.stop[data-done] {
+  background: white;
+}
+.here {
+  top: -1px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: var(--c-yellow);
+  box-shadow: 0 0 0 3px rgb(11 27 51 / 0.35);
+}
+.trasa ol {
+  position: absolute;
+  inset: 20px 0 auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  font-weight: var(--wght-ui);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.5);
+}
+.trasa li {
+  position: absolute;
+  opacity: 0.72;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  transition: opacity 0.3s var(--ease-out);
+}
+.trasa li:first-child {
+  transform: none;
+}
+.trasa li:last-child {
+  transform: translateX(-100%);
+}
+.trasa li[data-on] {
+  opacity: 1;
 }
 .circle[data-live] .steps {
   position: absolute !important;
@@ -102,6 +203,7 @@
 }
 .circle[data-live] .card {
   position: absolute;
+  z-index: 3;
   left: var(--side);
   bottom: 7svh;
   display: grid;
@@ -169,8 +271,9 @@
 }
 .circle[data-live] .hint {
   position: absolute;
+  z-index: 3;
   right: var(--side);
-  bottom: 7svh;
+  top: 96px;
   display: block;
   margin: 0;
   color: white;
@@ -207,9 +310,30 @@
   .circle[data-live] .hint {
     display: none;
   }
+  .circle[data-live] .trasa {
+    left: 16px;
+    right: 16px;
+    top: 88px;
+    bottom: auto;
+  }
+  .circle[data-live] .stage::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    height: 24svh;
+    background: linear-gradient(to bottom, rgb(11 27 51 / 0.55), rgb(11 27 51 / 0));
+    pointer-events: none;
+  }
 }
 /* A phone on its side: the card sits beside the circle, not over it. */
 @media (max-height: 480px) {
+  .circle[data-live] .trasa {
+    top: auto;
+    bottom: 22px;
+    left: calc(min(22rem, 46vw) + 40px);
+    right: 16px;
+  }
   .circle[data-live] .card {
     top: 16px;
     bottom: 16px;
