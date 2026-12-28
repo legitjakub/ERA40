@@ -14,7 +14,8 @@ const story = getStory("ucitelka")!;
 const steps = [
   { kicker: "Předtím", title: `${story.from}. Hodina ve třídě.`, note: `${story.name} učí na základní škole.`, photo: "/media/placeholders/ph-classroom.jpg", alt: "Učitelka a žák u glóbu ve třídě" },
   { kicker: `Týden v ${story.to}`, title: "„Proč děti u\u00a0nás tolik sedí?“", note: `Job shadowing ve finské škole, ${story.year}.`, photo: "/media/placeholders/ph-pottery.jpg", alt: "Výuka venku, učitelka se směje" },
-  { kicker: "Teď", title: "Učí venku. Každý pátek.", note: "Modelový příběh. Fotografie jsou ilustrační.", photo: `/media/stories/${story.id}.jpg`, alt: "Učitelka s dětmi při výuce venku na trávě" },
+  { kicker: "Po návratu", title: "Učí venku. Každý pátek.", note: "Začala jednou třídou a\u00a0jednou hodinou.", photo: `/media/stories/${story.id}.jpg`, alt: "Učitelka s dětmi při výuce venku na trávě" },
+  { kicker: "Dál", title: "Ven teď chodí i\u00a0další třídy.", note: "Hodiny venku plánuje s\u00a0kolegy. Modelový příběh, fotografie jsou ilustrační.", photo: "/media/placeholders/ph-team-table.jpg", alt: "Kolegové spolu plánují hodinu nad papíry" },
 ];
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
@@ -22,14 +23,23 @@ const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 /*
  * Spec 032 · Kruh, in place of the chain Zážitek → Dopad. The Erasmus+
  * manual (p. 4) sets the moment as a circle into the photo of life before.
- * It grows twice: the week in Tampere, then now.
  * Spec 033 · after Reva Prasetya's before/after ring reveal: hold, open
  * (power2.inOut), hold; a soft 36 px edge; three echoes while it opens; the
  * Trasa underneath shows where the story is. The lens follows the pointer;
  * on touch a sideways drag moves it (pan-y keeps the page scrolling).
+ * Spec 034 · four steps: before, the week abroad, after the return, and what
+ * reached others. The circle opens three times with the same rhythm; past the
+ * last stop the Trasa goes on, dotted.
  */
-const STOPS = [0, 0.5, 1];
-const T = { a1: [0.03, 0.11], o1: [0.18, 0.44], a2: [0.54, 0.6], o2: [0.64, 0.88] } as const;
+const STOPS = [0, 0.3, 0.6, 0.88];
+// Each opening in scroll progress: the small circle appears (a), then opens (o).
+const OPEN: { a: [number, number]; o: [number, number] }[] = [
+  { a: [0.02, 0.08], o: [0.12, 0.31] },
+  { a: [0.38, 0.43], o: [0.46, 0.64] },
+  { a: [0.7, 0.75], o: [0.78, 0.94] },
+];
+// Captions change halfway through each opening.
+const MIDS = OPEN.map(({ o }) => (o[0] + o[1]) / 2);
 export function BeforeAfter() {
   const root = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
@@ -40,9 +50,9 @@ export function BeforeAfter() {
       if (reduced || !host) return;
       host.dataset.live = "";
       const stage = host.querySelector<HTMLElement>("[data-circle-stage]")!;
-      const [, moment, now] = [...stage.querySelectorAll<HTMLElement>("[data-layer]")];
+      const layers = [...stage.querySelectorAll<HTMLElement>("[data-layer]")].slice(1);
       const pictures = [...stage.querySelectorAll<HTMLElement>("[data-layer] img")];
-      const [ringMoment, ringNow] = [...stage.querySelectorAll<HTMLElement>("[data-ring]")];
+      const ring = stage.querySelector<HTMLElement>("[data-ring]")!;
       const captions = [...stage.querySelectorAll<HTMLElement>("[data-caption]")];
       const echoes = [...stage.querySelectorAll<HTMLElement>("[data-echo]")];
       const trasa = stage.querySelector<HTMLElement>("[data-trasa]")!;
@@ -70,27 +80,27 @@ export function BeforeAfter() {
         const r0 = Math.min(W, H) * (phone ? 0.27 : 0.17), cx = W * fx + lens.x, cy = H * fy + lens.y;
         const R = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + F + 4;
         const size = (appear: number, opened: number) => (opened > 0 ? r0 + (R - r0) * open(opened) : r0 * grow(appear));
-        const o1 = seg(p, ...T.o1), o2 = seg(p, ...T.o2);
-        const r1 = size(seg(p, ...T.a1), o1), r2 = size(seg(p, ...T.a2), o2);
-        mask(moment, r1, Math.min(F, r1 * 0.3), cx, cy);
-        mask(now, r2, Math.min(F, r2 * 0.3), cx, cy);
+        const opened = OPEN.map(({ o }) => seg(p, ...o));
+        const radii = OPEN.map(({ a }, k) => size(seg(p, ...a), opened[k]));
+        layers.forEach((layer, k) => mask(layer, radii[k], Math.min(F, radii[k] * 0.3), cx, cy));
+        // The circle in play: the last one that has begun to appear.
+        let k = 0;
+        OPEN.forEach(({ a }, i) => { if (p >= a[0]) k = i; });
         // The white edge belongs to a small circle; it fades as the circle opens.
-        const fade = (r: number) => (r <= 0 ? 0 : 1 - clamp01((r - r0 * 1.15) / (r0 * 0.9)));
-        place(ringMoment, Math.max(0, r1 - F / 2), cx, cy, p < 0.5 ? fade(r1) * 0.9 : 0);
-        place(ringNow, Math.max(0, r2 - F / 2), cx, cy, fade(r2) * 0.9);
+        const active = radii[k], fade = active <= 0 ? 0 : 1 - clamp01((active - r0 * 1.15) / (r0 * 0.9));
+        place(ring, Math.max(0, active - F / 2), cx, cy, fade * 0.9);
         // Echoes: three faint rings outside the circle, only while it opens (a bell, weights 1, 2/3, 1/3).
-        const active = p < 0.5 ? r1 : r2, echo = p < 0.5 ? bell(o1) : bell(o2);
-        echoes.forEach((ring, k) => place(ring, active + (k + 1) * (phone ? 22 : 46), cx, cy, echo * 0.42 * (1 - k / 3)));
+        const echo = bell(opened[k]);
+        echoes.forEach((e, i) => place(e, active + (i + 1) * (phone ? 22 : 46), cx, cy, echo * 0.42 * (1 - i / 3)));
         // Trasa: solid up to now, the yellow dot where the story is.
-        const along = p < 0.5 ? STOPS[0] + (STOPS[1] - STOPS[0]) * open(o1) : STOPS[1] + (STOPS[2] - STOPS[1]) * open(o2);
+        const along = STOPS[k] + (STOPS[k + 1] - STOPS[k]) * open(opened[k]);
         past.style.width = here.style.left = `${(along * 100).toFixed(2)}%`;
         stops.forEach((stop, k) => stop.toggleAttribute("data-done", along >= STOPS[k] - 0.001));
         host.dataset.along = along.toFixed(3);
         // Depth: what is inside the circle moves against the lens, the photo before with it.
         pictures[0].style.transform = `translate(${(lens.x * 0.03).toFixed(1)}px, ${(lens.y * 0.03).toFixed(1)}px)`;
         for (const picture of pictures.slice(1)) picture.style.transform = `translate(${(-lens.x * 0.06).toFixed(1)}px, ${(-lens.y * 0.06).toFixed(1)}px)`;
-        // Captions change halfway through each opening.
-        const step = p < 0.31 ? 0 : p < 0.76 ? 1 : 2;
+        const step = MIDS.filter((mid) => p >= mid).length;
         if (step !== shown) {
           shown = step;
           captions.forEach((caption, k) => caption.toggleAttribute("data-on", k === step));
@@ -129,7 +139,7 @@ export function BeforeAfter() {
         delete host.dataset.live;
         delete host.dataset.step;
         delete host.dataset.along;
-        for (const element of [moment, now, ringMoment, ringNow, past, here, ...echoes]) element.removeAttribute("style");
+        for (const element of [...layers, ring, past, here, ...echoes]) element.removeAttribute("style");
         for (const stop of stops) stop.removeAttribute("data-done");
         for (const label of labels) label.removeAttribute("data-on");
         // next/image keeps its own inline styles on the pictures; only the lens is ours.
@@ -141,7 +151,7 @@ export function BeforeAfter() {
   );
 
   return (
-    <section ref={root} className={s.circle} aria-label="Jedna zkušenost: předtím, týden v Tampere, teď" data-circle>
+    <section ref={root} className={s.circle} aria-label="Jedna zkušenost: předtím, týden v Tampere, po návratu, dál" data-circle>
       <div className={s.stage} data-circle-stage>
         {steps.map((step, k) => (
           <div key={step.kicker} className={`${s.layer} ${s[`layer${k}`]}`} data-layer>
@@ -149,7 +159,6 @@ export function BeforeAfter() {
           </div>
         ))}
         {[0, 1, 2].map((k) => <i key={k} className={s.echo} data-echo aria-hidden="true" />)}
-        <i className={s.ring} data-ring aria-hidden="true" />
         <i className={s.ring} data-ring aria-hidden="true" />
         <div className={s.trasa} data-trasa aria-hidden="true">
           <i className={s.ahead} />
@@ -174,7 +183,7 @@ export function BeforeAfter() {
         </div>
         <p className={s.hint} aria-hidden="true">Pohni kruhem</p>
       </div>
-      {/* The same three steps as text: read aloud, and the whole scene without motion.
+      {/* The same four steps as text: read aloud, and the whole scene without motion.
           The link below them is the one shown without motion; with it, the card has its own. */}
       <ol className={s.steps}>
         {steps.map((step) => (

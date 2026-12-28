@@ -15,6 +15,18 @@
   font-size: clamp(1.2rem, 1.8vw, 1.65rem);
   line-height: 1.4;
 }
+/* Spec 034: what reached other people. */
+.impact .onward {
+  max-width: 34em;
+  margin: 0 0 18px;
+  color: var(--c-ink);
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+}
+.onward strong {
+  color: var(--c-eu-blue);
+  font-weight: var(--wght-ui);
+}
 .links {
   display: flex;
   flex-wrap: wrap;

@@ -125,15 +125,15 @@ for (const [w, h, touch] of SIZES) {
   const to = async (sel, f) => { await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + k * Math.max(0, r.height - innerHeight), behavior: "instant" }); }, [sel, f]); await wait(1500); };
   // Spec 032 · Kruh: one picture opens inside the last, one caption at a time, the card stays whole.
   const circle = [];
-  // Spec 033: hold, open, hold; the Trasa underneath is where the story is (0, 1/2, 1 at the holds).
-  for (const [k, [f, step, along]] of [[0.04, 0, 0], [0.36, 1, null], [0.5, 1, 0.5], [0.8, 2, null], [1, 2, 1]].entries()) {
+  // Spec 034: hold, open, hold, three times; the Trasa underneath is where the story is (0, 0.3, 0.6, 0.88 at the holds).
+  for (const [k, [f, step, along]] of [[0.04, 0, 0], [0.34, 1, 0.3], [0.5, 1, null], [0.67, 2, 0.6], [0.82, 2, null], [1, 3, 0.88]].entries()) {
     await to("[data-circle]", f); await wait(900);
     const state = await page.evaluate(() => {
       const host = document.querySelector("[data-circle]"), card = host.querySelector("[class*=card]").getBoundingClientRect(), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
       const trasa = host.querySelector("[data-trasa]").getBoundingClientRect(), labels = [...host.querySelectorAll("[data-trasa] li")];
       const apart = Math.min(trasa.right, card.right) - Math.max(trasa.left, card.left) <= 2 || Math.min(trasa.bottom, card.bottom) - Math.max(trasa.top, card.top) <= 2;
       return { live: host.hasAttribute("data-live"), step: host.dataset.step, along: +host.dataset.along, on: [...host.querySelectorAll("[data-caption]")].filter((c) => c.hasAttribute("data-on") && +getComputedStyle(c).opacity > 0.99).length, card: card.top >= head - 1 && card.bottom <= innerHeight + 1 && card.left >= 0 && card.right <= innerWidth + 1,
-        trasa: trasa.width > 120 && trasa.top >= head - 1 && trasa.bottom <= innerHeight + 1 && trasa.left >= 0 && trasa.right <= innerWidth + 1 && apart && labels.filter((l) => l.hasAttribute("data-on")).length === 1 && labels.every((l) => { const r = l.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }) };
+        trasa: trasa.width > 120 && trasa.top >= head - 1 && trasa.bottom <= innerHeight + 1 && trasa.left >= 0 && trasa.right <= innerWidth + 1 && apart && labels.filter((l) => l.hasAttribute("data-on")).length === 1 && labels.length === 4 && labels.filter((l) => +getComputedStyle(l).opacity > 0).map((l) => l.getBoundingClientRect()).every((r, i, all) => r.left >= 0 && r.right <= innerWidth + 1 && (!i || r.left >= all[i - 1].right)) };
     });
     const bad = await tidy(page, "[data-circle-stage]");
     if (!state.live || state.step !== String(step) || state.on !== 1 || !state.card || !state.trasa || (along !== null && Math.abs(state.along - along) > 0.01) || bad.length) circle.push({ f, step, ...state, bad });
@@ -292,9 +292,9 @@ for (const [w, h, touch] of SIZES) {
 }
 {
   const { context, page } = await open("/", 390, 844, { touch: true, reduced: true });
-  check("home reduced: the circle's three steps, every group's number and the call can be read, no film plays", await page.evaluate(() => {
+  check("home reduced: the circle's four steps, every group's number and the call can be read, no film plays", await page.evaluate(() => {
     const steps = [...document.querySelectorAll("[data-circle] > ol > li")];
-    return steps.length === 3 && steps.every((e) => e.getBoundingClientRect().height > 40 && e.checkVisibility({ opacityProperty: true }))
+    return steps.length === 4 && steps.every((e) => e.getBoundingClientRect().height > 40 && e.checkVisibility({ opacityProperty: true }))
       && [...document.querySelectorAll('[data-scene="sectors"] [data-sector]')].every((b) => /\d/.test(b.innerText))
       && +getComputedStyle(document.querySelector("[data-line-call]")).opacity === 1
       && [...document.querySelectorAll("main video")].every((v) => v.paused);
@@ -391,6 +391,18 @@ for (const id of ["valencie", "pratelstvi"]) for (const [w, h, touch] of [[1440,
   const bad = await collide(page, ["header[data-film]", "[data-story-hero] p", "[data-story-hero] h1", "[data-story-stage] > button"]);
   check(`story ${id} ${w}: opening is clear`, !bad.length && !errors.length, [bad, errors]);
   if (id === "valencie") await page.screenshot({ path: `${out}/pribeh-${w}.png` });
+  await context.close();
+}
+
+/* Spec 034: every story ends with what reached other people. */
+{
+  const { context, page } = await open("/pribehy/valencie");
+  const missing = [];
+  for (const id of ["valencie", "lipsko", "praha-in", "porto-sos", "ucitelka", "vymena", "kariera", "pratelstvi"]) {
+    await page.goto(new URL(`/pribehy/${id}`, page.url()).href, { waitUntil: "load" });
+    if (!(await page.evaluate(() => /^Dál: .{20,}/.test(document.querySelector("[data-onward]")?.textContent ?? "")))) missing.push(id);
+  }
+  check("stories: each one says what reached other people", !missing.length, missing);
   await context.close();
 }
 

@@ -61,6 +61,12 @@ Implementation: SVG `path` + DrawSVGPlugin (or `stroke-dashoffset`), 2 px stroke
 - **Input:** the lens follows the mouse. On touch, a sideways drag moves it and `pan-y` keeps the page scrolling.
 - **Reference:** Reva Prasetya, "Before and after ring reveal" (`references/reference-analysis/2026-12-28-reva-ring-reveal.md`).
 
+**Spec 034 · Dál (28 Dec 2026, approved by Jakub, extends 033):**
+- **Four steps:** every story runs before, the experience, after the return, and what reached other people. In the Kruh they are Předtím · Týden v Tampere · Po návratu · Dál.
+- **Approved exceptions:** the Kruh is 440 svh long (was 330) and the circle opens three times (12–31 %, 46–64 % and 78–94 % of the scene), each time with the rhythm of 033.
+- **Trasa:** the stops sit at 0, 30, 60 and 88 %; past the last one the line goes on, dotted. Under 1024 px it runs under the header, because there is no room for four names beside the card. Under 360 px, and on small phones on their side, only the current stop is named.
+- **Stories:** the ending of each story has a line „Dál:“ (`onward` in `content/story-impact.ts`). For a real story it comes from the interview, never from the model story.
+
 **Spec 030 · Nic nestojí (22 Dec 2026, replaces "one shared WebGL canvas" and the timed steps):** the scroll moves the picture at every pixel and, once it rests, the scene finishes by itself (`lib/motion/follow.ts`). A pinned scene also lives without scroll, and its movement says something: who jumps, who arrives, who is on the way. The map of the homepage is a relief in which height is the number of years in the programme. WebGL2 is our own small code (`lib/gl`), at most two canvases a page, drawn only while in sight, always with a flat drawing for reduced motion and for browsers without it. No glow, no shadows, no texture: flat Erasmus+ blue, white and yellow. Forms and long text stay calm.
 
 ### Typography

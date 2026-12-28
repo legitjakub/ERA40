@@ -1,5 +1,5 @@
 /* Spec 032 · Kruh. Without motion: the photo before with the week in Tampere
-   as a still circle (manual p. 4), the three steps under it as text. */
+   as a still circle (manual p. 4), the four steps under it as text (spec 034). */
 .circle {
   position: relative;
   background: var(--f-sky);
@@ -30,6 +30,7 @@
   clip-path: circle(min(26vw, 26svh) at 66% 46%);
 }
 .layer2,
+.layer3,
 .ring,
 .echo,
 .trasa,
@@ -39,8 +40,8 @@
 }
 .steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4vw;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3vw;
   margin: 0;
   padding: 8svh var(--side) 0;
   list-style: none;
@@ -66,9 +67,9 @@
   padding: 5svh var(--side) 12svh;
 }
 
-/* With motion: one sticky screen, the circle grows twice with the scroll. */
+/* With motion: one sticky screen, the circle opens three times with the scroll (spec 034). */
 .circle[data-live] {
-  height: 330svh;
+  height: 440svh;
 }
 .circle[data-live] .stage {
   position: sticky;
@@ -79,7 +80,8 @@
   will-change: transform;
 }
 .circle[data-live] .layer1,
-.circle[data-live] .layer2 {
+.circle[data-live] .layer2,
+.circle[data-live] .layer3 {
   display: block;
   clip-path: none;
   /* Spec 033: a soft-edged mask; the scene draws its radius. */
@@ -184,11 +186,20 @@
 .trasa li:first-child {
   transform: none;
 }
-.trasa li:last-child {
-  transform: translateX(-100%);
-}
 .trasa li[data-on] {
   opacity: 1;
+}
+/* The narrowest phones, and small ones on their side: four names do not fit, only the current one shows. */
+@media (max-width: 359px), (max-width: 767px) and (max-height: 480px) {
+  .trasa li:not([data-on]) {
+    opacity: 0;
+  }
+}
+@media (max-width: 1023px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 5svh;
+  }
 }
 .circle[data-live] .steps {
   position: absolute !important;
@@ -313,6 +324,11 @@
   .circle[data-live] .trasa {
     left: 16px;
     right: 16px;
+  }
+}
+/* Phones and tablets upright: beside the card there is no room for four names, so the Trasa runs under the header. */
+@media (max-width: 1023px) and (min-height: 481px) {
+  .circle[data-live] .trasa {
     top: 88px;
     bottom: auto;
   }
@@ -326,21 +342,45 @@
     pointer-events: none;
   }
 }
-/* A phone on its side: the card sits beside the circle, not over it. */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 481px) {
+  .circle[data-live] .trasa {
+    left: var(--side);
+    right: var(--side);
+  }
+  .circle[data-live] .hint {
+    top: 148px;
+  }
+}
+/* A phone on its side: the card sits beside the circle and under the header, the Trasa right of the card. */
 @media (max-height: 480px) {
+  .circle[data-live] .card {
+    left: var(--card-left);
+    top: 84px;
+    bottom: 12px;
+    width: min(22rem, 46vw);
+    align-content: space-between;
+    gap: 6px;
+    padding: 16px 20px 8px;
+    overflow: hidden;
+  }
   .circle[data-live] .trasa {
     top: auto;
     bottom: 22px;
-    left: calc(min(22rem, 46vw) + 40px);
+    left: calc(var(--card-left) + min(22rem, 46vw) + 24px);
     right: 16px;
   }
-  .circle[data-live] .card {
-    top: 16px;
-    bottom: 16px;
-    width: min(22rem, 46vw);
-    overflow: hidden;
+  .circle[data-live] {
+    --card-left: var(--side);
+  }
+  .caption {
+    gap: 8px;
   }
   .title {
     font-size: 1.5rem;
+  }
+}
+@media (max-height: 480px) and (max-width: 767px) {
+  .circle[data-live] {
+    --card-left: 16px;
   }
 }

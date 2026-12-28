@@ -14,6 +14,7 @@ export function StoryImpact({ story, large = false }: { story: Story; large?: bo
     <aside className={s.impact} data-large={large || undefined} aria-label="Pokračování příběhu">
       <p className={s.label}>Co pokračuje dál</p>
       <p className={s.summary}>{impact.summary}</p>
+      <p className={s.onward} data-onward><strong>Dál:</strong> {impact.onward}</p>
       {related.length > 0 && (
         <div className={s.links} role="group" aria-label="Příběhy s podobným tématem">
           {related.map(({ id, name, to }) => (

@@ -1,6 +1,6 @@
 # Spec 033 · Kruh jako čočka (zpřesnění Kruhu ze spec 032)
 
-**Stav:** schváleno 28. 12. 2026 („Ano, do webu“) a zapojeno do `BeforeAfter` na větvi `creative/032-kruh-linka-sektory`. Na `main` zatím není, push potřebuje Jakubův souhlas.
+**Stav:** schváleno 28. 12. 2026 („Ano, do webu“) a zapojeno do `BeforeAfter` na větvi `creative/032-kruh-linka-sektory`. Na `main` je od 28. 12. 2026 jako `5664907`.
 
 **Prototyp:** `docs/era40-ai/prototypes/033-kruh-cocka/index.html`. Srovnání s referencí jsou ve stejné složce (`033-desktop-ref-vs-proto.jpg`, `033-phone-ref-vs-proto.jpg`).
 

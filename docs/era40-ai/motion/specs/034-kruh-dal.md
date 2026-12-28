@@ -1,6 +1,6 @@
 # Spec 034 · Čtvrtá zastávka: Dál
 
-**Stav:** návrh s prototypem, čeká na Jakubovo schválení. Produkční komponenty se nemění.
+**Stav:** schváleno 28. 12. 2026 („Ano, do webu“) a zapojeno na větvi `creative/032-kruh-linka-sektory`. Na `main` zatím není, push potřebuje Jakubův souhlas.
 
 **Prototyp:** `docs/era40-ai/prototypes/034-kruh-dal/index.html`. Vychází z prototypu 033, který je na webu.
 
@@ -29,6 +29,7 @@ Příběh na webu zatím končí u člověka, který vyjel: „Učí venku. Kaž
 | Časy (podíl scrollu scény) | otevření 18–44 % a 64–88 % | objevení 2–8 %, 38–43 % a 70–75 %; otevření 12–31 %, 46–64 % a 78–94 % |
 | Popisky | přepínají v polovině otevření | stejně: při 21,5 %, 55 % a 86 % |
 | Trasa | 3 zastávky na 0, 50 a 100 % | 4 zastávky na 0, 30, 60 a 88 %. Za poslední pokračuje **tečkovaně až k okraji**, protože předávání nekončí. Gramatika Trasy se nemění: plná linka je minulost, žlutý bod přítomnost, tečkovaná to, co přijde |
+| Tablety na výšku (768–1023 px) | Trasa vedle karty | Trasa nahoře pod hlavičkou jako na telefonu, čtyři názvy se vedle karty nevejdou (doplněno při QA) |
 | Nejužší telefony (pod 360 px) | – | na Trase svítí jen název aktuální zastávky, čtyři názvy se vedle sebe nevejdou |
 | Bez pohybu | fotka s kruhem, tři kroky na kartě přes fotku | fotka s kruhem nahoře, **čtyři kroky pod ní** (přes fotku se nevejdou) |
 | Ozvěny, měkký okraj, čočka, tah prstem | podle 033 | beze změny |
@@ -57,13 +58,15 @@ Návrh vět pro osm modelových příběhů. Jsou fiktivní jako příběhy samy
 | praha-in | Novým zahraničním studentům pomáhá s prvním týdnem v Praze. |
 | porto-sos | Spolužákům před první praxí ukazuje, jak se domluvit nákresem. |
 | ucitelka | Ven teď chodí i další třídy z její školy. |
-| vymena | Skupina si dál ověřuje zprávy, než je pošle dál. |
+| vymena | Než někdo z nich pošle zprávu kamarádům, ověří si zdroj. |
 | kariera | Svůj postup při nedorozumění předává kolegům v mezinárodním týmu. |
 | pratelstvi | Z přátelství dvou studentek se stalo přátelství dvou rodin. |
 
+Dvě úpravy textu při zapojení: věta u `vymena` měla třikrát „dál“ vedle sebe, a shrnutí u `praha-in` říkalo totéž co nový řádek Dál. Shrnutí teď zní „Z pobytu se postupně stalo rozhodnutí pokračovat ve studiu.“ a vychází z textu příběhu.
+
 U skutečného příběhu musí krok Dál vzejít z rozhovoru a nikdy se nepřebírá z modelového příběhu se stejným ID. Pojistka v `storyImpact()` už existuje a zůstane.
 
-## Výjimky z DESIGN.md, které Jakub schvaluje spolu s prototypem
+## Výjimky z DESIGN.md (schváleno 28. 12. 2026)
 
 1. **Délka scény Kruh 440svh** místo 330svh. Pořád jde o CSS sticky s nativním scrollem, bez GSAP pinu.
 2. **Třetí otevření kruhu** ve stejné scéně.
