@@ -1,6 +1,6 @@
 # Spec 036 · Cesta se otevírá
 
-**Stav:** Jakub si o změnu řekl 29. 12. 2026 („přechodama se mi líbí třeba tento web, zkus to tvoje řešení nějak přiblížit tomuhle, ty prvky vymyslet“). Zapojeno na větvi `creative/032-kruh-linka-sektory` spolu se specem 035. Zveřejnění na `main` čeká na samostatný souhlas.
+**Stav:** Jakub si o změnu řekl 29. 12. 2026 („přechodama se mi líbí třeba tento web, zkus to tvoje řešení nějak přiblížit tomuhle, ty prvky vymyslet“). Zveřejněno na `main` 29. 12. 2026 spolu se specem 035 (`739ac71`, Jakubovo „Ano, pushni“). Úprava pro pomalou síť (oddíl „Pomalá síť“) je zatím jen na větvi `creative/032-kruh-linka-sektory` a na `main` čeká na samostatný souhlas.
 
 **Reference:** Maxima Therapy, rozbor `references/reference-analysis/2026-12-29-maxima-therapy.md`.
 
@@ -32,20 +32,27 @@ Kurzor věci odstrčí. Přechod nepřidává ani pixel scrollu, nic nepřipín�
 | 0,40–0,56 s | klid, název jde přečíst; **pod zavřenou cestou se vymění stránka** |
 | 0,56–1 s | plachta se uprostřed rozpůlí a obě půlky se vykývnou do stran; věc odletí nahoru |
 
-Barvy a věci: úvod žlutá a kufr, Příběhy tmavá a vlaštovka, 40 let tyrkysová a glóbus, Jaký jsi Erasmák korálová a batoh, Sdílet příběh fialová a tužka, O výročí oranžová a glóbus. Mezi příběhy zůstává předání filmu. Po kliknutí na odkaz se nová stránka hned načítá, ale ukáže se až pod zavřenou cestou. Dřív probleskla asi 0,1 s předtím, než ji cesta zakryla, a skládání úvodu trhalo začátek přechodu. Když se stránka skládá déle než 0,16 s, cesta na ni počká, nejvýš 0,6 s navíc. Pak se otevře v každém případě. Zpět a vpřed v prohlížeči mění stránku okamžitě, protože prohlížeč zároveň vrací posun stránky.
+Barvy a věci: úvod žlutá a kufr, Příběhy tmavá a vlaštovka, 40 let tyrkysová a glóbus, Jaký jsi Erasmák korálová a batoh, Sdílet příběh fialová a tužka, O výročí oranžová a glóbus. Mezi příběhy zůstává předání filmu. Po kliknutí na odkaz se nová stránka hned načítá, ale ukáže se až pod zavřenou cestou. Dřív probleskla asi 0,1 s předtím, než ji cesta zakryla, a skládání úvodu trhalo začátek přechodu. Když se stránka skládá déle než 0,16 s, cesta na ni počká (viz „Pomalá síť“). Zpět a vpřed v prohlížeči mění stránku okamžitě, protože prohlížeč zároveň vrací posun stránky.
+
+### Pomalá síť
+
+- Cesta zůstane zavřená, dokud nová stránka nedorazí, nejdéle 4 s. Název stojí a věc se pohupuje o 7° na obě strany (1,6 s na jeden kyv tam a zpět), takže je vidět, že se něco děje.
+- Po tu dobu vrstva zachytí klepnutí, aby prst netrefil starou stránku pod ní. Posouvat stránku jde dál.
+- Když stránka nedorazí ani za 4 s, cesta se otevře zpátky na starou. Opožděná stránka se pak prolne, neskočí.
+- Hlavní stránky se načtou dopředu 0,6 s po načtení té první (`ahead` v `SiteNav.tsx`, na telefonu asi 100 kB). Při zapnutém šetření dat v prohlížeči ne.
 
 ## Výjimky z DESIGN.md
 
 1. **Pohyb navíc na předělu.** Scéna má svůj pohyb a předěl k němu přidává druhý.
 2. **`clip-path` počítaný při scrollu** u tří cest a jedné fotky. Žádné WebGL ani nová závislost.
 3. **Šikmé hrany a pootočené listy.** Dosud platilo „žádné nakloněné fotky“ (spec 020). Nakloněné jsou jen během přechodu, v klidu stojí všechno rovně.
-4. **Výměna stránky počká 0,4 s na zavřenou cestu.** Spec 014 čekání zakazoval. `preventDefault` ani vlastní router se dál nepoužívá, výměnu podrží React (`Gate` v `RouteTransition.tsx`).
+4. **Výměna stránky počká 0,4 s na zavřenou cestu** a na pomalé síti cesta čeká na stránku, nejdéle 4 s. Spec 014 čekání zakazoval. `preventDefault` ani vlastní router se dál nepoužívá, výměnu podrží React (`Gate` v `RouteTransition.tsx`).
 5. **Barva hlavičky je samostatná vrstva**, aby cesta mohla jet přes barvu a pod slovy.
 
 ## Omezený pohyb, klávesnice, telefon
 
 - Omezený pohyb: žádná cesta ani věc, listy a pruhy leží pod sebou, mezi stránkami jen krátké prolnutí.
-- Vrstva přechodu je `aria-hidden` a nebere kliknutí.
+- Vrstva přechodu je `aria-hidden` a nebere kliknutí, kromě čekání na pomalou stránku.
 - Telefon má stejnou choreografii. Cesta je užší a vyšší, protože se počítá z rozměrů obrazovky.
 
 ## Soubory

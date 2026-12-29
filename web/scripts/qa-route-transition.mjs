@@ -143,13 +143,29 @@ try {
     assert.ok(end.at<1900,`the veil lasted ${end.at} ms`);
     return {changedAt:first.at,lasted:end.at,frames:frames.length};
   });
-  await check('A page that does not come never keeps the veil',async()=>{
-    const {page,context}=await prepare(390,false,ctx=>ctx.route(/_rsc=/,async route=>{await new Promise(r=>setTimeout(r,3500));await route.continue().catch(()=>{});}));
-    await film(page);await click(page,'/zapojte-se');await page.waitForTimeout(2200);
+  const slow=ms=>ctx=>ctx.route(/_rsc=/,async route=>{await new Promise(r=>setTimeout(r,ms));await route.continue().catch(()=>{});});
+  for(const width of [1440,390])await check(`${width}: the closed road waits for a slow page`,async()=>{
+    const {page,context}=await prepare(width,false,slow(1500));await film(page);await click(page,'/zapojte-se');await page.waitForTimeout(1000);
+    const wait=await page.evaluate(()=>{const root=document.querySelector('[data-route-transition]'),at=(x,y)=>document.elementFromPoint(x,y);return{waiting:root.hasAttribute('data-wait'),covered:[[20,120],[innerWidth/2,innerHeight/2],[innerWidth-20,innerHeight-20]].every(([x,y])=>root.contains(at(x,y))),rocks:document.querySelector('[data-route-thing]').getAnimations().length};});
+    assert.deepEqual(wait,{waiting:true,covered:true,rocks:2});
+    await page.waitForURL('**/zapojte-se');await idle(page);
+    const frames=await seen(page),old=frames[0].name,first=frames.find(f=>f.name!==old),end=frames.findLast(f=>f.state==='full');await context.close();
+    assert.ok(first.at>1400&&first.time>=390&&first.time<=560,`changed at ${JSON.stringify(first)}`);
+    return {changedAt:first.at,lasted:end.at};
+  });
+  await check('A page that does not come never keeps the veil, a late one does not jump in',async()=>{
+    const {page,context}=await prepare(390,false,slow(6500));
+    await film(page);await click(page,'/zapojte-se');await page.waitForTimeout(5600);
     const frames=await seen(page),end=frames.findLast(f=>f.state==='full');
-    assert.ok(end&&end.at<1900&&frames.at(-1).state==='idle',`the veil lasted ${end?.at} ms`);
-    await page.waitForURL('**/zapojte-se',{timeout:8000});assert.ok(await page.getByRole('heading',{level:1}).isVisible());
-    await context.close();return {lasted:end.at};
+    assert.ok(end&&end.at<5400&&frames.at(-1).state==='idle',`the veil lasted ${end?.at} ms`);
+    await page.waitForURL('**/zapojte-se',{timeout:12000});await idle(page);assert.ok(await page.getByRole('heading',{level:1}).isVisible());
+    const late=(await seen(page)).some(f=>f.state==='fade');await context.close();assert.ok(late,'the late page fades in');return {lasted:end.at};
+  });
+  await check('On a phone the main pages load before the menu opens',async()=>{
+    const {page,context}=await prepare(390);await page.waitForTimeout(2500);
+    const loaded=await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('_rsc=')).map(r=>new URL(r.name).pathname));await context.close();
+    for(const href of ['/','/pribehy','/40-let','/tvoje-era','/zapojte-se'])assert.ok(loaded.includes(href),`${href} not loaded: ${loaded}`);
+    return [...new Set(loaded)];
   });
   await check('A second click changes nothing, another link goes straight to its own page',async()=>{
     const {page,context}=await prepare();await film(page);await click(page,'/zapojte-se');await page.waitForTimeout(150);

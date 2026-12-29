@@ -1,6 +1,6 @@
 # Spec 035 · Cesta rozšiřuje
 
-**Stav:** schváleno 29. 12. 2026 v sytých barvách („Syté, do webu“), včetně pěti výjimek z DESIGN.md níže. Zveřejnění na `main` čeká na samostatný souhlas. Prototyp: `docs/era40-ai/prototypes/035-cesta-rozsiruje/` (`index.src.html` je zdroj, `python3 build.py` z něj složí `index.html`).
+**Stav:** schváleno 29. 12. 2026 v sytých barvách („Syté, do webu“), včetně pěti výjimek z DESIGN.md níže. Zveřejněno na `main` 29. 12. 2026 (`739ac71`, Jakubovo „Ano, pushni“). Prototyp: `docs/era40-ai/prototypes/035-cesta-rozsiruje/` (`index.src.html` je zdroj, `python3 build.py` z něj složí `index.html`).
 
 ## Proč
 

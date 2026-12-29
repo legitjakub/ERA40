@@ -1875,4 +1875,4 @@ Zámek uvolněn. :3000 běží s novým buildem (restart Claude).
 | Základní commit | `bc03ccf` |
 | Přesné cesty | `web/src/app/{page.tsx,globals.css}`, `web/src/styles/tokens.css`, `web/src/components/{passage,suitcase,type,circle,map,archive,numbers,line,layout,transitions,hero}/**`, `web/src/lib/motion/**`, `web/scripts/qa-*.mjs` |
 | Porty | :3071 produkční sestava pro QA |
-| Stav | na větvi, na `main` až po Jakubově souhlasu |
+| Stav | `739ac71` je na `main` a na živém webu (29. 12. 2026). Úprava přechodů pro pomalou síť je na větvi, na `main` až po Jakubově souhlasu |

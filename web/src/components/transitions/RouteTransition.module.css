@@ -8,6 +8,8 @@
   contain: layout style paint;
 }
 .overlay[data-active] { visibility: visible; }
+/* The road waits for a slow page: a finger must not reach the old one under it. */
+.overlay[data-wait] { pointer-events: auto; }
 .panel,
 .lead,
 .under {

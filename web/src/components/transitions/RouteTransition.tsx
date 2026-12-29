@@ -43,7 +43,7 @@ function Gate() {
   return null;
 }
 /** The road stands closed and the name can be read; how long it may wait there for a slow page. */
-const CLOSED = 0.4, STILL = 0.16, PATIENCE = 600;
+const CLOSED = 0.4, STILL = 0.16, PATIENCE = 4000;
 
 /** Spec 014, choreography of spec 036. A visual handoff, never a router.
  * React keeps ownership of native ViewTransitions (including SharedPhoto).
@@ -70,6 +70,7 @@ export function RouteTransition() {
     const fade = milliseconds(styles.getPropertyValue("--dur-route-fade"));
     const easing = styles.getPropertyValue("--ease-out").trim();
     let animations: Animation[] = [];
+    let rock: Animation | undefined;
     let deadline: ReturnType<typeof setTimeout> | undefined, turn: typeof deadline;
     let generation = 0;
     let since = 0, here = false; // since when the closed road waits; whether the new page has come
@@ -81,9 +82,11 @@ export function RouteTransition() {
       clearTimeout(deadline);
       clearTimeout(turn);
       release();
+      rock?.cancel();
       animations.forEach((animation) => animation.cancel());
       animations = [];
       root.removeAttribute("data-active");
+      root.removeAttribute("data-wait");
       root.dataset.state = "idle";
       document.documentElement.classList.remove(s.routing);
     };
@@ -102,6 +105,7 @@ export function RouteTransition() {
       if (!since) return;
       const at = duration * CLOSED + Math.min(duration * STILL, performance.now() - since);
       since = 0;
+      root.removeAttribute("data-wait");
       clearTimeout(turn);
       clearTimeout(deadline);
       for (const animation of animations) { animation.currentTime = at; animation.play(); }
@@ -114,6 +118,13 @@ export function RouteTransition() {
         clearTimeout(deadline);
         for (const animation of animations) { animation.pause(); animation.currentTime = duration * CLOSED; }
         turn = setTimeout(go, PATIENCE);
+        // A page that is still on its way: the thing rocks on the closed road, and
+        // a finger does not reach the old page under it. It keeps rocking as it leaves.
+        root.setAttribute("data-wait", "");
+        rock = object.animate(
+          [0, 7, 0, -7, 0].map((angle) => ({ transform: `rotate(${angle}deg)`, easing: "ease-in-out" })),
+          { duration: 1600, delay: duration * STILL, iterations: Infinity, composite: "add" },
+        );
       }
       release();
     };
@@ -204,7 +215,8 @@ export function RouteTransition() {
         if (held) gate = null;
         clear();
         full(to, held);
-      } else arrived();
+      } else if (root.dataset.state === "full") arrived();
+      else quiet(); // the road has already opened again: the late page does not just jump in
     };
     run.current = transition;
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { chapters } from "@/content/chapters";
 import { useMotionReady } from "@/lib/gsap/useScene";
 import { ScrollTrigger } from "@/lib/gsap/setup";
@@ -28,6 +28,9 @@ const places: { href: string; label: string; section?: string }[] = [
   { href: "/o-projektu", label: "O\u00a0výročí" },
 ];
 
+// On a phone these links are in the closed menu, so nothing would load them before the click.
+const ahead = ["/", "/pribehy", "/40-let", "/tvoje-era", "/zapojte-se", "/o-projektu"];
+
 export function SiteNav() {
   const dialog = useRef<HTMLDialogElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -38,6 +41,7 @@ export function SiteNav() {
   const reduced = usePrefersReducedMotion();
   const ready = useMotionReady();
   const pathname = usePathname();
+  const router = useRouter();
   const home = pathname === "/";
   const sound = useSound();
 
@@ -46,6 +50,14 @@ export function SiteNav() {
       Object.assign(window, { __sound: soundState });
     return watchSound();
   }, []);
+  useEffect(() => {
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    let wait = 0;
+    const load = () => { wait = window.setTimeout(() => ahead.forEach((href) => router.prefetch(href)), 600); };
+    if (document.readyState === "complete") load();
+    else addEventListener("load", load, { once: true });
+    return () => { clearTimeout(wait); removeEventListener("load", load); };
+  }, [router]);
   // A film fills the top of these pages; the header lies over it.
   const film = home || pathname.startsWith("/pribehy");
   // The stories set their own place (StoryWindows, StoryFilm); everywhere else is quiet.
