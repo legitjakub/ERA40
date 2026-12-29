@@ -72,7 +72,7 @@ export function NextStory({ id, name, from, to }: Props) {
 
   return (
     <section ref={root} className={s.next} style={{ "--focus": film.focus } as CSSProperties} aria-label="Další příběh" data-next-story>
-      <Link href={href} className={s.link} onClick={enter}>
+      <Link href={href} prefetch className={s.link} onClick={enter}>
         <span className={s.film}>
           <span className={s.view}>
             <Image src={film.poster} alt="" fill sizes="100vw" />

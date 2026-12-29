@@ -80,9 +80,11 @@ async function StoryContent({
             <div className={s.heroText} data-story-words>
               <p className={s.back}>
                 <Link href="/pribehy">Všechny příběhy</Link>
+                {/* The neighbours load whole and ahead: on a slow network the next story does not open empty. */}
                 <span className={s.pager}>
                   <Link
                     href={`/pribehy/${prev.id}`}
+                    prefetch
                     className={s.pagerLink}
                     aria-label={`Předchozí příběh: ${prev.name}`}
                   >
@@ -94,6 +96,7 @@ async function StoryContent({
                   </span>
                   <Link
                     href={`/pribehy/${next.id}`}
+                    prefetch
                     className={s.pagerLink}
                     aria-label={`Další příběh: ${next.name}`}
                   >

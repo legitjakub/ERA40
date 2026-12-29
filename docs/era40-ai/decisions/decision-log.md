@@ -180,3 +180,4 @@ Všech 7 typů stránek nasnímáno po 0,9–1,1 obrazovky na 1920 × 1080, 1440
 5. **Bílá na světle modré.** Malá slova hlavičky měla na `#007FC7` kontrast 4,3 : 1. Plocha je o odstín tmavší (`#007AC0`, 4,6 : 1). Kresby si nechávají modrou Erasmus+.
 6. **axe nevidí `clip-path`.** Cesta, která čeká pod okrajem, se mu počítala jako podklad hlavičky. `Passage` ji v klidu skrývá a kontrola ji při měření vynechává.
 7. Mapa v detailu příběhu končila na širokém okně rovnou hranou, protože výřez obrázku byl menší než data v něm. Výřez je teď větší.
+8. **Prázdný další příběh na síti.** Po nasazení `e470f1d` ukázal živý web po kliknutí na další příběh chvíli prázdnou obrazovku. Odkaz si dopředu načítal jen společnou kostru stránky. Odkazy na sousední příběhy mají teď `prefetch`, takže je obsah připravený. Při zpoždění každého požadavku o 0,5 s se nadpis ukáže za 0,03 s místo 0,6–1,9 s. Při 1,5 s zpoždění se dopředné načtení nestihne a mezera zůstane.
