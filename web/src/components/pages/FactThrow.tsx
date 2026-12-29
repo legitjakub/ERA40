@@ -18,7 +18,7 @@ const cards: Card[] = [
   { text: "V\u00a0roce 2027 bude v\u00a0Erasmu poprvé všech 35 zemí najednou.", kind: "fakt", photo: "/media/placeholders/ph-eu-flag.jpg", alt: "Vlajka Evropské unie", note: "Vracejí se Británie i\u00a0Švýcarsko. Dřív vždycky aspoň jedna země chyběla.", link: { href: "/#historie", label: "Podívat se na mapu" } },
   { text: `${tereza?.name} vyjela do Valencie a\u00a0poprvé tam řekla nahlas, co si myslí, v\u00a0cizím jazyce.`, kind: "model", photo: "/media/stories/valencie.jpg", alt: "Přátelé u společné večeře", note: `${tereza?.name} je modelová postava. Její příběh skládá zkušenosti, které lidé po Erasmu popisují často.`, link: { href: "/pribehy/valencie", label: "Přečíst příběh" } },
   { text: `Z\u00a0Česka vyjelo s\u00a0Erasmem ${count} lidí.`, kind: "fakt", photo: "/media/placeholders/ph-map-pins.jpg", alt: "Špendlíky na mapě Evropy", note: "Od roku 1998. A\u00a0ještě víc lidí přijelo k\u00a0nám.", link: { href: "/#cisla", label: "Podívat se na čísla" } },
-  { text: "Na fotografiích jsou skuteční účastníci Erasmu.", kind: "model", photo: "/media/placeholders/ph-group.jpg", alt: "Studenti na schodech před univerzitou", note: "Fotografie a\u00a0záběry jsou ilustrační. Konkrétní účastníky nezobrazují.", link: { href: "/placeholders", label: "O\u00a0příbězích a\u00a0fotografiích" } },
+  { text: "Na fotografiích jsou skuteční účastníci Erasmu.", kind: "model", photo: "/media/placeholders/ph-group.jpg", alt: "Studenti na schodech před univerzitou", note: "Fotografie a\u00a0záběry jsou ilustrační. Konkrétní účastníky nezobrazují.", link: { href: "/pribehy", label: "Projít příběhy" } },
   { text: "Česko se do evropských vzdělávacích programů zapojilo v\u00a0roce 1998.", kind: "fakt", photo: "/media/placeholders/ph-charles-bridge.jpg", alt: "Karlův most v Praze nad Vltavou", note: "První čeští studenti vyjeli v\u00a0akademickém roce 1998/1999.", link: { href: "/40-let", label: "Projít čtyřicet let" } },
   { text: `${jana?.name} od návratu z\u00a0Tampere učí venku každý pátek.`, kind: "model", photo: "/media/stories/ucitelka.jpg", alt: "Učitelka s dětmi při výuce venku", note: "Modelová postava. Skutečné příběhy teprve sbíráme, a\u00a0to jen se souhlasem autorů.", link: { href: "/zapojte-se", label: "Sdílet svůj příběh" } },
 ];
@@ -87,10 +87,10 @@ export function FactThrow() {
         <Fit text={`${right} ze ${cards.length}`} h={64} digits />
         <Image className={s.people} src="/media/cut/schody.webp" alt="" width={1700} height={1289} sizes="60vw" />
         <div className={s.end}>
-          <p>{right === cards.length ? "Všechno sedí. Fakta i\u00a0modelové příběhy rozeznáš." : "Nevadí. Co všechno je modelové, máme sepsané na jednom místě."}</p>
+          <p>{right === cards.length ? "Všechno sedí. Fakta i\u00a0modelové příběhy rozeznáš." : "Nevadí. U\u00a0každého modelového příběhu je to napsané."}</p>
           <div className={s.actions}>
             <button type="button" className="pill" onClick={() => { setAnswers([]); go(0); }}>Zkusit znovu</button>
-            <Link href="/placeholders">Co všechno je modelové</Link>
+            <Link href="/pribehy">Projít příběhy</Link>
           </div>
         </div>
       </section>

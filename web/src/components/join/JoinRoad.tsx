@@ -24,20 +24,20 @@ const empty: Values = {
 const scenes: Record<ContactPath, { ground: string; title: string[]; people: Person }> = {
   pribeh: { ground: "violet", title: ["Co z cesty", "pokračuje?"], people: { src: "naruc", w: 1055, h: 894 } },
   vyjet: { ground: "teal", title: ["Kam by tě", "to táhlo?"], people: { src: "batoh", w: 619, h: 1608 } },
-  organizace: { ground: "orange", title: ["Co chystáš?"], people: { src: "dilna", w: 1543, h: 1451 } },
+  organizace: { ground: "orange", title: ["Co", "chystáš?"], people: { src: "dilna", w: 1543, h: 1451 } },
 };
 // Blueprint v0.2 copy C7–C9: this preview stores records locally only
 // (lib/contacts/store.ts). It promises no reading, reply or deadline until
 // the publisher sets up a real process (Blueprint §13).
 const nextSteps: Record<ContactPath, string[]> = {
-  pribeh: ["Příběh byl uložen v\u00a0tomto náhledu. Automaticky se nikam neodesílá.", "V\u00a0tomto náhledu se nic nezveřejňuje."],
-  vyjet: ["Kontakt byl uložen v\u00a0tomto náhledu. Automaticky se nikam neodesílá.", "Souhlas můžeš kdykoli odvolat, viz Ochrana osobních údajů."],
-  organizace: ["Zpráva byla uložena v\u00a0tomto náhledu. Automaticky se nikam neodesílá."],
+  pribeh: ["Příběh je uložený v\u00a0tomto náhledu. Nikam se neposílá ani nezveřejňuje."],
+  vyjet: ["Kontakt je uložený v\u00a0tomto náhledu. Nikam se neposílá.", "Souhlas můžeš kdykoli odvolat, viz Ochrana osobních údajů."],
+  organizace: ["Zpráva je uložená v\u00a0tomto náhledu. Nikam se neposílá."],
 };
 const plannedSteps: Record<ContactPath, string[]> = {
-  pribeh: ["Po odeslání se příběh uloží v\u00a0tomto náhledu. Automaticky se nikam neodesílá.", "V\u00a0tomto náhledu se nic nezveřejňuje."],
-  vyjet: ["Po odeslání se kontakt uloží v\u00a0tomto náhledu. Automaticky se nikam neodesílá.", "Souhlas můžeš kdykoli odvolat, viz Ochrana osobních údajů."],
-  organizace: ["Po odeslání se zpráva uloží v\u00a0tomto náhledu. Automaticky se nikam neodesílá."],
+  pribeh: ["Příběh se uloží jen v\u00a0tomto náhledu. Nikam se neposílá ani nezveřejňuje."],
+  vyjet: ["Kontakt se uloží jen v\u00a0tomto náhledu a\u00a0nikam se neposílá. Souhlas můžeš kdykoli odvolat."],
+  organizace: ["Zpráva se uloží jen v\u00a0tomto náhledu a\u00a0nikam se neposílá."],
 };
 const thanks: Record<ContactPath, string> = { pribeh: "za příběh.", vyjet: "za kontakt.", organizace: "za zprávu." };
 

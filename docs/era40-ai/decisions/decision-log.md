@@ -128,6 +128,12 @@ Tři rozvržení spreadu (photo-left, photo-right, plate) místo dvou. Je to jen
 | D-051 | 29. 12. 2026 | Hotové a zkontrolované stránky jdou na `main` hned, bez dalšího ptaní. Nové směry se dál schvalují předem. | Jakub: „pushuj, co máš hotové za stránky, vždy“. | Jakub |
 | D-052 | 29. 12. 2026 | D-051 přestává platit: na `main` se zase nic neposílá bez Jakubova souhlasu, nové nápady se mu nejdřív popíšou. | Jakub: „už aktivně nepushuj nové změny, to mi napiš… a budeme si to schvalovat“ | Jakub |
 | D-053 | 29. 12. 2026 | Zdroje zmizely ze všech scén, z patičky i z „O výročí“. Odkud čísla jsou, zůstává v `src/content`. `/credits` je nově „Autoři fotografií“ a drží jen tři dobové snímky, protože jejich licence jméno autora vyžadují. | Jakub: „všude ty zdroje dej úplně pryč, to je hrozný“ | Jakub |
+| D-055 | 29. 12. 2026 | Stránky `/credits` a `/placeholders` jsou zrušené, staré adresy vedou na `/o-projektu`. Jména dvou autorů dobových snímků zůstávají jen v popisku u 1987 a 2014 na `/40-let`, protože licence CC BY to vyžaduje (nahrazuje část D-053). | Jakub: „nechápu, proč to tam máme, dej pryč“ | Jakub |
+| D-056 | 29. 12. 2026 | Obrázek nikdy neleží přes slovo ani rok. Lidé a fotky stojí vedle textu nebo pod ním. Hlídá to test v `qa-site.mjs` na pěti velikostech obrazovky. Padající věci z kufru se textu dotknou jen za letu. | Jakub: „obrázky zbytečně zasahují do textu, roku“ | Jakub |
+| D-057 | 29. 12. 2026 | Loga DZS a EU stojí přímo na barvě, bez bílé plochy, v patičce i na `/o-projektu`. | Jakub: „ty loga mají bílé pozadí, nemusí mít“ | Jakub |
+| D-058 | 29. 12. 2026 | Spec 038 schválen a postaven. Graf let v číslech už není o pandemii, ptá se „Najdi svůj rok.“ a vede k napsání příběhu. U textu příběhu je fotka. Jméno v patičce je na počítači na jednom řádku. | „začni opravovat sám“ | Jakub / Claude |
+| D-059 | 29. 12. 2026 | Mapa u příběhu je velká plocha vedle jmen měst (na telefonu mezi nimi): bílá pevnina, tmavé moře, žlutá trasa. Dřívější úzký pruh s vybledlými okraji a uříznutým východem je pryč. | kontrola „žádný obrázek přes text“ | Claude |
+| D-060 | 29. 12. 2026 | Při otevírání filmu jede film pod lištou. Písmo lišty je bílé na stínu, dokud film stojí celý, a modré na žluté, jakmile se mezi polovinami ukáže žlutá. | předtím špinavý přechod přes žlutou | Claude |
 | D-054 | 29. 12. 2026 | Homepage od oken příběhů dál a podstránky se Jakubovi líbí a nepřestavují se. Slabé jsou první sekce, návrh je ve spec 038. | Jakub: „to ostatní je úplně zuuuzo“ | Jakub |
 
 ### Audit počítače a tabletu · 17. 12. 2026 noc (D-039)
@@ -184,3 +190,16 @@ Všech 7 typů stránek nasnímáno po 0,9–1,1 obrazovky na 1920 × 1080, 1440
 6. **axe nevidí `clip-path`.** Cesta, která čeká pod okrajem, se mu počítala jako podklad hlavičky. `Passage` ji v klidu skrývá a kontrola ji při měření vynechává.
 7. Mapa v detailu příběhu končila na širokém okně rovnou hranou, protože výřez obrázku byl menší než data v něm. Výřez je teď větší.
 8. **Prázdný další příběh na síti.** Po nasazení `e470f1d` ukázal živý web po kliknutí na další příběh chvíli prázdnou obrazovku. Odkaz si dopředu načítal jen společnou kostru stránky. Odkazy na sousední příběhy mají teď `prefetch`, takže je obsah připravený. Při zpoždění každého požadavku o 0,5 s se nadpis ukáže za 0,03 s místo 0,6–1,9 s. Při 1,5 s zpoždění se dopředné načtení nestihne a mezera zůstane.
+
+## 2026-12-29 večer · Chyba na telefonu: film se při scrollu posouval dolů
+
+**Příznak (Jakub):** na telefonu se při scrollování přes pás příběhů obraz ve videu odsouval dolů.
+**Příčina:** příjezd oken posouval celé `li` (`translate: 0 …%`). Pás je na telefonu scrollovací box, takže byl uvnitř vyšší než obrazovka a prst posouval pás místo stránky.
+**Oprava:** posouvá se jen obsah (`li > a`) uvnitř svého sloupce a pás má `overflow: auto hidden`.
+**Poučení:** v boxu, který se scrolluje jedním směrem, neposouvat jeho přímé děti druhým směrem. Hlídá to test „the strip never scrolls up or down inside“.
+
+## 2026-12-29 večer · QA po spec 038
+
+1. **Věta schovaná pod filmem.** Třída s Janou zůstávala vykreslená pod otevřeným filmem, takže čtečka i kontrast počítaly s neviditelným textem. Scéna pod filmem má teď `visibility: hidden` (`data-whole`).
+2. **Telefon zastavil 64 px před koncem otevření.** Příčina: obecné `[id] { scroll-margin-top: 64px }` platí i pro neviditelné zarážky. Zarážky s `id` potřebují `scroll-margin-top: 0`.
+3. **Kontrola překryvu** porovnává tři snímky zastavené stránky: celý, bez obrázků a bez textu. Najde i dotyk ruky s písmenem (1,2 % plochy slova).

@@ -40,6 +40,11 @@
     "alt": "Výuka ve třídě s mapou a glóbusem"
   },
   {
+    "id": "ph-classroom-empty",
+    "file": "/media/placeholders/ph-classroom-empty.jpg",
+    "alt": "Police s knihami a květinou v prázdné třídě"
+  },
+  {
     "id": "ph-youth",
     "file": "/media/placeholders/ph-youth.jpg",
     "alt": "Skupina mladých lidí při diskusi"

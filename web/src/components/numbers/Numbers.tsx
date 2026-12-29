@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import { Fit } from "@/components/type/Fit";
 import { firstYear, stats, yearByYear } from "@/content/stats";
@@ -128,14 +129,16 @@ export function Numbers() {
       <Sectors />
 
       <div className={`scene ${s.years}`} data-scene="years" data-ground="sun" data-head="sun">
-        <h3 className="visually-hidden">Pandemie je zastavila. Ne&nbsp;nadlouho.</h3>
-        <Fit text="Pandemie je zastavila. Ne nadlouho." h={16} className={s.wide} />
-        <Fit text="Pandemie" h={17} className={s.tall} />
-        <Fit text="je zastavila." h={14} className={s.tall} />
-        <Fit text="Ne nadlouho." h={14} className={s.tall} />
-        <p className={s.detail} aria-live="polite">
-          {year ? <><b>{year.year}</b> vyjelo {format(year.out)}, přijelo {format(year.in)} lidí</> : <>Studenti a&nbsp;zaměstnanci vysokých škol. Vyber rok.</>}
-        </p>
+        <h3 className="visually-hidden">Najdi svůj rok</h3>
+        <Fit text="Najdi svůj rok." h={24} className={s.wide} />
+        <Fit text="Najdi" h={20} className={s.tall} />
+        <Fit text="svůj rok." h={16} className={s.tall} />
+        <div className={s.found}>
+          <p className={s.detail} aria-live="polite">
+            {year ? <><b>{year.year}</b> vyjelo {format(year.out)}, přijelo {format(year.in)} lidí z&nbsp;vysokých škol</> : <>Kolik lidí z&nbsp;vysokých škol vyjelo s&nbsp;tebou? Ťukni na rok.</>}
+          </p>
+          <Link href="/zapojte-se#pribeh">Vyjel jsi taky? Napiš nám to</Link>
+        </div>
         <ol className={s.chart} data-years onPointerLeave={(event) => event.pointerType === "mouse" && setWhen(null)}>
           {yearByYear.map((one, y) => (
             <li key={one.year} style={{ "--out": one.out / most, "--in": one.in / most } as CSSProperties} data-on={when === y || undefined}>

@@ -43,8 +43,6 @@ export function SiteNav() {
   const pathname = usePathname();
   const router = useRouter();
   const home = pathname === "/";
-  // Every page but the ones you only read stands in scenes: the header takes their ground (spec 037).
-  const scenic = !["/credits", "/placeholders", "/ochrana-osobnich-udaju"].includes(pathname);
   const sound = useSound();
 
   useEffect(() => {
@@ -97,7 +95,6 @@ export function SiteNav() {
         }
       }
       bar.dataset.light = String(!film || y > openingEnd);
-      if (!scenic) return;
       const line = bar.offsetHeight / 2;
       const under = scenes.findLast((scene) => {
         if (!scene.dataset.head) return false; // a passage that does not reach the header yet
@@ -131,7 +128,8 @@ export function SiteNav() {
       const heroTop = positions.current[0];
       const textTop = copy && Number.isFinite(heroTop)
         ? heroTop + copy.offsetTop : Infinity;
-      openingEnd = Math.max(0, Math.min(
+      // The film that opens takes its words away first and gives the header up as it parts (spec 038).
+      openingEnd = document.querySelector("#hero[data-live]") ? viewport * 0.36 : Math.max(0, Math.min(
         viewport * 0.5, textTop - bar!.offsetHeight,
       ));
       // The story feed is film from the first screen to the last (Jakub
@@ -140,7 +138,7 @@ export function SiteNav() {
         ? [...document.querySelectorAll<HTMLElement>("section[data-story-feed]")].find((e) => e.checkVisibility())
         : undefined;
       if (feed) openingEnd = feed.getBoundingClientRect().bottom + y - bar!.offsetHeight;
-      scenes = scenic ? [...document.querySelectorAll<HTMLElement>("[data-head]")] : [];
+      scenes = [...document.querySelectorAll<HTMLElement>("[data-head]")];
       watch.disconnect();
       for (const scene of scenes) watch.observe(scene, { attributeFilter: ["data-head", "data-right"] });
       schedule();
@@ -169,7 +167,7 @@ export function SiteNav() {
       delete field?.dataset.ground;
       delete links.dataset.ground;
     };
-  }, [pathname, home, scenic, film, ready]);
+  }, [pathname, home, film, ready]);
 
   function close() {
     dialog.current?.close();
@@ -209,7 +207,7 @@ export function SiteNav() {
   const prefix = home ? "" : "/";
   return (
     <>
-      <header className={styles.header} ref={header} data-other={!film} data-film={film} data-home={scenic} data-hero={home && active === 0}>
+      <header className={styles.header} ref={header} data-other={!film} data-film={film} data-hero={home && active === 0}>
         <div className={styles.lockup}>
           <Link className={styles.brand} href="/" aria-label="Erasmus+ navždy – domů" onClick={toTop}>
             <span className={styles.wordmark} />

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Fit } from "@/components/type/Fit";
-import { FooterCall } from "./FooterCall";
 import { MotionSwitch } from "./MotionSwitch";
 import s from "./SiteFooter.module.css";
 
@@ -18,26 +17,22 @@ export const siteName = "Erasmus+ navždy";
 export function SiteFooter() {
   return (
     <footer className={s.footer} data-head="ink">
-      <FooterCall />
       <p className="visually-hidden">{siteName}</p>
       <div className={s.name}>
-        <Fit text="Erasmus+" h={34} />
-        <Fit text="navždy" h={34} />
+        <Fit text={siteName} h={34} className={s.wide} />
+        <Fit text="Erasmus+" h={34} className={s.tall} />
+        <Fit text="navždy" h={34} className={s.tall} />
       </div>
       <div className={s.inner}>
         <nav className={s.info} aria-label="Informace">
           <Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link>
-          <Link href="/placeholders">O příbězích a fotografiích</Link>
-          <Link href="/credits">Autoři fotografií</Link>
           <a href="https://www.dzs.cz/">Dům zahraniční spolupráce</a>
           <a href="https://erasmus-plus.ec.europa.eu/">Erasmus+</a>
         </nav>
         <div className={s.partners}>
           <p className={s.partner}>
-            <span className={s.plate}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/dzs.svg" alt="" width={36} height={36} />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/dzs.svg" alt="" width={64} height={64} />
             <span>
               Vydává
               <br />
@@ -45,10 +40,8 @@ export function SiteFooter() {
             </span>
           </p>
           <p className={s.partner}>
-            <span className={s.plate}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className={s.flag} src="/brand/eu.svg" alt="Vlajka Evropské unie" width={66} height={45} />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/eu.svg" alt="Vlajka Evropské unie" width={94} height={64} />
             <strong>Spolufinancováno Evropskou unií</strong>
           </p>
         </div>

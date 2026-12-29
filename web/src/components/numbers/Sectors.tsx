@@ -16,7 +16,7 @@ const look: Record<string, { name: string; ground: string; photo: string; alt: s
   he: { name: "Vysoké školy", ground: "azure", photo: "ph-study-group", alt: "Studenti pracují společně v knihovně" },
   youth: { name: "Mládež", ground: "orange", photo: "ph-youth", alt: "Skupina mladých lidí při diskusi" },
   vet: { name: "Odborné školy", ground: "green", photo: "ph-workshop", alt: "Mistr ukazuje učni postup v dílně" },
-  school: { name: "Školní vzdělávání", ground: "teal", photo: "ph-classroom", alt: "Učitelka a žák u glóbu ve třídě" },
+  school: { name: "Školní vzdělávání", ground: "teal", photo: "ph-group", alt: "Spolužáci se smějí na schodech" },
   adult: { name: "Vzdělávání dospělých", ground: "coral", photo: "ph-painting-class", alt: "Lidé malují na společném kurzu" },
 };
 

@@ -98,12 +98,11 @@
 .show img {
   object-fit: cover;
 }
-/* A logo stands on its own white field, never on a colour. */
+/* A mark stands on the colour as it is, without a white field (Jakub, 29 Dec 2026). */
 .show[data-logo] {
   display: grid;
   grid-template-rows: 100%;
   place-items: center;
-  background: white;
 }
 .show[data-logo] img {
   width: auto;

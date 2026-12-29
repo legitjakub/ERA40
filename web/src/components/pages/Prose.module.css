@@ -1,35 +1,32 @@
-/* The reading pages (spec 028): the sky ground, reading on a white sheet. */
-.page {
-  background: var(--f-sky);
-  color: var(--c-ink);
-}
+/* The page you read: its text stands straight on the ground of the site. */
 .body {
-  padding: var(--band-y) var(--side) calc(var(--band-y) + var(--sheet-r));
+  padding: 8svh var(--pad) 14svh;
+  background: var(--g);
+  color: var(--t);
 }
 .section {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  gap: clamp(20px, 5vw, 96px);
-  padding: clamp(44px, 9vh, 110px) 0;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 4vw;
+  padding: 6svh 0;
+  scroll-margin-top: var(--head);
 }
-/* Inside a sheet the headings are one step below the band titles. */
 .section h2 {
   margin: 0;
-  color: var(--c-heading);
-  font-size: var(--fs-h2);
-  font-variation-settings:
-    "wdth" var(--wdth-display),
-    "wght" var(--wght-display);
+  color: inherit;
+  font-size: clamp(2rem, 4.2vw, 5rem);
+  font-variation-settings: "wdth" 62, "wght" var(--wght-display);
   letter-spacing: var(--ls-display);
-  line-height: 1.02;
+  line-height: 0.98;
+  text-wrap: balance;
 }
 .text {
-  max-width: 64ch;
+  max-width: 60ch;
 }
 .text p,
 .text li {
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  font-size: 1.1875rem;
+  line-height: 1.5;
 }
 .text p {
   margin: 0 0 1em;
@@ -41,29 +38,30 @@
 .text li {
   margin: 0.35em 0;
 }
-.text a {
-  color: var(--c-eu-blue);
+.body a {
+  color: inherit;
+}
+.body a:focus-visible {
+  outline: 3px solid var(--c-yellow);
+  outline-offset: 3px;
 }
 .draft {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  margin: 0 0 clamp(24px, 5vh, 48px);
-  padding: 18px 20px;
-  background: #fff8b3;
-  border-left: 4px solid var(--c-eu-blue);
-  color: var(--c-ink);
+  max-width: 60ch;
+  margin: 0 0 4svh;
+  color: var(--c-yellow);
+  font-size: 1.1875rem;
   font-weight: var(--wght-ui);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 .todo {
   padding: 1px 6px;
-  background: var(--c-sky);
-  color: var(--c-eu-blue);
+  background: var(--c-yellow);
+  color: var(--c-ink);
   font-weight: var(--wght-ui);
 }
 @media (max-width: 1023px) {
   .section {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 }

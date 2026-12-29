@@ -7,7 +7,7 @@
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
-const [, , base = "http://127.0.0.1:3000", list = "/,/pribehy,/pribehy/valencie,/40-let,/tvoje-era,/zapojte-se,/o-projektu,/placeholders,/credits", only] = process.argv;
+const [, , base = "http://127.0.0.1:3000", list = "/,/pribehy,/pribehy/valencie,/40-let,/tvoje-era,/zapojte-se,/o-projektu,/ochrana-osobnich-udaju", only] = process.argv;
 const browser = await chromium.launch({ channel: "chrome", args: process.platform === "darwin" ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const look = async (page) => sharp(await page.screenshot({ type: "jpeg", quality: 80 })).greyscale().resize(240).raw().toBuffer();
 for (const [w, h, touch] of only ? [[390, 844, true]] : [[1440, 900, false], [390, 844, true]]) for (const path of list.split(",")) {

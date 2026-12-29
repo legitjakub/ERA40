@@ -1,15 +1,13 @@
-/* Spec 035 · Europe in front of the year. */
+/* Spec 038 · the year in one column, Europe in the other. */
 .years {
   position: relative;
 }
 .years[data-live] {
-  height: calc((var(--steps) - 1) * 58svh + var(--scene));
+  height: calc((var(--steps) - 1) * 88svh + var(--scene));
 }
 .stage {
-  --foot: 88px; /* where the text under the word ends, how high it is, and its list of names */
-  --facts: 250px;
-  --name: min(4.6vw, 8.4svh);
-  --list: calc(5.2 * var(--name) + 2.4svh + 134px);
+  --foot: 88px; /* where the text under the year ends, and how high it is */
+  --facts: 158px;
   cursor: ew-resize;
   touch-action: pan-y;
   user-select: none;
@@ -19,33 +17,37 @@
   position: sticky;
   top: 0;
 }
-.years[data-travel] .stage {
-  cursor: auto;
-}
 .stop {
   position: absolute;
   top: calc(var(--k) * (100% - 100svh) / (var(--steps) - 1));
 }
-/* The year ends where its text begins. */
-.word {
+/* The year ends where its text begins, and before the map begins. */
+.stage > .word {
   --most: calc((var(--scene) - var(--head) - var(--foot) - var(--facts)) / 0.8);
+  width: 46vw;
 }
-.years[data-travel] .word {
-  --most: calc((var(--scene) - var(--head) - var(--foot) - var(--list)) / 1.13);
+/* How many countries: the second line of the column. */
+.stage > .total {
+  --most: calc((var(--scene) - var(--head) - var(--foot) - var(--facts) - min(18.9vw, 46svh) - 2svh) / 1.02);
+  width: 46vw;
+  margin-top: 1.6svh;
+}
+@media (min-width: 560px) and (min-aspect-ratio: 5/6) {
+  .facts strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 .map {
   position: absolute;
-  right: 0;
-  bottom: 64px;
-  width: min(60vw, 88svh);
-  height: auto;
+  right: 1vw;
+  bottom: 76px;
+  width: 50vw;
+  height: calc(var(--scene) - var(--head) - 76px);
   overflow: visible;
-  transform-origin: 100% 100%;
-  transition: scale 0.7s var(--ease-in-out), translate 0.7s var(--ease-in-out);
-}
-/* The question is a sentence to read: the map steps back under it. */
-.years[data-travel] .map {
-  scale: 0.76;
 }
 .land {
   fill: transparent;
@@ -58,47 +60,11 @@
   fill: white;
   stroke: var(--g);
 }
-.land[data-state="new"],
-.land[data-state="goal"] {
+.land[data-state="new"] {
   fill: var(--g-sun);
-}
-.land[data-state="home"] {
-  fill: var(--c-eu-blue);
 }
 .land[data-state="hello"] {
   fill: var(--g-coral);
-}
-/* There: the way from Prague draws itself and the name follows. */
-.trips {
-  pointer-events: none;
-}
-.trips path {
-  fill: none;
-  stroke: var(--c-eu-blue);
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  visibility: hidden;
-}
-.trips[data-on] path {
-  visibility: visible;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.8s calc(var(--i) * 90ms) var(--ease-in-out);
-}
-.trips text {
-  fill: var(--t);
-  font-size: 25px;
-  font-variation-settings: "wdth" 75, "wght" 760;
-  paint-order: stroke;
-  stroke: white;
-  stroke-width: 6;
-  stroke-linejoin: round;
-  opacity: 0;
-}
-.trips[data-on] text {
-  opacity: 1;
-  transition: opacity 0.3s calc(var(--i) * 90ms + 0.5s);
 }
 .facts {
   position: absolute;
@@ -109,7 +75,7 @@
   display: grid;
   align-items: end;
 }
-/* One of three states stands; the others are gone, also for a keyboard. */
+/* One of two states stands; the other is gone, also for a keyboard. */
 .facts > div {
   grid-area: 1 / 1;
   visibility: hidden;
@@ -155,45 +121,9 @@
   min-height: 44px;
 }
 .facts a:focus-visible,
-.switch button:focus-visible,
 .time:focus-visible {
   outline: 3px solid var(--c-eu-blue);
   outline-offset: 3px;
-}
-.facts .places {
-  display: block;
-  margin-bottom: 2.4svh;
-  font-size: var(--name);
-  font-variation-settings: "wdth" 60, "wght" 820;
-  letter-spacing: -0.015em;
-  line-height: 1.04;
-}
-.places li {
-  width: max-content;
-  visibility: inherit;
-  transition: color 0.2s;
-}
-.places li[data-on] {
-  color: var(--c-eu-blue);
-}
-.switch {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.switch button {
-  min-height: 48px;
-  padding: 0 20px;
-  border: 2px solid currentColor;
-  border-radius: 999px;
-  background: none;
-  color: inherit;
-  font-weight: var(--wght-ui);
-  cursor: pointer;
-}
-.switch button[aria-pressed="true"] {
-  background: var(--t);
-  color: var(--g);
 }
 .time {
   position: absolute;
@@ -209,9 +139,6 @@
   color: inherit;
   cursor: ew-resize;
 }
-.time:not([data-on]) {
-  visibility: hidden;
-}
 .time::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 20px;
@@ -225,46 +152,30 @@
   border-radius: 0;
   background: var(--c-yellow);
 }
-/* A low window: the names stand side by side. */
 @media (max-height: 799px) and (min-aspect-ratio: 5/6) {
   .stage {
     --foot: 74px;
-    --facts: 224px;
-    --name: 6.6svh;
-    --list: calc(2.1 * var(--name) + 2.4svh + 134px);
-  }
-  .facts {
-    width: min(36rem, 46vw);
-  }
-  .facts strong {
-    font-size: min(5.4vw, 8.6svh);
-  }
-  .facts p {
-    max-width: 27rem;
-  }
-  .facts .places {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 0.4em;
   }
 }
+/* An upright screen: the year, under it the map, under the map its text. */
 @media (max-width: 559px), (max-aspect-ratio: 5/6) {
-  .word,
-  .years[data-travel] .word {
-    --most: 100vw;
+  .stage {
+    --facts: 218px;
+  }
+  .stage > .word {
+    --most: 24svh;
+    width: 100%;
+  }
+  .stage > .total {
+    display: none;
   }
   .map {
-    right: -14vw;
-    bottom: 268px;
-    width: min(118vw, 58svh);
-  }
-  .years[data-travel] .map {
-    scale: 0.84;
-    translate: -14vw 0;
-  }
-  .trips text {
-    font-size: 40px;
-    stroke-width: 9;
+    left: 0;
+    right: 0;
+    top: calc(var(--head) + min(18.4svh, 45vw) + 1svh);
+    bottom: auto;
+    width: 100%;
+    height: calc(var(--scene) - var(--head) - min(18.4svh, 45vw) - 1svh - 68px - var(--facts));
   }
   .facts {
     right: var(--pad);
@@ -277,39 +188,40 @@
   .facts p {
     font-size: 0.95rem;
   }
-  /* On a phone the names on the map are enough. */
-  .facts .places {
-    display: none;
-  }
-}
-@media (min-width: 600px) and (max-aspect-ratio: 5/6) {
-  .map {
-    right: 0;
-    bottom: 220px;
-    width: min(92vw, 60svh);
-  }
-  .years[data-travel] .map {
-    translate: none;
-  }
 }
 @media (max-height: 559px) and (min-aspect-ratio: 5/6) {
   .stage {
     --foot: 60px;
-    --facts: 168px;
-    --list: calc(2.1 * var(--name) + 2.4svh + 98px);
+    --facts: 150px;
   }
   .map {
-    bottom: 40px;
-    width: min(52vw, 84svh);
+    bottom: 56px;
+    height: calc(var(--scene) - var(--head) - 60px);
+  }
+  .stage > .total {
+    display: none;
   }
   .facts {
-    width: 48vw;
+    width: 46vw;
   }
   .facts strong {
-    font-size: 2rem;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-size: 1.9rem;
   }
   .facts p {
     font-size: 0.8125rem;
     line-height: 1.25;
+  }
+}
+@media (max-width: 559px) and (max-height: 699px) {
+  .stage {
+    --facts: 186px;
+  }
+  .facts strong {
+    font-size: 2.2rem;
   }
 }

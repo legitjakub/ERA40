@@ -1,67 +1,69 @@
+/* The two towns stand on the left, Europe beside them from edge to edge. The map never goes under a name. */
 .way {
+  --map: 45vw;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding-bottom: calc(var(--pad) + 4px);
+  gap: 2svh;
+  padding: calc(var(--head) + 1svh) calc(var(--map) + 3vw) calc(var(--pad) + 4px) var(--pad);
 }
 .map {
   position: absolute;
-  z-index: -1;
-  inset: calc(var(--head) + 3svh) 0 17svh;
-  width: 100%;
-  height: calc(var(--scene) - var(--head) - 20svh);
-  overflow: visible;
+  inset: var(--head) 0 0 auto;
+  width: var(--map);
+  height: calc(100% - var(--head));
+  background: var(--c-ink);
 }
 .map path {
   fill: none;
-  stroke: var(--c-eu-blue);
+  stroke: var(--c-yellow);
   stroke-width: clamp(8px, 1vw, 15px);
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-/* White under the line keeps it visible over blue Czechia. */
+/* A dark rim keeps the yellow line clear on the white land. */
 .map .edge {
-  stroke: white;
-  stroke-width: clamp(16px, 1.9vw, 28px);
-}
-.from {
-  width: 72%;
-  padding-top: 1svh;
+  stroke: var(--c-ink);
+  stroke-width: clamp(14px, 1.7vw, 25px);
 }
 .foot {
-  display: grid;
-  grid-template-columns: 24vw minmax(0, 1fr);
-  align-items: end;
-  gap: 3vw;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2svh;
 }
 .facts {
-  padding: 14px 16px;
-  margin: 0 0 -4px calc(var(--pad) * -1);
-  padding-left: var(--pad);
-  background: var(--g);
+  margin-block: auto;
 }
 .facts p {
   margin: 0;
-  font-size: clamp(1.125rem, 1.4vw, 1.5rem);
+  font-size: clamp(1.125rem, min(2.5vw, 5svh), 3rem);
   font-weight: var(--wght-heading);
-  line-height: 1.2;
+  line-height: 1.14;
+  text-wrap: balance;
 }
 @media (max-width: 767px), (max-aspect-ratio: 1/1) {
-  .from {
-    width: 100%;
+  .way {
+    gap: 1.6svh;
+    padding: calc(var(--head) + 1svh) var(--pad) calc(var(--pad) + 4px);
   }
   .map {
-    inset: calc(var(--head) + 14svh) 0 auto;
-    height: 46svh;
+    position: static;
+    flex: 1;
+    min-height: 0;
+    width: calc(100% + 2 * var(--pad));
+    margin-inline: calc(var(--pad) * -1);
   }
   .foot {
-    display: flex;
+    flex: none;
     flex-direction: column-reverse;
-    align-items: stretch;
-    gap: 0;
+    gap: 1.4svh;
   }
   .facts {
-    margin: 1svh calc(var(--pad) * -1) 0;
-    padding-right: var(--pad);
+    margin: 0;
+  }
+  .facts p {
+    font-size: clamp(1.125rem, 2.6vw, 1.75rem);
+    line-height: 1.2;
   }
 }

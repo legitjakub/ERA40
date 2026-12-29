@@ -9,7 +9,7 @@ import { gsap } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import s from "./StoryWay.module.css";
 
-/** Spec 037 · two towns from edge to edge, Europe between them and the line of the journey. No stops, no dots. */
+/** Spec 037 · two giant towns, Europe beside them and the line of the journey. No stops, no dots. */
 export function StoryWay({ story, ground }: { story: Pick<Story, "from" | "to" | "toCountry" | "coords" | "mobility" | "field" | "year">; ground: string }) {
   const root = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
@@ -32,16 +32,16 @@ export function StoryWay({ story, ground }: { story: Pick<Story, "from" | "to" |
   return (
     <section ref={root} className={`scene ${s.way}`} data-story-way data-ground={ground} data-head={ground} aria-labelledby="way-title">
       <h2 id="way-title" className="visually-hidden">{story.from} – {story.to}, {story.toCountry}</h2>
+      <div><Fit text={above} h={26} cap /></div>
       <svg className={s.map} viewBox={box} role="img" aria-label={`Trasa ${story.from} – ${story.to}`}>
         <image href="/media/europe-land-home.svg" x={-140} y={-165} width={1240} height={1490} />
         <path className={s.edge} d={routeArc(a, b)} pathLength={1} /><path d={routeArc(a, b)} pathLength={1} />
       </svg>
-      <div className={s.from}><Fit text={above} h={26} cap /></div>
       <div className={s.foot}>
         <div className={s.facts}>
           <p>{story.mobility}. Obor:&nbsp;{story.field.toLocaleLowerCase("cs")}. Rok&nbsp;{story.year}.</p>
         </div>
-        <div className={s.to}><Fit text={below} h={26} cap /></div>
+        <div><Fit text={below} h={26} cap /></div>
       </div>
     </section>
   );

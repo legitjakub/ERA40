@@ -1,6 +1,6 @@
 # Spec 038 · Začátek homepage
 
-**Stav:** NÁVRH, čeká na Jakubovo schválení. V kódu z něj zatím není nic.
+**Stav:** SCHVÁLENO 29. 12. 2026 („pokračuj určitě s tím původním plánem … nenech se přerušit“) a postaveno. Push na živý web schválil Jakub pro chvíli, kdy je všechno hotové a zkontrolované („až tohle vše budeš mít splněno … začni opravovat sám a pushovat potom na live“).
 
 **Zadání (Jakub, 29. 12. 2026):** „co se týče těch prvních sekcí na homepage, proto jsem byl kritickej, to ostatní je úplně zuuuzo“. Týká se jen míst od filmu po mapu. Okna příběhů, čísla, „Další příběh je tvůj“, přechody i podstránky zůstávají.
 
@@ -35,6 +35,15 @@ Odhad: začátek bude asi o třetinu kratší a první příběh přijde kolem �
 | Omezený pohyb | Film bez rozevření, věty a fotky vedle sebe pod nadpisem, mapa s tlačítky roků. |
 | Klávesnice | Osm věcí jsou tlačítka, odpověď se přečte. |
 
-## Dotčené soubory po schválení
+## Co se při stavbě změnilo proti návrhu
+
+- **Poloviny filmu se vyklápějí směrem od diváka**, ne k němu. Jinak není vidět, že mají hloubku, a vypadá to jako obyčejné rozjetí do stran.
+- **První věc (kladivo) odpoví sama při scrollu**, jakmile na ni člověk sáhne, rozhoduje jen ruka.
+- **Okna příběhů vyjedou přes stojící scénu s kufrem**, bez předělu mezi nimi.
+- **Třída je vedle věty, ne za ní.** Je to jiný výřez bez lidí a bez mapy na zdi. Jakub: „obrázky zbytečně zasahují do textu“.
+- **Rok a počet zemí jsou v levém sloupci, mapa vpravo.** Na telefonu rok, mapa, text pod sebou.
+- První příběh přijde po 2,7 obrazovky (dřív 13,5).
+
+## Dotčené soubory
 
 `app/page.tsx`, `hero/Hero.tsx`, `suitcase/*`, `circle/BeforeAfter.*`, `map/EuropeYears.*`, `content/erasmus-countries.ts`, `scripts/qa-site.mjs`. Žádná nová závislost, žádné stahování fotek. Film ani jeho titulek se nemění.

@@ -22,13 +22,13 @@ const Cut = ({ name, alt, w, h, sizes }: { name: string; alt: string; w: number;
 );
 const Whole = ({ id, sizes }: { id: string; sizes: string }) => <Image src={photo(id).file} alt={photo(id).alt} fill sizes={sizes} draggable={false} />;
 
-type Look = { ground: string; lead: string; floor: string; note?: string; figure: ReactNode };
+type Look = { ground: string; lead: string; floor: string; note?: ReactNode; figure: ReactNode };
 const looks: Record<number, Look> = {
-  1987: { ground: "orange", lead: "sun", floor: "blue", note: "Evropská rada v\u00a0Bruselu, 30.\u00a0června 1987. Dobová fotografie.", figure: <Whole id="ar-1987-rada" sizes="(max-aspect-ratio: 5/6) 100vw, 48vw" /> },
+  1987: { ground: "orange", lead: "sun", floor: "blue", note: <>Evropská rada v&nbsp;Bruselu, 30.&nbsp;června 1987. <a href="https://commons.wikimedia.org/wiki/File:Bundesarchiv_B_145_Bild-F075760-0010,_Br%C3%BCssel,_Sitzung_des_Europarates.jpg">Foto A.&nbsp;Schambeck, Bundesarchiv, CC&nbsp;BY-SA&nbsp;3.0&nbsp;DE</a></>, figure: <Whole id="ar-1987-rada" sizes="(max-aspect-ratio: 5/6) 100vw, 48vw" /> },
   1998: { ground: "azure", lead: "coral", floor: "blue", figure: <Cut name="karluv-most" alt="Karlův most a Staroměstská mostecká věž" w={1700} h={700} sizes="(max-aspect-ratio: 5/6) 200vw, 100vw" /> },
   2004: { ground: "sun", lead: "violet", floor: "blue", note: "Samolepka z\u00a0letáku vlády ČR k\u00a01. květnu 2004.", figure: <Whole id="ar-2004-vitejte" sizes="(max-aspect-ratio: 5/6) 90vw, 54vw" /> },
   2007: { ground: "violet", lead: "orange", floor: "ink", figure: <Cut name="dilna" alt="Mistr ukazuje učni postup v dílně" w={1543} h={1451} sizes="(max-aspect-ratio: 5/6) 100vw, 56vw" /> },
-  2014: { ground: "teal", lead: "coral", floor: "blue", note: "Studentka Erasmu na Svalbardu, duben 2017. Dobová fotografie.", figure: <Whole id="ar-2017-svalbard" sizes="(max-aspect-ratio: 5/6) 60vw, 34vw" /> },
+  2014: { ground: "teal", lead: "coral", floor: "blue", note: <>Studentka Erasmu na Svalbardu, duben 2017. <a href="https://commons.wikimedia.org/wiki/File:Erasmus_students_in_Svalbard,_Norway_(P-034304-00-33).jpg">Foto I.&nbsp;A.&nbsp;Mæhlum, EU, CC&nbsp;BY&nbsp;4.0</a></>, figure: <Whole id="ar-2017-svalbard" sizes="(max-aspect-ratio: 5/6) 60vw, 34vw" /> },
   2021: { ground: "green", lead: "sun", floor: "ink", figure: <Cut name="u-reky" alt="Mladí lidé si povídají u řeky v Lisabonu" w={1225} h={1071} sizes="(max-aspect-ratio: 5/6) 100vw, 56vw" /> },
   2027: { ground: "coral", lead: "teal", floor: "ink", figure: <Cut name="oslava" alt="Přátelé s rukama nad hlavou na oslavě" w={1573} h={1700} sizes="(max-aspect-ratio: 5/6) 100vw, 60vw" /> },
 };
@@ -53,7 +53,7 @@ export function YearGates() {
       const stage = host.querySelector<HTMLElement>("[data-stage]")!;
       const gates = [...host.querySelectorAll<HTMLElement>("[data-gate]")].map((gate) => {
         const one = (name: string) => gate.querySelector<HTMLElement>(`[data-${name}]`)!;
-        return { gate, ground: gate.dataset.ground!, side: Number(gate.dataset.side), left: one("half=\"a\""), right: one("half=\"b\""), figure: one("figure"), floor: one("floor"), words: one("words"), cover: one("cover"), lead: one("lead"), away: 0, rows: gate.dataset.gate === "open" };
+        return { gate, ground: gate.dataset.ground!, side: Number(gate.dataset.side), left: one("half=\"a\""), right: one("half=\"b\""), figure: one("figure"), floor: one("floor"), words: one("words"), cover: one("cover"), lead: one("lead"), away: 0, rows: gate.dataset.gate === "open", outA: 0, outB: 0, mid: 0 };
       });
       const [out, both, wide, back] = ["power2.out", "power2.inOut", "power1.inOut", "back.out(1.5)"].map((name) => gsap.parseEase(name));
       const part = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -79,9 +79,10 @@ export function YearGates() {
           const q = k === i ? p : 0, come = k === i ? 1 : p; // how far it is behind you, how near it has come
           const near = out(part(come, 0.12, 0.94)), size = mix(0.42, 1, near) * (1 + 0.3 * q), open = both(part(q, 0, 0.86));
           const far = (1 - near) * H * 0.06, dx = lean.x * -W * 0.012, dy = lean.y * -H * 0.012;
-          const slide = W * (one.rows ? 1.36 : 0.7) * open;
-          one.left.style.transform = `translate3d(${(dx - slide).toFixed(1)}px, ${(dy + far).toFixed(1)}px, 0) scale(${size.toFixed(4)})`;
-          one.right.style.transform = `translate3d(${(dx + slide).toFixed(1)}px, ${(dy + far).toFixed(1)}px, 0) scale(${size.toFixed(4)})`;
+          // A year that stands beside its people comes from the middle of the horizon all the same.
+          const x = dx + one.mid * (1 - near);
+          one.left.style.transform = `translate3d(${(x - one.outA * open).toFixed(1)}px, ${(dy + far).toFixed(1)}px, 0) scale(${size.toFixed(4)})`;
+          one.right.style.transform = `translate3d(${(x + one.outB * open).toFixed(1)}px, ${(dy + far).toFixed(1)}px, 0) scale(${size.toFixed(4)})`;
           // People jump up in front of the year; later you walk past them.
           const up = come < 1 ? 1 - back(part(come, 0.42, 0.92)) : 0, past = both(part(q, 0.02, 0.9));
           one.figure.style.transform = `translate3d(${(lean.x * W * 0.024 + one.side * past * one.away).toFixed(1)}px, ${(lean.y * H * 0.012 + up * H * 0.95 + past * H * 0.34).toFixed(1)}px, 0) scale(${(1 + past * PASS).toFixed(4)})`;
@@ -111,6 +112,11 @@ export function YearGates() {
         for (const one of gates) {
           const { offsetLeft: x, offsetWidth: w } = one.figure, grown = (w * PASS) / 2;
           one.away = (one.side > 0 ? W - x : x + w) + grown + 8;
+          // The same for the two halves of the year, wherever it stands.
+          const from = one.left.offsetLeft, to = one.right.offsetLeft + one.right.offsetWidth, mid = (from + to) / 2, wider = one.rows ? (to - from) * 0.65 : 0;
+          one.mid = W / 2 - mid;
+          one.outA = (mid + wider) * (one.rows ? 1.18 : 1.4);
+          one.outB = (W - mid + wider) * (one.rows ? 1.18 : 1.4);
         }
         last = "";
         place(way.at);

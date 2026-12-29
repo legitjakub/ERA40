@@ -9,34 +9,21 @@
   background: var(--c-ink);
   color: white;
 }
-.call {
-  padding: clamp(72px, 12vh, 140px) var(--side) clamp(20px, 4vh, 48px);
-}
-/* Spec 032: the line with one loop runs through here to the yellow button. */
-.stream {
-  position: relative;
-  height: clamp(190px, 34vh, 340px);
-  margin-inline: calc(var(--side) * -1);
-}
-.stream a {
-  position: absolute;
-  top: 50%;
-  right: var(--side);
-  translate: 0 -50%;
-}
-.ask {
-  max-width: 12em;
-  margin: 0;
-  font-size: clamp(2.6rem, 6.4vw, 7rem);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 1;
-  text-wrap: balance;
-}
 .name {
   display: grid;
   gap: 1.6svh;
   padding: var(--head) var(--pad) 0;
+}
+.tall {
+  display: none;
+}
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .wide {
+    display: none;
+  }
+  .tall {
+    display: grid;
+  }
 }
 .inner {
   display: grid;
@@ -51,9 +38,10 @@
 .info a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  color: rgb(255 255 255 / 0.78);
-  font-size: 0.9375rem;
+  min-height: 44px;
+  color: white;
+  font-size: 1.125rem;
+  font-weight: var(--wght-ui);
   text-underline-offset: 5px;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -86,20 +74,12 @@
      "spolupráce" onto a line of its own. */
   white-space: nowrap;
 }
-.plate {
-  display: grid;
-  place-items: center;
-  min-width: 56px;
-  height: 56px;
-  padding: 0 10px;
-  box-sizing: border-box;
-  border-radius: 14px;
-  background: white;
-}
-.flag {
+/* The marks stand on the dark as they are, without a white field (Jakub, 29 Dec 2026). */
+.partner img {
   display: block;
-  height: 36px;
+  flex: none;
   width: auto;
+  height: 64px;
 }
 .bottom {
   display: flex;

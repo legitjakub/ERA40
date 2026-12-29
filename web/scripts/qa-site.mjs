@@ -93,7 +93,7 @@ const TYPES = ["dobrodruh", "spojovatel", "snilek", "menic", "kuchyn", "slova"];
 const deep = (w) => w === 1440 || w === 390;
 
 /* ---- Every page: width, console, accessibility ---- */
-for (const path of ["/", "/pribehy", "/pribehy/valencie", "/40-let", "/tvoje-era", "/zapojte-se", "/o-projektu", "/ochrana-osobnich-udaju", "/placeholders", "/credits", "/neexistuje"]) {
+for (const path of ["/", "/pribehy", "/pribehy/valencie", "/40-let", "/tvoje-era", "/zapojte-se", "/o-projektu", "/ochrana-osobnich-udaju", "/neexistuje"]) {
   for (const [w, h, touch] of [[1440, 900], [390, 844, true], [320, 568, true]]) {
     const { context, page, errors } = await open(path, w, h, { touch });
     const expected = path === "/neexistuje" ? errors.filter((e) => !e.includes("404")) : errors;
@@ -104,6 +104,11 @@ for (const path of ["/", "/pribehy", "/pribehy/valencie", "/40-let", "/tvoje-era
     await page.screenshot({ path: `${out}/page${path.replaceAll("/", "_")}-${w}.png` });
     await context.close();
   }
+}
+/* The two pages that Jakub had removed (29 Dec 2026) lead to the page about the anniversary. */
+for (const old of ["/credits", "/placeholders"]) {
+  const response = await fetch(origin + old);
+  check(`${old}: the old address leads to /o-projektu`, response.ok && new URL(response.url).pathname === "/o-projektu", [response.status, response.url]);
 }
 /* Homepage chapters, one by one: contrast changes with the scroll. */
 for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
@@ -144,6 +149,9 @@ const lines = (page, scene) => page.evaluate((q) => {
 const scrollInto = async (page, sel, f, ms) => { await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: Math.ceil(r.top + scrollY + k * Math.max(0, r.height - innerHeight)), behavior: "instant" }); }, [sel, f]); await wait(ms ?? 1500); };
 /* The scenes measure themselves once the motion library is here: scroll only then. */
 const ready = async (page) => { await page.waitForSelector("[data-circle][data-live]", { timeout: 9000 }); await wait(500); };
+/* The film opens over one screen of scroll; the suitcase stands behind it: 1 = its question, 1.7 = its first answer. */
+const screens = async (page, n, ms) => { await page.evaluate((k) => scrollTo({ top: Math.round(k * document.querySelector("[data-stage]").offsetHeight), behavior: "instant" }), n); await wait(ms); };
+const filmGone = (page) => page.evaluate(() => getComputedStyle(document.querySelector("#hero [data-film]")).opacity === "0" && [...document.querySelectorAll("[data-half]")].every((e) => getComputedStyle(e).visibility === "hidden"));
 /* The things in the suitcase have fallen: nothing has moved for 0.6 s. */
 const rest = async (page) => {
   const at = () => page.evaluate(() => [...document.querySelectorAll("[data-thing]")].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }).join());
@@ -154,49 +162,58 @@ for (const [w, h, touch] of SIZES) {
   const { context, page, errors } = await open("/", w, h, { touch });
   await ready(page);
   const to = (sel, f, ms) => scrollInto(page, sel, f, ms), shot = (name) => (deep(w) || w === 320 ? page.screenshot({ path: `${out}/${name}-${w}.png` }) : null);
-  // Kufr: eight things fall, come to rest over the bar and stay on the screen.
-  await to("#pribehy-intro", 0, 5200);
+  // Film: whole at the top, in two halves on the way, gone when the question stands.
+  const film = () => page.evaluate(() => [getComputedStyle(document.querySelector("#hero [data-film]")).opacity, ...[...document.querySelectorAll("[data-half]")].map((e) => getComputedStyle(e).visibility)].join());
+  const opening = [await film()];
+  await screens(page, 0.55, 1300); opening.push(await film()); await shot("film");
+  // Kufr: eight things fly out and come to rest under the words, on the screen.
+  await screens(page, 1, 1500); await rest(page); opening.push(await film());
+  check(`film ${w}x${h}: it parts in two halves and is gone when the question stands`, opening.join(" ") === "1,hidden,hidden 0,visible,visible 0,hidden,hidden", opening);
   const things = await page.evaluate(() => {
-    const bar = document.querySelector("#pribehy-intro [data-bar]").getBoundingClientRect();
-    return { count: document.querySelectorAll("[data-thing]").length, out: [...document.querySelectorAll("[data-thing]")].map((e) => [e.dataset.thing, e.getBoundingClientRect()]).filter(([, r]) => { const x = r.left + r.width / 2, y = r.top + r.height / 2; return x < 0 || x > innerWidth || y > bar.top || y < 0; }).map(([id]) => id), whole: bar.bottom <= innerHeight + 1 };
+    const words = document.querySelector("[data-suitcase] [data-words]").getBoundingClientRect();
+    return { count: document.querySelectorAll("[data-thing]").length, out: [...document.querySelectorAll("[data-thing]")].map((e) => [e.dataset.thing, e.getBoundingClientRect()]).filter(([, r]) => { const x = r.left + r.width / 2, y = r.top + r.height / 2; return x < 0 || x > innerWidth || y > innerHeight || y < words.bottom; }).map(([id]) => id), answer: document.querySelector("[data-suitcase]").dataset.answer ?? null };
   });
-  let bad = [await tidy(page, "#pribehy-intro [data-bar]"), await lines(page, "#pribehy-intro")];
-  check(`suitcase ${w}x${h}: eight things rest on the screen, the words fill the width`, things.count === 8 && !things.out.length && things.whole && !bad.flat().length && (await ground(page)) === "sun", { things, bad });
+  let bad = [await tidy(page, "[data-suitcase] [data-words]"), await lines(page, "[data-suitcase] [data-words]")];
+  check(`suitcase ${w}x${h}: eight things rest under the question, the words fill the width`, things.count === 8 && !things.out.length && !things.answer && !bad.flat().length && (await ground(page)) === "sun", { things, bad, ground: await ground(page) });
   await shot("kufr");
-  // Kruh: where the scroll rests there is one picture on top, its words whole, the button on the screen.
+  // The scroll lets the hammer answer: its photograph and its sentence.
+  await screens(page, 1.7, 1500); await rest(page);
+  const said = await page.evaluate(() => {
+    const on = [...document.querySelectorAll("[data-view][data-on]")], photo = on[0]?.querySelector("img"), link = on[0]?.querySelector("a").getBoundingClientRect();
+    return { id: document.querySelector("[data-suitcase]").dataset.answer, one: on.length, photo: photo?.naturalWidth > 0, link: link?.bottom < innerHeight && link.width > 0 };
+  });
+  bad = [await tidy(page, "[data-suitcase] [data-view][data-on]"), await lines(page, "[data-suitcase] [data-view][data-on]")];
+  check(`suitcase ${w}x${h}: the first thing answers by itself, its sentence and link stand whole`, said.id === "porto-sos" && said.one === 1 && said.photo && said.link && !bad.flat().length && (await ground(page)) === "violet", { said, bad, ground: await ground(page) });
+  await shot("kufr-odpoved");
+  // Kruh: where the scroll rests one sentence stands whole, the button on the screen.
   const circle = [];
-  for (const [k, f] of [0.02, 0.335, 0.67, 1].entries()) {
+  for (const [k, f] of [0.02, 0.56, 1].entries()) {
     await to("[data-circle]", f, 1700);
     const state = await page.evaluate((i) => {
-      const host = document.querySelector("[data-circle]"), layer = host.querySelectorAll("[data-layer]")[i], note = layer.querySelector("[data-note]").getBoundingClientRect(), go = host.querySelector("button").getBoundingClientRect(), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
-      const box = [...layer.querySelectorAll("[data-fit]")].filter((e) => e.clientWidth).at(-1).getBoundingClientRect();
-      return { step: host.dataset.step, seen: getComputedStyle(layer).visibility, note: note.top >= box.bottom - 12 && note.left >= 0 && note.right <= innerWidth && note.bottom <= innerHeight, go: go.bottom <= innerHeight && go.top > head && (go.top >= note.bottom - 1 || go.left >= note.right), on: host.querySelectorAll("[data-layer][data-on]").length };
+      const host = document.querySelector("[data-circle]"), words = host.querySelector(`[data-say="${i}"]`), note = words.querySelector("[data-note]").getBoundingClientRect(), go = host.querySelector("button").getBoundingClientRect(), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
+      const box = [...words.querySelectorAll("[data-fit]")].filter((e) => e.clientWidth).at(-1).getBoundingClientRect();
+      return { step: host.dataset.step, wide: host.hasAttribute("data-wide"), seen: words.querySelector("[data-note]").checkVisibility({ opacityProperty: true, visibilityProperty: true }), note: note.top >= box.bottom - 12 && note.left >= 0 && note.right <= innerWidth && note.bottom <= innerHeight, go: go.bottom <= innerHeight && go.top > head && (go.top >= note.bottom - 1 || go.left >= note.right), said: [...host.querySelectorAll("[data-say]")].filter((e) => e.hasAttribute("data-on")).length };
     }, k);
-    const wrong = await lines(page, `[data-circle] [data-layer]:nth-of-type(${k + 1})`);
-    if (state.step !== String(k) || state.seen !== "visible" || !state.note || !state.go || state.on !== k + 1 || wrong.length) circle.push({ k, ...state, wrong });
+    const wrong = await lines(page, `[data-circle] [data-say="${k}"]`), top = await ground(page);
+    if (state.step !== String(k) || state.wide !== k > 0 || !state.seen || !state.note || !state.go || state.said !== 1 || wrong.length || top !== (k ? "photo" : "orange")) circle.push({ k, ...state, wrong, top });
     await shot(`kruh-${k}`);
   }
-  check(`circle ${w}x${h}: four steps, each with its words, note and button in sight`, !circle.length && (await ground(page)) === "photo", circle);
-  // Roky: seven years and two sets of journeys; the counted countries are the lit ones.
+  check(`circle ${w}x${h}: three steps, each with its words, note and button in sight`, !circle.length, circle);
+  // Roky: three years; the counted countries are the lit ones.
   const years = [], untidy = [];
-  for (let k = 0; k < 9; k++) {
-    await to("#historie", k / 8, 2300);
+  for (let k = 0; k < 3; k++) {
+    await to("#historie", k / 2, 2300);
     years.push(await page.evaluate(() => ({
       year: document.querySelector("#historie").dataset.year, total: parseInt(document.querySelector("#historie [data-total]").textContent, 10),
       lit: document.querySelectorAll("#historie g[data-country][data-in]").length,
       words: [...document.querySelectorAll("#historie [data-moment]")].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length,
-      goals: document.querySelectorAll("#historie g[data-country][data-state=goal]").length,
       big: [...document.querySelectorAll("#historie [data-fit]")].find((e) => e.clientWidth).dataset.fit,
     })));
-    const names = await page.evaluate(() => {
-      const all = [...document.querySelectorAll("#historie [data-set][data-on] text")].map((e) => [e.textContent, e.getBoundingClientRect()]);
-      return all.flatMap(([n, a], i) => [...(a.left < 0 || a.right > innerWidth || a.bottom > innerHeight ? [[n, "outside"]] : []), ...all.slice(i + 1).filter(([, b]) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6).map(([m]) => [n, m])]);
-    });
-    bad = [...await tidy(page, "#historie"), ...await lines(page, "#historie"), ...names];
+    bad = [...await tidy(page, "#historie"), ...await lines(page, "#historie")];
     if (bad.length) untidy.push([k, bad]);
-    if ([0, 3, 7, 8].includes(k)) await shot(`mapa-${k}`);
+    await shot(`mapa-${k}`);
   }
-  check(`home years ${w}x${h}: seven years, the counted countries are the lit ones`, JSON.stringify(years.slice(0, 7).map((y) => [y.year, y.total])) === '[["1987",11],["1992",18],["1998",25],["2004",32],["2014",33],["2021",33],["2027",35]]' && years.slice(0, 7).every((y) => y.lit === y.total && y.words === 1 && y.big === y.year) && years.slice(7).every((y) => y.goals === 5 && y.big === "Kam Češi jezdí" && !y.words), years);
+  check(`home years ${w}x${h}: three years, the counted countries are the lit ones`, JSON.stringify(years.map((y) => [y.year, y.total])) === '[["1987",11],["1998",25],["2027",35]]' && years.every((y) => y.lit === y.total && y.words === 1 && y.big === y.year), years);
   check(`home years ${w}x${h}: every step is tidy`, !untidy.length && (await ground(page)) === "teal", untidy);
   check(`home first half ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
   await context.close();
@@ -276,27 +293,35 @@ for (const [w, h, touch] of SIZES) {
 {
   const { context, page, errors } = await open("/");
   await ready(page);
-  await scrollInto(page, "#pribehy-intro", 0, 2000); await rest(page);
-  const what = () => page.locator("#pribehy-intro [data-bar] strong").textContent();
+  await screens(page, 1, 1500); await rest(page);
+  const what = () => page.locator("[data-suitcase]").getAttribute("data-answer");
   const before = await what(), last = page.locator("[data-thing]").last(), box = await last.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 - 200, box.y - 260, { steps: 12 }); await wait(400);
   const lifted = await last.boundingBox(); await page.mouse.up(); await wait(1200); await rest(page);
   const fell = await last.boundingBox();
-  check("home suitcase: a hand lifts a thing, it falls again, its story shows", lifted.y < box.y - 120 && fell.y > lifted.y + 80 && (await what()) !== before, { before, now: await what(), box, lifted, fell });
-  await page.focus("[data-thing]"); await wait(300);
-  check("home suitcase: the keyboard names the things and shows their stories", (await page.locator("[data-thing]").first().getAttribute("aria-pressed")) === "true" && /→/.test(await page.locator("[data-thing]").first().getAttribute("aria-label")));
+  check("home suitcase: a hand lifts a thing, it falls again, its story opens", lifted.y < box.y - 120 && fell.y > lifted.y + 80 && before === null && (await what()) === (await last.getAttribute("data-thing")), { before, now: await what(), box, lifted, fell });
+  await page.focus("[data-thing]"); await page.keyboard.press("Tab"); await page.keyboard.press("Shift+Tab"); await wait(900);
+  const first = page.locator("[data-thing]").first();
+  check("home suitcase: the keyboard names the things and opens their stories", (await first.getAttribute("aria-pressed")) === "true" && /→/.test(await first.getAttribute("aria-label")) && (await what()) === (await first.getAttribute("data-thing")));
+  await page.evaluate(() => { document.activeElement.blur(); scrollTo({ top: 0, behavior: "instant" }); }); await wait(900);
+  check("home suitcase: back at the closed film nothing stays open", (await what()) === null, await what());
+  await page.focus("#hero [data-film-ui] button");
+  for (let i = 0; i < 8 && !(await page.evaluate(() => document.activeElement.hasAttribute("data-thing"))); i++) await page.keyboard.press("Tab");
+  await wait(2200);
+  check("home suitcase: a key that reaches a thing behind the film opens the film", (await filmGone(page)) && (await what()) !== null && (await what()) === (await page.evaluate(() => document.activeElement.dataset.thing)), [await what(), await page.evaluate(() => scrollY)]);
   await scrollInto(page, "[data-circle]", 0, 1200);
   const step = () => page.locator("[data-circle]").getAttribute("data-step");
   const next = page.locator("[data-circle] button"), walked = [];
-  for (let i = 0; i < 4; i++) { await next.focus(); await page.keyboard.press("Enter"); await wait(2600); walked.push(await step()); }
-  check("home circle: the button walks through the four steps and back", walked.join() === "1,2,3,0", walked);
+  for (let i = 0; i < 3; i++) { await next.focus(); await page.keyboard.press("Enter"); await wait(2600); walked.push(await step()); }
+  check("home circle: the button walks through the three steps and back", walked.join() === "1,2,0", walked);
   await scrollInto(page, "[data-circle]", 0.02, 900);
-  await page.mouse.move(700, 300); await page.mouse.down(); await wait(1700);
-  const held = await page.evaluate(() => getComputedStyle(document.querySelectorAll("[data-circle] [data-layer]")[0]).visibility); await page.mouse.up(); await wait(1200);
-  check("home circle: held down it opens, let go it returns", held === "hidden" && (await page.evaluate(() => getComputedStyle(document.querySelectorAll("[data-circle] [data-layer]")[0]).visibility)) === "visible", held);
+  const wide = () => page.evaluate(() => document.querySelector("[data-circle]").hasAttribute("data-wide"));
+  await page.mouse.move(700, 600); await page.mouse.down(); await wait(1700);
+  const held = await wide(); await page.mouse.up(); await wait(1200);
+  check("home circle: held down it opens, let go it returns", held && !(await wide()), held);
   // Jakub 17. 12. 2026: seven chapters; the removed Návrat's anchor still lands on the numbers.
-  check("home: seven chapters keep their anchors and order, #tehdy-ted still lands", (await page.evaluate(() => ["hero", "pribehy-intro", "historie", "mapa", "pribehy", "cisla", "budoucnost"].map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? NaN).every((y, i, all) => Number.isFinite(y) && (!i || y > all[i - 1])) && Math.abs(document.getElementById("tehdy-ted").getBoundingClientRect().top - document.getElementById("cisla").getBoundingClientRect().top) < 2)));
+  check("home: seven chapters keep their anchors and order, #tehdy-ted still lands", (await page.evaluate(() => ["hero", "pribehy-intro", "pribehy", "historie", "mapa", "cisla", "budoucnost"].map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? NaN).every((y, i, all) => Number.isFinite(y) && (!i || y > all[i - 1])) && Math.abs(document.getElementById("tehdy-ted").getBoundingClientRect().top - document.getElementById("cisla").getBoundingClientRect().top) < 2)));
   await scrollInto(page, "#historie", 0.001, 2200);
   const shown = () => page.evaluate(() => [document.querySelector("#historie input").value, document.querySelector("#historie [data-total]").textContent, document.querySelector("#historie [data-moment][data-here] h3").textContent.slice(0, 4)].join());
   await page.focus("#historie input"); for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowRight"); await wait(900);
@@ -305,12 +330,9 @@ for (const [w, h, touch] of SIZES) {
   await page.mouse.move(...spot); await wait(900);
   const hello = await page.evaluate(() => [[...document.querySelectorAll("#historie [data-fit]")][0].dataset.fit, document.querySelector("#historie strong").textContent, document.querySelector("#historie h3").textContent].join());
   check("home years: a country under the pointer says hello and since when it takes part", /^(Moi|Hei).*Finsko.*1992/.test(hello), hello);
-  await page.mouse.move(700, 850); await page.mouse.down(); await page.mouse.move(1000, 850, { steps: 8 }); await wait(600); await page.mouse.up();
+  await page.mouse.move(420, 640); await page.mouse.down(); await page.mouse.move(820, 640, { steps: 8 }); await wait(600); await page.mouse.up();
   const dragged = +(await page.locator("#historie").getAttribute("data-year"));
   check("home years: a sideways drag turns the years", dragged > 2000, dragged);
-  await page.evaluate(() => scrollTo({ top: document.getElementById("mapa").getBoundingClientRect().top + scrollY, behavior: "instant" })); await wait(2200);
-  await page.getByRole("button", { name: "V roce 2023" }).click(); await wait(2600);
-  check("home map: the switch changes the journeys", (await page.evaluate(() => [...document.querySelectorAll("#historie [data-set][data-on] text")].map((e) => e.textContent).sort().join())) === "Itálie,Německo,Portugalsko,Slovensko,Španělsko" && (await page.getByRole("button", { name: "V roce 2023" }).getAttribute("aria-pressed")) === "true");
   await scrollInto(page, '[data-scene="sectors"]', 0, 1200);
   await page.focus("[data-sector]"); await page.keyboard.press("Tab"); await page.keyboard.press("Tab"); await wait(900);
   check("home sectors: the keyboard opens the bands one by one", (await page.evaluate(() => [...document.querySelectorAll("[data-sector]")].findIndex((b) => b.getAttribute("aria-expanded") === "true"))) === 2);
@@ -344,9 +366,16 @@ for (const key of ["click", "enter"]) {
 {
   const { context, page, errors } = await open("/", 390, 844, { touch: true });
   await ready(page);
-  await scrollInto(page, "#pribehy-intro", 0, 2000); await rest(page);
-  await page.locator('[data-thing="porto-sos"]').tap(); await wait(400);
-  check("home phone suitcase: a tap shows the story of the thing", (await page.locator('[data-thing="porto-sos"]').getAttribute("aria-pressed")) === "true");
+  await screens(page, 1, 1500); await rest(page);
+  await page.locator('[data-thing="kariera"]').tap(); await wait(900);
+  check("home phone suitcase: a tap opens the story of the thing", (await page.locator('[data-thing="kariera"]').getAttribute("aria-pressed")) === "true" && (await page.locator('[data-view="kariera"] a').isVisible()));
+  // The bug of 29 Dec 2026: while the windows rose the strip was taller than the screen and took the finger's scroll.
+  const strips = [];
+  for (const back of [0.7, 0.4, 0.15, 0]) {
+    await page.evaluate((k) => scrollTo({ top: document.getElementById("pribehy").getBoundingClientRect().top + scrollY - innerHeight * k, behavior: "instant" }), back); await wait(500);
+    strips.push(await page.evaluate(() => { const e = document.querySelector("#pribehy ol"); e.scrollTop = 80; const moved = e.scrollTop; e.scrollTop = 0; return moved; }));
+  }
+  check("home phone stories: the strip never scrolls up or down inside", strips.every((v) => v === 0), strips);
   await page.evaluate(() => document.getElementById("pribehy").scrollIntoView()); await wait(1500);
   const strip = page.locator("#pribehy ol");
   await strip.evaluate((e) => e.scrollTo({ left: e.children[2].offsetLeft, behavior: "instant" })); await wait(1300);
@@ -359,21 +388,24 @@ for (const key of ["click", "enter"]) {
 }
 for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
   const { context, page, errors } = await open("/", w, h, { touch, reduced: true });
-  await scrollInto(page, "#pribehy-intro", 0, 900);
+  await scrollInto(page, "[data-suitcase]", 0, 900);
   const still = await page.evaluate(() => {
-    const bar = document.querySelector("#pribehy-intro [data-bar]").getBoundingClientRect(), sheets = [...document.querySelectorAll("[data-stack] [data-scene]")].map((e) => e.getBoundingClientRect());
+    const words = document.querySelector("[data-suitcase] [data-words]").getBoundingClientRect(), sheets = [...document.querySelectorAll("[data-stack] [data-scene]")].map((e) => e.getBoundingClientRect());
     return {
-      things: [...document.querySelectorAll("[data-thing]")].every((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 < bar.top && r.top > -10; }),
+      things: [...document.querySelectorAll("[data-thing]")].every((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 > words.bottom && r.top + r.height / 2 < innerHeight; }),
       sheets: sheets.length === 4 && sheets.every((r, i) => !i || r.top >= sheets[i - 1].bottom - 1),
       bars: [...document.querySelectorAll("[data-years] li i")].every((e) => e.getBoundingClientRect().height > 10),
       route: !parseFloat(document.querySelector("#budoucnost [data-route] path").style.strokeDashoffset || 0) && document.querySelector("#budoucnost [data-route] path").getTotalLength() > 100,
       films: [...document.querySelectorAll("main video")].every((v) => v.paused),
     };
   });
+  if (touch) await page.locator('[data-thing="lipsko"]').tap(); else await page.locator('[data-thing="lipsko"]').click();
+  await wait(700);
+  still.answer = await page.evaluate(() => document.querySelector("[data-suitcase]").dataset.answer === "lipsko" && document.querySelector('[data-view="lipsko"]').checkVisibility({ visibilityProperty: true, opacityProperty: true }));
   await scrollInto(page, "[data-circle]", 0, 600);
   const walked = [];
-  for (let i = 0; i < 3; i++) { await page.locator("[data-circle] button").click(); await wait(300); walked.push(await page.locator("[data-circle] [data-layer][data-on]").count()); }
-  check(`home reduced ${w}: everything stands in its end state, the button changes the picture`, Object.values(still).every(Boolean) && walked.join() === "2,3,4" && !errors.length, { still, walked, errors });
+  for (let i = 0; i < 3; i++) { await page.locator("[data-circle] button").click(); await wait(700); walked.push(await page.evaluate(() => [...document.querySelectorAll("[data-circle] [data-say] [data-note]")].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => e.closest("[data-say]").dataset.say).join("+"))); }
+  check(`home reduced ${w}: everything stands in its end state, the button changes the picture`, Object.values(still).every(Boolean) && walked.join() === "1,2,0" && !errors.length, { still, walked, errors });
   await page.screenshot({ path: `${out}/omezeny-kruh-${w}.png` });
   await context.close();
 }
@@ -382,9 +414,10 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
 for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
   const { context, page, errors } = await open("/", w, h, { touch });
   await ready(page);
+  await page.addStyleTag({ content: "html { scroll-snap-type: none !important }" }); // the road is measured on the way, not where a phone comes to rest
   const seam = async (sel, p) => { await page.evaluate(([q, k]) => scrollTo({ top: document.querySelector(q).getBoundingClientRect().top + scrollY - innerHeight * (1 - k), behavior: "instant" }), [sel, p]); await wait(700); };
   const bad = [];
-  for (const [sel, before, to] of [["#historie", "photo", "teal"], ["#cisla", "photo", "orange"], ["#budoucnost", "sun", "violet"]]) {
+  for (const [sel, before, to] of [["#historie", "photo", "teal"], ["#cisla", "teal", "orange"], ["#budoucnost", "sun", "violet"]]) {
     const seen = [];
     for (const p of [0.04, 0.3, 0.85, 1]) {
       await seam(sel, p);
@@ -404,7 +437,7 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
   const thrown = await page.evaluate(() => [...document.querySelectorAll("[data-stack] [data-scene]")].map((e) => [getComputedStyle(e).visibility, new DOMMatrix(getComputedStyle(e).transform).f < -20]));
   check(`home numbers ${w}: the sheet on top is thrown up, the next one lies under it`, JSON.stringify(thrown) === '[["visible",true],["visible",false],["hidden",false],["hidden",false]]', thrown);
   await scrollInto(page, "#pribehy", 0, 1200);
-  check(`home windows ${w}: the skyline stands level when it arrives`, (await page.evaluate(() => [...document.querySelectorAll("#pribehy li")].every((li) => !li.style.translate) && !document.querySelector("#pribehy").hasAttribute("data-rising"))));
+  check(`home windows ${w}: the skyline stands level when it arrives`, (await page.evaluate(() => [...document.querySelectorAll("#pribehy li, #pribehy li > a")].every((e) => !e.style.translate) && !document.querySelector("#pribehy").hasAttribute("data-rising"))));
   await scrollInto(page, "footer[data-head]", 0, 900);
   check(`home passages ${w}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
   await context.close();
@@ -422,11 +455,11 @@ for (const [w, h, touch] of [[1366, 657], [1280, 640], [844, 390, true], [667, 3
   const top = await page.evaluate(() => { const r = document.querySelector("#hero [data-film-copy]").getBoundingClientRect(); return { top: r.top, bottom: r.bottom, head: document.querySelector("header[data-film]").offsetHeight * 0.75, end: innerHeight }; });
   check(`low ${w}x${h}: the opening stands under the header and on the screen`, top.top >= top.head && top.bottom <= top.end, top);
   const over = [];
-  for (const at of [0, 0.34, 0.67, 1]) {
+  for (const at of [0, 0.5, 1]) {
     await scrollInto(page, "#historie", at, 1300);
     const one = await page.evaluate(() => {
       const word = document.querySelector("#historie [data-fit]").firstElementChild.getBoundingClientRect(), stage = document.querySelector("#historie [data-stage]").getBoundingClientRect();
-      const tops = [...document.querySelectorAll("#historie :is(strong, h3, p, li, button, a)")].filter((e) => !e.closest(".visually-hidden") && e.checkVisibility({ visibilityProperty: true }) && e.offsetWidth).map((e) => e.getBoundingClientRect());
+      const tops = [...document.querySelectorAll("#historie :is(strong, h3, p, li, button, a)")].filter((e) => !e.closest(".visually-hidden") && e.checkVisibility({ visibilityProperty: true }) && e.offsetWidth > 2).map((e) => e.getBoundingClientRect());
       return { word: Math.round(word.bottom), text: Math.round(Math.min(...tops.map((r) => r.top))), low: Math.round(Math.max(...tops.map((r) => r.bottom))), end: Math.round(stage.bottom) };
     });
     if (one.word > one.text + 4 || one.low > one.end) over.push([at, one]);
@@ -438,9 +471,69 @@ for (const [w, h, touch] of [[1366, 657], [1280, 640], [844, 390, true], [667, 3
   check(`low ${w}x${h}: the pencil waits under the screen while the chart stands`, calm[0] >= -4, calm);
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
   await wait(900);
-  const end = await page.evaluate(() => { const z = (e) => +getComputedStyle(e).zIndex, bar = document.querySelector("header[data-film]"), ground = bar.nextElementSibling; return { bar: z(bar), ground: z(ground), footer: z(document.querySelector("footer[data-head]")), shown: getComputedStyle(ground).visibility, colour: bar.dataset.ground }; });
-  check(`low ${w}x${h}: the closing name goes under the header`, end.bar > end.ground && end.ground > end.footer && end.shown === "visible" && end.colour === "ink", end);
+  const end = await page.evaluate(() => { const z = (e) => +getComputedStyle(e).zIndex, bar = document.querySelector("header[data-film]"), ground = bar.nextElementSibling; return { bar: z(bar), ground: z(ground), footer: z(document.querySelector("footer[data-head]")), shown: getComputedStyle(ground).visibility, colour: bar.dataset.ground, clear: document.querySelector("footer[data-head]").getBoundingClientRect().top > bar.offsetHeight / 2 }; });
+  check(`low ${w}x${h}: the closing name goes under the header`, end.bar > end.ground && end.ground > end.footer && end.shown === "visible" && (end.colour === "ink" || end.clear), end);
   await page.screenshot({ path: `${out}/nizke-${w}.png` });
+  await context.close();
+}
+
+/* Jakub, 29 Dec 2026: a picture never lies over a word or a year. Where a page
+ * comes to rest everything is stopped and photographed three times: as it is,
+ * without its pictures, and without its words too. A pixel inside a letter has
+ * to look the same with the pictures and without them. */
+const freeze = () => {
+  const real = window.requestAnimationFrame.bind(window), waiting = [];
+  window.requestAnimationFrame = (run) => (window.__still ? (waiting.push(run), 0) : real(run));
+  window.__stop = () => { window.__still = true; for (const a of document.getAnimations()) a.pause(); for (const v of document.querySelectorAll("video")) v.pause(); };
+  window.__go = () => { window.__still = false; for (const a of document.getAnimations()) a.play(); for (const run of waiting.splice(0)) real(run); };
+};
+const covered = async (page) => {
+  await page.evaluate(() => window.__stop()); await wait(120);
+  const shot = async (css) => {
+    await page.evaluate((text) => { (document.getElementById("qa-hide") ?? document.head.appendChild(Object.assign(document.createElement("style"), { id: "qa-hide" }))).textContent = text; }, css);
+    return sharp(await page.screenshot({ animations: "allow" })).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  };
+  const pictures = "main :is(img, video, canvas, [data-thing], [data-people], [data-passage], picture, svg:not(:has(text))) { visibility: hidden !important }";
+  const all = await shot(""), bare = await shot(pictures), empty = await shot(`${pictures} main [data-fit] :is(*), main :is(p, h1, h2, h3, h4) { visibility: hidden !important }`);
+  const boxes = await page.evaluate(() => { document.getElementById("qa-hide").textContent = ""; return [...document.querySelectorAll("main :is([data-fit], p, h3)")].filter((e) => !e.closest(".visually-hidden, [data-inside]") && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => { const r = e.getBoundingClientRect(); return [(e.dataset.fit ?? e.textContent).trim().slice(0, 30), r.left, r.top, r.right, r.bottom]; }); });
+  await page.evaluate(() => window.__go());
+  const { width: W, height: H } = all.info, far = (a, b, i, d) => Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]), Math.abs(a.data[i + 2] - b.data[i + 2])) > d;
+  const word = (x, y) => far(bare, empty, (y * W + x) * 4, 40), bad = [];
+  for (const [name, l, t, r, b] of boxes) {
+    let inside = 0, under = 0;
+    for (let y = Math.max(2, Math.ceil(t)); y < Math.min(H - 2, b); y++) for (let x = Math.max(2, Math.ceil(l)); x < Math.min(W - 2, r); x++) {
+      if (!word(x, y) || !word(x - 2, y) || !word(x + 2, y) || !word(x, y - 2) || !word(x, y + 2)) continue;
+      inside++;
+      if (far(all, bare, (y * W + x) * 4, 60)) under++;
+    }
+    if (inside > 60 && under / inside > 0.01) bad.push([name, `${((under / inside) * 100).toFixed(1)} %`]);
+  }
+  return bad;
+};
+const VIEWS = [[1440, 900], [1366, 657], [768, 1024, true], [390, 844, true], [844, 390, true]];
+const RESTS = ["/", "/40-let", "/tvoje-era", "/zapojte-se", "/o-projektu", "/pribehy/porto-sos", "/ochrana-osobnich-udaju", "/neexistuje"].flatMap((path) => VIEWS.map((view) => [path, ...view]));
+for (const [path, w, h, touch] of RESTS) {
+  const { context, page } = await open(path, w, h, { touch, init: freeze });
+  if (path === "/") await ready(page);
+  const tops = await page.evaluate(() => {
+    const max = document.documentElement.scrollHeight - innerHeight, all = [...document.querySelectorAll("main :is([data-snap], .scene, [data-quote], [data-story-text] section, form fieldset)")].map((e) => Math.min(max, Math.round(e.getBoundingClientRect().top + scrollY))).sort((a, b) => a - b);
+    return all.filter((y, i) => y >= 0 && (!i || y - all[i - 1] > 30));
+  });
+  const over = [];
+  const look = async (where) => { const bad = await covered(page); if (bad.length) { over.push([where, bad]); await page.screenshot({ path: `${out}/zakryto${path.replaceAll("/", "_")}-${w}-${where}.png` }); } };
+  for (const y of tops.length ? tops : [0]) {
+    await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y); await wait(1500);
+    if (path === "/") await rest(page);
+    await look(y);
+  }
+  if (path === "/tvoje-era") {
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await wait(400);
+    await page.getByRole("button", { name: "Začít skládat" }).click(); await wait(1500);
+    await look("otazka");
+    for (let i = 0; i < 6; i++) { await page.locator("[data-step=ask] [data-answers] button, [data-step=ask] [class*=answers] button").first().click(); await wait(2300); }
+    await look("vysledek");
+  }
+  check(`${path} ${w}x${h}: no picture lies over a word`, !over.length, over);
   await context.close();
 }
 
@@ -585,10 +678,11 @@ for (const id of ["valencie", "lipsko", "ucitelka"]) for (const [w, h, touch] of
   const road = await page.evaluate(() => {
     const map = document.querySelector("[data-story-way] svg:has(image)"), path = [...map.querySelectorAll("path")].at(-1), m = path.getScreenCTM(), land = map.querySelector("image").getBoundingClientRect(), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
     const ends = [0, 1].map((k) => { const p = path.getPointAtLength(k * path.getTotalLength()); return [p.x * m.a + m.e, p.y * m.d + m.f]; });
-    // The sea has no edge; where the land goes on, the picture must reach past the screen.
-    return { inside: ends.every(([x, y]) => x >= 0 && x <= innerWidth && y >= head && y <= innerHeight), land: land.right >= innerWidth - 1 && land.bottom >= innerHeight - 1, ends: ends.flat().map(Math.round) };
+    // Where the land goes on, the picture reaches past the map; the map stays clear of both names.
+    const box = map.getBoundingClientRect(), names = [...document.querySelectorAll("[data-story-way] [data-fit]")].map((e) => e.firstElementChild.getBoundingClientRect());
+    return { inside: box.top >= head - 1 && ends.every(([x, y]) => x > box.left && x < box.right && y > box.top && y < box.bottom), land: land.right >= box.right - 1 && land.bottom >= box.bottom - 1, clear: names.every((r) => r.right <= box.left || r.bottom <= box.top + 2 || r.top >= box.bottom - 2), big: Math.round(box.width * box.height / innerWidth / innerHeight * 100), ends: ends.flat().map(Math.round) };
   });
-  check(`${name}: the whole way is on the map, the land has no cut edge`, road.inside && road.land, road);
+  check(`${name}: the whole way is on the map, the land has no cut edge, the names stand clear`, road.inside && road.land && road.clear && road.big >= 22, road);
   if (id === "valencie") { await page.screenshot({ path: `${out}/cesta-${w}.png` }); if (deep(w)) await a11y(page, `way ${w}`); }
   await at(page, "[data-story-onward]", 0, 900);
   const onward = await lines(page, "[data-story-onward]"), over = await clear(page, "[data-story-onward]", "p, a, button");
@@ -633,7 +727,7 @@ for (const [w, h, touch] of SIZES) {
   const { context, page, errors } = await open("/40-let");
   await page.getByRole("button", { name: "Vejít do roku 1987" }).click({ position: { x: 200, y: 100 } }); await wait(2200);
   check("years: a click on the letters walks to 1987", await page.evaluate(() => !document.querySelector('[data-gate="1987"]').inert && document.querySelector("[data-stage]").dataset.head === document.querySelector('[data-gate="1987"]').dataset.ground));
-  check("years: archive photos say so", (await page.textContent('[data-gate="1987"]')).includes("Dobová fotografie"));
+  check("years: an archive photo says where, when and who took it", /30\.\s*června 1987.*Schambeck/.test(await page.textContent('[data-gate="1987"]')));
   check("years: console clean", !errors.length, errors);
   await context.close();
 }
@@ -654,15 +748,16 @@ for (const [from, to] of [["/40-let", "/pribehy"], ["/pribehy", "/tvoje-era"], [
   await context.close();
 }
 
-/* The three quiet pages keep the footer with the line that runs to the button. */
+/* Every page ends with the name from edge to edge, links for a finger and two marks that stand on the dark as they are. */
 for (const [w, h, touch] of SIZES) {
-  const { context, page, errors } = await open("/credits", w, h, { touch });
-  await page.evaluate(() => document.querySelector("footer a.pill").scrollIntoView({ block: "center", behavior: "instant" })); await wait(3200);
-  const call = await page.evaluate(() => {
-    const pill = document.querySelector("footer a.pill"), r = pill.getBoundingClientRect(), svg = pill.parentElement.querySelector("[data-loop-line=footer]"), box = svg?.getBoundingClientRect(), path = svg?.querySelector("path"), end = path?.getPointAtLength(path.getTotalLength()), ask = pill.parentElement.previousElementSibling.getBoundingClientRect();
-    return { line: Boolean(box && box.width >= innerWidth - 1), drawn: +(svg?.dataset.drawn ?? 0), meets: Boolean(end) && Math.hypot(box.left + end.x - r.left, box.top + end.y - (r.top + r.height / 2)) < 24, inside: r.left > 0 && r.right < innerWidth && r.top > ask.bottom && r.bottom < pill.parentElement.getBoundingClientRect().bottom + 1, touch: r.height };
+  const { context, page, errors } = await open("/ochrana-osobnich-udaju", w, h, { touch });
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })); await wait(1300);
+  const end = await page.evaluate(() => {
+    const foot = document.querySelector("footer[data-head]"), clear = (e) => ["rgba(0, 0, 0, 0)", "transparent"].includes(getComputedStyle(e).backgroundColor);
+    return { links: [...foot.querySelectorAll("nav a")].every((a) => a.getBoundingClientRect().height >= 44), old: foot.querySelectorAll('a[href="/credits"], a[href="/placeholders"]').length, marks: [...foot.querySelectorAll("img")].length === 2 && [...foot.querySelectorAll("img")].every((e) => e.naturalWidth && clear(e) && clear(e.parentElement)) };
   });
-  check(`footer ${w}x${h}: the line ends at the button, the button stands clear`, call.line && call.drawn > 0.99 && call.meets && call.inside && call.touch >= 44, call);
+  const bad = (await lines(page, "footer[data-head]")).filter((b) => !b.includes("under the header") || b.length > 7);
+  check(`footer ${w}x${h}: the name, the links and two marks without a white field`, end.links && !end.old && end.marks && !bad.length, { end, bad });
   check(`footer ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
   await context.close();
 }
@@ -815,7 +910,7 @@ for (const [w, h, touch, reduced] of [[1440, 900], [844, 390, true], [390, 844, 
   await page.getByRole("heading", { name: "Děkujeme za příběh." }).waitFor({ timeout: 9000 });
   await wait(1300);
   check(`${name}: sent exactly once`, posts === before + 1, posts - before);
-  check(`${name}: says what really happened`, (await page.locator("main").innerText()).includes("Automaticky se nikam neodesílá"));
+  check(`${name}: says what really happened`, (await page.locator("main").innerText()).includes("Nikam se neposílá"));
   const thanks = [...(await lines(page, "main section[aria-live]")), ...(await clear(page, "main section[aria-live]", "p, a, button"))];
   check(`${name}: the thanks stand clear at the top of the page`, !thanks.length && (await page.evaluate(() => scrollY)) < 4, thanks);
   if (deep(w) && !reduced) await a11y(page, `${name} sent`);

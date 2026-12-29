@@ -1,10 +1,16 @@
 /* Spec 037 · the next page waits at the end of this one. */
+/* The people stand under a name of one line and beside a name of two (Jakub, 29 Dec 2026). */
 .next {
-  --most: calc((var(--scene) - var(--head) - 3svh) / 1.24);
+  --people: 50svh;
+  --most: calc((var(--scene) - var(--head) - 3svh - var(--people)) / 1.02);
   height: var(--scene);
 }
 .next[data-lines="2"] {
-  --most: calc((var(--scene) - var(--head) - 5svh) / 2.14);
+  --people: min(74svh, 36vw);
+  --most: calc((var(--scene) - var(--head) - 5svh - 84px) / 2.14);
+}
+.next[data-lines="2"] .link > :global([data-fit]) {
+  width: 49vw;
 }
 .link {
   position: absolute;
@@ -25,7 +31,7 @@
   position: absolute;
   right: 3vw;
   bottom: 0;
-  height: min(74svh, 50vw);
+  height: var(--people);
 }
 .people img {
   display: block;
@@ -51,15 +57,15 @@
 @media (max-width: 559px), (max-aspect-ratio: 5/6) {
   .next.next {
     --most: 100vw;
+    --people: 44svh;
+  }
+  .next[data-lines="2"] .link > :global([data-fit]) {
+    width: auto;
   }
   .people {
     inset: auto 0 0;
     display: flex;
     justify-content: center;
-    height: 46svh;
-  }
-  .next[data-lines="1"] .people {
-    height: 58svh;
   }
   .people img {
     max-width: none;

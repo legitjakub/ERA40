@@ -165,13 +165,18 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
     };
   }, [active, phone, still]);
 
-  // Spec 036: on the homepage the windows grow out of the ground of the map
-  // like a skyline, each at its own speed, and stand level when they arrive.
+  // Spec 036: on the homepage the windows grow like a skyline, each at its own
+  // speed, and stand level when they arrive. Spec 038: they rise over the
+  // things from the suitcase, which stand still behind them.
   useScene(
     () => {
       const element = wall.current;
       if (!chapter || !element || reduced) return;
-      const items = [...element.children] as HTMLElement[], ease = gsap.parseEase("power1.in");
+      // The window moves inside its own column: a column that moved itself would
+      // give the strip on a phone a second, vertical scroll (Jakub, 29 Dec 2026).
+      const items = [...element.querySelectorAll<HTMLElement>("li > a")], ease = gsap.parseEase("power1.in");
+      const chapterOf = section.current!;
+      chapterOf.dataset.over = "";
       const lag = [0.1, 0.62, 0.34, 0.82, 0.48, 0.94, 0.26, 0.7];
       const settle = arrive(element, (p) => {
         section.current?.toggleAttribute("data-rising", p < 1);
@@ -179,7 +184,8 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
       });
       return () => {
         settle();
-        section.current?.removeAttribute("data-rising");
+        chapterOf.removeAttribute("data-rising");
+        delete chapterOf.dataset.over;
         for (const item of items) item.style.translate = "";
       };
     },
@@ -292,7 +298,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
       id={chapter ? "pribehy" : undefined}
       data-section={chapter ? "lide" : undefined}
       data-head={chapter ? "photo" : undefined}
-      data-chapter={chapter ? "05" : undefined}
+      data-chapter={chapter ? "03" : undefined}
       data-story-feed={chapter ? undefined : ""}
       className={s.windows}
       aria-labelledby="windows-title"

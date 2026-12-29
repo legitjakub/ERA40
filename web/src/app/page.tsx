@@ -26,11 +26,11 @@ export default function HomePage() {
       />
         <Hero />
         <Suitcase />
+        <StoryWindows chapter />
         <Passage thing="swallow" flight={{ x: [-0.18, 1.16], y: [0.05, 0.02], turn: [-6, 14], bow: 0.42 }} />
         <BeforeAfter />
         <Passage to="teal" lead="coral" thing="globe" flight={{ x: [0.86, 0.8], y: [-0.42, 0.62], turn: [-40, 70] }} />
         <EuropeYears />
-        <StoryWindows chapter />
         {/* Návrat (#tehdy-ted) was removed on 17. 12. 2026; old links land here. */}
         <span id="tehdy-ted" aria-hidden="true" style={{ position: "absolute" }} />
         <Passage to="orange" lead="violet" thing="backpack" flight={{ x: [0.12, 0.2], y: [-0.42, 0.66], turn: [34, -46] }} />

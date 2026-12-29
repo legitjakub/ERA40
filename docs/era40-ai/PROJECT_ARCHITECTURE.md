@@ -55,7 +55,7 @@ Homepage (`src/app/page.tsx`) skládá osm kapitol. ID jsou kotvy a nesmí se m�
 
 Globální vrstva: `layout/SiteNav.tsx` (kapitolový index, dialog, progres), `SmoothScroll.tsx` (Lenis + velocity skew `[data-velocity-type]`), `ChapterProgress`, `Pathfinder`, `ui/SectionPortal.tsx` (scrub přechod), `SkipLink`.
 
-Podstránky: `/pribehy`, `/pribehy/[id]`, `/zapojte-se`, `/o-projektu`, `/ochrana-osobnich-udaju`, `/credits`, plus interní `/placeholders` a `/styleguide`. Používají `pages/PageIntro.tsx` a **nemají** GSAP scény homepage. Lenis běží jen na `/`.
+Podstránky: `/pribehy`, `/pribehy/[id]`, `/zapojte-se`, `/o-projektu`, `/ochrana-osobnich-udaju`, plus interní `/styleguide` (`/credits` a `/placeholders` jsou od 29. 12. 2026 zrušené a vedou na `/o-projektu`). Používají `pages/PageIntro.tsx` a **nemají** GSAP scény homepage. Lenis běží jen na `/`.
 
 ## 4. Animační infrastruktura (závazné vzory)
 

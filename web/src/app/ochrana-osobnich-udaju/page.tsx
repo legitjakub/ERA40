@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NextPage } from "@/components/next/NextPage";
 import { PageIntro } from "@/components/pages/PageIntro";
 import { PRIVACY_VERSION } from "@/lib/contacts/schema";
 import s from "@/components/pages/Prose.module.css";
@@ -15,34 +16,34 @@ function Todo({ children }: { children: React.ReactNode }) {
 
 export default function PrivacyPage() {
   return (
-    <main id="main" className={s.page}>
+    <main id="main">
       <PageIntro
-        title="Tvoje údaje, tvoje rozhodnutí."
+        title="Tvoje údaje, tvoje volba."
+        lines={["Tvoje údaje,", "tvoje volba."]}
+        tall={["Tvoje", "údaje,", "tvoje", "volba."]}
+        ground="azure"
         lead="Jak zacházíme s&nbsp;údaji z&nbsp;formuláře Sdílet příběh."
       />
-      <div className={`${s.body} sheet`}>
+      <ol className={p.route} aria-label="Cesta tvých údajů">
+        <li data-ground="sun">
+          <strong>Vyplníš formulář.</strong>
+          <span>Pošleš jen to, co sám vybereš: příběh, zájem o&nbsp;výjezd nebo dotaz školy.</span>
+        </li>
+        <li data-ground="coral">
+          <strong>Přečte ho redakce.</strong>
+          <span>Odpoví ti nebo s&nbsp;tebou připraví příběh. Údaje neprodáváme.</span>
+        </li>
+        <li data-ground="teal">
+          <strong>Pak je smažeme.</strong>
+          <span>Po skončení kampaně, nebo hned, jak souhlas odvoláš.</span>
+        </li>
+      </ol>
+      <div className={s.body} data-ground="ink" data-head="ink">
         <p className={s.draft} role="note">
           Návrh textu k&nbsp;právnímu posouzení. Před spuštěním webu ho musí
           schválit vydavatel a&nbsp;jeho pověřenec pro ochranu osobních údajů.
           Zvýrazněné části doplní vydavatel.
         </p>
-
-        {/* Jakub 20. 12. 2026 (spec 027): the way your data travel, in three
-            stations, before the full text. */}
-        <ol className={p.route} aria-label="Cesta tvých údajů">
-          <li>
-            <strong>Vyplníš formulář</strong>
-            <span>Pošleš jen to, co sám vybereš: příběh, zájem o&nbsp;výjezd nebo dotaz školy.</span>
-          </li>
-          <li>
-            <strong>Přečte ho redakce výročí</strong>
-            <span>Odpoví ti nebo s&nbsp;tebou připraví příběh. Údaje neprodáváme.</span>
-          </li>
-          <li>
-            <strong>Pak je smažeme</strong>
-            <span>Po skončení kampaně, nebo hned, jak souhlas odvoláš.</span>
-          </li>
-        </ol>
 
         <nav className={p.toc} aria-label="Na této stránce">
           <a href="#spravce">Správce</a>
@@ -132,6 +133,7 @@ export default function PrivacyPage() {
           </div>
         </section>
       </div>
+      <NextPage to="/zapojte-se" />
     </main>
   );
 }

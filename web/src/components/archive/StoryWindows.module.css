@@ -11,12 +11,23 @@
   background: var(--c-ink);
   color: white;
 }
-/* Spec 036: the windows rise out of the colour of the map. */
-.windows[data-skyline] {
-  background: var(--g-teal);
+/* Spec 038: the windows rise over the scene before them. */
+.windows[data-over] {
+  z-index: 2;
+  margin-top: -100svh;
+}
+.windows[data-rising] {
+  background: none;
+  pointer-events: none;
+}
+.windows[data-rising] .wall li > a {
+  pointer-events: auto;
 }
 .windows[data-rising] .pause {
   opacity: 0;
+}
+.windows[data-rising] .wall li {
+  border-color: transparent;
 }
 .windows[data-skyline] .window {
   background: var(--c-ink);
@@ -311,7 +322,7 @@
   /* The homepage: one row of screens, a finger moves it one at a time. */
   .windows[data-chapter] .wall {
     display: flex;
-    overflow-x: auto;
+    overflow: auto hidden; /* sideways only: up and down belongs to the page */
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     overscroll-behavior-x: contain;

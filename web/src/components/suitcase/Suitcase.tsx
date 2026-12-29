@@ -1,43 +1,74 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Fit } from "@/components/type/Fit";
 import { stories } from "@/content/stories";
+import { storyGrounds } from "@/content/story-grounds";
 import { storyImpact } from "@/content/story-impact";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
+import { evenLines } from "@/lib/lines";
 import { clamp } from "@/lib/motion/math";
+import { scrollToPosition } from "@/lib/motion/scroll";
 import { things } from "./things";
 import s from "./Suitcase.module.css";
 
 const packed = stories.filter(({ id }) => things[id]);
-const FIRST = Math.max(0, packed.findIndex(({ id }) => id === "ucitelka"));
+/** The hammer answers first: Jana's own scene comes later and must not be told ahead. */
+const FIRST = Math.max(0, packed.findIndex(({ id }) => id === "porto-sos"));
+/** What the thing opens: a picture of the place where the experience is used now. */
+const views: Record<string, { photo: string; alt: string; aim: string }> = {
+  valencie: { photo: "/media/placeholders/ph-studio.jpg", alt: "Malířský ateliér, dva lidé u\u00a0plátna", aim: "42% 40%" },
+  lipsko: { photo: "/media/placeholders/ph-team-table.jpg", alt: "Kolegové se sklánějí nad společnou prací", aim: "50% 30%" },
+  "praha-in": { photo: "/media/placeholders/ph-campus-group.jpg", alt: "Studenti s\u00a0batohy se zdraví v\u00a0parku", aim: "62% 40%" },
+  "porto-sos": { photo: "/media/placeholders/ph-workshop.jpg", alt: "Dva mladí muži u\u00a0stroje v\u00a0dílně", aim: "38% 30%" },
+  ucitelka: { photo: "/media/stories/ucitelka.jpg", alt: "Učitelka s\u00a0dětmi kreslí venku na trávě", aim: "62% 40%" },
+  vymena: { photo: "/media/placeholders/ph-group.jpg", alt: "Parta mladých lidí se směje na schodech", aim: "52% 40%" },
+  kariera: { photo: "/media/placeholders/ph-study-group.jpg", alt: "Lidé v\u00a0hovoru u\u00a0dlouhého stolu", aim: "40% 60%" },
+  pratelstvi: { photo: "/media/placeholders/ph-hills.jpg", alt: "Dvě kamarádky jdou po kopcích nad mořem", aim: "46% 70%" },
+};
 
 /*
- * Spec 035 · Co se vrací spolu s lidmi? Eight things out of a suitcase fall
- * over the question; each belongs to one model story and says what of it
- * reached other people. Lift one and throw it; on a phone tap it. After
- * Decathlon Yestalgia: things of the subject fly across the headline and the
- * composition holds. The physics are our own: round bodies, no library.
+ * Spec 038 · Co se vrací spolu s lidmi? The film opens like a suitcase and
+ * eight things fly out of it; each belongs to one model story. Tap one and
+ * its place opens behind it over the whole screen with one sentence: what of
+ * it reached other people. The first one opens by itself with the scroll.
+ * After Decathlon Yestalgia (spec 035): things of the subject fly across the
+ * headline and come to rest under it. The physics are our own.
  */
 type Body = { el: HTMLElement; x: number; y: number; vx: number; vy: number; a: number; va: number; r: number; size: number; was: number; on: boolean };
 
 export function Suitcase() {
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
-  const [shown, setShown] = useState(FIRST);
+  /** The film before it is out of the way: the header takes the colour of the scene. */
+  const [opened, setOpened] = useState(false);
+  /** The thing that answers and the one that answered before it. */
+  const [look, setLook] = useState<{ on: number; was: number }>({ on: -1, was: -1 });
 
   useEffect(() => {
-    const host = root.current!, bar = host.querySelector<HTMLElement>("[data-bar]")!, words = host.querySelector<HTMLElement>("[data-words]")!;
+    const behind = root.current!, host = behind.querySelector<HTMLElement>("[data-suitcase]")!;
     const upright = matchMedia("(max-width: 559px), (max-aspect-ratio: 5/6)");
     const spin = [2.2, -3, 4, -2, 1.4, -1.6, 2.6, -3.4], push = [120, -90, 160, -200, 60, -140, 90, 180];
     const bodies: Body[] = [...host.querySelectorAll<HTMLElement>("[data-thing]")].map((el, i) => {
       return { el, x: 0, y: 0, vx: push[i % 8], vy: 0, a: ((i % 3) - 1) * 0.5, va: spin[i % 8], r: 60, size: things[packed[i].id].r, was: 0, on: false };
     });
-    let W = 0, floor = 0, live = false, asleep = false, waited = 0, age = 0, seen = false;
+    let W = 0, H = 0, floor = 0, live = false, mine = false, shown = -1, asleep = false, waited = 0, age = 0, seen = false;
     let left: number[] = []; // where the things were half a second ago
     let held: { b: Body; dx: number; dy: number; x: number; y: number; far: number; px: number; py: number } | null = null;
+
+    /** Opens the place of a thing from the spot where the thing lies. */
+    const answer = (i: number) => {
+      if (i === shown) return;
+      const b = bodies[i < 0 ? shown : i];
+      host.style.setProperty("--x", `${b.x.toFixed(0)}px`);
+      host.style.setProperty("--y", `${b.y.toFixed(0)}px`);
+      const was = shown;
+      shown = i;
+      setLook({ on: i, was });
+    };
 
     const physics = (h: number) => {
       for (const b of bodies) {
@@ -84,17 +115,18 @@ export function Suitcase() {
     };
     const wake = () => { asleep = false; waited = age = 0; left = []; };
     const size = () => {
-      const H = host.clientHeight, tall = upright.matches;
       if (!host.clientWidth) return;
+      const from = W;
       W = host.clientWidth;
-      floor = H - bar.offsetHeight;
-      // On a low screen the things lie in one row, so the question can be read.
-      const room = floor - words.offsetTop - words.offsetHeight, big = Math.min(W * 0.074, H * 0.135);
-      const r = tall ? clamp(Math.min(W * 0.155, H * 0.074), 32, 110) : clamp(room < big * 2.5 ? Math.min(big, W * 0.058, room * 0.5) : big, 34, 150);
+      H = floor = host.clientHeight;
+      // One row on a wide screen, two on a phone; the words end above them (--low).
+      const r = upright.matches ? Math.min(W * 0.13, H * 0.06) : Math.min(W * 0.0575, H * 0.12);
       bodies.forEach((b, i) => {
         b.r = r * b.size;
         b.el.style.width = b.el.style.height = `${(b.r * 2.1).toFixed(1)}px`;
-        if (!live) { b.x = W * things[packed[i].id].at; b.y = -b.r * (1.4 + i * 1.25); }
+        if (reduced) { if (!from) { b.x = W * things[packed[i].id].at; b.y = -b.r * (1.4 + i * 1.25); } }
+        // Packed: two rows in the middle, behind the closed film.
+        else if (!live) { b.x = W / 2 + ((i % 4) - 1.5) * r * 1.9; b.y = H * 0.52 + (i < 4 ? -1 : 1) * r; b.a = 0; return; }
         b.x = clamp(b.x, b.r, W - b.r);
         b.y = Math.min(b.y, floor - b.r);
       });
@@ -103,10 +135,33 @@ export function Suitcase() {
       if (reduced) for (let k = 0; k < 900; k++) physics(1 / 120);
       paint();
     };
+    /** How far the film has opened and how far the scene behind it has gone, in screens. */
+    const gone = () => {
+      const film = behind.previousElementSibling as HTMLElement | null, top = behind.getBoundingClientRect().top;
+      return film?.hasAttribute("data-live") ? -top / Math.max(1, film.offsetHeight / 2) : 1 - top / innerHeight;
+    };
     const tick = (_: number, delta: number) => {
       if (!seen) return;
-      if (!live) { if (host.getBoundingClientRect().top < innerHeight * 0.55) live = true; else return; }
-      if (asleep) return;
+      const p = gone();
+      setOpened(p > 0.36); // the yellow shows between the halves: the header stands on it
+      if (!live && p > 0.42) {
+        live = true;
+        // The case bursts open: up and to both sides.
+        bodies.forEach((b, i) => { b.vx = (things[packed[i].id].at - 0.5) * W * 1.5; b.vy = -H * (1.15 + (i % 3) * 0.28); b.va = spin[i]; });
+        wake();
+      }
+      // Behind the closed film nothing is open: the question waits again.
+      if (mine && p < 0.1 && !host.contains(document.activeElement)) { mine = false; answer(-1); }
+      // The scroll lets the first thing answer; a hand takes over until the film closes again.
+      if (!mine && live) {
+        if (p > 1.36 && shown < 0) {
+          const b = bodies[FIRST];
+          b.vy -= H * 0.95; b.va += 5;
+          wake();
+          answer(FIRST);
+        } else if (p < 1.2 && shown >= 0) answer(-1);
+      }
+      if (!live || asleep) return;
       const dt = Math.min(0.034, delta / 1000);
       // Time slows down for a pile nobody has touched for a while, so that it always comes to rest.
       age = held ? 0 : age + dt;
@@ -130,7 +185,6 @@ export function Suitcase() {
       held = { b, dx: event.clientX - r.left - b.x, dy: event.clientY - r.top - b.y, x: b.x, y: b.y, far: 0, px: event.clientX, py: event.clientY };
       b.el.setPointerCapture(event.pointerId);
       wake();
-      setShown(i);
     };
     const drag = (event: PointerEvent) => {
       if (!held || of(event.target) !== bodies.indexOf(held.b)) return;
@@ -140,14 +194,20 @@ export function Suitcase() {
       held.far = Math.max(held.far, Math.hypot(event.clientX - held.px, event.clientY - held.py));
     };
     let threw = 0;
-    const drop = () => { threw = held?.far ?? 0; held = null; };
+    const drop = () => {
+      threw = held?.far ?? 0;
+      // A thrown thing answers too.
+      if (held && threw > 8) { mine = true; answer(bodies.indexOf(held.b)); }
+      held = null;
+    };
     // A tap or a key kicks the thing up, and its neighbours with it.
     const kick = (event: MouseEvent) => {
       const i = of(event.target);
       if (i < 0) return;
-      setShown(i);
       const far = threw;
       threw = 0;
+      mine = true;
+      answer(i);
       if (reduced || (event.detail && far > 8)) return;
       const b = bodies[i];
       for (const o of bodies) {
@@ -156,12 +216,20 @@ export function Suitcase() {
       }
       wake();
     };
-    const focus = (event: FocusEvent) => { const i = of(event.target); if (i >= 0) setShown(i); };
+    const focus = (event: FocusEvent) => {
+      const i = of(event.target);
+      if (i < 0 || !(event.target as Element).matches(":focus-visible")) return;
+      mine = true;
+      answer(i);
+      // A key that reaches the things behind the film opens the film.
+      const film = behind.previousElementSibling as HTMLElement | null;
+      if (film?.hasAttribute("data-live") && gone() < 0.98) scrollToPosition(behind.getBoundingClientRect().top + scrollY + film.offsetHeight / 2, false);
+    };
 
-    host.dataset.live = "";
+    host.dataset.live = behind.dataset.live = "";
     const measure = new ResizeObserver(size), view = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; });
     measure.observe(host);
-    view.observe(host);
+    view.observe(behind);
     host.addEventListener("pointerdown", down);
     host.addEventListener("pointermove", drag);
     host.addEventListener("pointerup", drop);
@@ -180,44 +248,64 @@ export function Suitcase() {
       host.removeEventListener("click", kick);
       host.removeEventListener("focusin", focus);
       delete host.dataset.live;
+      delete behind.dataset.live;
+      host.removeAttribute("style");
+      setLook({ on: -1, was: -1 });
       for (const b of bodies) b.el.removeAttribute("style");
     };
   }, [reduced]);
 
-  const story = packed[shown];
+  const story = packed[look.on], ground = story ? storyGrounds(story.id)[0] : "sun";
   return (
-    <section
-      ref={root}
-      id="pribehy-intro"
-      data-section="prolog"
-      data-chapter="02"
-      data-ground="sun"
-      data-head="sun"
-      className={`scene ${s.suitcase}`}
-      aria-labelledby="people-intro-title"
-    >
-      <h2 id="people-intro-title" className="visually-hidden">Co se vrací spolu s&nbsp;lidmi?</h2>
-      <div className={s.words} data-words>
-        <Fit text="Co se vrací" h={26} />
-        <Fit text="spolu s lidmi?" h={23} className={s.wide} />
-        <Fit text="spolu s" h={26} className={s.tall} />
-        <Fit text="lidmi?" h={26} className={s.tall} />
-      </div>
-      <div className={s.things} role="group" aria-label="Osm věcí z kufru">
-        {packed.map((one, i) => (
-          <button key={one.id} type="button" className={s.thing} data-thing={one.id} aria-pressed={i === shown} aria-label={`${things[one.id].name}: ${one.name}, ${one.from} → ${one.to}`}>
-            <svg viewBox="0 0 200 200" aria-hidden="true" dangerouslySetInnerHTML={{ __html: things[one.id].art }} />
-          </button>
-        ))}
-      </div>
-      <div className={s.bar} data-bar>
-        <p className={s.what} aria-live="polite">
-          <strong>{things[story.id].name}</strong>
-          <span className={s.who}>{story.name}, {story.from} → {story.to}. Modelový příběh.</span>
-          <span className={s.on}>{storyImpact(story)?.onward}</span>
-        </p>
-        <Link href={`/pribehy/${story.id}`}>Celý příběh</Link>
-      </div>
-    </section>
+    <div ref={root} className={s.behind} data-behind data-ground={ground}>
+      <div id="pribehy-intro" data-section="prolog" data-snap className={s.open} />
+      <i data-snap aria-hidden="true" className={s.answered} />
+      <section
+        data-suitcase
+        data-chapter="02"
+        data-ground="sun"
+        data-head={opened || reduced ? ground : "photo"}
+        data-answer={story?.id}
+        className={`scene ${s.suitcase}`}
+        aria-labelledby="people-intro-title"
+      >
+        <h2 id="people-intro-title" className="visually-hidden">Co se vrací spolu s&nbsp;lidmi?</h2>
+        <div className={s.words} data-words>
+          <Fit text="Co se vrací" h={30} />
+          <Fit text="spolu s lidmi?" h={27} className={s.wide} />
+          <Fit text="spolu s" h={26} className={s.tall} />
+          <Fit text="lidmi?" h={26} className={s.tall} />
+          <p className={s.hint}>Ťukni na věc z&nbsp;kufru. Za každou je jeden modelový příběh.</p>
+        </div>
+        {packed.map((one, i) => {
+          const view = views[one.id], onward = storyImpact(one)?.onward ?? one.excerpt;
+          return (
+            <div
+              key={one.id} className={s.view} data-view={one.id} data-ground={storyGrounds(one.id)[0]}
+              data-on={i === look.on || undefined} data-was={i === look.was || undefined} data-out={(look.on < 0 && i === look.was) || undefined}
+              aria-hidden={i !== look.on || undefined}
+            >
+              <div className={s.photo}><Image src={view.photo} alt={i === look.on ? view.alt : ""} fill sizes="(max-aspect-ratio: 5/6) 100vw, 56vw" style={{ objectPosition: view.aim } as CSSProperties} /></div>
+              <div className={s.answer}>
+                {evenLines(onward, 4).map((line) => <Fit key={line} text={line} h={16} className={s.wide} />)}
+                {evenLines(onward, 5).map((line) => <Fit key={line} text={line} h={11} className={s.tall} />)}
+                <p className={s.who}>
+                  <strong>{things[one.id].name}.</strong> {one.name}, {one.from} → {one.to}. Modelový příběh.{" "}
+                  <Link href={`/pribehy/${one.id}`}>Celý příběh</Link>
+                </p>
+              </div>
+            </div>
+          );
+        })}
+        <p className="visually-hidden" aria-live="polite">{story && storyImpact(story)?.onward}</p>
+        <div className={s.things} role="group" aria-label="Osm věcí z kufru">
+          {packed.map((one, i) => (
+            <button key={one.id} type="button" className={s.thing} data-thing={one.id} aria-pressed={i === look.on} aria-label={`${things[one.id].name}: ${one.name}, ${one.from} → ${one.to}`}>
+              <svg viewBox="0 0 200 200" aria-hidden="true" dangerouslySetInnerHTML={{ __html: things[one.id].art }} />
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

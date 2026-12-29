@@ -110,6 +110,11 @@
   margin-top: 0.8em;
   font-size: 0.875rem;
 }
+/* The licence of these two photographs asks for the name; it stays in the caption. */
+.words .note a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
 .words :global(.pill) {
   margin-top: 0.9em;
 }
@@ -119,18 +124,26 @@
   line-height: 1.12;
 }
 
-/* A wide screen: every year is built differently. */
+/* A wide screen: every year is built differently, and nothing ever stands in
+   front of its letters (Jakub, 29 Dec 2026): people stand beside the year or
+   under it. */
 @media (min-width: 560px) and (min-aspect-ratio: 5/6) {
-  /* The year leaves its text the room it needs, however low the screen is. */
+  /* The year leaves its text and its picture the room they need, however low the screen is. */
   .year {
-    --text: clamp(190px, 45svh, 340px);
+    --text: clamp(190px, 45svh, 420px);
     --most: calc((var(--scene) - var(--head) - 2.4svh - var(--text)) / 0.76);
   }
-  .gate[data-gate="1998"] .year {
-    --text: 26svh;
+  /* On a low screen the two halves of the year still stand together. */
+  .gate:is([data-gate="1987"], [data-gate="2004"]) .year {
+    width: min(100%, calc(var(--most) * 2.5));
   }
-  .gate[data-gate="2027"] .year {
-    --text: clamp(200px, 47svh, 400px);
+  /* Beside: the year in one column, the people in the other. */
+  .gate:is([data-gate="open"], [data-gate="2007"], [data-gate="2014"], [data-gate="2021"], [data-gate="2027"]) .year {
+    --text: clamp(210px, 42svh, 420px);
+    width: calc(53vw - var(--pad));
+  }
+  .gate:is([data-gate="2007"], [data-gate="2014"]) .year {
+    margin-left: auto;
   }
   .gate[data-gate="open"] .year {
     --most: calc((var(--scene) - var(--head) - var(--low) - 4svh) / 1.98);
@@ -141,9 +154,9 @@
     transform-origin: 50% 60%;
   }
   .gate[data-gate="open"] .figure {
-    right: 3vw;
+    right: 2vw;
     bottom: var(--low);
-    height: min(62svh, 44vw);
+    height: min(68svh, 32.5vw);
     aspect-ratio: 1390 / 1083;
   }
   .gate[data-gate="open"] {
@@ -161,16 +174,22 @@
     height: var(--low);
     color: white;
   }
+  /* Under: the photograph reaches from the foot of the year to the foot of the screen. */
   .gate[data-gate="1987"] .figure {
     right: 0;
-    width: 48vw;
-    height: auto;
+    height: calc(clamp(190px, 45svh, 420px) - 1svh);
     aspect-ratio: 1600 / 1002;
-    max-height: 62svh;
   }
-  /* Prague stands over its river, and the text is in the river. */
+  /* Prague stands over its river and the text is in the river. The year is in
+     the sky to the right of the two towers. The river rises on a low screen. */
   .gate[data-gate="1998"] {
     --low: 25svh;
+    --sunk: calc(20svh - max(0px, 41.2vw + 20svh + var(--head) - var(--scene)));
+  }
+  .gate[data-gate="1998"] .year {
+    --most: calc((var(--scene) - var(--head) - 3.4svh - var(--sunk) - 25.6vw) / 0.76);
+    width: 52vw;
+    margin-left: auto;
   }
   .gate[data-gate="1998"] .floor {
     display: block;
@@ -178,11 +197,8 @@
   .gate[data-gate="1998"] .figure {
     left: 0;
     right: 0;
-    bottom: calc(var(--low) - 5svh);
-    height: min(43.5vw, 68svh);
-  }
-  .gate[data-gate="1998"] .figure img {
-    object-position: 0 100%;
+    bottom: var(--sunk);
+    height: 41.2vw;
   }
   .gate[data-gate="1998"] .words {
     right: var(--pad);
@@ -195,42 +211,41 @@
     height: var(--low);
     color: white;
   }
+  .gate[data-gate="2004"] .year {
+    --text: clamp(200px, 48svh, 480px);
+  }
   .gate[data-gate="2004"] .figure {
-    right: 3vw;
+    right: 4vw;
     bottom: 5svh;
-    width: min(54vw, 98svh);
+    height: calc(clamp(200px, 48svh, 480px) - 9svh);
     aspect-ratio: 1.575;
   }
   .gate[data-gate="2007"] .figure {
     left: 1vw;
-    height: min(80svh, 58vw);
+    height: min(84svh, 40.5vw);
     aspect-ratio: 1543 / 1451;
   }
+  /* A whole photograph from the header to the foot of the screen. */
   .gate[data-gate="2014"] .figure {
-    left: 5vw;
-    height: min(66svh, 46vw);
-    aspect-ratio: 1.02;
+    left: 0;
+    top: var(--head);
+    width: 43vw;
   }
   .gate:is([data-gate="2007"], [data-gate="2014"]) .words {
-    left: auto;
+    left: calc(47vw + 4px);
     right: var(--pad);
-    width: min(38vw, 36rem);
+    width: auto;
+    max-width: 40rem;
   }
   .gate[data-gate="2021"] .figure {
-    right: 2vw;
-    height: min(80svh, 50vw);
+    right: 1vw;
+    height: min(84svh, 37.5vw);
     aspect-ratio: 1225 / 1071;
   }
-  .gate[data-gate="2021"] .words {
-    width: min(34vw, 34rem);
-  }
   .gate[data-gate="2027"] .figure {
-    right: 5vw;
-    height: min(90svh, 62vw);
+    right: 2vw;
+    height: min(88svh, 45vw);
     aspect-ratio: 1573 / 1700;
-  }
-  .gate[data-gate="2027"] .words {
-    width: min(38vw, 40rem);
   }
 }
 /* The sky over the hut is empty, so the print starts under it. */
@@ -249,10 +264,16 @@
   object-fit: fill;
 }
 
-/* An upright screen: two rows of the year, the text on a floor, the people behind it. */
+/* An upright screen: the year, under it the people, the text on a floor. */
 @media (max-width: 559px), (max-aspect-ratio: 5/6) {
   .gate {
-    --low: max(35svh, 246px);
+    --low: clamp(246px, 35svh, 300px);
+    /* What the year and the floor leave between them. */
+    --free: calc(var(--scene) - var(--low) - var(--head) - 1.4svh - min(42vw, 26svh));
+  }
+  .gate[data-gate="open"] {
+    --low: 19svh;
+    --free: calc(var(--scene) - var(--low) - var(--head) - 3.6svh - min(74vw, 43svh));
   }
   .gate[data-gate="open"] .year {
     --most: 100vw;
@@ -260,7 +281,7 @@
     gap: 1.2svh;
   }
   .gate[data-gate="open"] .half {
-    --size: calc(27svh / 0.9);
+    --size: 23svh;
     transform-origin: 50% 60%;
   }
   .gate[data-gate="open"] .words p {
@@ -289,40 +310,42 @@
     left: 0;
     right: 0;
     bottom: calc(var(--low) - 1px);
-    height: 40svh;
+    height: min(46svh, var(--free));
   }
   .figure img {
     object-fit: contain;
     object-position: 50% 100%;
-  }
-  .gate[data-gate="1987"] .figure {
-    height: 36svh;
   }
   .gate:is([data-gate="1987"], [data-gate="2014"]) .figure img {
     object-fit: cover;
   }
   .gate[data-gate="1998"] .figure {
     bottom: calc(var(--low) - 4svh);
-    height: 45svh;
+    height: min(48svh, var(--free) + 4svh);
   }
   .gate[data-gate="1998"] .figure img {
     object-fit: cover;
     object-position: 8% 100%;
   }
   .gate[data-gate="2004"] .figure {
-    left: -3vw;
-    right: -3vw;
-    bottom: calc(var(--low) + 1svh);
+    left: 50%;
+    right: auto;
+    bottom: calc(var(--low) + 1.4svh);
+    width: min(104vw, (var(--free) - 5svh) * 1.575);
     height: auto;
+    margin-left: calc(min(104vw, (var(--free) - 5svh) * 1.575) / -2);
     aspect-ratio: 1.575;
-  }
-  .gate[data-gate="2014"] .figure {
-    height: 39svh;
   }
   .gate[data-gate="2014"] .figure img {
     object-position: 50% 72%;
   }
-  .gate[data-gate="2027"] .figure {
-    height: 46svh;
+}
+/* A tablet held upright: the year leaves the people more room. */
+@media (min-width: 560px) and (max-aspect-ratio: 5/6) {
+  .year {
+    --most: calc(26svh / 0.76);
+  }
+  .gate[data-gate="2014"] .figure img {
+    object-position: 50% 45%;
   }
 }

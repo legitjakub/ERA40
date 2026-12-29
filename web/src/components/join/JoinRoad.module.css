@@ -38,12 +38,20 @@
 @keyframes grow {
   from { transform: scaleY(0.2); opacity: 0; }
 }
-/* The people of the path stand on the three bands. */
+/* The people of the path stand on the three bands, beside the question. */
+@media (min-width: 560px) and (min-aspect-ratio: 5/6) {
+  .title {
+    width: 51vw;
+  }
+  .thanks {
+    width: 54vw;
+  }
+}
 .people {
   position: absolute;
-  right: 3vw;
+  right: 2vw;
   bottom: var(--bands);
-  height: min(62svh, 44vw);
+  height: min(66svh, 35.5vw);
   animation: stand 0.6s cubic-bezier(0.25, 1.25, 0.4, 1) both 0.12s;
 }
 .people[data-who="batoh"] {
@@ -141,7 +149,7 @@
   position: relative;
 }
 .name[data-hint] > :global([data-fit]) {
-  opacity: 0.32;
+  opacity: 0.5;
 }
 /* The letters are the picture of what is written here. */
 .name input {
@@ -356,7 +364,7 @@
   right: 0;
   bottom: 0;
   width: auto;
-  height: min(78svh, 56vw);
+  height: min(82svh, 44vw);
 }
 .thanks {
   --most: calc((var(--scene) - var(--head) - 2svh - clamp(186px, 28svh, 260px)) / 2.24);

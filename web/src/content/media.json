@@ -88,6 +88,16 @@
     "download": "https://images.pexels.com/photos/5428269/pexels-photo-5428269.jpeg?auto=compress&cs=tinysrgb&w=2400"
   },
   {
+    "id": "ph-classroom-empty",
+    "kind": "image",
+    "file": "/media/placeholders/ph-classroom-empty.jpg",
+    "alt": "Police s knihami a květinou v prázdné třídě",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/photo/teacher-teaching-a-student-about-geography-using-a-globe-5428269/"
+  },
+  {
     "id": "ph-youth",
     "kind": "image",
     "file": "/media/placeholders/ph-youth.jpg",

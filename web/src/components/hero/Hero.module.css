@@ -1,12 +1,85 @@
-/* Spec 016 · composition C2 (Creative Blueprint v0.2, approved 16. 11. 2026). */
+/* Spec 016 · composition C2 (Creative Blueprint v0.2, approved 16. 11. 2026).
+   Spec 038: the film stays over the whole screen and opens like a suitcase. */
 .hero {
   position: relative;
   isolation: isolate;
   height: 100svh;
   min-height: 450px;
+}
+.stage {
+  position: relative;
+  height: 100%;
   overflow: clip;
-  /* The colour of the first scene: the closing film already stands on it. */
-  background: var(--g-sun);
+}
+/* One more screen of scroll opens the film over the scene that already stands behind it. */
+.hero[data-live] {
+  z-index: 2; /* over the scene behind, under the ground of the header (3): the words of the header never lie on the film */
+  height: 200svh;
+  min-height: 0;
+  pointer-events: none;
+}
+.hero[data-live] .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  pointer-events: auto;
+}
+/* On a phone the bars of the browser leave as you scroll: the film reaches down to the full height. */
+.hero[data-live] .stage {
+  --bars: calc(100lvh - 100svh);
+  overflow: visible;
+  overflow-x: clip;
+}
+.hero[data-live] :is(.frame, .halves) {
+  height: 100lvh;
+}
+.hero[data-live][data-open] .stage {
+  pointer-events: none;
+}
+/* The scene behind: a screen under the film, most of one for its question and
+   its first answer, and one more under the windows that rise over it. */
+.hero[data-live] + :global([data-behind]) {
+  height: calc(270svh + var(--scene));
+  margin-top: -200svh;
+}
+.hero[data-live] + :global([data-behind]) > :global(#pribehy-intro) {
+  top: 100svh;
+}
+.hero[data-live] + :global([data-behind]) > :global(i[data-snap]) {
+  top: 170svh;
+}
+.halves {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  perspective: max(110vw, 1100px);
+  pointer-events: none;
+}
+.halves canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-origin: 0 50%;
+  visibility: hidden;
+  will-change: transform;
+}
+.halves canvas + canvas {
+  left: 50%;
+  transform-origin: 100% 50%;
+}
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .halves canvas {
+    width: 100%;
+    height: 50%;
+    transform-origin: 50% 0;
+  }
+  .halves canvas + canvas {
+    left: 0;
+    top: 50%;
+    transform-origin: 50% 100%;
+  }
 }
 .frame,
 .media,
@@ -40,8 +113,8 @@
   background: linear-gradient(
     to top,
     color-mix(in srgb, var(--c-ink) 64%, transparent) 0%,
-    color-mix(in srgb, var(--c-ink) 64%, transparent) 8%,
-    transparent 23%
+    color-mix(in srgb, var(--c-ink) 64%, transparent) calc(8% + var(--bars, 0px)),
+    transparent calc(23% + var(--bars, 0px))
   );
   pointer-events: none;
 }
@@ -180,41 +253,18 @@
   line-height: 1;
   cursor: pointer;
 }
-/* The Living Route: one stroke, white over the film, blue on the ground. */
-.route {
+/* One line under the words of the film, to its button. */
+.line {
   position: absolute;
   z-index: 4;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  left: clamp(24px, 6vw, 112px);
+  right: calc(6vw + 24px);
+  bottom: 9px;
+  height: 2px;
+  background: white;
+  transform-origin: 0 50%;
   pointer-events: none;
 }
-.routeBlue,
-.routeWhite {
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-.routeBlue {
-  stroke: var(--c-eu-blue);
-}
-.routeWhite {
-  stroke: white;
-}
-/* Focus wins over the visual exit (spec 016 §10). */
-.hero[data-focus-copy] .copy,
-.hero[data-focus-ui] .filmUi {
-  opacity: 1 !important;
-  visibility: visible !important;
-  transform: none !important;
-}
-.hero[data-focus-copy] .scrim,
-.hero[data-focus-ui] .captionScrim {
-  opacity: 1 !important;
-}
-
 /* RICH sizes scale with the viewport: 200/90 px at 1440 × 900. */
 @media (min-width: 1024px) and (min-height: 680px) {
   .anniversary {
@@ -249,6 +299,9 @@
   }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
+  .line {
+    display: none;
+  }
   .copy {
     left: 32px;
     max-width: 90%;
@@ -340,9 +393,8 @@
       transparent 25%
     );
   }
-  .routeBlue,
-  .routeWhite {
-    stroke-width: 1.5;
+  .line {
+    display: none;
   }
 }
 @media (max-width: 379px) {

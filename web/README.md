@@ -24,7 +24,7 @@ Optimalizovaná sestava se spustí pomocí `npm run build` a `npm run start`. Ho
 - Statistiky obsahují konkrétní období a zdroj. Počty a sektorové pruhy mají vlastní pohyb.
 - Závěr vede na formulář pro vlastní příběh a nabízí oficiální odkazy DZS a Erasmus+.
 
-Stránky `/credits`, `/placeholders` a `/styleguide` doplňují zdroje, označení modelového obsahu a vzorky vizuálního systému.
+`/styleguide` ukazuje vzorky vizuálního systému. `/credits` a `/placeholders` jsou od 29. 12. 2026 zrušené a vedou na `/o-projektu`.
 
 ## Podstránky a sběr kontaktů
 
@@ -74,7 +74,6 @@ npx playwright install chromium
 npm run qa:shots -- --url http://127.0.0.1:3000 --video
 npm run qa:site -- http://127.0.0.1:3000
 node scripts/qa-route-transition.mjs --url http://127.0.0.1:3000
-node scripts/qa-living-route.mjs --url http://127.0.0.1:3000
 ```
 
 Pro snímání přesných rozsahů pinů v optimalizované sestavě použijte `NEXT_PUBLIC_ERA_QA=1 npm run build`. Produkční sestava bez této proměnné neexportuje pomocné měřicí rozhraní.

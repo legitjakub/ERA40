@@ -170,12 +170,18 @@
   width: auto;
   margin-inline: var(--pad);
 }
+@media (min-width: 560px) and (min-aspect-ratio: 5/6) {
+  .score > :global([data-fit]) {
+    --most: calc((var(--scene) - var(--head) - max(190px, 30svh)) / 0.8);
+    width: 48vw;
+  }
+}
 .people {
   position: absolute;
   right: 0;
   bottom: 0;
   width: auto;
-  height: min(66svh, 50vw);
+  height: min(78svh, 36vw);
 }
 .end {
   position: absolute;

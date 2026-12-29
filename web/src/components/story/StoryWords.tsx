@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import { useRef } from "react";
 import { things } from "@/components/suitcase/things";
 import { Fit } from "@/components/type/Fit";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
+import { storyScene } from "@/content/story-grounds";
 import { evenLines } from "@/lib/lines";
 import { arrive } from "@/lib/motion/arrive";
 import { pointer } from "@/lib/motion/fit";
@@ -20,7 +22,7 @@ import s from "./StoryWords.module.css";
 export function StoryWords({ id, ground, quote, lead, body }: { id: string; ground: string; quote: string; lead: string; body: string[] }) {
   const root = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
-  const thing = things[id];
+  const thing = things[id], [src, alt, aim] = storyScene(id);
 
   useScene(
     () => {
@@ -32,7 +34,11 @@ export function StoryWords({ id, ground, quote, lead, body }: { id: string; grou
         const left = 1 - ease(clamp((p - 0.3) / 0.68));
         for (const row of rows) row.style.translate = left > 0 ? `0 ${(-(row.offsetTop - (row.parentElement!.firstElementChild as HTMLElement).offsetTop) * 0.78 * left).toFixed(1)}px` : "";
       });
-      if (!object) return settle;
+      // The photograph slides in from its edge as the text arrives.
+      const photo = host.querySelector<HTMLElement>("[data-photo]")!;
+      const slide = arrive(photo, (p) => { const left = 1 - ease(clamp((p - 0.05) / 0.6)); photo.style.setProperty("--in", left > 0 ? `${(-100 * left).toFixed(2)}%` : "0%"); });
+      const undo = () => { settle(); slide(); photo.style.removeProperty("--in"); for (const row of rows) row.style.translate = ""; };
+      if (!object) return undo;
       const at = { x: 0, y: 0, turn: 0 };
       const tick = (_: number, delta: number) => {
         const box = object.parentElement!.getBoundingClientRect();
@@ -46,7 +52,7 @@ export function StoryWords({ id, ground, quote, lead, body }: { id: string; grou
         object.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) rotate(${at.turn.toFixed(2)}deg)`;
       };
       gsap.ticker.add(tick);
-      return () => { settle(); gsap.ticker.remove(tick); object.style.transform = ""; for (const row of rows) row.style.translate = ""; };
+      return () => { undo(); gsap.ticker.remove(tick); object.style.transform = ""; };
     },
     { dependencies: [reduced], scope: root },
   );
@@ -69,10 +75,11 @@ export function StoryWords({ id, ground, quote, lead, body }: { id: string; grou
         </div>
       </section>
       <section className={s.text}>
+        <div className={s.photo} data-photo><Image src={`/media/placeholders/${src}.jpg`} alt={alt} fill sizes="(max-width: 767px) 100vw, 46vw" style={{ objectPosition: aim }} /></div>
         <div className={s.body}>
           {body.map((paragraph) => <p key={paragraph.slice(0, 24)}>{paragraph}</p>)}
+          <p className={s.model}>Postava, jméno i&nbsp;citace jsou modelové. Záběry jsou ilustrační a&nbsp;neukazují skutečného účastníka.</p>
         </div>
-        <p className={s.model}>Postava, jméno i&nbsp;citace jsou modelové. Záběry jsou ilustrační a&nbsp;neukazují skutečného účastníka.</p>
       </section>
     </div>
   );
