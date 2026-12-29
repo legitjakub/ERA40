@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { StoryWindows } from "@/components/archive/StoryWindows";
+import { NextPage } from "@/components/next/NextPage";
 import s from "./stories.module.css";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function StoriesPage() {
           z&nbsp;různých míst. Jen dokreslují atmosféru.
         </p>
       </aside>
+      <NextPage to="/tvoje-era" />
     </main>
   );
 }

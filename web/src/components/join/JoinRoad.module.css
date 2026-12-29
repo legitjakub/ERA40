@@ -1,0 +1,472 @@
+/* Spec 037 · a form written straight on a colour. */
+.join {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--t);
+}
+.join :is(a, legend, label) {
+  color: inherit;
+}
+.join fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.air {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+}
+.first {
+  --bands: clamp(76px, 13svh, 120px);
+  position: relative;
+  height: var(--scene);
+  box-sizing: border-box;
+  padding: calc(var(--head) + 1svh) var(--pad) 0;
+  overflow: clip;
+}
+.title > * + * {
+  margin-top: 1svh;
+}
+.title {
+  --most: calc((var(--scene) - var(--head) - 3svh - var(--bands)) / 2.1);
+  animation: grow 0.55s var(--ease-out) both;
+  transform-origin: 50% 100%;
+}
+@keyframes grow {
+  from { transform: scaleY(0.2); opacity: 0; }
+}
+/* The people of the path stand on the three bands. */
+.people {
+  position: absolute;
+  right: 3vw;
+  bottom: var(--bands);
+  height: min(62svh, 44vw);
+  animation: stand 0.6s cubic-bezier(0.25, 1.25, 0.4, 1) both 0.12s;
+}
+.people[data-who="batoh"] {
+  right: 12vw;
+  height: min(76svh, 60vw);
+}
+@keyframes stand {
+  from { transform: translateY(100%); }
+}
+.people img {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+.paths {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: var(--bands);
+}
+.path {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--pad);
+  background: var(--g);
+  color: var(--t);
+  font-size: clamp(1.25rem, 2.1vw, 2.4rem);
+  font-variation-settings: "wdth" 60, "wght" var(--wght-display);
+  line-height: 1.04;
+  cursor: pointer;
+  scroll-margin-top: 100svh;
+}
+.join .path {
+  color: var(--t);
+}
+.path input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.path span {
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@media (hover: hover) {
+  .path:hover span {
+    transform: translateX(10px);
+  }
+}
+.path:has(:focus-visible) {
+  outline: 5px solid currentColor;
+  outline-offset: -9px;
+}
+.fields {
+  display: grid;
+  gap: 5svh;
+}
+.join .fields {
+  padding: 6svh var(--pad) 0;
+}
+.lead {
+  max-width: 34em;
+  margin: 0;
+  font-size: clamp(1.25rem, 1.8vw, 1.95rem);
+  font-weight: var(--wght-heading);
+  line-height: 1.2;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4vw;
+}
+.row label,
+.town label {
+  display: block;
+  margin-bottom: 0.4em;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.town label {
+  margin-bottom: 1.2svh;
+}
+.row small,
+.town small {
+  font-size: 1rem;
+  font-weight: 500;
+}
+.name {
+  position: relative;
+}
+.name[data-hint] > :global([data-fit]) {
+  opacity: 0.32;
+}
+/* The letters are the picture of what is written here. */
+.name input {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 40px;
+}
+.name input::selection {
+  background: transparent;
+}
+.join .name input:focus-visible {
+  outline: 4px solid var(--t);
+  outline-offset: 8px;
+  box-shadow: none;
+}
+.caret {
+  position: absolute;
+  left: var(--caret, 0);
+  top: 10%;
+  width: 6px;
+  height: 76%;
+  background: var(--t);
+  opacity: 0;
+}
+.name input:focus ~ .caret {
+  opacity: 1;
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.write {
+  position: relative;
+}
+.write :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 0 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(1.6rem, 2.7vw, 3rem);
+  font-variation-settings: "wdth" 72, "wght" 680;
+  line-height: 1.18;
+  appearance: none;
+}
+.write textarea {
+  resize: vertical;
+}
+.write select {
+  padding-right: 48px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.write:has(select)::before {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 20px;
+  width: 26px;
+  height: 15px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  pointer-events: none;
+}
+.write option {
+  background: white;
+  color: var(--c-ink);
+  font-size: 1rem;
+}
+.write ::placeholder {
+  color: inherit;
+  opacity: 0.72;
+}
+.join .write :is(input, textarea, select):focus-visible,
+.write :is(input, textarea, select):focus {
+  outline: none;
+  box-shadow: none;
+}
+/* The line: thin where nothing is written yet, thick where the pencil has been. */
+.ink {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: currentColor;
+}
+.ink::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 13px;
+  background: currentColor;
+  transform: scaleX(var(--w));
+  transform-origin: 0 100%;
+  transition: transform 0.3s var(--ease-out);
+}
+.write:focus-within .ink {
+  height: 7px;
+}
+.pencil {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(calc(var(--w) * 100%));
+  transition: transform 0.3s var(--ease-out), opacity 0.15s;
+}
+.pencil svg {
+  display: block;
+  width: 58px;
+  margin-left: calc(var(--w) * -58px);
+  overflow: visible;
+}
+.write:focus-within .pencil {
+  opacity: 1;
+}
+/* An error reads the same on every colour. */
+.error {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 7px 12px;
+  background: var(--c-ink);
+  color: white;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.send {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: start;
+  gap: 4vw;
+}
+.join .send {
+  padding: 7svh var(--pad) 14svh;
+}
+.consents {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.check {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 16px;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.32;
+  cursor: pointer;
+}
+.check input {
+  appearance: none;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  margin: -3px 0 0;
+  border: 3px solid currentColor;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.check input::after {
+  content: "";
+  background: currentColor;
+  clip-path: polygon(14% 48%, 0 62%, 40% 100%, 100% 22%, 86% 8%, 40% 70%);
+  transform: scale(0);
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.check input:checked::after {
+  transform: scale(0.86);
+}
+.last {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.last p {
+  margin: 0;
+  line-height: 1.35;
+}
+.last > :global(.pill.pill) {
+  min-height: 84px;
+  padding: 0 52px;
+  margin-bottom: 10px;
+  font-size: clamp(1.5rem, 2.2vw, 2.4rem);
+  font-weight: var(--wght-heading);
+}
+.trap {
+  position: absolute;
+  left: -9999px;
+}
+.join :is(a, button, .check input):focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: 4px;
+  box-shadow: none;
+}
+.party {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: min(78svh, 56vw);
+}
+.thanks {
+  --most: calc((var(--scene) - var(--head) - 2svh - clamp(186px, 28svh, 260px)) / 2.24);
+}
+.thanks > * + * {
+  margin-top: 1svh;
+}
+.done {
+  position: absolute;
+  left: var(--pad);
+  bottom: calc(var(--pad) + 6px);
+  width: min(38vw, 32rem);
+}
+.done p {
+  margin: 0 0 0.5em;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+}
+.actions button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+@media (max-width: 767px), (max-aspect-ratio: 5/6) {
+  .title,
+  .thanks {
+    --most: 100vw;
+  }
+  .first {
+    --bands: 29svh;
+  }
+  .title,
+  .thanks {
+    --size: 17svh;
+  }
+  .people {
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    height: 33svh;
+  }
+  .people[data-who="batoh"] {
+    right: 0;
+    height: 42svh;
+  }
+  .people img {
+    max-width: none;
+  }
+  .paths {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+  }
+  .path {
+    font-size: 1.6rem;
+  }
+  .pair,
+  .send {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5svh;
+  }
+  .last > :global(.pill.pill) {
+    width: 100%;
+  }
+  .last {
+    justify-items: stretch;
+  }
+  .party {
+    right: -8vw;
+    bottom: 28svh;
+    height: 42svh;
+  }
+  .done {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: auto;
+    height: 28svh;
+    padding: 0 var(--pad);
+    background: var(--c-eu-blue);
+    color: white;
+  }
+  .done p {
+    font-size: 1.0625rem;
+  }
+  .done :global(.pill.pill) {
+    --pill-bg: var(--c-yellow);
+    --pill-fg: var(--c-ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .people {
+    animation: none;
+  }
+}

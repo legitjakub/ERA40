@@ -1,7 +1,0 @@
-.page {
-  /* Spec 028: the one sky ground; flow-root keeps the card's margin inside. */
-  display: flow-root;
-  padding-bottom: var(--sheet-r);
-  background: var(--f-sky);
-  color: var(--c-ink);
-}

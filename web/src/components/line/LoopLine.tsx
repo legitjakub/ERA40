@@ -9,12 +9,10 @@ import s from "./LoopLine.module.css";
 
 /*
  * Spec 032 · the line with one loop, drawn by the scroll. It fills its
- * parent. On a story ("story") it leaves the circle of the photo
- * ([data-source]) and runs on past the edge, to the next story. In the footer
- * ("footer") it comes in from the left and ends at the parent's link.
- * Without motion it stands drawn.
+ * parent: it comes in from the left and ends at the parent's link. Since spec
+ * 037 only the footer of the quiet pages has it. Without motion it stands drawn.
  */
-export function LoopLine({ kind }: { kind: "story" | "footer" }) {
+export function LoopLine() {
   const svg = useRef<SVGSVGElement>(null);
   const reduced = usePrefersReducedMotion();
 
@@ -34,25 +32,16 @@ export function LoopLine({ kind }: { kind: "story" | "footer" }) {
       const measure = () => {
         const base = host.getBoundingClientRect(), W = host.clientWidth, H = host.clientHeight;
         drawing.setAttribute("viewBox", `0 0 ${W} ${H}`);
-        let d = "";
-        if (kind === "story") {
-          const c = host.querySelector("[data-source]")?.getBoundingClientRect();
-          if (!c) return;
-          const ax = c.left - base.left + c.width / 2, ay = c.bottom - base.top + 6;
-          d = loopPath(ax, ay, Math.min(W - 8, ax + W * 0.18), H + 12, 56, [1, 0]);
-        } else {
-          const g = host.querySelector("a")?.getBoundingClientRect();
-          if (!g) return;
-          d = loopPath(-8, H * 0.5, g.left - base.left - 14, g.top - base.top + g.height / 2, H * 0.2, [0, 1]);
-        }
-        path.setAttribute("d", d);
+        const g = host.querySelector("a")?.getBoundingClientRect();
+        if (!g) return;
+        path.setAttribute("d", loopPath(-8, H * 0.5, g.left - base.left - 14, g.top - base.top + g.height / 2, H * 0.2, [0, 1]));
         L = path.getTotalLength();
         draw();
       };
       const trigger = reduced ? null : ScrollTrigger.create({
         trigger: host,
-        start: kind === "story" ? "top 60%" : "top 95%",
-        end: kind === "story" ? "bottom bottom" : "bottom 80%",
+        start: "top 95%",
+        end: "bottom 80%",
         onUpdate: (self) => { progress = self.progress; draw(); },
         onRefresh: (self) => { progress = self.progress; draw(); },
       });
@@ -65,11 +54,11 @@ export function LoopLine({ kind }: { kind: "story" | "footer" }) {
         path.removeAttribute("style");
       };
     },
-    { dependencies: [reduced, kind] },
+    { dependencies: [reduced] },
   );
 
   return (
-    <svg ref={svg} className={`${s.line} ${s[kind]}`} aria-hidden="true" data-loop-line={kind}>
+    <svg ref={svg} className={s.line} aria-hidden="true" data-loop-line="footer">
       <path />
     </svg>
   );

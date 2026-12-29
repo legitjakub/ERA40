@@ -42,9 +42,15 @@ async function open(path, w = 1440, h = 900, { touch = false, reduced = false, i
 const overflow = (page) => page.evaluate((w) => Math.max(innerWidth, document.documentElement.scrollWidth) - w, page.viewportSize().width);
 async function a11y(page, name) {
   await page.evaluate(axe);
-  const found = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ["violations"] })).violations
-    .filter((v) => ["serious", "critical"].includes(v.impact))
-    .map((v) => [v.id, v.nodes.slice(0, 4).map((n) => [n.target.join(" "), (n.any[0]?.message ?? "").slice(0, 130)])]));
+  // axe does not see clip-path: a road that waits under the screen would count as the ground of the header.
+  const found = await page.evaluate(async () => {
+    const style = document.head.appendChild(document.createElement("style"));
+    style.textContent = "[data-sky] > i { visibility: hidden !important }";
+    const result = await window.axe.run(document, { resultTypes: ["violations"] });
+    style.remove();
+    return result.violations.filter((v) => ["serious", "critical"].includes(v.impact))
+      .map((v) => [v.id, v.nodes.slice(0, 4).map((n) => [n.target.join(" "), (n.any[0]?.message ?? "").slice(0, 130)])]);
+  });
   check(`${name}: no serious accessibility findings`, !found.length, found);
 }
 /* Words and controls must stay on screen and off each other. */
@@ -541,150 +547,187 @@ for (const id of ["valencie", "pratelstvi"]) for (const [w, h, touch] of [[1440,
   await context.close();
 }
 
-/* Inside a story: the window beside the text, the map, the next window (spec 021). */
-for (const id of ["valencie", "pratelstvi", "ucitelka"]) for (const [w, h, touch] of SIZES) {
-  const { context, page, errors } = await open(`/pribehy/${id}`, w, h, { touch });
-  const to = async (y) => { await page.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y); await wait(900); };
-  const problems = [];
-  for (const k of [0.9, 1.2, 1.5]) {
-    await to(h * k);
-    const hit = await page.evaluate(() => {
-      const film = document.querySelector("[data-story-film]");
-      // Resolve the CSS lengths with a probe: computed clip paths keep calc().
-      const stage = film.parentElement, probe = stage.appendChild(document.createElement("i"));
-      probe.style.cssText = "position:absolute;inset:var(--top) var(--right) var(--bottom) var(--left)";
-      const { left, right, top, bottom } = probe.getBoundingClientRect();
-      probe.remove();
-      const win = { l: left, r: right, t: top, b: bottom };
-      // On wide screens the text stays beside the window; on phones it passes under it.
-      const text = document.querySelector("blockquote").getBoundingClientRect();
-      const media = film.querySelector("video").getBoundingClientRect();
-      return { beside: innerWidth < 1024 || innerWidth < innerHeight || text.left > win.r + 16, covered: media.left <= win.l + 1 && media.right >= win.r - 1 && media.top <= win.t + 1 && media.bottom >= win.b - 1, win };
-    });
-    if (!hit.beside || !hit.covered) problems.push([k, hit]);
-  }
-  check(`inside ${id} ${w}x${h}: the film fills its window, the text stays clear`, !problems.length, problems);
-  await to(await page.evaluate(() => document.querySelector("[class*=journey]").getBoundingClientRect().top + scrollY));
-  const names = await page.evaluate(() => [...document.querySelectorAll("[class*=journey] text")].map((e) => e.getBoundingClientRect()).filter((r) => r.left < 0 || r.right > innerWidth).length);
-  check(`inside ${id} ${w}x${h}: both places fit on the map`, !names, names);
-  // Spec 029: the ending is a wave round one person; words and circle stay apart.
-  await to(await page.evaluate(() => document.querySelector("[data-source]").parentElement.getBoundingClientRect().top + scrollY));
-  const end = await page.evaluate(() => {
-    const c = document.querySelector("[data-source]").getBoundingClientRect(), x = c.left + c.width / 2, y = c.top + c.height / 2;
-    return [...document.querySelectorAll("[data-clear] :is(h2, h3, p, a, button)")].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return [e.textContent.slice(0, 20), g.getBoundingClientRect()]; }).filter(([, r]) => r.left < 0 || r.right > innerWidth || Math.hypot(Math.max(0, r.left - x, x - r.right), Math.max(0, r.top - y, y - r.bottom)) < c.width / 2).map(([n]) => n);
+/* ---- Subpages in full colours (spec 037) ---- */
+const at = async (page, selector, k = 0, ms = 900) => { await page.evaluate(([q, k]) => scrollTo({ top: document.querySelector(q).getBoundingClientRect().top + scrollY + k * innerHeight, behavior: "instant" }), [selector, k]); await wait(ms); };
+/* Words and controls stand on the screen, under the header and not on the giant letters or on each other. */
+const clear = (page, scene, words) => page.evaluate(([q, list]) => {
+  const root = document.querySelector(q), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom, bad = [];
+  const shown = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const text = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+  const own = [...root.querySelectorAll(list)].filter((e) => shown(e) && !e.closest(".visually-hidden") && e.textContent.trim()).map((e) => ({ e, name: e.textContent.trim().slice(0, 22), r: e.matches("button, .pill") ? e.getBoundingClientRect() : text(e) })).filter(({ r }) => r.width > 2);
+  const giant = [...root.querySelectorAll("[data-fit]")].filter((e) => shown(e) && e.clientWidth).map((e) => ({ e, name: e.dataset.fit, r: e.firstElementChild.getBoundingClientRect() }));
+  own.forEach((a, i) => {
+    if (a.r.left < -1 || a.r.right > innerWidth + 1 || a.r.top < head - 1 || a.r.bottom > innerHeight + 1) bad.push([a.name, "outside", Math.round(a.r.left), Math.round(a.r.top), Math.round(a.r.right), Math.round(a.r.bottom)]);
+    const hit = (b, room) => Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > room;
+    own.slice(i + 1).forEach((b) => { if (!a.e.contains(b.e) && !b.e.contains(a.e) && hit(b, 3)) bad.push([a.name, b.name]); });
+    giant.forEach((b) => { if (!a.e.contains(b.e) && hit(b, 8)) bad.push([a.name, "on", b.name]); });
   });
-  check(`inside ${id} ${w}x${h}: the ending's words stay off the picture`, !end.length, end);
-  // Spec 032: from the picture a line with one loop runs on down the page.
-  await to(await page.evaluate(() => document.querySelector("[data-loop-line=story]").parentElement.getBoundingClientRect().bottom + scrollY - innerHeight)); await wait(600);
-  const loop = await page.evaluate(() => { const svg = document.querySelector("[data-loop-line=story]"), r = svg.querySelector("path").getBoundingClientRect(); return { drawn: +svg.dataset.drawn, inside: r.left >= 0 && r.right <= innerWidth + 1, long: r.height > 80 }; });
-  check(`inside ${id} ${w}x${h}: the line runs on from the picture, all of it on the page`, loop.drawn > 0.99 && loop.inside && loop.long, loop);
-  if (id === "valencie") await page.screenshot({ path: `${out}/konec-${w}.png` });
-  if (id === "valencie" && deep(w)) await a11y(page, `inside ${w}`);
-  await to(await page.evaluate(() => document.querySelector("[data-next-story]").getBoundingClientRect().bottom + scrollY - innerHeight));
+  giant.forEach(({ name, r }) => { if (r.top < head - r.height * 0.1 || r.bottom > innerHeight + r.height * 0.04) bad.push([name, "cut", Math.round(r.top), Math.round(r.bottom)]); });
+  return bad;
+}, [scene, words]);
+const NEXT = 'nav[aria-label="Další stránka"]';
+
+/* Inside a story: the quote and its thing, the way between two towns, what goes on, the next film. */
+for (const id of ["valencie", "lipsko", "ucitelka"]) for (const [w, h, touch] of SIZES) {
+  const { context, page, errors } = await open(`/pribehy/${id}`, w, h, { touch }), name = `inside ${id} ${w}x${h}`;
+  await at(page, "[data-story-text]", 0, 1200);
+  // A small phone may need a second look for the lead; the giant quote always stands whole.
+  const quote = [...(await lines(page, "[data-quote]")), ...(await clear(page, "[data-quote]", h < 620 ? "h9" : "p"))];
+  check(`${name}: the quote fills the screen, its lead stands clear`, !quote.length, quote);
+  const thing = await page.evaluate(() => { const r = document.querySelector("[data-thing]").getBoundingClientRect(); return [r.left, r.right, r.width, r.height].map(Math.round); });
+  check(`${name}: the thing from the suitcase is there to touch`, thing[0] >= 0 && thing[1] <= w && thing[2] >= 44 && thing[3] >= 44, thing);
+  check(`${name}: says that the character is a model`, /Postava/.test(await page.textContent("[data-story-text]")));
+  if (id === "valencie") { await page.screenshot({ path: `${out}/citat-${w}.png` }); if (deep(w)) await a11y(page, `quote ${w}`); }
+  await at(page, "[data-story-way]", 0, 1400);
+  const way = [...(await lines(page, "[data-story-way]")), ...(await clear(page, "[data-story-way]", "p"))];
+  check(`${name}: both towns and the facts are clear`, !way.length, way);
+  const road = await page.evaluate(() => {
+    const map = document.querySelector("[data-story-way] svg:has(image)"), path = [...map.querySelectorAll("path")].at(-1), m = path.getScreenCTM(), land = map.querySelector("image").getBoundingClientRect(), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
+    const ends = [0, 1].map((k) => { const p = path.getPointAtLength(k * path.getTotalLength()); return [p.x * m.a + m.e, p.y * m.d + m.f]; });
+    // The sea has no edge; where the land goes on, the picture must reach past the screen.
+    return { inside: ends.every(([x, y]) => x >= 0 && x <= innerWidth && y >= head && y <= innerHeight), land: land.right >= innerWidth - 1 && land.bottom >= innerHeight - 1, ends: ends.flat().map(Math.round) };
+  });
+  check(`${name}: the whole way is on the map, the land has no cut edge`, road.inside && road.land, road);
+  if (id === "valencie") { await page.screenshot({ path: `${out}/cesta-${w}.png` }); if (deep(w)) await a11y(page, `way ${w}`); }
+  await at(page, "[data-story-onward]", 0, 900);
+  const onward = await lines(page, "[data-story-onward]"), over = await clear(page, "[data-story-onward]", "p, a, button");
+  check(`${name}: what goes on is clear`, !onward.length && !over.length, [onward, over]);
+  if (id === "valencie") { await page.screenshot({ path: `${out}/konec-${w}.png` }); if (deep(w)) await a11y(page, `onward ${w}`); }
+  await page.evaluate(() => scrollTo({ top: document.querySelector("[data-next-story]").getBoundingClientRect().bottom + scrollY - innerHeight, behavior: "instant" })); await wait(900);
   const open2 = await page.evaluate(() => getComputedStyle(document.querySelector("[data-next-story]")).getPropertyValue("--p"));
-  check(`inside ${id} ${w}x${h}: the next window opens fully, no overflow, console clean`, +open2 > 0.99 && (await overflow(page)) <= 0 && !errors.length, { open2, errors });
+  check(`${name}: the next window opens fully, no overflow, console clean`, +open2 > 0.99 && (await overflow(page)) <= 0 && !errors.length, { open2, errors });
   await context.close();
 }
 {
   const { context, page, errors } = await open("/pribehy/valencie");
-  await page.evaluate(() => scrollTo({ top: document.querySelector("[data-next-story]").getBoundingClientRect().top + scrollY, behavior: "instant" })); await wait(1500);
+  await at(page, "[data-story-text]", 0, 1200);
+  const thing = page.locator("[data-thing]"), before = await page.evaluate(() => document.querySelector("[data-thing] > span").getAnimations({ subtree: true }).length);
+  await thing.focus(); await page.keyboard.press("Enter"); await wait(80);
+  check("inside: the thing turns over on a key", (await page.evaluate(() => document.querySelector("[data-thing]").getAnimations({ subtree: true }).length)) > before);
+  await at(page, "[data-next-story]", 0, 1500);
   await page.locator("[data-next-story] a").click(); await page.waitForURL("**/pribehy/lipsko", { timeout: 8000 }); await wait(1800);
-  const state = await page.evaluate(() => { const m = [...document.querySelectorAll("main")].find((e) => e.checkVisibility()); return { y: scrollY, h1: m.querySelector("h1").textContent, plays: !m.querySelector("[data-story-film] video").paused, p: getComputedStyle(m.querySelector("[data-story-stage]")).getPropertyValue("--p") }; });
-  check("inside: the next window leads to the top of the next story, full screen", state.y < 4 && state.h1.includes("Ondřej") && state.plays && +state.p < 0.01 && !errors.length, { ...state, errors });
+  const state = await page.evaluate(() => { const m = [...document.querySelectorAll("main")].find((e) => e.checkVisibility()); return { y: scrollY, h1: m.querySelector("h1").textContent, plays: !m.querySelector("[data-story-film] video").paused }; });
+  check("inside: the next window leads to the top of the next story, full screen", state.y < 4 && state.h1.includes("Ondřej") && state.plays && !errors.length, { ...state, errors });
   await page.goBack(); await page.waitForURL("**/pribehy/valencie"); await wait(1500);
   check("inside: Back works", !errors.length && (await page.locator("main:visible h1").textContent()).includes("Tereza"), errors);
   await context.close();
 }
-{
-  const { context, page } = await open("/pribehy/valencie", 1440, 900, { reduced: true });
-  const y = await page.evaluate(() => { scrollTo(0, 900); return document.querySelector("[data-story-film]").getBoundingClientRect().bottom; });
-  check("inside reduced: the film scrolls away and never covers the text", y <= 1, y);
-  await context.close();
-}
 
-/* ---- The stack of years (spec 024) ---- */
+/* 40 let v pohybu: eight scenes, you walk through each year. */
 for (const [w, h, touch] of SIZES) {
-  const { context, page, errors } = await open("/40-let", w, h, { touch });
-  const sec = await page.evaluate(() => { const e = document.querySelector("main section"); return [e.offsetTop, e.offsetHeight]; });
-  const problems = [];
-  for (let k = 0; k < 7; k++) {
-    await page.evaluate(([top, height, f]) => scrollTo({ top: top + f * (height - innerHeight), behavior: "instant" }), [...sec, k / 6]); await wait(900);
-    const state = await page.evaluate((k) => {
-      const covers = [...document.querySelectorAll("[data-cover]")], front = covers[k], r = front.getBoundingClientRect();
-      const words = [...front.querySelectorAll("h2, p")].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }).filter((b) => b.width && b.height); // a hidden line has no box
-      const head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
-      return { now: document.querySelector("[data-now]").textContent, inside: words.every((b) => b.left >= r.left - 1 && b.right <= r.right + 1 && b.bottom <= r.bottom + 1 && b.bottom <= innerHeight + 1), below: r.top >= head - 1, opacity: +getComputedStyle(front).opacity };
-    }, k);
-    if (!state.now.startsWith(String(k + 1).padStart(2, "0")) || !state.inside || !state.below || state.opacity < 0.99) problems.push({ k, ...state });
-    if (k === 3) { await page.screenshot({ path: `${out}/obalky-${w}.png` }); if (deep(w)) await a11y(page, `stack ${w}`); }
+  const { context, page, errors } = await open("/40-let", w, h, { touch }), problems = [];
+  for (let k = 0; k < 8; k++) {
+    await page.evaluate((k) => { const host = document.querySelector("[data-stage]").parentElement; scrollTo({ top: host.offsetTop + (k * (host.offsetHeight - innerHeight)) / 7, behavior: "instant" }); }, k); await wait(1300);
+    const gate = await page.evaluate((k) => { const all = [...document.querySelectorAll("[data-gate]")], one = all[k]; one.dataset.now = ""; all.forEach((e, i) => i !== k && delete e.dataset.now); return { inert: one.inert, tone: one.dataset.ground, head: document.querySelector("[data-stage]").dataset.head }; }, k);
+    const bad = [...(await lines(page, "[data-now]")), ...(await clear(page, "[data-now]", "h2, [data-words] p, [data-words] .pill"))];
+    if (bad.length || gate.inert || gate.tone !== gate.head) problems.push({ k, ...gate, bad });
+    if (k === 0 || k === 3) await page.screenshot({ path: `${out}/brana-${w}-${k}.png` });
+    if (k === 3 && deep(w)) await a11y(page, `years ${w}`);
   }
-  check(`years ${w}x${h}: one cover in front at a time, its words inside it`, !problems.length, problems);
+  check(`years ${w}x${h}: every year stands whole, its words clear of it`, !problems.length, problems);
   check(`years ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
   await context.close();
 }
 {
   const { context, page, errors } = await open("/40-let");
-  await page.getByRole("button", { name: "Další milník" }).click(); await wait(1600);
-  await page.getByRole("button", { name: "Další milník" }).click(); await wait(1600);
-  check("years: the arrows move one cover at a time", (await page.textContent("[data-now]")).startsWith("03"), await page.textContent("[data-now]"));
-  check("years: archive photos are credited as such", (await page.locator("[data-cover]").first().textContent()).includes("Dobová fotografie"));
+  await page.getByRole("button", { name: "Vejít do roku 1987" }).click({ position: { x: 200, y: 100 } }); await wait(2200);
+  check("years: a click on the letters walks to 1987", await page.evaluate(() => !document.querySelector('[data-gate="1987"]').inert && document.querySelector("[data-stage]").dataset.head === document.querySelector('[data-gate="1987"]').dataset.ground));
+  check("years: archive photos are credited as such, with their sources", (await page.textContent('[data-gate="1987"]')).includes("Dobová fotografie") && (await page.locator('[data-gate="1987"] a[href^="http"]').count()) > 0);
   check("years: console clean", !errors.length, errors);
   await context.close();
 }
 
-/* ---- Spec 032: the line runs through the footer to the yellow button ---- */
+/* The end of every page is the start of the next one. */
+for (const [from, to] of [["/40-let", "/pribehy"], ["/pribehy", "/tvoje-era"], ["/tvoje-era", "/zapojte-se"], ["/zapojte-se", "/o-projektu"], ["/o-projektu", "/40-let"]]) for (const [w, h, touch] of [[1440, 900], [1366, 657], [844, 390, true], [390, 844, true], [320, 568, true]]) {
+  const { context, page, errors } = await open(from, w, h, { touch }), name = `end of ${from} ${w}x${h}`;
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })); await wait(700);
+  await at(page, NEXT, 0, 1300);
+  const bad = await lines(page, NEXT), cut = await clear(page, NEXT, "h9");
+  const scene = await page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(), p = document.querySelector(`${q} .pill`).getBoundingClientRect(), f = document.querySelector(`${q} [data-people] img`); return { fills: Math.abs(r.top) < 2 && r.bottom >= innerHeight - 1, pill: p.left >= 0 && p.right <= innerWidth && p.bottom <= innerHeight, people: f.complete && f.naturalWidth > 0 }; }, NEXT);
+  check(`${name}: the next name fills the screen, its people stand there`, !bad.length && !cut.length && Object.values(scene).every(Boolean), { bad, cut, ...scene });
+  check(`${name}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
+  if (deep(w)) { await page.screenshot({ path: `${out}/konec${from.replaceAll("/", "_")}-${w}.png` }); await a11y(page, name); }
+  await page.locator(`${NEXT} a`).click({ position: { x: w / 3, y: h / 3 } });
+  await page.waitForURL("**" + to, { timeout: 9000 }).catch(() => {}); await wait(1500);
+  check(`${name}: a tap goes on to ${to}, at its top`, new URL(page.url()).pathname === to && (await page.evaluate(() => scrollY)) < 4, page.url());
+  await context.close();
+}
+
+/* The three quiet pages keep the footer with the line that runs to the button. */
 for (const [w, h, touch] of SIZES) {
-  const { context, page, errors } = await open("/tvoje-era", w, h, { touch });
-  const before = await page.evaluate(() => document.querySelector("[data-lively] svg:nth-of-type(3)")?.innerHTML);
-  await wait(6500);
-  check(`quiz ${w}x${h}: the figure keeps turning into someone else`, before && before !== (await page.evaluate(() => document.querySelector("[data-lively] svg:nth-of-type(3)")?.innerHTML)));
+  const { context, page, errors } = await open("/credits", w, h, { touch });
   await page.evaluate(() => document.querySelector("footer a.pill").scrollIntoView({ block: "center", behavior: "instant" })); await wait(3200);
   const call = await page.evaluate(() => {
     const pill = document.querySelector("footer a.pill"), r = pill.getBoundingClientRect(), svg = pill.parentElement.querySelector("[data-loop-line=footer]"), box = svg?.getBoundingClientRect(), path = svg?.querySelector("path"), end = path?.getPointAtLength(path.getTotalLength()), ask = pill.parentElement.previousElementSibling.getBoundingClientRect();
     return { line: Boolean(box && box.width >= innerWidth - 1), drawn: +(svg?.dataset.drawn ?? 0), meets: Boolean(end) && Math.hypot(box.left + end.x - r.left, box.top + end.y - (r.top + r.height / 2)) < 24, inside: r.left > 0 && r.right < innerWidth && r.top > ask.bottom && r.bottom < pill.parentElement.getBoundingClientRect().bottom + 1, touch: r.height };
   });
   check(`footer ${w}x${h}: the line ends at the button, the button stands clear`, call.line && call.drawn > 0.99 && call.meets && call.inside && call.touch >= 44, call);
-  if (deep(w)) await page.screenshot({ path: `${out}/paticka-${w}.png` });
   check(`footer ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
   await context.close();
 }
 
-/* ---- O výročí: through the zero (spec 024) ---- */
-for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
-  const { context, page, errors } = await open("/o-projektu", w, h, { touch });
+/* ---- O výročí: through forty, fact or model, the five bands ---- */
+for (const [w, h, touch] of SIZES) {
+  const { context, page, errors } = await open("/o-projektu", w, h, { touch }), game = 'section[aria-labelledby="fact-title"]', who = 'section[aria-labelledby="who-title"]';
   const height = await page.evaluate(() => document.querySelector("main section").offsetHeight);
-  await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), height - h); await wait(1400);
-  const end = await page.evaluate(() => ({ veil: +getComputedStyle(document.querySelector("[data-veil]")).opacity, words: +getComputedStyle(document.querySelector("[data-words]")).opacity, title: getComputedStyle(document.querySelector("#gate-title")).color }));
-  check(`about ${w}: the flight through the zero ends on the film and its title`, end.veil < 0.05 && end.words > 0.95 && end.title === "rgb(255, 255, 255)" && !errors.length, { ...end, errors });
+  await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), height - h); await wait(1500);
+  const end = await page.evaluate(() => ({ veil: +getComputedStyle(document.querySelector("[data-veil]")).opacity, words: +getComputedStyle(document.querySelector("[data-words]")).opacity }));
+  const bad = await clear(page, "[data-words]", "p");
+  check(`about ${w}x${h}: the flight through forty ends on the film and its words`, end.veil < 0.05 && end.words > 0.95 && !bad.length, { ...end, bad });
+  await at(page, game, 0, 900);
+  const card = await page.locator(`${game} [class*=_card]`).boundingBox();
+  check(`about ${w}x${h}: the statement stands whole on the screen`, card.x >= 0 && card.x + card.width <= w && card.y >= 0 && card.y + card.height <= h, card);
+  if (deep(w)) { await page.screenshot({ path: `${out}/fakt-${w}.png` }); await a11y(page, `facts ${w}`); }
+  // The first one is thrown, the others are answered by the side.
+  await page.mouse.move(card.x + card.width / 2, card.y + 60); await page.mouse.down(); await page.mouse.move(card.x + card.width / 2 - w * 0.2, card.y + 60, { steps: 7 }); await page.mouse.up(); await wait(1100);
+  const why = await clear(page, `${game} [aria-live]`, "p, button, a");
+  check(`about ${w}x${h}: a throw to the left says Fakt, the reason stands clear`, (await page.locator(`${game} [data-fit="Ano, fakt"]`).count()) === 1 && !why.length, why);
+  if (deep(w)) await a11y(page, `fact answered ${w}`);
+  for (let k = 0; k < 5; k++) {
+    await page.getByRole("button", { name: "Další", exact: true }).click(); await wait(450);
+    if (!k) check(`about ${w}x${h}: the keyboard goes on from the next statement`, await page.evaluate(() => document.activeElement.id === "fact-title"));
+    await page.locator('[data-side="model"]').focus(); await page.keyboard.press("Enter"); await wait(1150);
+  }
+  await page.getByRole("button", { name: "Výsledek" }).click(); await wait(700);
+  const score = await clear(page, game, "p, button, a");
+  check(`about ${w}x${h}: the score counts and stands clear`, (await page.locator(`${game} [data-fit="4 ze 6"]`).count()) === 1 && !score.length, score);
+  await at(page, who, 0, 900);
+  for (let k = 0; k < 5; k++) {
+    await page.locator(`${who} li button`).nth(k).click(); await wait(850);
+    const band = await clear(page, `${who} li:nth-child(${k + 1})`, "p, a"), row = await page.evaluate(([q, k]) => { const r = document.querySelectorAll(`${q} li`)[k].getBoundingClientRect(); return { on: document.querySelectorAll(`${q} li[data-on]`).length === 1 && document.querySelectorAll(`${q} li`)[k].hasAttribute("data-on"), fits: r.bottom <= innerHeight + 1 }; }, [who, k]);
+    if (band.length || !row.on || !row.fits) check(`about ${w}x${h}: band ${k + 1} opens and its words are clear`, false, { band, ...row });
+  }
+  check(`about ${w}x${h}: five bands, one of them open`, (await page.locator(`${who} li[data-on]`).count()) === 1);
+  if (deep(w)) { await page.screenshot({ path: `${out}/pasy-${w}.png` }); await a11y(page, `bands ${w}`); }
+  check(`about ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
   await context.close();
 }
 
-/* ---- Quiz ---- */
+/* ---- Quiz: the suitcase ---- */
 for (const [w, h, touch] of SIZES) {
-  const { context, page, errors } = await open("/tvoje-era", w, h, { touch });
-  let bad = await collide(page, ["header[data-film]", "[class*=intro] :is(h1, p, button)"]);
+  const { context, page, errors } = await open("/tvoje-era", w, h, { touch }), quiz = "main [data-step]";
+  let bad = [...(await lines(page, quiz)), ...(await clear(page, quiz, "p, button"))];
   check(`quiz ${w}x${h}: intro is clear`, !bad.length, bad);
+  const figure = () => page.evaluate(() => document.querySelector("[data-sheet] svg:nth-of-type(3)")?.innerHTML), before = await figure();
+  await wait(5600);
+  check(`quiz ${w}x${h}: the figure keeps turning into someone else`, before && before !== (await figure()));
   await page.getByRole("button", { name: "Začít skládat" }).click(); await wait(1300);
   const problems = [];
   for (let n = 0; n < 6; n++) {
-    await page.evaluate((i) => { __quiz.select(i); }, n % 4); await wait(900);
-    bad = await collide(page, ["header[data-film]", "[data-count]", "legend strong", "[class*=steps] button"]);
-    const fit = await page.evaluate(() => {
-      const card = document.querySelector("label:has(:checked)"), say = card.lastElementChild, r = card.getBoundingClientRect();
-      return { top: r.top - document.querySelector("legend strong").getBoundingClientRect().bottom, bottom: document.querySelector("main form button[type=submit]").getBoundingClientRect().top - r.bottom, cut: say.scrollHeight > say.clientHeight + 1 };
-    });
-    if (bad.length || fit.top < -2 || fit.bottom < 0 || fit.cut) problems.push({ n, bad, fit });
+    bad = [...(await lines(page, quiz)), ...(await clear(page, quiz, "p > *, [data-answer] > :last-child"))];
+    const fit = await page.evaluate(() => [...document.querySelectorAll("[data-answer]")].map((b) => { const r = b.getBoundingClientRect(), say = b.lastElementChild; return r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.height >= 44 && say.scrollHeight <= say.clientHeight + 2; }));
+    if (bad.length || fit.length !== 4 || fit.includes(false)) problems.push({ n, bad, fit });
     if (n === 2) { await page.screenshot({ path: `${out}/kviz-${w}-otazka.png` }); if (deep(w)) await a11y(page, `quiz question ${w}`); }
-    await page.click(submit); await wait(1900);
+    await page.locator("[data-answer]").nth(n % 4).click(); await wait(1900);
   }
   check(`quiz ${w}x${h}: every question fits`, !problems.length, problems);
   check(`quiz ${w}x${h}: ends with a focused result`, await page.evaluate(() => document.activeElement.tagName === "H1" && document.activeElement.textContent.startsWith("Jsi")));
   const cut = [];
   for (const type of TYPES) {
-    await page.evaluate((t) => { __quiz.finish(t); }, type); await wait(1500);
-    const over = await page.evaluate(() => [...document.querySelectorAll("[class*=result] :is(h1, p, button)")].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().right - innerWidth; }).filter((x) => x > 0));
+    await page.evaluate((t) => { __quiz.finish(t); }, type); await wait(1300);
+    const over = [...(await lines(page, quiz)), ...(await clear(page, quiz, "p, button"))];
     if (over.length) cut.push([type, over]);
-    if (type === "kuchyn") await page.screenshot({ path: `${out}/kviz-${w}-vysledek.png` });
+    if (type === "kuchyn") { await page.screenshot({ path: `${out}/kviz-${w}-vysledek.png` }); if (deep(w)) await a11y(page, `quiz result ${w}`); }
   }
   check(`quiz ${w}x${h}: every result fits`, !cut.length, cut);
   check(`quiz ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
@@ -692,24 +735,20 @@ for (const [w, h, touch] of SIZES) {
 }
 {
   const { context, page } = await open("/tvoje-era");
-  const layers = () => page.evaluate(() => [...document.querySelectorAll("[data-layer]")].map((e) => e.dataset.layer).join());
-  const chosen = () => page.evaluate(() => [...document.querySelectorAll("main input[type=radio]")].findIndex((e) => e.checked));
+  const count = () => page.textContent("[data-count]"), pieces = () => page.locator("[data-sheet] svg").count();
   await page.getByRole("button", { name: "Začít skládat" }).focus(); await page.keyboard.press("Enter"); await wait(1300);
-  check("quiz: starts with blank paper", (await layers()) === "blank", await layers());
-  await page.keyboard.press("Tab"); await page.keyboard.press("ArrowRight"); await wait(900);
-  check("quiz: arrow keys turn the cards", (await chosen()) === 1, await chosen());
-  await page.keyboard.press("Enter"); await wait(2000);
-  check("quiz: Enter adds the piece", (await layers()) === "blank,back" && (await page.textContent("[data-count]")) === "2 ze 6", await layers());
-  await page.getByRole("button", { name: "Zpět" }).click(); await wait(1300);
-  check("quiz: back removes the piece and keeps the answer", (await layers()) === "blank" && (await chosen()) === 1, [await layers(), await chosen()]);
-  const fan = await page.locator("fieldset > div").boundingBox();
-  const x = fan.x + fan.width / 2;
-  await page.mouse.move(x + 60, fan.y + 150); await page.mouse.down(); await page.mouse.move(x - 180, fan.y + 150, { steps: 8 }); await page.mouse.up(); await wait(1100);
-  check("quiz: a drag turns one card", (await chosen()) === 2, await chosen());
-  await page.mouse.click(x + 230, fan.y + 160); await wait(1000);
-  check("quiz: a side card comes forward on click", (await chosen()) === 3, await chosen());
-  await page.click(submit); await wait(300); await page.click(submit, { force: true }).catch(() => {}); await wait(2300);
-  check("quiz: a double click answers once", (await page.textContent("[data-count]")) === "2 ze 6");
+  check("quiz: starts with an empty figure", (await count()) === "1 ze 6" && (await pieces()) === 1, await pieces());
+  await page.locator("[data-answer]").nth(1).focus(); await page.keyboard.press("Enter"); await wait(1700);
+  check("quiz: Enter packs the piece", (await count()) === "2 ze 6" && (await pieces()) === 2, [await count(), await pieces()]);
+  await page.getByRole("button", { name: "Zpět" }).click(); await wait(1200);
+  check("quiz: back takes the piece out and keeps the answer", (await pieces()) === 1 && (await page.locator('[data-answer][aria-pressed="true"]').count()) === 1, await pieces());
+  const grab = async (i, dx, dy) => { const b = await page.locator("[data-art]").nth(i).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 8 }); await page.mouse.up(); };
+  await grab(2, 60, -240); await wait(1900);
+  check("quiz: a throw packs the piece", (await count()) === "2 ze 6", await count());
+  await grab(0, 70, 12); await wait(900);
+  check("quiz: a small move lets the piece fall back", (await count()) === "2 ze 6" && (await page.evaluate(() => document.querySelector("[data-art]").style.transform === "")), await count());
+  await page.locator("[data-answer]").nth(3).dblclick(); await wait(2100);
+  check("quiz: a double click answers once", (await count()) === "3 ze 6", await count());
   for (const type of TYPES) {
     await page.evaluate((t) => { __quiz.finish(t); }, type); await wait(1600);
     const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Stáhnout samolepku" }).click()]);
@@ -728,41 +767,57 @@ for (const [w, h, touch] of SIZES) {
 {
   const { context, page } = await open("/tvoje-era", 390, 844, { touch: true });
   await page.getByRole("button", { name: "Začít skládat" }).tap(); await wait(1400);
-  const cdp = await context.newCDPSession(page);
-  const send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
-  const fan = await page.locator("fieldset > div").boundingBox(), y = fan.y + fan.height / 2;
-  await send("touchStart", [{ x: 260, y }]);
-  for (const x of [240, 210, 170, 130]) { await send("touchMove", [{ x, y }]); await wait(30); }
-  await send("touchEnd", []); await wait(1200);
-  check("quiz: a finger turns the cards", (await page.evaluate(() => [...document.querySelectorAll("main input[type=radio]")].findIndex((e) => e.checked))) === 1);
-  await page.locator(submit).tap(); await wait(2100);
-  check("quiz: answers after a swipe", (await page.textContent("[data-count]")) === "2 ze 6");
+  const cdp = await context.newCDPSession(page), send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const b = await page.locator("[data-art]").nth(0).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await send("touchStart", [{ x, y }]);
+  for (const k of [0.1, 0.3, 0.6, 1]) { await send("touchMove", [{ x: x + 50 * k, y: y - 190 * k }]); await wait(30); }
+  await send("touchEnd", []); await wait(1900);
+  check("quiz: a finger throws the piece in", (await page.textContent("[data-count]")) === "2 ze 6", await page.textContent("[data-count]"));
+  await page.locator("[data-answer]").nth(1).tap(); await wait(1900);
+  check("quiz: a tap answers after a throw", (await page.textContent("[data-count]")) === "3 ze 6", await page.textContent("[data-count]"));
   await context.close();
 }
 
-/* ---- Letter (mocked server) ---- */
-for (const [w, h, touch, reduced] of [[1440, 900], [390, 844, true], [1440, 900, false, true]]) {
-  const name = `letter ${w}${reduced ? " reduced" : ""}`;
+/* ---- Form (mocked server) ---- */
+for (const [w, h, touch] of SIZES) {
+  const { context, page, errors } = await open("/zapojte-se", w, h, { touch }), first = "main form > div:first-child", bad = [];
+  for (const path of ["pribeh", "vyjet", "organizace"]) {
+    await page.check(`input[value=${path}]`, { force: true }); await wait(1100);
+    const now = [...(await lines(page, first)), ...(await clear(page, first, "label > span"))];
+    if (now.length) bad.push([path, now]);
+    if (deep(w)) await a11y(page, `form ${path} ${w}`);
+  }
+  check(`form ${w}x${h}: each path opens with a whole title`, !bad.length, bad);
+  check(`form ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
+  await context.close();
+}
+for (const [w, h, touch, reduced] of [[1440, 900], [844, 390, true], [390, 844, true], [1440, 900, false, true]]) {
+  const name = `form ${w}${reduced ? " reduced" : ""}`;
   const { context, page, errors } = await open("/zapojte-se", w, h, { touch, reduced });
   const before = posts;
-  await page.click(submit);
-  check(`${name}: an empty form names its first error`, await page.evaluate(() => document.activeElement.name === "name" && Boolean(document.getElementById(document.activeElement.getAttribute("aria-describedby")))));
-  for (const [field, value] of Object.entries({ name: "Testovací jméno", email: "test@example.test", to: "Valencie", year: "1970", story: "Dnes vedu tandemy pro nové studenty." })) await page.fill(`[name=${field}]`, value);
+  await page.click(submit); await wait(300);
+  check(`${name}: an empty form names its first error`, await page.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(); return e.name === "to" && Boolean(document.getElementById(e.getAttribute("aria-describedby"))) && r.top >= document.querySelector("header[data-film]").getBoundingClientRect().bottom - 1 && r.bottom <= innerHeight; }), await page.evaluate(() => [document.activeElement.name, document.activeElement.getBoundingClientRect().top]));
+  for (const [field, value] of Object.entries({ from: "Ostrava", name: "Testovací jméno", email: "test@example.test", to: "Reykjavík", year: "1970", story: "Dnes vedu tandemy pro nové studenty." })) await page.fill(`[name=${field}]`, value);
   await page.check("[name=privacyConsent]");
-  check(`${name}: the letter follows the typing`, (await page.locator("main").innerText()).includes("Valencie"));
-  await page.click(submit);
+  const giant = await page.evaluate(() => [...document.querySelectorAll("[data-town] [data-fit]")].map((e) => e.dataset.fit));
+  check(`${name}: the towns are written in giant letters`, giant.join() === "Ostrava,Reykjavík", giant);
+  await page.click(submit); await wait(300);
   check(`${name}: an impossible year is refused`, (await page.evaluate(() => document.activeElement.name)) === "year" && posts === before);
   await page.fill("[name=year]", "2019");
-  // A refused record must not fly away.
+  // A refused record must not disappear.
   await page.route("**/api/kontakty", (route) => route.fulfill({ status: 500, json: {} }), { times: 1 });
   await page.click(submit); await wait(900);
-  check(`${name}: a server error keeps the letter and the text`, (await page.locator("main [role=alert]").count()) === 1 && (await page.inputValue("[name=story]")).startsWith("Dnes") && !(await page.locator("[data-leaving]").count()));
+  check(`${name}: a server error keeps the text`, (await page.locator("main [role=alert]").count()) === 1 && (await page.inputValue("[name=story]")).startsWith("Dnes"));
   await page.screenshot({ path: `${out}/${name.replaceAll(" ", "-")}.png` });
+  if (deep(w) && !reduced) await a11y(page, name);
   await page.click(submit);
   await page.getByRole("heading", { name: "Děkujeme za příběh." }).waitFor({ timeout: 9000 });
-  await wait(900);
+  await wait(1300);
   check(`${name}: sent exactly once`, posts === before + 1, posts - before);
   check(`${name}: says what really happened`, (await page.locator("main").innerText()).includes("Automaticky se nikam neodesílá"));
+  const thanks = [...(await lines(page, "main section[aria-live]")), ...(await clear(page, "main section[aria-live]", "p, a, button"))];
+  check(`${name}: the thanks stand clear at the top of the page`, !thanks.length && (await page.evaluate(() => scrollY)) < 4, thanks);
+  if (deep(w) && !reduced) await a11y(page, `${name} sent`);
   await page.getByRole("button", { name: "Napsat další" }).click(); await wait(900);
   check(`${name}: starts again empty`, (await page.inputValue("[name=name]")) === "" && (await page.locator(submit).isEnabled()));
   for (const path of ["vyjet", "organizace"]) {
@@ -844,9 +899,9 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true], [320, 568, true]]) {
 for (const path of ["/", "/pribehy", "/pribehy/valencie", "/40-let", "/tvoje-era", "/zapojte-se", "/o-projektu"]) {
   const { context, page, errors } = await open(path, 390, 844, { touch: true, reduced: true });
   check(`reduced ${path}: no film plays`, (await page.evaluate(() => [...document.querySelectorAll("main video")].filter((v) => !v.paused).length)) === 0);
-  if (path === "/40-let") check("reduced years: every cover can be read in turn", await page.evaluate(() => [...document.querySelectorAll("[data-cover]")].every((e) => e.getBoundingClientRect().height > 200 && getComputedStyle(e).opacity === "1")));
+  if (path === "/40-let") check("reduced years: the years stand under each other, each can be read", await page.evaluate(() => { const all = [...document.querySelectorAll("[data-gate]")]; return all.length === 8 && all.every((e, i) => !e.inert && getComputedStyle(e).opacity === "1" && (!i || e.getBoundingClientRect().top >= all[i - 1].getBoundingClientRect().bottom - 1)); }));
   if (path === "/tvoje-era") {
-    await page.getByRole("button", { name: "Začít skládat" }).click(); await page.click(submit); await wait(250);
+    await page.getByRole("button", { name: "Začít skládat" }).click(); await page.locator("[data-answer]").first().click(); await wait(250);
     check("reduced quiz: answers at once", (await page.textContent("[data-count]")) === "2 ze 6");
   }
   const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").map((a) => a.animationName ?? a.transitionProperty));
@@ -873,7 +928,7 @@ await empty.close();
 console.log("frames, empty page", JSON.stringify(base));
 for (const [name, path, work] of [
   ["opening windows over eight films", "/pribehy", async (page) => { for (const i of [1, 6, 3, 7, 0, 5]) { await page.locator(windows).nth(i).hover(); await wait(950); } }],
-  ["leafing through the years", "/40-let", async (page) => { for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 700); await wait(450); } }],
+  ["walking through the years", "/40-let", async (page) => { for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 700); await wait(450); } }],
 ]) {
   const { context, page } = await open(path);
   const [frames] = await Promise.all([measure(page, 0), work(page)]);

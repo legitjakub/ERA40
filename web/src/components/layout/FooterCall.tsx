@@ -6,16 +6,15 @@ import { FooterStream } from "./FooterStream";
 import s from "./SiteFooter.module.css";
 
 /*
- * No second call where the page itself ends on one: the homepage doors, the
- * form and the invitation at the end of every story. Decided from the path,
- * not with main:has(...), because pages visited before stay hidden in the
- * document and would still match.
+ * Every page in scenes ends on the way to the next one (spec 037); only the
+ * pages you read still ask. Decided from the path: pages visited before stay
+ * hidden in the document.
  */
-const ends = (path: string) => path === "/" || path.startsWith("/zapojte-se") || /^\/pribehy\/[^/]+/.test(path);
+const asks = ["/credits", "/placeholders", "/ochrana-osobnich-udaju"];
 
 export function FooterCall() {
   const path = usePathname();
-  if (ends(path)) return null;
+  if (!asks.includes(path)) return null;
   return (
     <div className={s.call}>
       <p className={s.ask}>Co z&nbsp;tvé cesty pokračuje?</p>

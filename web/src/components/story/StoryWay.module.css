@@ -1,0 +1,72 @@
+.way {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: calc(var(--pad) + 4px);
+}
+.map {
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--head) + 3svh) 0 17svh;
+  width: 100%;
+  height: calc(var(--scene) - var(--head) - 20svh);
+  overflow: visible;
+}
+.map path {
+  fill: none;
+  stroke: var(--c-eu-blue);
+  stroke-width: clamp(8px, 1vw, 15px);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+/* White under the line keeps it visible over blue Czechia. */
+.map .edge {
+  stroke: white;
+  stroke-width: clamp(16px, 1.9vw, 28px);
+}
+.from {
+  width: 72%;
+  padding-top: 1svh;
+}
+.foot {
+  display: grid;
+  grid-template-columns: 24vw minmax(0, 1fr);
+  align-items: end;
+  gap: 3vw;
+}
+.facts {
+  padding: 14px 16px;
+  margin: 0 0 -4px calc(var(--pad) * -1);
+  padding-left: var(--pad);
+  background: var(--g);
+}
+.facts p {
+  margin: 0;
+  font-size: clamp(1.125rem, 1.4vw, 1.5rem);
+  font-weight: var(--wght-heading);
+  line-height: 1.2;
+}
+.facts .credit {
+  margin-top: 0.6em;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .from {
+    width: 100%;
+  }
+  .map {
+    inset: calc(var(--head) + 14svh) 0 auto;
+    height: 46svh;
+  }
+  .foot {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0;
+  }
+  .facts {
+    margin: 1svh calc(var(--pad) * -1) 0;
+    padding-right: var(--pad);
+  }
+}

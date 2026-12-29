@@ -1,0 +1,249 @@
+/* Spec 037 · two sides of the screen and one statement between them. */
+.game {
+  --bar: 56px;
+  display: flex;
+  flex-direction: column;
+  padding-inline: 0;
+}
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px 20px;
+  min-height: var(--bar);
+  margin: 0;
+  padding: 0 var(--pad);
+  background: var(--c-ink);
+  color: white;
+  line-height: 1.2;
+}
+.bar strong {
+  font-size: 1.25rem;
+}
+.bar b {
+  margin-left: auto;
+}
+.sides {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0 var(--pad) 2svh;
+  border: 0;
+  background: var(--g);
+  color: var(--t);
+  font: inherit;
+  cursor: pointer;
+}
+.side > * {
+  transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+  transform-origin: 50% 100%;
+}
+.sides[data-lean="fakt"] [data-side="fakt"] > *,
+.sides[data-lean="model"] [data-side="model"] > * {
+  transform: scaleY(1.5);
+}
+@media (hover: hover) {
+  .side:enabled:hover > * {
+    transform: scaleY(1.28);
+  }
+}
+.side:focus-visible {
+  outline: 5px solid currentColor;
+  outline-offset: -9px;
+}
+.card {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 3svh;
+  display: flex;
+  flex-direction: column;
+  width: min(40vw, 84svh);
+  height: 62svh;
+  margin-left: calc(min(40vw, 84svh) / -2);
+  background: var(--c-ink);
+  color: white;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: come 0.55s cubic-bezier(0.25, 1.3, 0.4, 1) both;
+}
+@keyframes come {
+  from { transform: translateY(90svh) rotate(-9deg); }
+}
+.photo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.photo img,
+.proof img {
+  object-fit: cover;
+}
+.statement {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.95vw, 2.1rem);
+  font-variation-settings: "wdth" 74, "wght" var(--wght-heading);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.card .statement {
+  padding: 2.2svh 1.5vw 2.6svh;
+}
+/* The side that was right fills the screen. */
+.answer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--head) + 1svh) 0 0;
+  background: var(--g);
+  color: var(--t);
+  animation: fromLeft 0.55s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+.answer[data-from="model"] {
+  animation-name: fromRight;
+}
+@keyframes fromLeft {
+  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  55% { clip-path: polygon(0 0, 62% 0, 96% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 130% 0, 160% 100%, 0 100%); }
+}
+@keyframes fromRight {
+  from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+  55% { clip-path: polygon(38% 0, 100% 0, 100% 100%, 4% 100%); }
+  to { clip-path: polygon(-30% 0, 100% 0, 100% 100%, -60% 100%); }
+}
+.answer > :first-child {
+  width: auto;
+  margin-inline: var(--pad);
+}
+.why {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: end;
+  min-height: 0;
+  margin-top: 1svh;
+}
+.why > :first-child {
+  padding: 0 3vw calc(var(--pad) + 6px) var(--pad);
+}
+.why p:not(.statement) {
+  max-width: 34em;
+  margin: 0.8em 0 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.32;
+}
+.proof {
+  position: relative;
+  height: 100%;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin-top: 1em;
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+.game :is(a, .actions button):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.score > :global([data-fit]) {
+  width: auto;
+  margin-inline: var(--pad);
+}
+.people {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: min(66svh, 50vw);
+}
+.end {
+  position: absolute;
+  left: var(--pad);
+  bottom: calc(var(--pad) + 6px);
+  width: min(36vw, 32rem);
+}
+.end p {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.8vw, 1.9rem);
+  font-weight: var(--wght-heading);
+  line-height: 1.15;
+}
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .bar span {
+    display: none;
+  }
+  .side {
+    --size: 13svh;
+    padding-inline: 10px;
+  }
+  .card {
+    top: 2svh;
+    width: 86vw;
+    height: 60svh;
+    margin-left: -43vw;
+  }
+  .card .statement {
+    padding: 2svh var(--pad) 2.4svh;
+    font-size: 1.45rem;
+  }
+  .why {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .why > :first-child {
+    padding: 2svh var(--pad) calc(var(--pad) + 8px);
+  }
+  .proof {
+    flex: 1;
+    min-height: 0;
+  }
+  .why p:not(.statement) {
+    font-size: 1.1875rem;
+  }
+  .score .end {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    padding: 2.4svh var(--pad) calc(var(--pad) + 8px);
+    background: var(--c-eu-blue);
+    color: white;
+  }
+  .score :global(.pill.pill) {
+    --pill-bg: var(--c-yellow);
+    --pill-fg: var(--c-eu-blue);
+  }
+  .people {
+    bottom: 22svh;
+    height: 44svh;
+    right: -14vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .answer {
+    animation: none;
+  }
+}

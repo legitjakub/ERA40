@@ -1,0 +1,89 @@
+/* Spec 037 · the gate of /o-projektu in its own colour. Without motion: the film with the title on it. */
+.gate {
+  position: relative;
+  background: var(--g);
+}
+.gate[data-live] {
+  height: 260svh;
+}
+.stage {
+  position: relative;
+  height: var(--scene);
+  overflow: clip;
+}
+.gate[data-live] .stage {
+  position: sticky;
+  top: 0;
+}
+.film,
+.veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.film {
+  object-fit: cover;
+}
+.veil {
+  overflow: visible;
+  will-change: transform;
+}
+.gate:not([data-live]) :is(.veil, .hint) {
+  visibility: hidden;
+}
+.figure {
+  font-family: var(--font-brand);
+  font-size: 660px;
+  font-variation-settings: "wdth" 151, "wght" 900;
+  letter-spacing: -0.01em;
+}
+@media (max-aspect-ratio: 1/1) {
+  .figure {
+    font-size: 1190px;
+    font-variation-settings: "wdth" 143, "wght" 900;
+  }
+}
+.hint {
+  position: absolute;
+  left: var(--pad);
+  bottom: var(--pad);
+  margin: 0;
+  color: var(--t);
+  font-size: clamp(1.25rem, 2vw, 2rem);
+  font-weight: var(--wght-heading);
+  line-height: 1;
+}
+.stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+.words {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 16svh var(--pad) calc(var(--pad) + 4px);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--c-ink) 82%, transparent) 60%);
+  color: white;
+}
+.words p {
+  max-width: 44rem;
+  margin: 1.6svh 0 0;
+  font-size: clamp(1.125rem, 1.6vw, 1.6rem);
+  font-weight: var(--wght-ui);
+  line-height: 1.3;
+}
+.tall {
+  display: none;
+}
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .wide {
+    display: none;
+  }
+  .tall {
+    display: block;
+  }
+  .tall > * + * {
+    margin-top: 1svh;
+  }
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ErasmusQuiz } from "@/components/quiz/ErasmusQuiz";
+import { NextPage } from "@/components/next/NextPage";
+import { PackQuiz } from "@/components/quiz/PackQuiz";
 
 export const metadata: Metadata = {
   title: "Jaký jsi Erasmák?",
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
 export default function QuizPage() {
   return (
     <main id="main">
-      <ErasmusQuiz />
+      <PackQuiz />
+      <NextPage to="/zapojte-se" />
     </main>
   );
 }

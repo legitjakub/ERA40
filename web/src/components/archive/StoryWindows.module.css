@@ -348,8 +348,8 @@
   }
 }
 /* Jakub 17. 12.: the feed moves like Reels. One push, one story: the scroll
-   always comes to rest on a whole screen and never skips one. The note and
-   the footer under the last story are stops of their own. */
+   always comes to rest on a whole screen and never skips one. The note,
+   the next page and the footer under the last story are stops of their own. */
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
   :global(html[data-story-feed]) {
     scroll-snap-type: y mandatory;
@@ -372,7 +372,8 @@
   .windows[data-story-feed] .intro {
     scroll-snap-stop: always;
   }
-  :global(html[data-story-feed] main > aside) {
+  :global(html[data-story-feed] main > aside),
+  :global(html[data-story-feed] main > nav) {
     scroll-snap-align: start;
   }
   :global(html[data-story-feed] body > footer) {

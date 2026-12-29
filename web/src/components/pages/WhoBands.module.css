@@ -1,0 +1,135 @@
+/* Spec 037 · five bands without a gap, one of them open. */
+.who {
+  --rows: calc(var(--scene) - var(--head));
+  --shut: calc(var(--rows) * 0.125);
+  display: flex;
+  flex-direction: column;
+  padding-inline: 0;
+}
+.rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--g);
+  color: var(--t);
+  transition: flex-grow 0.6s var(--ease-out);
+}
+.row[data-on] {
+  flex-grow: 4;
+}
+.name {
+  --size: calc(var(--shut) * 0.76);
+  margin: 0;
+  padding: calc(var(--shut) * 0.17) var(--pad) 0;
+}
+.name [data-fit] > span {
+  margin-top: 0;
+}
+.name button {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.name button:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: -8px;
+}
+.more {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  bottom: calc(var(--pad) + 4px);
+  width: min(44vw, 40rem);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.row[data-on] .more {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0.2s;
+}
+.more p {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.9vw, 2rem);
+  font-weight: var(--wght-heading);
+  line-height: 1.18;
+}
+.more p + p {
+  margin-top: 0.5em;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.more a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.show {
+  position: absolute;
+  right: 0;
+  top: var(--shut);
+  width: 46%;
+  height: calc(var(--rows) / 2 - var(--shut));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.row[data-on] .show {
+  opacity: 1;
+}
+.show img {
+  object-fit: cover;
+}
+/* A logo stands on its own white field, never on a colour. */
+.show[data-logo] {
+  display: grid;
+  grid-template-rows: 100%;
+  place-items: center;
+  background: white;
+}
+.show[data-logo] img {
+  width: auto;
+  height: 62%;
+  object-fit: contain;
+}
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .who {
+    --shut: calc(var(--rows) * 0.1);
+  }
+  .row[data-on] {
+    flex-grow: 6;
+  }
+  .name {
+    --size: calc(var(--shut) * 0.76);
+  }
+  .show {
+    width: 100%;
+    height: calc(var(--rows) * 0.6 - var(--shut) - 176px);
+  }
+  .more {
+    right: var(--pad);
+    bottom: 10px;
+    width: auto;
+  }
+  .more p {
+    font-size: 1.1875rem;
+  }
+}

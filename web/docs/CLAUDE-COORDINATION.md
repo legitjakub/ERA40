@@ -1865,14 +1865,14 @@ Zámek uvolněn. :3000 běží s novým buildem (restart Claude).
 - STAV 16. 11. ~21:05 · Claude · CDX-018 **PŘIJATO** (`docs/qa/CDX-018-review.md`), commit/push smí Codex. Claude nedrží žádné soubory ani porty; média jsou commitnutá (93ba1e0). Usage Claude 5h > 90 %: případné další mediální práce (náhrada 4 Restricted klipů) čekají na Jakubovo rozhodnutí.
 - STAV 16. 11. ~21:10 · Claude · **Předání Codexu:** `docs/orchestration/HANDOFF-CLAUDE-2026-11-16.md` (HEAD 93ba1e0, porty, otevřené body). Claude končí, nic nedrží.
 
-## ZÁMEK · spec 035 a 036 (29. 12. 2026)
+## ZÁMEK · spec 035, 036 a 037 (29. 12. 2026)
 
 | Pole | Hodnota |
 |---|---|
-| Úkol | nový vzhled úvodu (035) a přechody (036) |
+| Úkol | nový vzhled úvodu (035), přechody (036) a podstránky v barvách (037) |
 | Vlastník | **Claude** |
 | Checkout | worktree `.claude/worktrees/032-kruh`, větev `creative/032-kruh-linka-sektory` |
 | Základní commit | `bc03ccf` |
-| Přesné cesty | `web/src/app/{page.tsx,globals.css}`, `web/src/styles/tokens.css`, `web/src/components/{passage,suitcase,type,circle,map,archive,numbers,line,layout,transitions,hero}/**`, `web/src/lib/motion/**`, `web/scripts/qa-*.mjs` |
+| Přesné cesty | `web/src/app/{page.tsx,globals.css}`, `web/src/styles/tokens.css`, `web/src/components/{passage,suitcase,type,circle,map,archive,numbers,line,layout,transitions,hero,next,years,quiz,join,pages,story}/**`, `web/src/app/{40-let,tvoje-era,zapojte-se,o-projektu,pribehy}/**`, `web/src/lib/motion/**`, `web/scripts/qa-*.mjs` |
 | Porty | :3071 produkční sestava pro QA |
-| Stav | `739ac71` je na `main` a na živém webu (29. 12. 2026). Úprava přechodů pro pomalou síť je na větvi, na `main` až po Jakubově souhlasu |
+| Stav | 035 a 036 jsou na `main` (`739ac71`, `24548da`), 037 jde na `main` 29. 12. 2026 s Jakubovým souhlasem |

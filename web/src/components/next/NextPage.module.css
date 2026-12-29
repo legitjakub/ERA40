@@ -1,0 +1,70 @@
+/* Spec 037 · the next page waits at the end of this one. */
+.next {
+  --most: calc((var(--scene) - var(--head) - 3svh) / 1.24);
+  height: var(--scene);
+}
+.next[data-lines="2"] {
+  --most: calc((var(--scene) - var(--head) - 5svh) / 2.14);
+}
+.link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: calc(var(--head) + 1svh) var(--pad) 0;
+  color: inherit;
+  text-decoration: none;
+}
+.link:focus-visible {
+  outline: 5px solid currentColor;
+  outline-offset: -8px;
+}
+.link > :global([data-fit]) + :global([data-fit]) {
+  margin-top: 1svh;
+}
+.people {
+  position: absolute;
+  right: 3vw;
+  bottom: 0;
+  height: min(74svh, 50vw);
+}
+.people img {
+  display: block;
+  width: auto;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+.go {
+  position: absolute;
+  left: var(--pad);
+  bottom: calc(var(--pad) + 6px);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .link:hover .people img {
+    animation: hop 0.62s ease-out;
+  }
+}
+@keyframes hop {
+  18% { transform: translateY(2%) scale(1.03, 0.97); }
+  50% { transform: translateY(-8%) scale(0.985, 1.02); }
+  82% { transform: translateY(1%) scale(1.02, 0.98); }
+}
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .next.next {
+    --most: 100vw;
+  }
+  .people {
+    inset: auto 0 0;
+    display: flex;
+    justify-content: center;
+    height: 46svh;
+  }
+  .next[data-lines="1"] .people {
+    height: 58svh;
+  }
+  .people img {
+    max-width: none;
+  }
+  .go {
+    bottom: calc(var(--pad) + 10px + env(safe-area-inset-bottom, 0px));
+  }
+}

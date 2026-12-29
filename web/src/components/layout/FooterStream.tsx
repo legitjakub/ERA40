@@ -10,7 +10,7 @@ import s from "./SiteFooter.module.css";
 export function FooterStream({ children }: { children: ReactNode }) {
   return (
     <div className={s.stream}>
-      <LoopLine kind="footer" />
+      <LoopLine />
       {children}
     </div>
   );

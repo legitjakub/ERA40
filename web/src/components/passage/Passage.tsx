@@ -47,6 +47,8 @@ export function Passage({ to, lead, line = "sun", thing, flight, writes = false,
 
       /** A road from the seam to the horizon; returns half its width where the screen ends. */
       const open = (layer: HTMLElement, p: number) => {
+        const shown = p > 0 ? "visible" : "hidden";
+        if (layer.style.visibility !== shown) layer.style.visibility = shown;
         const top = 1.08 * out(part(p, 0, 0.5)), far = W * (0.02 + 0.6 * wide(part(p, 0.1, 1))), foot = W * 0.51;
         const y = (H * (1 - top)).toFixed(1), c = W / 2;
         layer.style.clipPath = `polygon(${(c - far).toFixed(1)}px ${y}px, ${(c + far).toFixed(1)}px ${y}px, ${(c + foot).toFixed(1)}px 100%, ${(c - foot).toFixed(1)}px 100%)`;

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { JoinForm } from "@/components/join/JoinForm";
+import { JoinRoad } from "@/components/join/JoinRoad";
+import { NextPage } from "@/components/next/NextPage";
 
 export const metadata: Metadata = {
   title: "Sdílet příběh",
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
 export default function JoinPage() {
   return (
     <main id="main">
-      <JoinForm />
+      <JoinRoad />
+      <NextPage to="/o-projektu" />
     </main>
   );
 }

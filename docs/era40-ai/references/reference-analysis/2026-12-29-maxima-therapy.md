@@ -42,3 +42,21 @@
 ## Co nebereme
 
 Mraky, postavičky, kreslený styl, pastelovou paletu, písmo, texty, kolo programů ani kód.
+
+## Podstránky (prohlédnuto 29. 12. 2026, 1200 × 675 a 390 × 844)
+
+**Ověřeno**
+- Každá stránka stojí na vlastní syté barvě: příběh firmy krémová se žlutou, program 3–18 světle zelená s tmavší zelenou, kontakt jiná. Logo a klín přechodu mají barvu stránky.
+- První věta je pár velkých úzkých řádků v barvě stránky. Řádky začínají přes sebe a při scrollu se rozestoupí.
+- Fotka přijede se šikmou hranou a vyplní šířku. Ploché kresby stojí **před fotkou** a přes předěl, takže obraz má dvě vrstvy.
+- Program: karty služeb vyletí jedna po druhé nad barvou, pak dva velké řádky titulku s předmětem mezi písmeny, malá nakloněná fotka vpravo.
+- Citát stojí vedle kulatého portrétu, na telefonu pod ním.
+- Konec stránky přebírá barvu další stránky: „Next stop“ a její název přes šířku.
+- Kontakt a FAQ jsou krátké: barva a jeden bílý list.
+- Telefon má stejné pořadí, jen v jednom sloupci.
+
+**Co si ERA40 bere:** jednu barvu na stránku, vrstvu před fotkou, řádky, které se rozestoupí, a název další stránky na konci.
+
+**Co nebereme:** mraky, postavičky, bílé zaoblené listy, úvod opakovaný na každé stránce, nápis „Next stop“.
+
+**Ten Years Away** (`ten.375.studio`) jsem chtěl prohlédnout pro přechod mezi roky, ale v automatickém prohlížeči zůstal na načítání. Nic z něj nepřebírám.

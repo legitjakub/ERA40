@@ -33,8 +33,8 @@
   --t-coral: #0b1b33; /* 5.7:1 */
   --g-violet: #6434c8;
   --t-violet: #ffffff; /* 7.3:1 */
-  --g-azure: #007fc7;
-  --t-azure: #ffffff; /* 4.3:1, large type only */
+  --g-azure: #007ac0; /* the Erasmus+ blue one shade deeper, so the small words of the header read on it */
+  --t-azure: #ffffff; /* 4.6:1 */
   --g-green: #689f38;
   --t-green: #0b1b33; /* 5.4:1 */
   --c-focus-inner: #ffed00; /* focus ring, inner (on blue/ink) */

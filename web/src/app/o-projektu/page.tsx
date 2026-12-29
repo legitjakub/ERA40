@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { FactOrModel } from "@/components/pages/FactOrModel";
-import { FortyGate } from "@/components/pages/FortyGate";
-import a from "./about.module.css";
-import s from "@/components/pages/Prose.module.css";
+import { NextPage } from "@/components/next/NextPage";
+import { FactThrow } from "@/components/pages/FactThrow";
+import { FortyRoad } from "@/components/pages/FortyRoad";
+import { WhoBands } from "@/components/pages/WhoBands";
+import { Passage } from "@/components/passage/Passage";
 
 export const metadata: Metadata = {
   title: "O projektu",
@@ -14,34 +13,12 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main id="main" className={`${s.page} ${a.page}`}>
-      <FortyGate
-        title="Čtyřicet let cest"
-        lead="Erasmus+ navždy je digitální výstava ke 40 letům evropského programu Erasmus+ (1987–&#8288;2027). Česko je jeho součástí od roku 1998."
-      />
-      {/* Spec 029: the facts live in the homepage's numbers now, the reasons and the
-          three stock photographs of "how we work" said nothing new. */}
-      <div className={a.game}><FactOrModel /></div>
-
-      <section className={`band sheet ${a.who}`} aria-labelledby="who-title">
-        <div className="band-head">
-          <h2 id="who-title" className="chapter-title">Kdo za webem stojí</h2>
-        </div>
-        <div className={a.logos}>
-          <a href="https://www.dzs.cz/">
-            <Image src="/brand/dzs.svg" alt="Dům zahraniční spolupráce" width={72} height={72} />
-            <span>Program Erasmus+ v&nbsp;Česku zajišťuje Dům zahraniční spolupráce.</span>
-          </a>
-          <a href="https://erasmus-plus.ec.europa.eu/cs">
-            <Image src="/brand/eu.svg" alt="Evropská unie" width={108} height={72} />
-            <span>Program Erasmus+ financuje Evropská unie.</span>
-          </a>
-        </div>
-        <p className={a.pending}>
-          Vydavatel tohoto webu, kontaktní adresa a&nbsp;partneři výročí <span className={s.todo}>čekají na potvrzení</span>.
-          Do té doby piš přes <Link href="/zapojte-se#organizace">formulář pro školy a&nbsp;organizace</Link>.
-        </p>
-      </section>
+    <main id="main">
+      <FortyRoad title="Čtyřicet let cest" lines={["Čtyřicet", "let cest"]} lead="Erasmus+ navždy je digitální výstava ke 40 letům evropského programu Erasmus+ (1987–2027). Česko je jeho součástí od roku 1998." />
+      <FactThrow />
+      <Passage to="teal" lead="sun" thing="swallow" flight={{ x: [1.4, -0.4], y: [0.1, 0.5], turn: [-20, -60], bow: 0.2 }} />
+      <WhoBands />
+      <NextPage to="/40-let" />
     </main>
   );
 }

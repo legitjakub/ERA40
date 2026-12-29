@@ -1,0 +1,328 @@
+/* Spec 037 · years you walk through. Without the script the scenes stand under each other. */
+.years {
+  position: relative;
+}
+.years[data-live] {
+  height: calc((var(--steps) - 1) * 92svh + var(--scene));
+}
+.years[data-live] .stage {
+  position: sticky;
+  top: 0;
+  height: var(--scene);
+  overflow: clip;
+}
+.years[data-live] .gate {
+  position: absolute;
+  z-index: var(--z);
+  inset: 0;
+  background: none;
+}
+.stop {
+  position: absolute;
+  top: calc(var(--k) * (100% - 100svh) / (var(--steps) - 1));
+}
+.cover,
+.lead {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--g);
+}
+.year {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8vw;
+  width: 100%;
+  margin: 0;
+  padding: 1.4svh 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.year:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: -4px;
+}
+.half {
+  display: block;
+  transform-origin: 100% 46%;
+  will-change: transform;
+}
+.half + .half {
+  transform-origin: 0% 46%;
+}
+/* What stands before the year. */
+.figure {
+  position: absolute;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.figure > div {
+  position: relative;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+.figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.floor {
+  position: absolute;
+  inset: auto 0 0;
+  display: none;
+  height: var(--low, 34svh);
+  background: var(--c-eu-blue);
+}
+.floor[data-tone="ink"] {
+  background: var(--c-ink);
+}
+.words {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  bottom: calc(var(--pad) + 0.4svh);
+  width: min(44vw, 39rem);
+}
+.words h2 {
+  margin: 0 0 0.3em;
+  font-size: clamp(2rem, 4vw, 4.6rem);
+  font-variation-settings: "wdth" 62, "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+  line-height: 0.98;
+}
+.words p {
+  margin: 0;
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
+  line-height: 1.38;
+}
+.words .note {
+  margin-top: 0.8em;
+  font-size: 0.875rem;
+}
+.words :global(.pill) {
+  margin-top: 0.9em;
+}
+.gate[data-gate="open"] .words p {
+  font-size: clamp(1.25rem, 2vw, 2.1rem);
+  font-weight: var(--wght-heading);
+  line-height: 1.12;
+}
+
+/* A wide screen: every year is built differently. */
+@media (min-width: 560px) and (min-aspect-ratio: 5/6) {
+  /* The year leaves its text the room it needs, however low the screen is. */
+  .year {
+    --text: clamp(190px, 45svh, 340px);
+    --most: calc((var(--scene) - var(--head) - 2.4svh - var(--text)) / 0.76);
+  }
+  .gate[data-gate="1998"] .year {
+    --text: 26svh;
+  }
+  .gate[data-gate="2027"] .year {
+    --text: clamp(200px, 47svh, 400px);
+  }
+  .gate[data-gate="open"] .year {
+    --most: calc((var(--scene) - var(--head) - var(--low) - 4svh) / 1.98);
+    grid-template-columns: 1fr;
+    gap: 1.4svh;
+  }
+  .gate[data-gate="open"] .half {
+    transform-origin: 50% 60%;
+  }
+  .gate[data-gate="open"] .figure {
+    right: 3vw;
+    bottom: var(--low);
+    height: min(62svh, 44vw);
+    aspect-ratio: 1390 / 1083;
+  }
+  .gate[data-gate="open"] {
+    --low: 14svh;
+  }
+  .gate[data-gate="open"] .floor {
+    display: block;
+  }
+  .gate[data-gate="open"] .words {
+    right: var(--pad);
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: var(--low);
+    color: white;
+  }
+  .gate[data-gate="1987"] .figure {
+    right: 0;
+    width: 48vw;
+    height: auto;
+    aspect-ratio: 1600 / 1002;
+    max-height: 62svh;
+  }
+  /* Prague stands over its river, and the text is in the river. */
+  .gate[data-gate="1998"] {
+    --low: 25svh;
+  }
+  .gate[data-gate="1998"] .floor {
+    display: block;
+  }
+  .gate[data-gate="1998"] .figure {
+    left: 0;
+    right: 0;
+    bottom: calc(var(--low) - 5svh);
+    height: min(43.5vw, 68svh);
+  }
+  .gate[data-gate="1998"] .figure img {
+    object-position: 0 100%;
+  }
+  .gate[data-gate="1998"] .words {
+    right: var(--pad);
+    bottom: 0;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 3vw;
+    align-items: center;
+    width: auto;
+    height: var(--low);
+    color: white;
+  }
+  .gate[data-gate="2004"] .figure {
+    right: 3vw;
+    bottom: 5svh;
+    width: min(54vw, 98svh);
+    aspect-ratio: 1.575;
+  }
+  .gate[data-gate="2007"] .figure {
+    left: 1vw;
+    height: min(80svh, 58vw);
+    aspect-ratio: 1543 / 1451;
+  }
+  .gate[data-gate="2014"] .figure {
+    left: 5vw;
+    height: min(66svh, 46vw);
+    aspect-ratio: 1.02;
+  }
+  .gate:is([data-gate="2007"], [data-gate="2014"]) .words {
+    left: auto;
+    right: var(--pad);
+    width: min(38vw, 36rem);
+  }
+  .gate[data-gate="2021"] .figure {
+    right: 2vw;
+    height: min(80svh, 50vw);
+    aspect-ratio: 1225 / 1071;
+  }
+  .gate[data-gate="2021"] .words {
+    width: min(34vw, 34rem);
+  }
+  .gate[data-gate="2027"] .figure {
+    right: 5vw;
+    height: min(90svh, 62vw);
+    aspect-ratio: 1573 / 1700;
+  }
+  .gate[data-gate="2027"] .words {
+    width: min(38vw, 40rem);
+  }
+}
+/* The sky over the hut is empty, so the print starts under it. */
+.gate[data-gate="2014"] .figure img {
+  object-position: 50% 100%;
+}
+/* The oval sticker is cut from the leaflet by its own edge. */
+.gate[data-gate="2004"] .figure > div {
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  rotate: -7deg;
+  clip-path: ellipse(49.6% 49.4%);
+}
+.gate[data-gate="2004"] .figure img {
+  height: 157% !important;
+  object-fit: fill;
+}
+
+/* An upright screen: two rows of the year, the text on a floor, the people behind it. */
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .gate {
+    --low: max(35svh, 246px);
+  }
+  .gate[data-gate="open"] .year {
+    --most: 100vw;
+    grid-template-columns: 1fr;
+    gap: 1.2svh;
+  }
+  .gate[data-gate="open"] .half {
+    --size: calc(27svh / 0.9);
+    transform-origin: 50% 60%;
+  }
+  .gate[data-gate="open"] .words p {
+    font-size: 1.6rem;
+  }
+  .floor {
+    display: block;
+  }
+  .words {
+    right: var(--pad);
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: auto;
+    height: var(--low);
+    color: white;
+  }
+  .words h2 {
+    font-size: 1.9rem;
+  }
+  .words .note {
+    font-size: 0.8125rem;
+  }
+  .figure {
+    left: 0;
+    right: 0;
+    bottom: calc(var(--low) - 1px);
+    height: 40svh;
+  }
+  .figure img {
+    object-fit: contain;
+    object-position: 50% 100%;
+  }
+  .gate[data-gate="1987"] .figure {
+    height: 36svh;
+  }
+  .gate:is([data-gate="1987"], [data-gate="2014"]) .figure img {
+    object-fit: cover;
+  }
+  .gate[data-gate="1998"] .figure {
+    bottom: calc(var(--low) - 4svh);
+    height: 45svh;
+  }
+  .gate[data-gate="1998"] .figure img {
+    object-fit: cover;
+    object-position: 8% 100%;
+  }
+  .gate[data-gate="2004"] .figure {
+    left: -3vw;
+    right: -3vw;
+    bottom: calc(var(--low) + 1svh);
+    height: auto;
+    aspect-ratio: 1.575;
+  }
+  .gate[data-gate="2014"] .figure {
+    height: 39svh;
+  }
+  .gate[data-gate="2014"] .figure img {
+    object-position: 50% 72%;
+  }
+  .gate[data-gate="2027"] .figure {
+    height: 46svh;
+  }
+}

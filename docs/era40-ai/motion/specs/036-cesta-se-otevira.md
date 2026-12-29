@@ -1,6 +1,6 @@
 # Spec 036 · Cesta se otevírá
 
-**Stav:** Jakub si o změnu řekl 29. 12. 2026 („přechodama se mi líbí třeba tento web, zkus to tvoje řešení nějak přiblížit tomuhle, ty prvky vymyslet“). Zveřejněno na `main` 29. 12. 2026 spolu se specem 035 (`739ac71`, Jakubovo „Ano, pushni“). Úprava pro pomalou síť (oddíl „Pomalá síť“) je zatím jen na větvi `creative/032-kruh-linka-sektory` a na `main` čeká na samostatný souhlas.
+**Stav:** Jakub si o změnu řekl 29. 12. 2026 („přechodama se mi líbí třeba tento web, zkus to tvoje řešení nějak přiblížit tomuhle, ty prvky vymyslet“). Zveřejněno na `main` 29. 12. 2026 spolu se specem 035 (`739ac71`, Jakubovo „Ano, pushni“). Úprava pro pomalou síť (oddíl „Pomalá síť“) je na `main` od téhož dne (`24548da`).
 
 **Reference:** Maxima Therapy, rozbor `references/reference-analysis/2026-12-29-maxima-therapy.md`.
 
