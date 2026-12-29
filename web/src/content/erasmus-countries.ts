@@ -37,7 +37,12 @@ export const takesPart = (country: Country, year: number) =>
   year >= country.since && !(country.away !== undefined && year >= country.away && year < country.back!);
 export const countIn = (year: number) => countries.filter((country) => takesPart(country, year)).length;
 export const membership = ({ since, away, back }: Country) => (away ? `${since}–${away - 1} a\u00a0znovu od roku ${back}` : `od roku ${since}`);
-export const nameAt = map.names as unknown as Record<CountryCode, [number, number]>;
+/** How people greet each other there. One informal greeting in the country's main language (spec 035). */
+export const hello: Record<CountryCode, string> = {
+  at: "Servus", be: "Hallo", bg: "Zdravej", ch: "Grüezi", cy: "Geia", cz: "Ahoj", de: "Hallo", dk: "Hej", ee: "Tere", es: "Hola", fi: "Moi", fr: "Salut",
+  gb: "Hello", gr: "Geia", hr: "Bok", hu: "Szia", ie: "Dia duit", is: "Halló", it: "Ciao", li: "Hoi", lt: "Labas", lu: "Moien", lv: "Čau", mk: "Zdravo",
+  mt: "Bonġu", nl: "Hoi", no: "Hei", pl: "Cześć", pt: "Olá", ro: "Salut", rs: "Zdravo", se: "Hej", si: "Živjo", sk: "Ahoj", tr: "Merhaba",
+};
 export const cityAt = map.cities as unknown as Record<keyof typeof map.cities, [number, number]>;
 
 type Step = { year: number; title: string; text: string; source: { label: string; url: string } };
@@ -57,9 +62,9 @@ export type City = keyof typeof map.cities;
 type Trip = { code: CountryCode; city: City; name: string; label: [dx: number, dy: number, anchor: "start" | "middle" | "end"] };
 const trip = {
   it: { code: "it", city: "rim", name: "Itálie", label: [13, 6, "start"] },
-  pt: { code: "pt", city: "lisabon", name: "Portugalsko", label: [-8, -16, "start"] },
+  pt: { code: "pt", city: "lisabon", name: "Portugalsko", label: [-22, 62, "start"] },
   de: { code: "de", city: "berlin", name: "Německo", label: [-4, -15, "middle"] },
-  es: { code: "es", city: "madrid", name: "Španělsko", label: [8, 27, "middle"] },
+  es: { code: "es", city: "madrid", name: "Španělsko", label: [10, -18, "middle"] },
   sk: { code: "sk", city: "bratislava", name: "Slovensko", label: [16, 14, "start"] },
   gb: { code: "gb", city: "londyn", name: "Británie", label: [-6, -16, "end"] },
   fr: { code: "fr", city: "pariz", name: "Francie", label: [-8, 28, "middle"] },

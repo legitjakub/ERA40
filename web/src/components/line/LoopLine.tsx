@@ -22,17 +22,13 @@ export function LoopLine({ kind }: { kind: "story" | "footer" }) {
     () => {
       const drawing = svg.current, host = drawing?.parentElement;
       if (!drawing || !host) return;
-      const path = drawing.querySelector("path")!, head = drawing.querySelector("circle")!;
+      const path = drawing.querySelector("path")!;
       let L = 0, progress = reduced ? 1 : 0;
       const draw = () => {
         // Chrome throws on a point of an empty path: nothing is drawn before the first measure.
         if (!L) return;
         path.style.strokeDasharray = `${L.toFixed(1)} ${L.toFixed(1)}`;
         path.style.strokeDashoffset = `${(L * (1 - progress)).toFixed(1)}`;
-        const at = path.getPointAtLength(L * progress);
-        head.setAttribute("cx", at.x.toFixed(1));
-        head.setAttribute("cy", at.y.toFixed(1));
-        head.style.opacity = reduced || progress < 0.01 || progress > 0.995 ? "0" : "1";
         drawing.dataset.drawn = progress.toFixed(3);
       };
       const measure = () => {
@@ -67,7 +63,6 @@ export function LoopLine({ kind }: { kind: "story" | "footer" }) {
         trigger?.kill();
         resize.disconnect();
         path.removeAttribute("style");
-        head.removeAttribute("style");
       };
     },
     { dependencies: [reduced, kind] },
@@ -76,7 +71,6 @@ export function LoopLine({ kind }: { kind: "story" | "footer" }) {
   return (
     <svg ref={svg} className={`${s.line} ${s[kind]}`} aria-hidden="true" data-loop-line={kind}>
       <path />
-      <circle r="7" cx="-20" cy="-20" />
     </svg>
   );
 }

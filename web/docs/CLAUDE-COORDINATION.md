@@ -1864,3 +1864,15 @@ Zámek uvolněn. :3000 běží s novým buildem (restart Claude).
 - STAV 16. 11. ~21:00 · Claude · Hero video znovu přegenerováno (D-029), média i build-hero uvolněna. **Claude nedrží žádné soubory; build/QA má Codex.** Nový blokátor spuštění: licence 4 záběrů Mixkit (MISSING_INPUTS).
 - STAV 16. 11. ~21:05 · Claude · CDX-018 **PŘIJATO** (`docs/qa/CDX-018-review.md`), commit/push smí Codex. Claude nedrží žádné soubory ani porty; média jsou commitnutá (93ba1e0). Usage Claude 5h > 90 %: případné další mediální práce (náhrada 4 Restricted klipů) čekají na Jakubovo rozhodnutí.
 - STAV 16. 11. ~21:10 · Claude · **Předání Codexu:** `docs/orchestration/HANDOFF-CLAUDE-2026-11-16.md` (HEAD 93ba1e0, porty, otevřené body). Claude končí, nic nedrží.
+
+## ZÁMEK · spec 035 a 036 (29. 12. 2026)
+
+| Pole | Hodnota |
+|---|---|
+| Úkol | nový vzhled úvodu (035) a přechody (036) |
+| Vlastník | **Claude** |
+| Checkout | worktree `.claude/worktrees/032-kruh`, větev `creative/032-kruh-linka-sektory` |
+| Základní commit | `bc03ccf` |
+| Přesné cesty | `web/src/app/{page.tsx,globals.css}`, `web/src/styles/tokens.css`, `web/src/components/{passage,suitcase,type,circle,map,archive,numbers,line,layout,transitions,hero}/**`, `web/src/lib/motion/**`, `web/scripts/qa-*.mjs` |
+| Porty | :3071 produkční sestava pro QA |
+| Stav | na větvi, na `main` až po Jakubově souhlasu |

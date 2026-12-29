@@ -1,256 +1,199 @@
-/* Spec 032 · Čísla: one figure per screen, in type; the sky sheet of spec 028. */
+/* Spec 035 · figures from edge to edge, one colour each. */
 .numbers {
   position: relative;
-  z-index: 1;
-  margin-top: calc(var(--sheet-r) * -1);
-  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
-  background: var(--f-sky);
-  color: var(--c-ink);
 }
-.head {
-  padding: 14svh var(--side) 0;
+.tall {
+  display: none;
 }
-.head h2 {
-  margin: 0;
-  color: var(--c-heading);
-  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  line-height: 1.1;
+.stack {
+  position: relative;
+}
+.stack[data-live] {
+  height: calc((var(--sheets) - 1) * 85svh + var(--scene));
+}
+.stack[data-live] .pile {
+  position: sticky;
+  top: 0;
+  height: var(--scene);
+  overflow: clip;
+}
+.stack[data-live] .figure {
+  position: absolute;
+  z-index: var(--z);
+  inset: 0;
+}
+.stop {
+  position: absolute;
+  top: calc(var(--k) * (100% - 100svh) / (var(--sheets) - 1));
 }
 .figure {
-  display: grid;
-  align-content: center;
-  gap: 2svh;
-  min-height: 78svh;
-  padding: 6svh var(--side);
-  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
-.big {
+.figure > span + span {
+  margin-top: 1.6svh;
+}
+.figure > p {
+  max-width: 46em;
   margin: 0;
-  color: var(--c-heading);
-  font-size: min(15vw, 26svh);
-  font-variant-numeric: tabular-nums;
-  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 0.86;
-  white-space: nowrap;
+  padding: calc(0.8em + 2svh) 0 1em;
+  line-height: 1.4;
 }
-.say {
-  max-width: 22em;
-  margin: 0;
-  font-size: clamp(1.25rem, 2.3vw, 2.2rem);
-  line-height: 1.25;
+/* White on the azure is 4.3:1: enough only for large or bold type. */
+.figure[data-ground="azure"] > p {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
-.source {
-  max-width: 60ch;
-  margin: 0;
-  color: var(--c-mute);
-  font-size: 0.8125rem;
-  line-height: 1.45;
+.photo {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin-inline: calc(var(--pad) * -1);
 }
-.source a {
-  color: inherit;
+.photo img {
+  object-fit: cover;
 }
-.ask {
-  margin: 0;
-  color: var(--c-heading);
-  font-size: clamp(2.2rem, 4.6vw, 4.6rem);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 1.02;
-  text-wrap: balance;
+.numbers a:focus-visible,
+.chart button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
 }
 
-/* The years: above the line who left, below it who came; one scale. */
+/* A wide and low screen: the sentence and its source share a row, so the
+   photograph keeps its height. */
+@media (min-aspect-ratio: 18/10) and (min-width: 560px) {
+  .figure {
+    display: grid;
+    grid-template-columns: 62% minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: calc(var(--pad) * 1.6);
+  }
+  .figure > :is(span:first-of-type, .photo) {
+    grid-column: 1 / -1;
+  }
+  .figure > p {
+    align-self: end;
+    padding: 0 0 0.2em;
+  }
+  .photo {
+    margin-top: 2.4svh;
+  }
+}
+
+/* The years: two bars a year, the chosen year opens. */
 .years {
-  display: grid;
-  gap: 2.4svh;
-  padding: 14svh var(--side) 10svh;
-}
-.legend {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: var(--wght-ui);
+  flex-direction: column;
 }
-.legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.legend i {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-}
-.keyOut,
-.up {
-  background: var(--c-eu-blue);
-}
-.keyIn,
-.down {
-  background: var(--c-eplus);
+.detail {
+  margin: 1.6svh 0 0;
+  min-height: 1.15em;
+  font-size: clamp(1.25rem, 2.6vw, 2.6rem);
+  font-variation-settings: "wdth" 75, "wght" 760;
+  line-height: 1.1;
 }
 .chart {
-  display: grid;
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  /* The whole scene, legend to source, fits one screen even when it is short. */
-  height: min(52svh, 46vw, calc(100svh - 25rem));
-  min-height: 9rem;
-  margin: 0 0 1.8em;
+  flex: 1 1 0;
+  display: flex;
+  gap: clamp(3px, 0.7vw, 12px);
+  min-height: 0;
+  margin: 2svh 0 0;
   padding: 0;
   list-style: none;
 }
 .chart li {
-  --g: 1;
-  position: relative;
-  transition: opacity 0.3s var(--ease-out);
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: flex-grow 0.45s var(--ease-out);
 }
-.chart li[data-off] {
-  opacity: 0.35;
+.chart li[data-on] {
+  flex-grow: 2.4;
 }
 .chart button {
-  position: absolute;
-  inset: 0;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: 6px;
   background: none;
   cursor: pointer;
 }
-.chart button:focus-visible {
-  outline: 3px solid var(--c-ink);
-  outline-offset: 2px;
+.out,
+.in {
+  flex: 1;
+  transform: scaleY(var(--grow, 1));
+  transform-origin: 50% 100%;
+  background: var(--c-eu-blue);
 }
-.up,
-.down {
-  position: absolute;
-  left: 22%;
-  right: 22%;
-  height: calc((50% - 2px) * var(--h) * var(--g));
+.out {
+  height: calc(var(--out) * 100%);
 }
-.up {
-  --h: var(--out);
-  bottom: calc(50% + 1px);
-  border-radius: 4px 4px 0 0;
+.in {
+  height: calc(var(--in) * 100%);
 }
-.down {
-  --h: var(--in);
-  top: calc(50% + 1px);
-  border-radius: 0 0 4px 4px;
+.in,
+.keyIn {
+  background: white;
+  box-shadow: inset 0 0 0 3px var(--c-eu-blue);
 }
-.year {
-  position: absolute;
-  pointer-events: none;
-  left: 0;
-  right: 0;
-  top: 100%;
-  padding-top: 6px;
-  color: var(--c-mute);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
+.chart li > span {
+  padding-top: 8px;
+  font-size: clamp(0.875rem, 1.6vw, 1.6rem);
+  font-variation-settings: "wdth" 75, "wght" 760;
+  line-height: 1;
   text-align: center;
 }
-.chart li[data-on] .year {
-  color: var(--c-ink);
-  font-weight: var(--wght-ui);
-}
-.detail {
-  min-height: 2.6em;
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
   margin: 0;
-  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+  padding: 12px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+  line-height: 1.35;
 }
-
-/* 86 of 100: a ring that is 86 % closed. */
-.share {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 5vw;
-  min-height: 78svh;
-  padding: 6svh var(--side);
-  box-sizing: border-box;
+.legend i {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: -2px;
 }
-.ring {
-  position: relative;
-  width: min(36vw, 52svh);
-  aspect-ratio: 1;
+.keyOut {
+  background: var(--c-eu-blue);
 }
-.ring svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.track,
-.arc {
-  fill: none;
-  stroke-width: 10;
-}
-.track {
-  stroke: rgb(0 68 148 / 0.16);
-}
-.arc {
-  stroke: var(--c-heading);
-  stroke-linecap: round;
-}
-.ringText {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  margin: 0;
-  color: var(--c-heading);
-  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
-  font-weight: var(--wght-ui);
-  text-align: center;
-}
-.ringText b {
-  font-size: min(12vw, 20svh);
-  font-variation-settings: "wdth" var(--wdth-figure), "wght" var(--wght-display);
-  font-weight: normal;
-  letter-spacing: var(--ls-display);
-  line-height: 0.9;
-}
-.share .say {
-  margin-bottom: 2svh;
-}
-
-@media (max-width: 767px) {
-  .head {
-    padding-top: 10svh;
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .wide {
+    display: none;
   }
-  .figure,
-  .share {
-    min-height: 64svh;
+  .tall {
+    display: block;
   }
-  .big {
-    font-size: 19vw;
+  .figure > p {
+    font-size: 0.95rem;
   }
-  .years {
-    padding-top: max(10svh, 84px);
+  .chart li > span b {
+    display: none;
   }
-  .chart {
-    height: min(44svh, calc(100svh - 26.5rem));
+  .legend {
+    font-size: 0.875rem;
   }
-  .up,
-  .down {
-    left: 14%;
-    right: 14%;
+}
+@media (max-height: 559px) and (min-aspect-ratio: 5/6) {
+  .figure > p {
+    padding: 0.5em 0;
+    font-size: 0.875rem;
+    line-height: 1.25;
   }
-  .year {
-    font-size: 0.6875rem;
+  .legend {
+    padding-block: 6px 8px;
+    font-size: 0.75rem;
   }
-  .share {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
-    gap: 4svh;
-  }
-  .ring {
-    width: min(64vw, 40svh);
-  }
-  .ringText b {
-    font-size: 18vw;
+  .detail {
+    font-size: 1.1rem;
   }
 }

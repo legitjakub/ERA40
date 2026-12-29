@@ -187,24 +187,31 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
   border: 0;
 }
 
-/* Spec 023: every homepage chapter opens the same way. */
-.chapter-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 18px;
-  color: var(--c-eu-blue);
-  font-size: var(--fs-meta);
-  font-weight: var(--wght-ui);
-  font-variant-numeric: tabular-nums;
+/* Spec 035: the ground of a scene and the type on it. The header reads the
+   same attribute and takes the colour of the scene under it. */
+[data-ground="sun"] { --g: var(--g-sun); --t: var(--t-sun); }
+[data-ground="teal"] { --g: var(--g-teal); --t: var(--t-teal); }
+[data-ground="orange"] { --g: var(--g-orange); --t: var(--t-orange); }
+[data-ground="coral"] { --g: var(--g-coral); --t: var(--t-coral); }
+[data-ground="violet"] { --g: var(--g-violet); --t: var(--t-violet); }
+[data-ground="azure"] { --g: var(--g-azure); --t: var(--t-azure); }
+[data-ground="green"] { --g: var(--g-green); --t: var(--t-green); }
+[data-ground="ink"],
+[data-ground="photo"] { --g: var(--c-ink); --t: white; }
+.scene {
+  position: relative;
+  isolation: isolate;
+  height: var(--scene);
+  padding: var(--head) var(--pad) 0;
+  overflow: clip;
+  background: var(--g);
+  color: var(--t);
+  scroll-margin-top: 0;
 }
-.chapter-kicker::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
+.scene :is(h2, h3, a) {
+  color: inherit;
 }
+
 .chapter-title {
   margin: 0;
   color: var(--c-heading);

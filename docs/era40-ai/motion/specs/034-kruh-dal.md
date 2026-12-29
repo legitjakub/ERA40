@@ -1,6 +1,6 @@
 # Spec 034 · Čtvrtá zastávka: Dál
 
-**Stav:** schváleno 28. 12. 2026 („Ano, do webu“) a zapojeno na větvi `creative/032-kruh-linka-sektory`. Na `main` zatím není, push potřebuje Jakubův souhlas.
+**Stav:** schváleno 28. 12. 2026 („Ano, do webu“) a zapojeno na větvi `creative/032-kruh-linka-sektory`. Na `main` od 28. 12. 2026 (`bc03ccf`, „Ano, pushni“).
 
 **Prototyp:** `docs/era40-ai/prototypes/034-kruh-dal/index.html`. Vychází z prototypu 033, který je na webu.
 

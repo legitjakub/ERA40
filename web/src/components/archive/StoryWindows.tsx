@@ -4,10 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
+import { Fit } from "@/components/type/Fit";
 import { stories } from "@/content/stories";
 import { storyFilm } from "@/content/story-films";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { gsap } from "@/lib/gsap/setup";
+import { useScene } from "@/lib/gsap/useScene";
 import { leaveFilm } from "@/lib/filmHandover";
+import { arrive } from "@/lib/motion/arrive";
 import { setPlace, setSound, useSound } from "@/lib/sound";
 import s from "./StoryWindows.module.css";
 
@@ -19,6 +23,10 @@ const subscribe = (change: () => void) => {
   query.addEventListener("change", change);
   return () => query.removeEventListener("change", change);
 };
+/** Spec 035: on the homepage each place says hello in its own language. */
+const greeting: Record<string, string> = {
+  valencie: "Hola", lipsko: "Hallo", "praha-in": "Ahoj", "porto-sos": "Olá", ucitelka: "Moi", vymena: "Cześć", kariera: "Salut", pratelstvi: "Ciao",
+};
 const two = (n: number) => String(n).padStart(2, "0");
 
 /*
@@ -26,8 +34,10 @@ const two = (n: number) => String(n).padStart(2, "0");
  * film that never changes size, so opening one uncovers more of it. The
  * place under the pointer, finger or focus is the one you hear.
  * Spec 023: phones get no windows. /pribehy is a feed of eight screens,
- * the homepage a strip of eight cards; one tap goes in, the story in view
+ * the homepage a strip of eight screens; one tap goes in, the story in view
  * is the one that plays.
+ * Spec 035: on the homepage a greeting fills every window from edge to edge
+ * and one window is always open, so the wall needs no title over it.
  */
 export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
   const Title = chapter ? "h2" : "h1";
@@ -38,7 +48,8 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
   const section = useRef<HTMLElement>(null);
   const closing = useRef(false);
   const current = useRef(-1);
-  const [active, setActive] = useState(-1);
+  const closed = chapter ? 0 : -1;
+  const [active, setActive] = useState(closed);
   const [entering, setEntering] = useState(-1);
   const [stopped, setStopped] = useState(false);
   const still = reduced || stopped;
@@ -108,9 +119,9 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
   useEffect(() => {
     return () => {
       setEntering(-1);
-      setActive(-1);
+      setActive(closed);
     };
-  }, []);
+  }, [closed]);
 
   useEffect(() => {
     // The homepage has no sound (Jakub, 1 Dec 2026).
@@ -153,6 +164,27 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
       document.removeEventListener("visibilitychange", update);
     };
   }, [active, phone, still]);
+
+  // Spec 036: on the homepage the windows grow out of the ground of the map
+  // like a skyline, each at its own speed, and stand level when they arrive.
+  useScene(
+    () => {
+      const element = wall.current;
+      if (!chapter || !element || reduced) return;
+      const items = [...element.children] as HTMLElement[], ease = gsap.parseEase("power1.in");
+      const lag = [0.1, 0.62, 0.34, 0.82, 0.48, 0.94, 0.26, 0.7];
+      const settle = arrive(element, (p) => {
+        section.current?.toggleAttribute("data-rising", p < 1);
+        items.forEach((item, i) => { item.style.translate = p < 1 ? `0 ${(lag[i % 8] * (1 - ease(p)) * 100).toFixed(2)}%` : ""; });
+      });
+      return () => {
+        settle();
+        section.current?.removeAttribute("data-rising");
+        for (const item of items) item.style.translate = "";
+      };
+    },
+    { dependencies: [chapter, reduced], scope: section },
+  );
 
   // Phones: the story that fills the screen is the one that plays and sounds.
   useEffect(() => {
@@ -259,13 +291,15 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
       ref={section}
       id={chapter ? "pribehy" : undefined}
       data-section={chapter ? "lide" : undefined}
+      data-head={chapter ? "photo" : undefined}
       data-chapter={chapter ? "05" : undefined}
       data-story-feed={chapter ? undefined : ""}
       className={s.windows}
       aria-labelledby="windows-title"
+      data-skyline={chapter || undefined}
       data-active={(!phone && active >= 0) || undefined}
       data-entering={entering >= 0 || undefined}
-      onPointerLeave={(event) => event.pointerType === "mouse" && entering < 0 && setActive(-1)}
+      onPointerLeave={(event) => event.pointerType === "mouse" && entering < 0 && setActive(closed)}
     >
       <ol ref={wall} className={s.wall} style={{ "--tracks": columns } as CSSProperties}>
         {stories.map((story, i) => {
@@ -292,15 +326,16 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
                   <Image src={film.poster} alt="" fill priority={!chapter && i < 4} sizes="100vw" />
                   <video src={film.small} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
                 </span>
-                <span className={s.city} aria-hidden="true">{story.to}</span>
-                <span className={s.count} aria-hidden="true">
-                  {two(i + 1)} / {two(stories.length)}
-                  <i>{stories.map((other, k) => <b key={other.id} data-here={k === i || undefined} />)}</i>
-                </span>
+                {chapter
+                  ? <span className={s.hello}><Fit text={greeting[story.id]} h={0} cap /></span>
+                  : <span className={s.city} aria-hidden="true">{story.to}</span>}
+                <span className={s.count} aria-hidden="true">{two(i + 1)} / {two(stories.length)}</span>
                 <span className={s.story}>
-                  <span className={s.route}>{story.from} → {story.to}, {story.year}</span>
-                  <strong>{story.name}</strong>
+                  {chapter && <Fit text={greeting[story.id]} h={34} cap />}
+                  {!chapter && <span className={s.route}>{story.from} → {story.to}, {story.year}</span>}
+                  {!chapter && <strong>{story.name}</strong>}
                   <span className={s.quote}>„{story.quote}“</span>
+                  {chapter && <span className={s.who}><b>{story.name}</b>, {story.from} → {story.to}, {story.year}. Modelový příběh.</span>}
                   <span className={`${s.enter} pill pill--yellow`}>Vstoupit do příběhu</span>
                 </span>
               </Link>
@@ -308,7 +343,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
           );
         })}
       </ol>
-      <div className={s.intro}>
+      <div className={chapter ? "visually-hidden" : s.intro}>
         {!chapter && (
           // Phones: the eight places cut one after another behind the title.
           <span className={s.reel} aria-hidden="true">
@@ -320,8 +355,8 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
             ))}
           </span>
         )}
-        <Title id="windows-title" className={chapter ? "chapter-title" : undefined}>{chapter ? <>Osm cest.<br />Spousta začátků.</> : <>Osm oken<br />do&nbsp;Evropy</>}</Title>
-        <p>{chapter ? <>Osm modelových příběhů. {phone ? <>Posuň prstem a&nbsp;klepni na příběh.</> : <>Otevři okno a&nbsp;vejdi dovnitř.</>}</> : <>{phone ? <>Posouvej dolů a&nbsp;poslouchej</> : <>Posouvej kolečkem a&nbsp;poslouchej</>}, jak to místo zní.</>}</p>
+        <Title id="windows-title">{chapter ? <>Osm cest, osm pozdravů. Osm modelových příběhů.</> : <>Osm oken<br />do&nbsp;Evropy</>}</Title>
+        {!chapter && <p>{phone ? <>Posouvej dolů a&nbsp;poslouchej</> : <>Posouvej kolečkem a&nbsp;poslouchej</>}, jak to místo zní.</p>}
         {!chapter && phone && <p className={s.down} aria-hidden="true">Posuň dolů</p>}
         {!chapter && !sound && (
           <button type="button" className="pill pill--yellow pill--plain" onClick={() => setSound(true)}>

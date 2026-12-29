@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>ERA40 · plán 035 · Cesta rozšiřuje</title>
+<style>
+  @font-face { font-family: "Roboto Flex"; src: url("../../../../web/public/fonts/roboto-flex-latin.woff2") format("woff2"); font-weight: 100 1000; font-stretch: 25% 151%; }
+  @font-face { font-family: "Roboto Flex"; src: url("../../../../web/public/fonts/roboto-flex-latin-ext.woff2") format("woff2"); font-weight: 100 1000; font-stretch: 25% 151%; unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF; }
+  :root {
+    --blue: #004494; --ink: #0b1b33; --yellow: #ffed00; --white: #fff;
+    /* Grounds: EU yellow and the topic colours of the Erasmus+ manual (p. 7). g = ground, t = type on it. */
+    --g-sun: #ffed00; --t-sun: #004494; --g-teal: #5dbfbe; --t-teal: #0b1b33; --g-orange: #f59d2d; --t-orange: #0b1b33;
+    --g-coral: #e86f6f; --t-coral: #0b1b33; --g-violet: #6434c8; --t-violet: #fff; --g-azure: #007fc7; --t-azure: #fff; --g-green: #689f38; --t-green: #0b1b33;
+    --line-v: #ffed00; --pad: clamp(14px, 1.7vw, 28px);
+  }
+  [data-palette="light"] {
+    --g-sun: #fff59a; --g-teal: #bfe5e4; --t-teal: #004494; --g-orange: #fddcae; --t-orange: #004494; --g-coral: #f8cccc; --t-coral: #004494;
+    --g-violet: #d8ccf4; --t-violet: #004494; --g-azure: #bfe0f3; --t-azure: #004494; --g-green: #d3e4c3; --t-green: #004494; --line-v: #6434c8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Roboto Flex", system-ui, sans-serif; font-size: 17px; line-height: 1.45; color: var(--ink); background: white; -webkit-text-size-adjust: 100%; }
+  p, h2, h3, ul { margin: 0; padding: 0; }
+  a { color: inherit; text-underline-offset: 4px; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .tall { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* One line of type, always as wide as its box: the letters share the width between them. */
+  .fit { position: relative; display: block; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .fit i { position: absolute; left: 0; top: 0; font-style: normal; line-height: 1; white-space: pre; font-kerning: none; pointer-events: none; will-change: transform; }
+
+  .scene { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--g); color: var(--t); transition: background-color .5s, color .5s; }
+  .small { font-size: clamp(.95rem, 1.15vw, 1.15rem); }
+  .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 0; background: var(--blue); color: white; font-weight: 640; text-decoration: none; cursor: pointer; }
+
+  /* The note under every scene: what it replaces, what you touch, what it learned from. */
+  .note { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px 3vw; padding: 26px var(--pad) 30px; background: white; color: var(--ink); }
+  .note b { display: block; color: var(--blue); font-weight: 700; }
+
+  .palette { display: inline-flex; align-self: start; justify-self: start; border: 2px solid var(--blue); }
+  .palette button { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--blue); font-weight: 640; cursor: pointer; }
+  .palette button[aria-pressed="true"] { background: var(--blue); color: white; }
+
+  /* 0 · opening */
+  #plan { --g: white; --t: var(--blue); height: auto; min-height: 100svh; padding: var(--pad); display: flex; flex-direction: column; gap: 2svh; }
+  #plan .foot { margin-top: auto; padding-top: 2.6svh; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 3vw; color: var(--ink); }
+
+  /* 1 · suitcase */
+  #kufr { --g: var(--g-sun); --t: var(--t-sun); }
+  #kufr .head { padding: var(--pad) var(--pad) 0; }
+  #kufr .thing { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: grab; touch-action: pan-y; border-radius: 50%; }
+  #kufr .thing:active { cursor: grabbing; }
+  #kufr .thing svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  #kufr .bar { position: absolute; inset: auto 0 0; height: var(--bar); display: grid; grid-template-columns: 1.1fr 1fr 2fr auto; align-items: center; gap: 2vw; padding: 0 var(--pad); background: var(--blue); color: white; }
+  #kufr .bar strong { font-size: clamp(1.25rem, 2vw, 1.9rem); line-height: 1.05; font-variation-settings: "wdth" 75, "wght" 760; }
+
+  /* 2 · circle */
+  #kruh { --g: var(--ink); --t: white; touch-action: pan-y; cursor: none; }
+  #kruh .layer { position: absolute; inset: 0; isolation: isolate; }
+  #kruh .layer img { pointer-events: none; -webkit-touch-callout: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #kruh .layer::after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(to top, rgb(11 27 51 / .8), rgb(11 27 51 / 0)); }
+  #kruh [data-lens] .words { color: var(--yellow); }
+  #kruh [data-lens]::before { content: ""; position: absolute; z-index: 1; inset: 25% 0 0; background: linear-gradient(to top, rgb(11 27 51 / .6), rgb(11 27 51 / 0)); }
+  #kruh .words { position: absolute; z-index: 2; inset: auto var(--pad) calc(var(--pad) + 66px); }
+  #kruh .edge { position: absolute; left: 0; top: 0; border: 3px solid var(--yellow); border-radius: 50%; pointer-events: none; }
+  #kruh .btn { position: absolute; z-index: 2; left: var(--pad); bottom: var(--pad); background: var(--yellow); color: var(--ink); cursor: pointer; }
+
+  /* 3 · years */
+  #roky { --g: var(--g-teal); --t: var(--t-teal); touch-action: pan-y; cursor: ew-resize; }
+  #roky .year { position: absolute; inset: var(--pad) var(--pad) auto; }
+  #roky .map { position: absolute; right: -1vw; bottom: 40px; width: min(74vw, 112svh); }
+  #roky .map svg { display: block; width: 100%; height: auto; overflow: visible; }
+  #roky path { fill: transparent; stroke: rgb(255 255 255 / .55); stroke-width: 1.1; transition: fill .35s; }
+  #roky #rest { display: none; }
+  #roky path.in { fill: white; stroke: var(--g-teal); }
+  #roky path.new { fill: var(--yellow); }
+  #roky path.hi { fill: var(--hi, #e86f6f); }
+  #roky path[id]:not(#rest) { cursor: pointer; }
+  #roky .facts { position: absolute; left: var(--pad); bottom: 92px; width: min(27rem, 44vw); }
+  #roky .facts strong { display: block; font-size: clamp(2.4rem, 5.4vw, 5.6rem); line-height: .95; font-variation-settings: "wdth" 60, "wght" 820; letter-spacing: -.015em; }
+  #roky .facts h3 { margin: .5em 0 .2em; font-size: clamp(1.25rem, 1.9vw, 1.9rem); line-height: 1.1; font-variation-settings: "wdth" 75, "wght" 760; }
+  #roky input { position: absolute; left: var(--pad); right: var(--pad); bottom: 20px; width: calc(100% - 2 * var(--pad)); height: 44px; margin: 0; appearance: none; -webkit-appearance: none; background: linear-gradient(currentColor, currentColor) center / 100% 4px no-repeat; cursor: ew-resize; }
+  #roky input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 44px; background: var(--yellow); }
+  #roky input::-moz-range-thumb { width: 20px; height: 44px; border: 0; border-radius: 0; background: var(--yellow); }
+
+  /* 4 · greetings */
+  #pozdravy { --g: var(--ink); --t: white; display: flex; }
+  #pozdravy .win { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; padding: 0; border: 0; overflow: hidden; background: var(--ink); color: white; text-align: left; cursor: pointer; }
+  #pozdravy .win img, #pozdravy .win video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .4s; }
+  #pozdravy .win::before { content: ""; position: absolute; z-index: 1; inset: 0; background: rgb(11 27 51 / .52); transition: opacity .4s; }
+  #pozdravy .win[data-on]::before { opacity: .0; }
+  #pozdravy .win::after { content: ""; position: absolute; z-index: 1; inset: 42% 0 0; background: linear-gradient(to top, rgb(11 27 51 / .94), rgb(11 27 51 / .74) 45%, rgb(11 27 51 / 0)); opacity: 0; transition: opacity .4s; }
+  #pozdravy .win[data-on]::after { opacity: 1; }
+  #pozdravy .side, #pozdravy .full { position: absolute; z-index: 2; transition: opacity .3s; pointer-events: none; }
+  #pozdravy .full { left: 0; bottom: 0; padding: 0 var(--pad) var(--pad); opacity: 0; }
+  #pozdravy .win[data-on] .full { opacity: 1; transition-delay: .18s; }
+  #pozdravy .win[data-on] .side { opacity: 0; }
+  #pozdravy .full p { font-size: clamp(1.1rem, 1.7vw, 1.6rem); line-height: 1.25; max-width: 30em; }
+
+  #pozdravy .full .who { margin-top: .35em; font-size: 1rem; }
+
+  /* 5 · numbers */
+  #cisla { position: relative; height: 380svh; }
+  #cisla .stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; }
+  #cisla .num { position: absolute; inset: 0; padding: var(--pad); background: var(--g); color: var(--t); display: flex; flex-direction: column; transition: background-color .5s; }
+  #cisla .num p { max-width: 46em; padding: 1.3em 0 1em; }
+  #cisla .fit + .fit { margin-top: 1.7svh; }
+  #cisla .num img { flex: 1 1 0; min-height: 0; width: calc(100% + 2 * var(--pad)); margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad)); object-fit: cover; }
+
+  /* 6 · sectors */
+  #obory { display: flex; flex-direction: column; }
+  #obory .row { position: relative; flex: 1 1 0; min-height: 0; padding: 0; border: 0; overflow: hidden; background: var(--g); color: var(--t); text-align: left; cursor: pointer; transition: background-color .5s; }
+  #obory .row .name { position: absolute; left: var(--pad); top: 0; }
+  #obory .row .more { position: absolute; left: var(--pad); bottom: var(--pad); width: min(38vw, 32rem); opacity: 0; transition: opacity .25s; }
+  #obory .row[data-on] .more { opacity: 1; transition-delay: .2s; }
+  #obory .row strong { display: block; font-size: clamp(3.4rem, 9vw, 9rem); line-height: .85; font-variation-settings: "wdth" 70, "wght" 820; letter-spacing: -.02em; margin-bottom: .12em; }
+  #obory .row img { position: absolute; right: 0; bottom: 0; width: 52%; object-fit: cover; opacity: 0; transition: opacity .3s; }
+  #obory .row[data-on] img { opacity: 1; }
+  #obory .row .sum { position: absolute; right: var(--pad); top: 50%; translate: 0 -50%; font-size: clamp(1.6rem, 4.4vw, 4.4rem); line-height: 1; font-variation-settings: "wdth" 70, "wght" 820; letter-spacing: -.02em; transition: opacity .25s; }
+  #obory .row[data-on] .sum { opacity: 0; }
+
+  /* 7 · your way */
+  #tvoje { --g: var(--g-violet); --t: var(--t-violet); height: auto; min-height: 100svh; padding: var(--pad); display: flex; flex-direction: column; }
+  #tvoje .field { position: relative; }
+  #tvoje .field { width: 66%; }
+  #tvoje .there { margin-left: auto; width: 66%; }
+  #tvoje .there .field { width: 100%; }
+  #tvoje .gap { flex: 1 1 9svh; min-height: 9svh; }
+  #tvoje label { margin: clamp(14px, 2.4svh, 26px) 0 clamp(16px, 3.4svh, 34px); }
+  #tvoje [data-fit^="Další"], #tvoje [data-fit="je tvůj"] { color: var(--line-v); }
+  #tvoje label { display: block; font-weight: 640; }
+  #tvoje input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: transparent; caret-color: transparent; font-size: 40px; }
+  #tvoje input:focus { outline: none; }
+  #tvoje .caret { position: absolute; top: 14%; width: 5px; height: 70%; background: var(--line-v); opacity: 0; }
+  #tvoje input:focus ~ .caret { opacity: 1; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #tvoje svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+  #tvoje svg path { fill: none; stroke: var(--line-v); stroke-width: clamp(6px, .75vw, 12px); stroke-linecap: round; }
+  #tvoje .go { margin-top: 20px; display: flex; align-items: center; gap: 24px; }
+  #tvoje .btn { background: var(--yellow); color: var(--ink); }
+
+  /* 8 · foot */
+  #navzdy { --g: var(--ink); --t: white; padding: var(--pad) var(--pad) calc(var(--pad) + 2svh); height: auto; min-height: 0; display: flex; flex-direction: column; }
+
+  .end { padding: clamp(40px, 8svh, 90px) var(--pad) 110px; background: white; }
+  .end h2 { font-size: clamp(2.2rem, 5vw, 5rem); line-height: .98; color: var(--blue); font-variation-settings: "wdth" 58, "wght" 820; letter-spacing: -.018em; margin-bottom: .5em; }
+  .end dl { display: grid; grid-template-columns: minmax(9rem, 1fr) 4fr; margin: 0 0 7svh; font-size: clamp(1.05rem, 1.5vw, 1.4rem); line-height: 1.35; }
+  .end dt, .end dd { margin: 0; padding: .7em 0; border-top: 2px solid var(--blue); }
+  .end dt { font-weight: 700; color: var(--blue); padding-right: 1em; }
+
+  @media (max-width: 767px), (max-aspect-ratio: 5/6) {
+    body { font-size: 16px; }
+    .wide { display: none !important; }
+    .tall { display: block !important; }
+    #plan { height: auto; min-height: 0; padding-bottom: 28px; }
+    #obory .row .sum { display: none; }
+    .note { grid-template-columns: 1fr; padding-block: 20px 24px; }
+    #plan .foot { grid-template-columns: 1fr; gap: 10px; }
+    #kufr .bar { grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; gap: 2px 12px; padding-block: 12px; align-items: start; }
+    #kufr .bar .route { text-align: right; }
+    #kufr .bar .what { grid-column: 1 / -1; }
+    #kufr .bar a { display: none; }
+    #roky .map { width: min(142vw, 74svh); right: -24vw; bottom: 196px; }
+    @media (min-width: 600px) { #roky .map { right: 0; bottom: 120px; } }
+    #roky .facts { width: auto; right: var(--pad); bottom: 74px; }
+    #roky .facts strong { font-size: 2.9rem; }
+        #pozdravy { flex-direction: column; }
+        #obory .row img { width: 100%; }
+    #obory .row .more { width: auto; right: var(--pad); color: white; z-index: 2; }
+    #obory .row .shade { position: absolute; inset: auto 0 0; height: 62%; background: linear-gradient(to top, rgb(11 27 51 / .85), rgb(11 27 51 / 0)); opacity: 0; transition: opacity .3s; }
+    #obory .row[data-on] .shade { opacity: 1; }
+    #tvoje .go { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .end dl { grid-template-columns: 1fr; }
+    .end dd { border: 0; padding-top: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="scene" id="plan" aria-label="Plán 035">
+    <h1 class="sr">Cesta rozšiřuje. Plán nového vzhledu webu ERA40</h1>
+    <div data-fit="Cesta" data-h="41"></div>
+    <div data-fit="rozšiřuje." data-h="33"></div>
+    <div class="foot small">
+      <p><b>Písmo.</b> Každý nadpis vyplní celou šířku. Písmena se roztáhnou tam, kam sáhneš.</p>
+      <p><b>Barva.</b> Jedna silná barva na obrazovku, z manuálu Erasmu+. Syté a světlé si přepneš tady i pod každou sekcí.</p>
+      <p><b>Pohyb.</b> V každé kapitole jedna věc, na kterou se dá sáhnout. Úvodní film zůstává.</p>
+      <div class="palette"></div>
+    </div>
+  </section>
+
+  <section class="scene" id="kufr" aria-label="Co se vrací spolu s lidmi?">
+    <h2 class="sr">Co se vrací spolu s lidmi?</h2>
+    <div class="head"><div data-fit="Co se vrací" data-h="25"></div><div class="wide" data-fit="spolu s lidmi?" data-h="22"></div><div class="tall" data-fit="spolu s" data-h="25"></div><div class="tall" data-fit="lidmi?" data-h="25"></div></div>
+    <div class="bar" aria-live="polite"><strong></strong><span class="route"></span><span class="what"></span><a href="#kufr">Celý příběh</a></div>
+  </section>
+  <div class="note small"><p><b>Místo prázdného Prologu</b>Osm věcí z kufru, osm modelových příběhů. Odpovídají na otázku v nadpisu.</p><p><b>Sáhneš si na</b>věci. Zvedni je a hoď, na telefonu ťukni. Každá řekne, komu patří a co se dostalo dál.</p><p><b>Podle</b><a href="https://decathlonyestalgia.com/">Decathlon Yestalgia</a>: předměty z tématu létají přes nadpisy a kompozice drží pohromadě.</p></div>
+
+  <section class="scene" id="kruh" aria-label="Jedna hodina, dvě místa">
+    <h2 class="sr">Hodina ve třídě. Hodina venku.</h2>
+    <div class="layer"><img src="../../../../web/public/media/placeholders/ph-classroom.jpg" alt="Učitelka a žák ve třídě"><div class="words"><div class="wide" data-fit="Hodina ve třídě." data-h="22"></div><div class="tall" data-fit="Hodina" data-h="24"></div><div class="tall" data-fit="ve třídě." data-h="21"></div></div></div>
+    <div class="layer" data-lens><img src="../../../../web/public/media/stories/ucitelka.jpg" alt="Učitelka s dětmi při výuce venku"><div class="words"><div class="wide" data-fit="Hodina venku." data-h="22"></div><div class="tall" data-fit="Hodina" data-h="24"></div><div class="tall" data-fit="venku." data-h="21"></div></div></div>
+    <i class="edge" aria-hidden="true"></i>
+    <button class="btn" type="button" aria-pressed="false">Otevřít kruh</button>
+  </section>
+  <div class="note small"><p><b>Místo bílé karty na fotce</b>Kruh a čtyři kroky zůstávají. Mizí karta, spodní linka i tečky.</p><p><b>Sáhneš si na</b>kruh. Mění fotku i slova: ve třídě, venku. Podrž a otevře se přes celou obrazovku.</p><p><b>Podle</b>manuálu Erasmus+, str. 4: kruh s okamžikem uvnitř fotky.</p></div>
+
+  <section class="scene" id="roky" aria-label="40 let v pohybu">
+    <h2 class="sr">40 let v pohybu</h2>
+    <div class="year"><div data-fit="1987" data-h="46" data-digits data-year></div></div>
+    <div class="map"><!--MAP--></div>
+    <div class="facts" aria-live="polite"><strong></strong><h3></h3><p class="small"></p></div>
+    <input type="range" min="1987" max="2027" value="1987" aria-label="Rok">
+  </section>
+  <div class="note small"><p><b>Místo mapy v rohu</b>Rok přes celou šířku, mapa stojí před ním. Pravítko s tečkou mizí.</p><p><b>Sáhneš si na</b>čas. Táhni do strany a země přibývají. Ukaž na zemi a pozdraví tě svým jazykem.</p><p><b>Podle</b><a href="https://sheets.works/data-viz/world-cup-2026/index.html">World Cup 2026, simplified</a>: předmět stojí před obřím slovem.</p></div>
+
+  <section class="scene" id="pozdravy" aria-label="Osm příběhů, osm pozdravů"></section>
+  <div class="note small"><p><b>Osm oken zůstává</b>Místo jmen měst v nich stojí pozdrav: Hola, Moi, Cześć.</p><p><b>Sáhneš si na</b>okno. Rozevře se a pozdrav se roztáhne s ním.</p><p><b>Podle</b><a href="https://www.extrafazant.nl/">Extrafazant</a>: jméno napsané přímo přes fotku, bez karet a rámečků.</p></div>
+
+  <section id="cisla" aria-label="Erasmus v číslech"><div class="stage">
+    <div class="num" style="--g: var(--g-orange); --t: var(--t-orange)"><h2 class="sr">879 prvních studentů</h2><div class="wide" data-fit="prvních 879" data-h="30"></div><div class="wide" data-fit="studentů" data-h="24"></div><div class="tall" data-fit="879" data-h="40" data-digits></div><div class="tall" data-fit="prvních studentů" data-h="17"></div><p class="small">Z Česka vyjeli v akademickém roce 1998/1999. Zdroj: Univerzita Karlova, iForum.</p><img src="../../../../web/public/media/placeholders/ph-campus-group.jpg" alt="Studenti s batohy se zdraví v parku" style="object-position: 50% 28%"></div>
+    <div class="num" style="--g: var(--g-coral); --t: var(--t-coral)"><h2 class="sr">452 900 lidí už vyjelo</h2><div data-fit="452 900" data-h="34" data-digits></div><div data-fit="lidí už vyjelo" data-h="20"></div><p class="small">Z Česka od roku 1998, údaj zveřejněný v březnu 2026. Zdroj: DZS, Mezinárodní vzdělávání v číslech a obrazech II.</p><img src="../../../../web/public/media/placeholders/ph-bridge-friends.jpg" alt="Skupina mladých lidí s batohy na mostě" style="object-position: 50% 41%"></div>
+    <div class="num" style="--g: var(--g-violet); --t: var(--t-violet)"><h2 class="sr">86 ze 100 je spokojenějších</h2><div data-fit="86 ze 100" data-h="33" data-digits></div><div data-fit="je spokojenějších" data-h="20"></div><p class="small">Tolik účastníků říká, že výjezd přispěl k jejich spokojenosti se životem. Zdroj: DZS a STEM/MARK, 2022.</p><img src="../../../../web/public/media/placeholders/ph-celebration.jpg" alt="Přátelé s rukama nad hlavou na oslavě" style="object-position: 50% 56%"></div>
+  </div></section>
+  <div class="note small"><p><b>Místo čísla vlevo a prázdna vpravo</b>Číslo a věta jdou od kraje ke kraji, zbytek patří fotce. Kruhový graf mizí.</p><p><b>Sáhneš si na</b>číslice. Pod prstem se roztáhnou, ostatní uhnou.</p><p><b>Podle</b><a href="https://stateofaidesign.com/">AI in Design Report 2026</a>: barevné plochy od kraje ke kraji, jedna na kapitolu.</p></div>
+
+  <section class="scene" id="obory" aria-label="Kdo všechno jel?"></section>
+  <div class="note small"><p><b>Místo seznamu s kruhovou fotkou</b>Pět barevných pruhů přes celou šířku, bez mezer mezi nimi.</p><p><b>Sáhneš si na</b>pruh. Otevře se fotka a počet lidí, ostatní se stáhnou.</p><p><b>Podle</b><a href="https://stateofaidesign.com/">AI in Design Report 2026</a>: kapitoly jako barevné pásy těsně na sobě. Čísla: DZS, Mozaika, jaro 2025.</p></div>
+
+  <section class="scene" id="tvoje" aria-label="Další příběh je tvůj">
+    <h2 class="sr">Další příběh je tvůj</h2>
+    <div class="wide" data-fit="Další příběh je tvůj" data-h="11"></div><div class="tall" data-fit="Další příběh" data-h="17"></div><div class="tall" data-fit="je tvůj" data-h="22"></div>
+    <label for="from">Odkud</label><div class="field"><div data-fit="Olomouc" data-h="21" data-cap data-from></div><input id="from" maxlength="16" autocomplete="off" spellcheck="false" value="Olomouc"><i class="caret"></i></div>
+    <div class="gap"></div>
+    <div class="there"><label for="to">Kam</label><div class="field"><div data-fit="Valencie" data-h="21" data-cap data-to></div><input id="to" maxlength="16" autocomplete="off" spellcheck="false" value="Valencie"><i class="caret"></i></div></div>
+    <svg aria-hidden="true"><path/></svg>
+    <div class="go"><a class="btn" href="#tvoje">Dopsat příběh</a><span class="small">Ukázka nic neukládá ani neodesílá.</span></div>
+  </section>
+  <div class="note small"><p><b>Místo čáry se třemi fotkami a dvou dveří</b>Napíšeš svou cestu a s ní přejdeš do formuláře.</p><p><b>Sáhneš si na</b>jména měst. Přepiš je, písmena vyplní šířku a čára se nakreslí znovu.</p><p><b>Podle</b>linky s jednou smyčkou, kterou už web má. Vlastní návrh, bez reference.</p></div>
+
+  <section class="scene" id="navzdy" aria-label="Erasmus+ navždy"><h2 class="sr">Erasmus+ navždy</h2><div data-fit="Erasmus+" data-h="34"></div><div data-fit="navždy" data-h="34"></div></section>
+  <div class="note small"><p><b>Místo drobné patičky</b>Jeden velký podpis přes celou šířku. Odkazy a loga zůstanou pod ním.</p><p><b>Sáhneš si na</b>písmena, naposledy.</p><p><b>Podle</b><a href="https://stateofaidesign.com/">AI in Design Report 2026</a>: název webu jako obří patička.</p></div>
+
+  <section class="end">
+    <h2>Podstránky ve stejném duchu</h2>
+    <dl>
+      <dt>Příběhy</dt><dd>Osm oken s pozdravy. Každý příběh má na začátku svou věc z kufru a jednu barvu.</dd>
+      <dt>40 let v pohybu</dt><dd>Letopočet přes celou šířku, dobová fotka stojí před ním. Obálky s bílým rámem mizí.</dd>
+      <dt>Jaký jsi Erasmák?</dt><dd>Odpovědi házíš do kufru. Výsledek je tvoje postava a sbalený kufr.</dd>
+      <dt>Sdílet příběh</dt><dd>Formulář začne tvou cestou z úvodu, města už budou vyplněná.</dd>
+      <dt>O výročí</dt><dd>Kratší text, pět barevných pásů místo karet.</dd>
+    </dl>
+    <h2>Co z webu zmizí</h2>
+    <dl>
+      <dt>Tečky</dt><dd>V hlavičce, v levém okraji, na linkách i na pravítku.</dd>
+      <dt>Bledě modrá všude</dt><dd>Zůstane jen tam, kde se čte delší text.</dd>
+      <dt>Bílé karty</dt><dd>Text půjde přímo na fotku nebo na barvu.</dd>
+      <dt>Prázdné půlky</dt><dd>Nadpis, fotka nebo věc vždy vyplní obrazovku od kraje ke kraji.</dd>
+    </dl>
+  </section>
+</main>
+
+<script>
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n)), lerp = (a, b, k) => a + (b - a) * k;
+const upright = matchMedia("(max-width: 767px), (max-aspect-ratio: 5/6)"), phone = () => upright.matches;
+const pointer = { x: -9999, y: -9999, on: false };
+addEventListener("pointermove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.on = true; }, { passive: true });
+addEventListener("pointerdown", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.on = true; }, { passive: true });
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (e) => { if (e.pointerType !== "mouse") pointer.on = false; });
+document.addEventListener("pointerleave", () => { pointer.on = false; });
+
+/* ---- Type that shares one width ---- */
+const AXIS = [25, 40, 58, 80, 100, 125, 151], TRACK = -1.6; // advances at 100 px, tracking in the same unit
+const glyphs = {};
+function learn(text) {
+  const todo = [...new Set(text)].filter((c) => !glyphs[c]); if (!todo.length) return;
+  const probe = document.createElement("div"); probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;font-size:100px;font-kerning:none";
+  for (const c of todo) for (const w of AXIS) { const s = document.createElement("span"); s.textContent = c; s.style.cssText = `display:inline-block;white-space:pre;font-variation-settings:"wdth" ${w},"wght" 820`; probe.append(s); }
+  document.body.append(probe);
+  const widths = [...probe.children].map((s) => s.getBoundingClientRect().width);
+  todo.forEach((c, i) => { glyphs[c] = AXIS.map((_, k) => widths[i * AXIS.length + k] + TRACK); });
+  probe.remove();
+}
+const advance = (c, w) => { const g = glyphs[c]; let k = 0; while (k < AXIS.length - 2 && w > AXIS[k + 1]) k++; return lerp(g[k], g[k + 1], (w - AXIS[k]) / (AXIS[k + 1] - AXIS[k])); };
+class Fit {
+  constructor(el, text, digits, cap) { this.el = el; this.digits = digits; this.cap = cap; el.classList.add("fit"); el.setAttribute("aria-hidden", "true"); this.amp = 0; this.focus = .2; this.wave = 0; this.set(text); }
+  set(text) {
+    this.text = text; learn(text); this.chars = [...text];
+    while (this.el.children.length > this.chars.length) this.el.lastChild.remove();
+    while (this.el.children.length < this.chars.length) this.el.append(document.createElement("i"));
+    this.cells = [...this.el.children]; this.cells.forEach((c, i) => { if (c.textContent !== this.chars[i]) c.textContent = this.chars[i]; });
+    this.mid = this.chars.map((_, i) => (i + .5) / this.chars.length); this.last = [];
+    if (this.W) this.size(this.W, this.H);
+  }
+  sum(w) { return this.chars.reduce((t, c) => t + advance(c, w), 0) / 100; }
+  size(W, H) { // H is the height the line takes; short words get wide letters, long ones narrow
+    if (!(W > 0 && H > 0)) { this.W = 0; return; } // a line hidden in this layout is measured once it shows
+    this.W = W; this.H = H; const tall = H / (this.digits ? .76 : .9);
+    this.font = Math.min(tall, W / Math.max(.01, this.sum(30))); if (!this.cap) this.font = Math.max(this.font, W / this.sum(this.digits ? 142 : 134)); // a short word grows until its letters reach both edges
+    const h = this.font * (this.digits ? .76 : .9);
+    this.el.style.height = `${h}px`;
+    const top = (h - this.font) / 2 + (this.digits ? this.font * .012 : this.font * -.02);
+    this.cells.forEach((c) => { c.style.fontSize = `${this.font}px`; c.style.top = `${top}px`; }); this.last = []; this.draw();
+  }
+  draw() {
+    if (!this.W) return;
+    const target = this.W * 100 / this.font, near = this.mid.map((m) => Math.exp(-(((m - this.focus) / .17) ** 2)));
+    const at = (b, i) => clamp(b + 92 * this.amp * near[i], 25, 151);
+    let lo = -90, hi = 160; // the shared base width that makes the letters fill the line exactly
+    for (let k = 0; k < 18; k++) { const b = (lo + hi) / 2; this.chars.reduce((t, c, i) => t + advance(c, at(b, i)), 0) > target ? (hi = b) : (lo = b); }
+    let x = 0; const f = this.font / 100;
+    this.chars.forEach((c, i) => {
+      const w = at(lo, i), a = advance(c, w), cell = this.cells[i];
+      if (!this.last[i] || Math.abs(this.last[i] - w) > .25) { cell.style.fontVariationSettings = `"wdth" ${w.toFixed(1)}, "wght" 820`; this.last[i] = w; }
+      cell.style.transform = `translate3d(${(x * f).toFixed(1)}px, 0, 0)`; this.mid[i] = (x + a / 2) / target; x += a;
+    });
+    this.end = x * f;
+  }
+  step(t, dt) {
+    const r = this.el.getBoundingClientRect(); if (r.bottom < -40 || r.top > innerHeight + 40 || !r.width) return;
+    const px = (pointer.x - r.left) / r.width, off = Math.max(0, r.top - pointer.y, pointer.y - r.bottom) / Math.max(60, r.height * .6);
+    const near = pointer.on && px > -.05 && px < 1.05 ? clamp(1 - off, 0, 1) : 0;
+    // At rest a slow swell travels with the scroll: the line is always a little on its way.
+    const rest = clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1) * .8 + .1 + Math.sin(t / 2600) * .16;
+    const k = 1 - Math.exp(-dt * 9);
+    this.focus = lerp(this.focus, near > 0 ? px : rest, near > 0 ? k : k * .35); this.amp = lerp(this.amp, near > 0 ? .45 + near * .55 : .3, k); this.draw();
+  }
+}
+const fits = [];
+const make = (el, text, digits, cap) => { const f = new Fit(el, text, digits, cap); fits.push(f); return f; };
+
+/* ---- Content ---- */
+const stories = [
+  { id: "valencie", img: "../../../../web/public/media/stories/valencie.jpg", hi: "Hola", name: "Tereza", route: "Olomouc → Valencie", quote: "Poprvé jsem musela říct nahlas, co si myslím, a v cizím jazyce.", thing: "Trojúhelník z ateliéru", on: "Prvákům v ateliéru teď pomáhá připravit první kritiku." },
+  { id: "lipsko", img: "../../../../web/public/media/stories/lipsko.jpg", hi: "Hallo", name: "Ondřej", route: "Brno → Lipsko", quote: "Za tři měsíce jsem se naučil víc němčiny než za šest let ve škole.", thing: "Slovník", on: "Nové kolegy v kanceláři teď zaučuje sám." },
+  { id: "praha-in", img: "../../../../web/public/media/stories/praha-in.jpg", hi: "Ahoj", name: "Inês", route: "Lisabon → Praha", quote: "Praha pro mě nebyla zastávka. Stala se z ní adresa.", thing: "Klíč od pokoje", on: "Novým zahraničním studentům pomáhá s prvním týdnem v Praze." },
+  { id: "porto-sos", img: "../../../../web/public/media/stories/porto-sos.jpg", hi: "Olá", name: "Jakub", route: "Zlín → Porto", quote: "Mistr v dílně mluvil rukama. Rozuměli jsme si od prvního dne.", thing: "Kladivo z dílny", on: "Spolužákům před první praxí ukazuje, jak se domluvit nákresem." },
+  { id: "ucitelka", img: "../../../../web/public/media/stories/ucitelka.jpg", hi: "Moi", name: "Mgr. Jana", route: "Tábor → Tampere", quote: "Vrátila jsem se s jedinou otázkou: proč děti u nás tolik sedí?", thing: "Holínka", on: "Ven teď chodí i další třídy z její školy." },
+  { id: "vymena", img: "../../../../web/public/media/stories/vymena.jpg", hi: "Cześć", name: "Adéla", route: "Liberec → Krakov", quote: "Deset dní, šest zemí, jeden společný film.", thing: "Kamera", on: "Než někdo z nich pošle zprávu kamarádům, ověří si zdroj." },
+  { id: "kariera", img: "../../../../web/public/media/stories/kariera.jpg", hi: "Salut", name: "Martin", route: "Ostrava → Lyon", quote: "Na pohovoru se mě nikdo neptal na známky. Ptali se na Lyon.", thing: "Aktovka", on: "Svůj postup při nedorozumění předává kolegům v mezinárodním týmu." },
+  { id: "pratelstvi", img: "../../../../web/public/media/stories/pratelstvi.jpg", hi: "Ciao", name: "Lucie a Marta", route: "Plzeň → Bologna", quote: "Přátelství pokračuje i deset let po návratu.", plain: true, thing: "Konvička na kávu", on: "Z přátelství dvou studentek se stalo přátelství dvou rodin." },
+];
+// Flat drawings in the manner of the quiz figures.
+const things = {
+  valencie: '<path fill="#e86f6f" fill-rule="evenodd" d="M20 178V22l160 156zM56 142h62L56 82z"/><path stroke="#fff" stroke-width="6" d="M20 52h14M20 76h20M20 100h14M20 124h20M20 148h14"/>',
+  lipsko: '<path fill="#6434c8" d="M34 20h118a14 14 0 0 1 14 14v132a14 14 0 0 1-14 14H34z"/><path fill="#fff" d="M46 156h120v14H46z"/><path fill="#0b1b33" d="M34 20h20v160H34z"/><path fill="#ffed00" d="M74 48h74v46H74z"/><path fill="#fff" d="M74 108h74v9H74zM74 126h48v9H74z"/>',
+  "praha-in": '<path fill="#004494" fill-rule="evenodd" d="M62 18a46 46 0 0 1 40 69l76 76-8 22-26-2-4-18-18-4-4-18-16-2-25-25A46 46 0 1 1 62 18zm-10 26a16 16 0 1 0 0 32 16 16 0 0 0 0-32z"/><path fill="none" stroke="#0b1b33" stroke-width="5" d="M42 68c-22 24-24 44-10 62"/><path fill="#f59d2d" d="M10 128l44-6 8 58-44 6z"/>',
+  "porto-sos": '<path fill="#f59d2d" d="M88 74h28l6 112H82z"/><path fill="#0b1b33" d="M58 22h70c26 0 44 14 54 36-22-10-36-6-46 16H58zM22 18h32v60H22z"/>',
+  ucitelka: '<path fill="#689f38" d="M62 14h66v88c0 14 52 14 54 58H62z"/><path fill="#0b1b33" d="M58 158h128v22H112l-6-8-8 8H58z"/><path fill="#fff" d="M62 14h66v16H62z"/>',
+  vymena: '<path fill="#0b1b33" d="M16 62h38l12-24h56l12 24h50v114H16z"/><circle cx="96" cy="116" r="42" fill="#fff"/><circle cx="96" cy="116" r="30" fill="#5dbfbe"/><circle cx="96" cy="116" r="14" fill="#0b1b33"/><path fill="#e86f6f" d="M150 76h20v14h-20z"/>',
+  kariera: '<path fill="none" stroke="#0b1b33" stroke-width="12" d="M70 58V34h60v24"/><path fill="#004494" d="M14 54h172v118H14z"/><path fill="#007fc7" d="M14 54h172v44c-54 24-118 24-172 0z"/><path fill="#fff" d="M86 100h28v26H86z"/>',
+  pratelstvi: '<path fill="#fff" d="M58 100h74l16 84H42z"/><path fill="#5dbfbe" d="M48 32h84l-8 62H64L30 48z"/><path fill="#0b1b33" d="M52 92h86v12H52zM132 40h42v72h-14V56h-30zM82 12h20v16H82z"/>',
+};
+
+/* 1 · suitcase: own small physics, round bodies, no library */
+function suitcase() {
+  const host = $("#kufr"), bar = $(".bar", host); let W, H, floor, live = false, held = null, shown = null;
+  const bodies = stories.map((s, i) => {
+    const el = document.createElement("button"); el.type = "button"; el.className = "thing"; el.setAttribute("aria-label", `${s.thing}: ${s.name}, ${s.route}`);
+    el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true">${things[s.id]}</svg>`; host.insertBefore(el, bar);
+    const b = { el, s, x: 0, y: 0, vx: 0, vy: 0, a: (i % 3 - 1) * .5, va: 0, r: 60 };
+    el.addEventListener("pointerdown", (e) => { held = { b, dx: e.clientX - host.getBoundingClientRect().left - b.x, dy: e.clientY - host.getBoundingClientRect().top - b.y, x: b.x, y: b.y }; el.setPointerCapture(e.pointerId); show(s); });
+    el.addEventListener("pointermove", (e) => { if (held?.b !== b) return; const r = host.getBoundingClientRect(); held.x = e.clientX - r.left - held.dx; held.y = e.clientY - r.top - held.dy; });
+    for (const t of ["pointerup", "pointercancel"]) el.addEventListener(t, () => { if (held?.b === b) held = null; });
+    el.addEventListener("focus", () => show(s)); el.addEventListener("click", (e) => { show(s); if (!e.detail || e.pointerType === "touch") { for (const o of bodies) { const near = Math.exp(-(((o.x - b.x) ** 2 + (o.y - b.y) ** 2) / (2.4 * b.r) ** 2)); o.vy -= 1250 * near; o.vx += (o.x - b.x) * 3 * near; o.va += (o.x < b.x ? -4 : 4) * near; } } });
+    return b;
+  });
+  function show(s) { if (shown === s) return; shown = s; $("strong", bar).textContent = s.thing; $(".route", bar).textContent = `${s.name}, ${s.route}`; $(".what", bar).textContent = s.on; $("a", bar).href = `https://era40.vercel.app/pribehy/${s.id}`; }
+  show(stories[4]);
+  function size() {
+    W = host.clientWidth; H = host.clientHeight; const barH = phone() ? 124 : 92; host.style.setProperty("--bar", `${barH}px`); floor = H - barH;
+    const r = phone() ? clamp(Math.min(W * .172, H * .084), 34, 110) : clamp(Math.min(W * .074, H * .135), 60, 150);
+    bodies.forEach((b, i) => { b.r = r * [1.1, .92, .86, 1.04, 1.16, .96, 1.08, .9][i]; b.el.style.width = b.el.style.height = `${b.r * 2.1}px`; if (!live) { b.x = W * [.16, .58, .4, .86, .27, .7, .48, .12][i]; b.y = -b.r * (1.4 + i * 1.25); b.va = [2.2, -3, 4, -2, 1.4, -1.6, 2.6, -3.4][i]; b.vx = [120, -90, 160, -200, 60, -140, 90, 180][i]; } b.x = clamp(b.x, b.r, W - b.r); b.y = Math.min(b.y, floor - b.r); });
+    if (reduced) for (let k = 0; k < 900; k++) tick(1 / 120); paint();
+  }
+  function tick(h) {
+    for (const b of bodies) {
+      if (held?.b === b) { b.vx = (held.x - b.x) * 16; b.vy = (held.y - b.y) * 16; b.va *= .96; } else b.vy += 2600 * h;
+      b.va += -Math.sin(b.a) * .9 * h; b.va *= .997; b.x += b.vx * h; b.y += b.vy * h; b.a += b.va * h;
+    }
+    for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
+      const a = bodies[i], b = bodies[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, over = a.r + b.r - d; if (over <= 0) continue;
+      const nx = dx / d, ny = dy / d, ma = held?.b === a ? 0 : 1, mb = held?.b === b ? 0 : 1, m = ma + mb || 1;
+      a.x -= nx * over * ma / m; a.y -= ny * over * ma / m; b.x += nx * over * mb / m; b.y += ny * over * mb / m;
+      const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (v < 0) { const p = -1.28 * v / m; a.vx -= p * nx * ma; a.vy -= p * ny * ma; b.vx += p * nx * mb; b.vy += p * ny * mb; const spin = ((b.vx - a.vx) * -ny + (b.vy - a.vy) * nx) * .0012; a.va += spin; b.va += spin; }
+    }
+    for (const b of bodies) {
+      if (b.y > floor - b.r) { b.y = floor - b.r; if (b.vy > 0) b.vy *= -.28; if (Math.abs(b.vy) < 40) b.vy = 0; b.vx *= .985; b.va = lerp(b.va, b.vx / b.r, .06); }
+      if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .5; } if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .5; }
+      if (b.y < b.r && held?.b === b) b.y = b.r;
+    }
+  }
+  const paint = () => bodies.forEach((b) => { b.el.style.transform = `translate3d(${(b.x - b.r * 1.05).toFixed(1)}px, ${(b.y - b.r * 1.05).toFixed(1)}px, 0) rotate(${b.a.toFixed(3)}rad)`; });
+  return { host, size, step(t, dt) { const r = host.getBoundingClientRect(); if (!live && r.top < innerHeight * .55) live = true; if (!live || reduced) return; const n = 4; for (let k = 0; k < n; k++) tick(dt / n); paint(); }, bodies };
+}
+
+/* 2 · circle: two pictures and two sentences in one place */
+function circle() {
+  const host = $("#kruh"), lens = $("[data-lens]", host), edge = $(".edge", host), btn = $(".btn", host); let x = 0, y = 0, r = 0, full = false, press = false;
+  host.addEventListener("pointerdown", (e) => { if (!e.target.closest(".btn")) press = true; }); addEventListener("pointerup", () => { press = false; }); addEventListener("pointercancel", () => { press = false; });
+  btn.addEventListener("click", () => { full = !full; btn.setAttribute("aria-pressed", full); btn.textContent = full ? "Zavřít kruh" : "Otevřít kruh"; if (reduced) api.step(0, 1); });
+  const api = { host, size() { x = host.clientWidth * .62; y = host.clientHeight * .58; api.step(0, reduced ? 1 : .016); }, step(t, dt) {
+    const b = host.getBoundingClientRect(), W = b.width, H = b.height, over = pointer.on && pointer.y > b.top && pointer.y < b.bottom && !reduced;
+    const tx = over ? pointer.x - b.left : W * (.56 + Math.sin(t / 2900) * .24), ty = over ? pointer.y - b.top : H * (.56 + Math.sin(t / 2100) * .12);
+    const small = Math.min(W, H) * (phone() ? .36 : .29), big = Math.hypot(W, H) * 1.02, k = 1 - Math.exp(-dt * 8);
+    x = lerp(x, tx, k); y = lerp(y, ty, k); r = lerp(r, full || press ? big : small, 1 - Math.exp(-dt * (full || press ? 3.2 : 6)));
+    lens.style.clipPath = `circle(${r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`; edge.style.width = edge.style.height = `${(r * 2).toFixed(1)}px`; edge.style.transform = `translate3d(${(x - r).toFixed(1)}px, ${(y - r).toFixed(1)}px, 0)`;
+  } }; return api;
+}
+
+/* 3 · years and greetings */
+function years(year) {
+  const host = $("#roky"), range = $("input", host), svg = $("svg", host), map = $(".map", host); let at = 1987, float = 1987, drag = null, word = null;
+  const joined = { 1987: "be dk de gr fr ie it nl pt es gb", 1988: "lu", 1992: "at fi is no se ch", 1994: "li", 1998: "cz cy hu pl ro sk", 1999: "bg ee lv lt si", 2000: "mt", 2004: "tr", 2009: "hr", 2014: "mk", 2019: "rs" };
+  const away = { ch: [2014, 2027], gb: [2021, 2027] }, since = Object.fromEntries(Object.entries(joined).flatMap(([y, c]) => c.split(" ").map((k) => [k, +y])));
+  const hello = { be: ["Belgie", "Hallo"], dk: ["Dánsko", "Hej"], de: ["Německo", "Hallo"], gr: ["Řecko", "Geia"], fr: ["Francie", "Salut"], ie: ["Irsko", "Dia duit"], it: ["Itálie", "Ciao"], nl: ["Nizozemsko", "Hoi"], pt: ["Portugalsko", "Olá"], es: ["Španělsko", "Hola"], gb: ["Velká Británie", "Hello"], lu: ["Lucembursko", "Moien"], at: ["Rakousko", "Servus"], fi: ["Finsko", "Moi"], is: ["Island", "Halló"], no: ["Norsko", "Hei"], se: ["Švédsko", "Hej"], ch: ["Švýcarsko", "Grüezi"], li: ["Lichtenštejnsko", "Hoi"], cz: ["Česko", "Ahoj"], cy: ["Kypr", "Geia"], hu: ["Maďarsko", "Szia"], pl: ["Polsko", "Cześć"], ro: ["Rumunsko", "Salut"], sk: ["Slovensko", "Ahoj"], bg: ["Bulharsko", "Zdravej"], ee: ["Estonsko", "Tere"], lv: ["Lotyšsko", "Čau"], lt: ["Litva", "Labas"], si: ["Slovinsko", "Živjo"], mt: ["Malta", "Bonġu"], tr: ["Turecko", "Merhaba"], hr: ["Chorvatsko", "Bok"], mk: ["Severní Makedonie", "Zdravo"], rs: ["Srbsko", "Zdravo"] };
+  const steps = [[1987, "Začíná jedenáct zemí", "Za první rok vyjede 3 244 studentů."], [1992, "Přidává se sever a Alpy", "Do Evropské unie tehdy nepatří ani jedna z nich."], [1998, "Česko je uvnitř", "První čeští studenti vyjíždějí šest let před vstupem do Evropské unie."], [2004, "Česko vstupuje do Unie", "Na mapě už svítí i Pobaltí, Slovinsko, Bulharsko, Malta a Turecko."], [2014, "Z Erasmu je Erasmus+", "Zapojují se školy, učni, pracovníci s mládeží i sportovní organizace."], [2021, "Británie chybí", "Z českých vysokých a odborných škol tam v roce 2019 vyjelo 1 441 lidí, v roce 2024 už jen 224."], [2027, "Všech 35 poprvé pohromadě", "Británie i Švýcarsko se vracejí v roce, kdy je Erasmu čtyřicet."]];
+  const inside = (c, y) => y >= since[c] && !(away[c] && y >= away[c][0] && y < away[c][1]);
+  const paths = Object.keys(since).map((c) => [c, svg.querySelector(`#${c}`)]).filter(([, p]) => p);
+  const facts = (a, b, c) => { $("strong", host).textContent = a; $("h3", host).textContent = b; $(".facts p", host).textContent = c; };
+  const forms = (n) => (n >= 2 && n <= 4 ? "země" : "zemí");
+  function go(y, force) {
+    y = clamp(Math.round(y), 1987, 2027); if (y === at && !force) return; at = y; range.value = y;
+    let n = 0; for (const c of Object.keys(since)) if (inside(c, y)) n++;
+    for (const [c, p] of paths) { const now = inside(c, y); p.classList.toggle("in", now); p.classList.toggle("new", now && (y > 1987 && !inside(c, y - 1) || y === 1998 && c === "cz")); }
+    if (!word) { year.set(String(y)); const s = steps.filter(([k]) => k <= y).pop(); facts(`${n} ${forms(n)}`, s[1], s[2]); }
+  }
+  function greet(c) { if (c === word) return; paths.forEach(([k, p]) => p.classList.toggle("hi", k === c)); word = c; if (c) { year.digits = false; year.set(hello[c][1]); facts(hello[c][0], since[c] > at ? `Přidá se v roce ${since[c]}` : `V programu od roku ${since[c]}`, "Takhle se tam zdraví."); } else { year.digits = true; go(at, true); } }
+  range.addEventListener("input", () => { float = +range.value; greet(null); go(float); });
+  host.addEventListener("pointerdown", (e) => { if (e.target === range) return; drag = { x: e.clientX, from: at, moved: false, c: e.target.closest("path")?.id }; });
+  addEventListener("pointermove", (e) => {
+    if (drag) { const d = e.clientX - drag.x; if (Math.abs(d) > 8) { drag.moved = true; greet(null); float = drag.from + d / (innerWidth * .7) * 40; go(float); } return; }
+    if (e.pointerType !== "mouse") return; const c = host.contains(e.target) ? e.target.closest?.("path")?.id : null; greet(c && since[c] ? c : null);
+  });
+  addEventListener("pointerup", (e) => { if (drag && !drag.moved && e.pointerType !== "mouse") greet(drag.c && since[drag.c] && drag.c !== word ? drag.c : null); drag = null; }); addEventListener("pointercancel", () => { drag = null; });
+  let px = 0; go(1987, true);
+  return { host, size() {}, step(t, dt) { if (reduced) return; const b = host.getBoundingClientRect(), tx = pointer.on && pointer.y > b.top && pointer.y < b.bottom ? (pointer.x / innerWidth - .5) * -26 : 0; px = lerp(px, tx, 1 - Math.exp(-dt * 5)); map.style.transform = `translate3d(${px.toFixed(1)}px, ${(b.top * .06).toFixed(1)}px, 0)`; }, go, greet };
+}
+
+/* 4 and 6 · a row or a stack in which one member opens */
+function opener(host, items, share) {
+  let on = 0; const grow = items.map(() => 1);
+  const set = (i) => { if (i === on && items[i].hasAttribute("data-on")) return; on = i; items.forEach((el, k) => { el.toggleAttribute("data-on", k === i); el.setAttribute("aria-expanded", k === i); }); };
+  items.forEach((el, i) => { el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") set(i); }); el.addEventListener("click", () => set(i)); el.addEventListener("focus", () => { if (el.matches(":focus-visible")) set(i); }); });
+  set(0);
+  return { set, step(t, dt) { const k = reduced ? 1 : 1 - Math.exp(-dt * 7), open = share() * (items.length - 1) / (1 - share()); items.forEach((el, i) => { const to = i === on ? open : 1; if (Math.abs(grow[i] - to) < .002) { if (grow[i] !== to) { grow[i] = to; el.style.flexGrow = to; } return; } grow[i] = lerp(grow[i], to, k); el.style.flexGrow = grow[i].toFixed(4); }); } };
+}
+function greetings() {
+  const host = $("#pozdravy"); host.innerHTML = '<h2 class="sr">Osm příběhů, osm pozdravů</h2>' + stories.map((s) => `<button type="button" class="win" aria-label="${s.hi}. ${s.name}, ${s.route}"><img src="${s.img}" alt=""><span class="side"><span class="v"></span></span><span class="full"><span class="h"></span><p>${s.plain ? s.quote : `„${s.quote}“`}</p><p class="who"><b>${s.name}</b>, ${s.route}</p></span></button>`).join("");
+  const wins = $$(".win", host), share = () => (phone() ? .46 : .5), op = opener(host, wins, share), side = wins.map((w, i) => new Fit($(".v", w), stories[i].hi, false, true)), full = wins.map((w, i) => make($(".h", w), stories[i].hi, false, true)); wins.forEach((w) => $$(".fit", w).forEach((f) => (f.style.display = "block")));
+  return { host, ...op, size() {
+    const W = host.clientWidth, H = host.clientHeight, pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pad")) || (phone() ? 14 : 24), p = phone() ? 14 : Math.max(14, W * .017);
+    const rest = (phone() ? H : W) * (1 - share()) / 7;
+    wins.forEach((w, i) => { const f = $(".full", w), v = $(".side", w);
+      f.style.width = `${phone() ? W : W * share()}px`; full[i].size((phone() ? W : W * share()) - 2 * p, H * (phone() ? .2 : .36));
+      if (phone()) { v.style.cssText = `left:${p}px;top:0;width:${W - 2 * p}px;height:${rest}px`; side[i].size(W - 2 * p, rest); side[i].el.style.marginTop = `${(rest - parseFloat(side[i].el.style.height)) / 2}px`; }
+      else { v.style.cssText = `left:0;bottom:${p}px;width:${H - 2 * p}px;height:${rest}px;transform-origin:0 100%;transform:translateX(${rest}px) rotate(-90deg)`; side[i].size(H - 2 * p, rest * .92); side[i].el.style.marginTop = `${(rest - parseFloat(side[i].el.style.height)) / 2}px`; } });
+  } };
+}
+
+/* 5 · numbers: each colour comes up over the last one */
+function numbers() {
+  const host = $("#cisla"), scenes = $$(".num", host);
+  return { host, size() { this.step(0, 1); }, step() { const r = host.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1); scenes.forEach((s, i) => { if (!i) return; const q = clamp((p - (i === 1 ? .22 : .66)) / .2, 0, 1), e = q < .5 ? 2 * q * q : 1 - (-2 * q + 2) ** 2 / 2; s.style.clipPath = `inset(${((1 - e) * 100).toFixed(2)}% 0 0 0)`; s.style.visibility = q ? "visible" : "hidden"; }); } };
+}
+
+/* 6 · sectors */
+function sectors() {
+  const host = $("#obory"), list = [["Vysoké školy", "192 400", "117 000 studentů, 22 200 stážistů a 53 200 zaměstnanců.", "azure", "../../../../web/public/media/placeholders/ph-study-group.jpg"], ["Mládež", "115 500", "Mladí lidé, pracovníci s mládeží a dobrovolníci.", "orange", "../../../../web/public/media/placeholders/ph-youth.jpg"], ["Odborné školy", "75 200", "61 200 žáků a 14 000 zaměstnanců.", "green", "../../../../web/public/media/placeholders/ph-workshop.jpg"], ["Školní vzdělávání", "52 900", "Žáci a jejich učitelé.", "teal", "../../../../web/public/media/placeholders/ph-classroom.jpg"], ["Vzdělávání dospělých", "10 000", "Zaměstnanci organizací, které učí dospělé.", "coral", "../../../../web/public/media/placeholders/ph-painting-class.jpg"]];
+  host.innerHTML = '<h2 class="sr">Kdo všechno jel?</h2>' + list.map(([n, v, d, c, img]) => `<button type="button" class="row" style="--g: var(--g-${c}); --t: var(--t-${c})" aria-label="${n}: ${v}"><img src="${img}" alt=""><i class="shade"></i><span class="name"><span class="n" style="display:block"></span></span><span class="sum">${v}</span><span class="more"><strong>${v}</strong><span class="small">${d}</span></span></button>`).join("");
+  const rows = $$(".row", host), share = () => .54, op = opener(host, rows, share), names = rows.map((r, i) => make($(".n", r), list[i][0], false, true));
+  return { host, ...op, size() { const W = host.clientWidth, H = host.clientHeight, rest = H * (1 - share()) / 4, p = phone() ? 14 : clamp(W * .017, 14, 28); rows.forEach((r, i) => { $(".name", r).style.width = `${W - 2 * p}px`; names[i].size(phone() ? W - 2 * p : W * .74, rest * .84); names[i].el.style.marginTop = `${(rest - parseFloat(names[i].el.style.height)) / 2}px`; const im = $("img", r); im.style.height = `${H * share() - rest}px`; }); } };
+}
+
+/* 7 · your way */
+function way(from, to) {
+  const host = $("#tvoje"), svg = $("svg", host), path = $("path", svg); let L = 1, drawn = 1;
+  function route() {
+    const h = host.getBoundingClientRect(), a = from.el.getBoundingClientRect(), b = to.el.getBoundingClientRect(), W = h.width, tall = phone();
+    svg.setAttribute("width", W); svg.setAttribute("height", h.height);
+    const top = a.bottom - h.top, bot = b.top - h.top, clear = $('[for="to"]', host).getBoundingClientRect().top - h.top - 10, m = (top + clear) / 2, g = Math.min((clear - top) * .52, W * .17), c = W * .5, e = Math.max(14, W * .022);
+    // Drawn as if running from right to left; an upright screen mirrors it.
+    const X = (x) => (tall ? W - x : x).toFixed(1), P = (x, y) => `${X(x)} ${y.toFixed(1)}`;
+    const ax = tall ? W - e : a.left - h.left + from.end + e, ay = tall ? top + 4 : a.top - h.top + a.height * .5, bx = tall ? e : b.left - h.left - e * .7, by = tall ? bot + 2 : b.top - h.top + b.height * .5;
+    const low = m + g * .75, high = m - g * .95;
+    path.setAttribute("d", `M${P(ax, ay)}C${tall ? P(W - e, low) : P(Math.max(W + g * .6, ax + 60), ay)} ${P(W - e, low)} ${P(c + g * .4, low)}C${P(c - g * 1.5, low)} ${P(c - g * 1.5, high)} ${P(c, high)}C${P(c + g * 1.5, high)} ${P(c + g * 1.3, low)} ${P(c - g * .6, low)}C${P(e, low)} ${tall ? P(e, low) : P(-g * .5, by)} ${P(bx, by)}`);
+    L = path.getTotalLength(); path.style.strokeDasharray = `${L} ${L}`;
+  }
+  const carets = $$(".caret", host);
+  [[$("#from"), from, 0], [$("#to"), to, 1]].forEach(([input, fit, i]) => { const place = () => { carets[i].style.left = `${Math.min(fit.end + 4, fit.W - 5)}px`; }; input.addEventListener("focus", place); input.addEventListener("input", () => { fit.set(input.value || "\u00a0"); drawn = reduced ? 1 : 0; route(); place(); }); });
+  let seen = false; return { host, size: route, step(t, dt) { if (!seen && host.getBoundingClientRect().top < innerHeight * .5) { seen = true; drawn = reduced ? 1 : 0; } drawn = Math.min(1, drawn + dt / 1.5); path.style.strokeDashoffset = L * (1 - (1 - (1 - drawn) ** 3)); } };
+}
+
+document.fonts.load('820 100px "Roboto Flex"', "Ahoj 40 řš").then(() => document.fonts.ready).then(() => {
+  const heads = $$("[data-fit]").map((el) => ({ el, h: +el.dataset.h, fit: make(el, el.dataset.fit, "digits" in el.dataset, "cap" in el.dataset) }));
+  const of = (q) => heads.find((x) => x.el.matches(q)).fit;
+  const parts = [suitcase(), circle(), years(of("[data-year]")), greetings(), numbers(), sectors(), way(of("[data-from]"), of("[data-to]"))];
+  // Phones are tall and narrow: the same words take less height there.
+  const size = () => { const tall = phone() ? .72 : 1; heads.forEach(({ el, h, fit }) => fit.size(el.clientWidth, Math.max(560, innerHeight) * h / 100 * tall)); parts.forEach((p) => p.size()); };
+  size(); let w = innerWidth, wait; addEventListener("resize", () => { if (innerWidth === w && phone()) return; w = innerWidth; clearTimeout(wait); wait = setTimeout(size, 120); });
+  if (reduced) { fits.forEach((f) => { f.amp = 0; f.draw(); }); parts.forEach((p) => p.step(0, 1)); $("#pozdravy").addEventListener("click", () => parts[3].step(0, 1)); $("#obory").addEventListener("click", () => parts[5].step(0, 1)); addEventListener("scroll", () => parts[4].step(), { passive: true }); }
+  else { let last = performance.now(); const loop = (t) => { const dt = Math.min(.034, (t - last) / 1000); last = t; for (const p of parts) { const r = p.host.getBoundingClientRect(); if (r.bottom > -80 && r.top < innerHeight + 80) p.step(t, dt); } for (const f of fits) f.step(t, dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  window.__plan = { parts, fits, heads }; document.documentElement.dataset.ready = "";
+});
+$$(".note").forEach((n) => { const d = document.createElement("div"); d.className = "palette"; n.append(d); });
+$$(".palette").forEach((d) => { d.setAttribute("role", "group"); d.setAttribute("aria-label", "Barvy"); d.innerHTML = '<button type="button" data-set="full" aria-pressed="true">Syté</button><button type="button" data-set="light" aria-pressed="false">Světlé</button>'; });
+$$(".palette button").forEach((b) => b.addEventListener("click", () => { document.documentElement.dataset.palette = b.dataset.set; $$(".palette button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
+</script>
+</body>
+</html>

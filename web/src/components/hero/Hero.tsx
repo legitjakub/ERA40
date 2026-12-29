@@ -29,8 +29,8 @@ function subscribeViewport(update: () => void) {
 /*
  * Spec 016 · Living Route (Jakub approved integration 16. 11. 2026, D-025).
  * The film pauses on the frame the reader sees and becomes a photograph; the
- * line under the copy becomes its frame and descends into the Prolog, where
- * PeopleIntro continues it into the underline of „trochu jiní.“.
+ * line under the copy closes into its frame, on the yellow of the first
+ * scene (spec 035).
  */
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -291,6 +291,7 @@ export function Hero() {
       ref={root}
       id="hero"
       data-section="hero"
+      data-head="sun"
       aria-labelledby="hero-title"
       className={styles.hero}
     >
@@ -395,7 +396,6 @@ export function Hero() {
         </defs>
         <path className={styles.routeBlue} data-route fill="none" />
         <path className={styles.routeWhite} data-route-white fill="none" clipPath="url(#hero-film-clip)" />
-        <circle className={styles.station} data-route-station r="5" />
       </svg>
       <p id="hero-film-description" className="visually-hidden">
         Film vypráví modelovou cestu od balení kufru přes učení a setkání až
@@ -425,7 +425,6 @@ function collect(section: HTMLElement): RouteNodes {
     path: q<SVGPathElement>("[data-route]"),
     white: q<SVGPathElement>("[data-route-white]"),
     bounds: q<SVGRectElement>("[data-film-bounds]"),
-    station: q<SVGCircleElement>("[data-route-station]"),
     video: q<HTMLVideoElement>("[data-video]"),
   };
 }

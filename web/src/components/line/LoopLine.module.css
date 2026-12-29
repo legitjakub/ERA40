@@ -14,12 +14,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.line circle {
-  fill: var(--c-yellow);
-  stroke: var(--loop-ink, var(--c-heading));
-  stroke-width: 4;
-  opacity: 0;
-}
 .footer {
   --loop-ink: rgb(255 255 255 / 0.55);
 }

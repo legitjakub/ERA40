@@ -9,25 +9,48 @@
 }
 .overlay[data-active] { visibility: visible; }
 .panel,
+.lead,
 .under {
   position: absolute;
   inset: 0;
-  transform: translateY(100%);
   pointer-events: none;
 }
-.under {
-  background: var(--f-sky);
+.lead {
+  background: var(--g);
+}
+/* Two halves meet in the middle and hang from a point over the screen; the
+   road opens as they swing apart. */
+.under i {
+  position: absolute;
+  top: -20vh;
+  width: 50.2%;
+  height: 280vh;
+  background: var(--g);
+  will-change: transform;
+}
+.under i:first-child {
+  left: 0;
+  transform-origin: 100% 0;
+}
+.under i:last-child {
+  right: 0;
+  transform-origin: 0 0;
+}
+.thing {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 38vmin;
+  height: 38vmin;
+  margin: -19vmin;
+  overflow: visible;
   will-change: transform;
 }
 .panel {
-  transform: none;
   display: grid;
   align-items: end;
   padding: 0 var(--side) 12vh;
-  color: var(--c-heading);
-}
-.overlay[data-dark] .panel {
-  color: white;
+  color: var(--t);
 }
 /* Spec 024: the destination's name, rising out of a mask. */
 .mask {

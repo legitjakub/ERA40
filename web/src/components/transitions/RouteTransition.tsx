@@ -1,14 +1,23 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Suspense, use, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { field } from "@/content/fields";
+import { drawings, type Drawing } from "@/components/passage/drawings";
+import { mix } from "@/lib/motion/math";
 import s from "./RouteTransition.module.css";
 
 const route = (path: string) => path.replace(/\/+$/, "") || "/";
-// Spec 028: every page opens on the sky; only the stories open on ink.
-const pageField = (path: string) => (path === "/pribehy" ? "#0b1b33" : field);
+/** Spec 036: every page has its colour and one thing from the way. */
+const looks: Record<string, { ground: string; thing: Drawing }> = {
+  "/": { ground: "sun", thing: "trolley" },
+  "/pribehy": { ground: "ink", thing: "swallow" },
+  "/40-let": { ground: "teal", thing: "globe" },
+  "/tvoje-era": { ground: "coral", thing: "backpack" },
+  "/zapojte-se": { ground: "violet", thing: "pencil" },
+  "/o-projektu": { ground: "orange", thing: "globe" },
+};
+const lookOf = (path: string) => looks[path] ?? { ground: "teal", thing: "swallow" };
 /** Spec 024: the destination's own name arrives with its colour. */
 const pageName = (path: string) =>
   ({ "/": "Erasmus+ navždy", "/40-let": "40 let v pohybu", "/tvoje-era": "Jaký jsi Erasmák?", "/zapojte-se": "Sdílet příběh", "/o-projektu": "O výročí", "/pribehy": "Příběhy", "/credits": "Zdroje", "/placeholders": "O příbězích", "/ochrana-osobnich-udaju": "Ochrana údajů" })[path] ?? "Erasmus+ navždy";
@@ -18,7 +27,25 @@ const milliseconds = (value: string) =>
 type Intent = { from: string; to: string };
 type Run = (from: string, to: string, committed: boolean) => void;
 
-/** Spec 014. A visual handoff, never a router or a loading gate.
+/* The pages change under the closed road, not before it (spec 036). The page
+   loads from the click on; React keeps the old one on the screen for as long
+   as something in the new one waits, and here that is the road. */
+let gate: { to: string; closed: Promise<void>; open: () => void } | null = null;
+const shut = (to: string) => {
+  let open = () => {};
+  const closed = new Promise<void>((resolve) => { open = resolve; });
+  gate = { to, closed, open };
+};
+const release = () => { const last = gate; gate = null; last?.open(); };
+function Gate() {
+  const to = route(usePathname());
+  if (gate?.to === to) use(gate.closed);
+  return null;
+}
+/** The road stands closed and the name can be read; how long it may wait there for a slow page. */
+const CLOSED = 0.4, STILL = 0.16, PATIENCE = 600;
+
+/** Spec 014, choreography of spec 036. A visual handoff, never a router.
  * React keeps ownership of native ViewTransitions (including SharedPhoto).
  * No preventDefault, delayed push, focus/scroll lock, or second native owner.
  */
@@ -33,7 +60,9 @@ export function RouteTransition() {
   useEffect(() => {
     const root = overlay.current;
     if (!root) return;
-    const panel = root.querySelector<HTMLElement>("[data-route-panel]")!;
+    const lead = root.querySelector<HTMLElement>("[data-route-lead]")!;
+    const [left, right] = root.querySelectorAll<HTMLElement>("[data-route-half]");
+    const object = root.querySelector<SVGSVGElement>("[data-route-thing]")!;
     const under = root.querySelector<HTMLElement>("[data-route-under]")!;
     const type = root.querySelector<HTMLElement>("[data-route-type]")!;
     const styles = getComputedStyle(root);
@@ -41,13 +70,17 @@ export function RouteTransition() {
     const fade = milliseconds(styles.getPropertyValue("--dur-route-fade"));
     const easing = styles.getPropertyValue("--ease-out").trim();
     let animations: Animation[] = [];
-    let deadline: ReturnType<typeof setTimeout> | undefined;
+    let deadline: ReturnType<typeof setTimeout> | undefined, turn: typeof deadline;
     let generation = 0;
+    let since = 0, here = false; // since when the closed road waits; whether the new page has come
     let viewportWidth = innerWidth;
 
     const clear = () => {
       generation++;
+      since = 0;
       clearTimeout(deadline);
+      clearTimeout(turn);
+      release();
       animations.forEach((animation) => animation.cancel());
       animations = [];
       root.removeAttribute("data-active");
@@ -62,9 +95,32 @@ export function RouteTransition() {
         if (current === generation) clear();
       }).catch(() => {});
       // A network request or cancelled animation must never leave a veil.
-      deadline = setTimeout(() => {
-        if (current === generation) clear();
-      }, duration + 200);
+      deadline = setTimeout(clear, duration + 200);
+    };
+    /** The road opens again, no sooner than the name can be read. */
+    const go = () => {
+      if (!since) return;
+      const at = duration * CLOSED + Math.min(duration * STILL, performance.now() - since);
+      since = 0;
+      clearTimeout(turn);
+      clearTimeout(deadline);
+      for (const animation of animations) { animation.currentTime = at; animation.play(); }
+      deadline = setTimeout(clear, duration - at + 200);
+    };
+    /** Time stands while the pages change, however long the new one takes to build. */
+    const change = () => {
+      if (!here) {
+        since = performance.now();
+        clearTimeout(deadline);
+        for (const animation of animations) { animation.pause(); animation.currentTime = duration * CLOSED; }
+        turn = setTimeout(go, PATIENCE);
+      }
+      release();
+    };
+    const arrived = () => {
+      const current = generation;
+      here = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (current === generation) go(); }));
     };
     const quiet = () => {
       const main = [...document.querySelectorAll("main")].find(
@@ -74,40 +130,68 @@ export function RouteTransition() {
       root.dataset.state = "fade";
       track([main.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: fade, easing })]);
     };
-    const full = (to: string) => {
-      const colour = pageField(to);
-      under.style.backgroundColor = colour;
+    const full = (to: string, held: boolean) => {
+      const { ground, thing } = lookOf(to);
+      root.dataset.ground = ground;
+      lead.dataset.ground = ground === "sun" ? "coral" : "sun";
       type.textContent = pageName(to);
-      root.toggleAttribute("data-dark", colour === "#0b1b33");
-      if (!panel.animate) return;
+      object.innerHTML = drawings[thing];
+      if (!under.animate) return;
       root.dataset.state = "full";
       root.setAttribute("data-active", "");
       document.documentElement.classList.add(s.routing);
+      // The way widens twice: a road opens in the colour of the page and
+      // covers the old one, then it opens again and the new page is behind it.
+      const road = (from: number, over: number): Keyframe[] => [
+        { clipPath: "polygon(50% 100%, 50% 100%, 58% 100%, 42% 100%)", offset: 0 },
+        { clipPath: "polygon(50% 100%, 50% 100%, 58% 100%, 42% 100%)", offset: from, easing: "cubic-bezier(.3,0,.5,1)" },
+        { clipPath: "polygon(48.5% 0%, 51.5% 0%, 92% 100%, 8% 100%)", offset: mix(from, over, 0.52), easing: "cubic-bezier(.4,0,.4,1)" },
+        { clipPath: "polygon(0% 0%, 100% 0%, 140% 100%, -40% 100%)", offset: over },
+        { clipPath: "polygon(0% 0%, 100% 0%, 140% 100%, -40% 100%)", offset: 1 },
+      ];
+      // The halves hang 20 vh over the screen; at this angle they have left its corners.
+      const wide = Math.atan(innerWidth / 2 / (innerHeight * 0.2)) * (180 / Math.PI) + 3;
+      const swing = (side: 1 | -1): Keyframe[] => [
+        { transform: "rotate(0deg)", offset: 0 },
+        { transform: "rotate(0deg)", offset: CLOSED + STILL, easing: "cubic-bezier(.6,0,.4,1)" },
+        { transform: `rotate(${(side * wide).toFixed(1)}deg)`, offset: 1 },
+      ];
+      const whole = { duration, fill: "both" } as const;
       track([
-        // One sheet in the destination's colour; its edge is curved while it
-        // moves and straight while it covers the screen.
-        under.animate([
-          { transform: "translateY(102%)", borderRadius: "50% 50% 0 0 / 14vh 14vh 0 0", offset: 0, easing },
-          { transform: "translateY(0)", borderRadius: "0 0 0 0 / 0 0 0 0", offset: 0.2 },
-          { transform: "translateY(0)", borderRadius: "0 0 0 0 / 0 0 0 0", offset: 0.62, easing },
-          { transform: "translateY(-102%)", borderRadius: "0 0 50% 50% / 0 0 14vh 14vh", offset: 1 },
-        ], { duration, fill: "both" }),
-        panel.animate([{ opacity: 1 }, { opacity: 1 }], { duration, fill: "both" }),
+        under.animate(road(0.05, 0.31), whole),
+        lead.animate(road(0, 0.24), whole),
+        lead.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0, offset: 0.41 }, { opacity: 0 }], whole),
+        left.animate(swing(1), whole),
+        right.animate(swing(-1), whole),
+        object.animate([
+          { transform: "translateY(110vh) rotate(-50deg)", offset: 0 },
+          { transform: "translateY(110vh) rotate(-50deg)", offset: 0.08, easing: "cubic-bezier(.2,.8,.3,1)" },
+          { transform: "translateY(0) rotate(6deg)", offset: CLOSED },
+          { transform: "translateY(0) rotate(6deg)", offset: CLOSED + STILL, easing: "cubic-bezier(.6,0,.7,.4)" },
+          { transform: "translateY(-120vh) rotate(40deg)", offset: 0.9 },
+          { transform: "translateY(-120vh) rotate(40deg)", offset: 1 },
+        ], whole),
         type.animate([
           { transform: "translateY(110%)", offset: 0 },
-          { transform: "translateY(110%)", offset: 0.1, easing },
-          { transform: "translateY(0)", offset: 0.34 },
-          { transform: "translateY(0)", offset: 0.6, easing },
-          { transform: "translateY(-110%)", offset: 0.8 },
+          { transform: "translateY(110%)", offset: 0.12, easing },
+          { transform: "translateY(0)", offset: 0.36 },
+          { transform: "translateY(0)", offset: CLOSED + STILL, easing: "cubic-bezier(.6,0,.7,.4)" },
+          { transform: "translateY(-110%)", offset: 0.7 },
           { transform: "translateY(-110%)", offset: 1 },
-        ], { duration, fill: "both" }),
+        ], whole),
       ]);
+      here = !held;
+      if (!held) return;
+      shut(to);
+      turn = setTimeout(change, duration * CLOSED);
     };
-    const transition: Run = (from, to, committed) => {
+    const transition = (from: string, to: string, committed: boolean, held = false) => {
       if (from === to) return;
       const armed = intent.current?.from === from && intent.current.to === to;
       const shared = storyRoute(from) && storyRoute(to);
       const sharedPhoto = shared && (from === "/pribehy" || to === "/pribehy");
+      // A second click on the same link changes nothing.
+      if (!committed && armed && root.dataset.state === "full") return;
       if (!committed) intent.current = { from, to };
       else intent.current = null;
       if (document.hidden) { clear(); return; }
@@ -116,9 +200,11 @@ export function RouteTransition() {
         // A real shared photo stays exclusively under React's control.
         if (committed && (reduced || !document.startViewTransition || !sharedPhoto)) quiet();
       } else if (!committed || !armed) {
+        // Another link before the pages have changed: the first page is not shown on the way.
+        if (held) gate = null;
         clear();
-        full(to);
-      }
+        full(to, held);
+      } else arrived();
     };
     run.current = transition;
 
@@ -132,8 +218,9 @@ export function RouteTransition() {
       const from = route(location.pathname), to = route(url.pathname);
       if (from === to) { intent.current = null; clear(); return; }
       if (/\.[a-z0-9]+$/i.test(to)) return;
-      transition(from, to, false);
+      transition(from, to, false, true);
     };
+    // Back and forward change the page at once: the browser has already moved the scroll.
     const pop = () => transition(previous.current, route(location.pathname), false);
     const visibility = () => { if (document.hidden) clear(); };
     const resize = () => {
@@ -163,13 +250,21 @@ export function RouteTransition() {
   }, [pathname]);
 
   return (
-    <div ref={overlay} className={s.overlay} aria-hidden="true" data-route-transition data-state="idle">
-      <div className={s.under} data-route-under />
-      <div className={s.panel} data-route-panel>
-        <p className={s.mask}>
-          <span className={s.type} data-route-type />
-        </p>
+    <>
+      <Suspense fallback={null}><Gate /></Suspense>
+      <div ref={overlay} className={s.overlay} aria-hidden="true" data-route-transition data-state="idle">
+        <i className={s.lead} data-route-lead />
+        <div className={s.under} data-route-under>
+          <i data-route-half />
+          <i data-route-half />
+        </div>
+        <svg className={s.thing} viewBox="0 0 200 200" data-route-thing />
+        <div className={s.panel}>
+          <p className={s.mask}>
+            <span className={s.type} data-route-type />
+          </p>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -55,8 +55,6 @@ const state = (page) =>
       copyInert: copy.inert,
       uiInert: q("[data-film-ui]").inert,
       header: q("header")?.dataset,
-      prologPoint: q("[data-prolog-route] circle")?.style.opacity,
-      underlineHidden: getComputedStyle(q("[data-underline]")).visibility,
     };
   });
 
@@ -82,7 +80,6 @@ const state = (page) =>
     await scroll(page, end + dy);
     await page.screenshot({ path: `${out}/rich-${name}.png` });
   }
-  check("rich: underline drawn by route", (await state(page)).underlineHidden === "hidden", null);
   for (const p of [0.7, 0.25, 0.12, 0.05]) {
     await scroll(page, Math.round(p * 1.5 * H));
     await page.screenshot({ path: `${out}/rich-reverse-${p}.png` });

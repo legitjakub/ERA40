@@ -19,7 +19,6 @@ export type RouteNodes = {
   path: SVGPathElement;
   white: SVGPathElement;
   bounds: SVGRectElement;
-  station: SVGCircleElement;
   video: HTMLVideoElement;
 };
 
@@ -56,16 +55,13 @@ export type FilmState = {
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const BLUE_RING = "#004494";
 
 export function measureRoute(section: HTMLElement, nodes: RouteNodes): Geometry {
   const W = section.clientWidth;
   const H = section.clientHeight;
   const sectionLeft = section.getBoundingClientRect().left;
-  const heading = document.getElementById("people-intro-title");
-  const headingLeft = heading ? heading.getBoundingClientRect().left - sectionLeft : 86;
-  // The descent runs in the margin, never through the Prolog letters.
-  const xR = W >= 1024 ? Math.max(16, Math.round(headingLeft - 28)) : 16;
+  // The line frames the closing film just outside its edge.
+  const xR = W >= 1024 ? Math.max(16, Math.round(Math.min(92, W * 0.06) - 28)) : 16;
   const left = xR + 12;
   const scale = (W - left * 2) / W;
   const nav = document.querySelector("header")?.getBoundingClientRect().height ?? 80;
@@ -110,7 +106,7 @@ function focusState(nodes: RouteNodes, p: number, copyFrom: number, uiFrom: numb
   nodes.ui.inert = p >= uiFrom && !ownUi;
 }
 
-/** RICH desktop: pinned 150 vh, freeze, frame and descent (spec 016 §5, Revize 1). */
+/** RICH desktop: pinned 150 vh, freeze and frame (spec 016 §5; spec 035: no descent, no dot). */
 export function renderRich(nodes: RouteNodes, state: RouteState, p: number, film: FilmState) {
   const g = state.geometry;
   if (!g) return;
@@ -154,11 +150,12 @@ export function renderRich(nodes: RouteNodes, state: RouteState, p: number, film
   };
   const lb = k.right - k.left;
   const lr = k.bottom - k.top;
-  const ld = g.H - k.top;
+  // Spec 035: the line closes the frame around the photograph and ends there.
+  const ld = lr;
   const e = (lb + d * (lr + lb + ld)) * (p < 0.001 ? state.fraction : 1);
   setDash(
     nodes,
-    `M${k.left} ${k.bottom}H${k.right}V${k.top}H${k.left}V${g.H}`,
+    `M${k.left} ${k.bottom}H${k.right}V${k.top}H${k.left}V${k.bottom}`,
     `${e} 99999`,
   );
 
@@ -169,24 +166,12 @@ export function renderRich(nodes: RouteNodes, state: RouteState, p: number, film
   nodes.bounds.setAttribute("width", String(g.W * scale));
   nodes.bounds.setAttribute("height", String(filmH));
 
-  let [x, y] = [k.left + Math.min(e, lb), k.bottom];
-  let rest = e - lb;
-  if (rest > 0) {
-    if (rest <= lr) [x, y] = [k.right, k.bottom - rest];
-    else if ((rest -= lr) <= lb) [x, y] = [k.right - rest, k.top];
-    else [x, y] = [k.left, k.top + (rest - lb)];
-  }
-  nodes.station.setAttribute("cx", String(x));
-  nodes.station.setAttribute("cy", String(y));
-  nodes.station.style.stroke = t > 0.45 ? BLUE_RING : "none";
-  nodes.station.style.opacity = state.fraction < 0.98 && p < 0.001 ? "0" : "";
-
   focusState(nodes, p, 0.15, 0.25);
 }
 
 /**
  * COMPACT, MOBILE and REDUCED: native scroll, no pin. A short photographic
- * edge; on desktop the line bends down in the margin without circling.
+ * edge; on desktop the resting line leaves with the copy.
  */
 export function renderNative(nodes: RouteNodes, state: RouteState, p: number) {
   const g = state.geometry;
@@ -203,25 +188,10 @@ export function renderNative(nodes: RouteNodes, state: RouteState, p: number) {
   nodes.bounds.setAttribute("width", String(g.W - 2 * inset));
   nodes.bounds.setAttribute("height", String(g.H - inset));
 
-  if (phone) {
-    // No horizontal route at rest; a short vertical one on departure.
-    setDash(nodes, `M16 ${g.H - 16}V${g.H}`, reduced ? "none" : `${16 * p} 99999`);
-    nodes.path.style.opacity = nodes.white.style.opacity = reduced || p > 0 ? "1" : "0";
-    nodes.station.style.opacity = "0";
-    return;
-  }
-  nodes.path.style.opacity = nodes.white.style.opacity = "";
-  const lb = g.stationX - g.copyLeft;
-  const remaining = g.stationX - g.xR + 10;
-  const drawn = reduced ? lb + remaining : (lb + p * remaining) * (p < 0.001 ? state.fraction : 1);
-  setDash(nodes, `M${g.copyLeft} ${g.H - 10}H${g.stationX}H${g.xR}V${g.H}`, `${drawn} 99999`);
-  const distance = reduced ? 0 : p * remaining;
-  const x = Math.max(g.xR, g.stationX - distance);
-  const y = g.H - 10 + Math.max(0, distance - (g.stationX - g.xR));
-  nodes.station.setAttribute("cx", String(x));
-  nodes.station.setAttribute("cy", String(y));
-  nodes.station.style.stroke = p > 0 && !reduced ? BLUE_RING : "none";
-  nodes.station.style.opacity = state.fraction < 0.98 && p < 0.001 ? "0" : "";
+  // On phones there is no line; on a low desktop it leaves with the film.
+  nodes.path.style.opacity = nodes.white.style.opacity = phone ? "0" : String(1 - p);
+  const length = (g.stationX - g.copyLeft) * (p < 0.001 && !reduced ? state.fraction : 1);
+  setDash(nodes, `M${g.copyLeft} ${g.H - 10}H${g.stationX}`, `${length} 99999`);
 }
 
 export function resetScene(nodes: RouteNodes) {

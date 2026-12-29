@@ -12,6 +12,7 @@ import {
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { field as ground } from "@/content/fields";
 import { wipe } from "@/lib/wipe";
+import { unpackJourney } from "@/lib/journey";
 import { Letter, type LetterHandle, type LetterText } from "./Letter";
 import s from "./JoinForm.module.css";
 
@@ -122,7 +123,13 @@ export function JoinForm() {
         setStatus((current) => (current === "sent" ? "idle" : current));
       }
     };
+    // The towns written at the end of the homepage are already here.
+    const unpack = () => {
+      const journey = unpackJourney();
+      if (journey) setValues((current) => ({ ...current, from: current.from || journey.from, to: current.to || journey.to }));
+    };
     pick();
+    unpack();
     window.addEventListener("hashchange", pick);
     return () => window.removeEventListener("hashchange", pick);
   }, []);

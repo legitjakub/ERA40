@@ -5,8 +5,8 @@
   height: 100svh;
   min-height: 450px;
   overflow: clip;
-  /* The prologue colour: the closing film leaves no white margins. */
-  background: var(--f-sky);
+  /* The colour of the first scene: the closing film already stands on it. */
+  background: var(--g-sun);
 }
 .frame,
 .media,
@@ -180,7 +180,7 @@
   line-height: 1;
   cursor: pointer;
 }
-/* The Living Route: one stroke, white over the film, blue on paper. */
+/* The Living Route: one stroke, white over the film, blue on the ground. */
 .route {
   position: absolute;
   z-index: 4;
@@ -198,18 +198,10 @@
   vector-effect: non-scaling-stroke;
 }
 .routeBlue {
-  stroke: var(--c-eplus);
+  stroke: var(--c-eu-blue);
 }
 .routeWhite {
   stroke: white;
-}
-.station {
-  fill: var(--c-yellow);
-  stroke-width: 2;
-}
-/* Once the Prolog takes the route over, its own point carries the present. */
-:global(html[data-route-prolog]) .station {
-  opacity: 0 !important;
 }
 /* Focus wins over the visual exit (spec 016 §10). */
 .hero[data-focus-copy] .copy,
@@ -378,5 +370,41 @@
   .history {
     justify-content: flex-start;
     min-height: 44px;
+  }
+}
+/* A phone on its side: the whole opening under the header. */
+@media (min-width: 560px) and (max-height: 499px) {
+  .hero {
+    min-height: 0;
+  }
+  .copy {
+    bottom: 24px;
+  }
+  .context {
+    display: none;
+  }
+  .anniversary {
+    --ann: min(80px, 16svh);
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+  .figureMask {
+    width: calc(var(--ann) * 1.12);
+    height: calc(var(--ann) * 0.8);
+  }
+  .label {
+    font-size: 20px;
+  }
+  .title {
+    font-size: min(8vw, 14svh);
+  }
+  .actions {
+    margin-top: 16px;
+  }
+  .filmUi {
+    bottom: 24px;
+  }
+  .filmUi > :first-child {
+    visibility: hidden; /* the caption would stand on the buttons */
   }
 }

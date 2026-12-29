@@ -20,6 +20,23 @@
   --c-line: #c9d6e3;
   --c-field-line: #7d8a9c; /* form field borders: 3.5:1 on white (WCAG 1.4.11) */
   --c-scrim: rgb(11 27 51 / 0.45);
+  /* Spec 035 (approved 29. 12. 2026): one strong ground per homepage chapter.
+     EU yellow and the topic colours of the Erasmus+ manual (p. 7), which it
+     offers there as suggestions. --t-* is the type that stands on each. */
+  --g-sun: #ffed00;
+  --t-sun: #004494; /* 7.7:1 */
+  --g-teal: #5dbfbe;
+  --t-teal: #0b1b33; /* 7.9:1 */
+  --g-orange: #f59d2d;
+  --t-orange: #0b1b33; /* 8.0:1 */
+  --g-coral: #e86f6f;
+  --t-coral: #0b1b33; /* 5.7:1 */
+  --g-violet: #6434c8;
+  --t-violet: #ffffff; /* 7.3:1 */
+  --g-azure: #007fc7;
+  --t-azure: #ffffff; /* 4.3:1, large type only */
+  --g-green: #689f38;
+  --t-green: #0b1b33; /* 5.4:1 */
   --c-focus-inner: #ffed00; /* focus ring, inner (on blue/ink) */
   --c-focus-outer: #0b1b33; /* focus ring, outer (on white/sky) */
 
@@ -57,6 +74,13 @@
   --section-pad: clamp(96px, 14vh, 200px);
   --radius-control: 999px; /* spec 024: round controls */
 
+  /* Spec 035: a homepage chapter is one screen, filled from edge to edge. */
+  --pad: clamp(14px, 1.7vw, 28px); /* the edge of the screen inside a scene */
+  --head: clamp(64px, 8vh, 80px); /* the header lies over the top of a scene */
+  --scene: max(560px, 100svh);
+  --unit: calc((var(--scene) - var(--head)) / 100); /* 1 % of what the header leaves */
+  --fit-k: 1; /* the same words take less height on an upright screen */
+
   /* Motion (mirror of src/motion/presets.ts) */
   --dur-xs: 0.3s;
   --dur-s: 0.6s;
@@ -91,5 +115,17 @@
 @media (max-width: 767px) {
   :root {
     --section-pad: clamp(56px, 8vh, 64px);
+  }
+}
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  :root {
+    --fit-k: 0.72;
+  }
+}
+/* A phone on its side: the scene still fits the screen. */
+@media (max-height: 559px) {
+  :root {
+    --head: 56px;
+    --scene: max(320px, 100svh);
   }
 }

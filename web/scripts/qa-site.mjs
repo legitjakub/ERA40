@@ -34,7 +34,7 @@ async function open(path, w = 1440, h = 900, { touch = false, reduced = false, i
     return route.fulfill({ status: 201, json: { ok: true } });
   });
   if (init) await page.addInitScript(init);
-  await page.goto(origin + path, { waitUntil: "load" });
+  await page.goto(origin + path, { waitUntil: "load", timeout: 60000 }); // a cold server first makes the pictures
   await wait(2800);
   return { context, page, errors };
 }
@@ -109,8 +109,8 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
     await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), Math.round((max * i) / 22));
     await wait(1000);
     const found = await page.evaluate(async () => (await window.axe.run(document.querySelector("main"), { runOnly: ["color-contrast"] })).violations.flatMap((v) => v.nodes.filter((n) => {
-      // Copy on its way in or out (a chapter handover, the words and the call of the line) is meant to fade.
-      const copy = document.querySelector(n.target[0])?.closest("[data-handoff-copy], [data-line-words], [data-line-call]");
+      // Copy on its way in or out (a chapter handover) is meant to fade.
+      const copy = document.querySelector(n.target[0])?.closest("[data-handoff-copy]");
       return !copy || getComputedStyle(copy).opacity === "1";
     }).map((n) => [n.target.join(" "), n.any[0]?.data?.contrastRatio, n.any[0]?.data?.fgColor, n.any[0]?.data?.bgColor])));
     for (const f of found) bad.set(f[0], [...f, i]);
@@ -119,186 +119,321 @@ for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
   await context.close();
 }
 
-/* ---- Homepage (spec 022) ---- */
+/* ---- Homepage (spec 035) ---- */
+/* Display lines are pictures of words: every letter on the screen, the line from edge to edge, none under the header. */
+const lines = (page, scene) => page.evaluate((q) => {
+  const head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
+  return [...document.querySelectorAll(q)].flatMap((s) => [...s.querySelectorAll("[data-fit]")]).filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.clientWidth > 0).flatMap((e) => {
+    const box = e.getBoundingClientRect(), row = e.firstElementChild, em = parseFloat(getComputedStyle(row).fontSize), letters = [...row.children].map((i) => i.getBoundingClientRect()), end = letters.at(-1).right, bad = [];
+    if (letters[0].left < -1 || end > innerWidth + 1 || end > box.right + em * 0.045) bad.push("wider than its box");
+    // On a low window a line stops at --most, the size that leaves room for the text under it.
+    const probe = document.createElement("i"); probe.style.cssText = "position:absolute;width:var(--most, 100vw)"; e.append(probe);
+    const most = probe.getBoundingClientRect().width; probe.remove();
+    if (!/cap/.test(row.className) && em < most - 1 && end < box.right - box.width * 0.04) bad.push("does not reach the edge");
+    // Capitals and digits stand 0.71 em high on the baseline, 0.1 em over the bottom of a 0.9 em box.
+    if (box.bottom > 0 && box.top < innerHeight && box.top < head - em * 0.2 - 1) bad.push("under the header");
+    return bad.length ? [[e.dataset.fit, ...bad, Math.round(letters[0].left), Math.round(end), Math.round(box.left), Math.round(box.right), Math.round(box.top)]] : [];
+  });
+}, scene);
+const scrollInto = async (page, sel, f, ms) => { await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: Math.ceil(r.top + scrollY + k * Math.max(0, r.height - innerHeight)), behavior: "instant" }); }, [sel, f]); await wait(ms ?? 1500); };
+/* The scenes measure themselves once the motion library is here: scroll only then. */
+const ready = async (page) => { await page.waitForSelector("[data-circle][data-live]", { timeout: 9000 }); await wait(500); };
+/* The things in the suitcase have fallen: nothing has moved for 0.6 s. */
+const rest = async (page) => {
+  const at = () => page.evaluate(() => [...document.querySelectorAll("[data-thing]")].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }).join());
+  for (let i = 0, last = "", still = 0; i < 40 && still < 2; i++) { await wait(300); const now = await at(); still = now === last ? still + 1 : 0; last = now; }
+};
+const ground = (page) => page.evaluate(() => document.querySelector("header[data-film]").dataset.ground);
 for (const [w, h, touch] of SIZES) {
   const { context, page, errors } = await open("/", w, h, { touch });
-  const to = async (sel, f) => { await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + k * Math.max(0, r.height - innerHeight), behavior: "instant" }); }, [sel, f]); await wait(1500); };
-  // Spec 032 · Kruh: one picture opens inside the last, one caption at a time, the card stays whole.
+  await ready(page);
+  const to = (sel, f, ms) => scrollInto(page, sel, f, ms), shot = (name) => (deep(w) || w === 320 ? page.screenshot({ path: `${out}/${name}-${w}.png` }) : null);
+  // Kufr: eight things fall, come to rest over the bar and stay on the screen.
+  await to("#pribehy-intro", 0, 5200);
+  const things = await page.evaluate(() => {
+    const bar = document.querySelector("#pribehy-intro [data-bar]").getBoundingClientRect();
+    return { count: document.querySelectorAll("[data-thing]").length, out: [...document.querySelectorAll("[data-thing]")].map((e) => [e.dataset.thing, e.getBoundingClientRect()]).filter(([, r]) => { const x = r.left + r.width / 2, y = r.top + r.height / 2; return x < 0 || x > innerWidth || y > bar.top || y < 0; }).map(([id]) => id), whole: bar.bottom <= innerHeight + 1 };
+  });
+  let bad = [await tidy(page, "#pribehy-intro [data-bar]"), await lines(page, "#pribehy-intro")];
+  check(`suitcase ${w}x${h}: eight things rest on the screen, the words fill the width`, things.count === 8 && !things.out.length && things.whole && !bad.flat().length && (await ground(page)) === "sun", { things, bad });
+  await shot("kufr");
+  // Kruh: where the scroll rests there is one picture on top, its words whole, the button on the screen.
   const circle = [];
-  // Spec 034: hold, open, hold, three times; the Trasa underneath is where the story is (0, 0.3, 0.6, 0.88 at the holds).
-  for (const [k, [f, step, along]] of [[0.04, 0, 0], [0.34, 1, 0.3], [0.5, 1, null], [0.67, 2, 0.6], [0.82, 2, null], [1, 3, 0.88]].entries()) {
-    await to("[data-circle]", f); await wait(900);
-    const state = await page.evaluate(() => {
-      const host = document.querySelector("[data-circle]"), card = host.querySelector("[class*=card]").getBoundingClientRect(), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
-      const trasa = host.querySelector("[data-trasa]").getBoundingClientRect(), labels = [...host.querySelectorAll("[data-trasa] li")];
-      const apart = Math.min(trasa.right, card.right) - Math.max(trasa.left, card.left) <= 2 || Math.min(trasa.bottom, card.bottom) - Math.max(trasa.top, card.top) <= 2;
-      return { live: host.hasAttribute("data-live"), step: host.dataset.step, along: +host.dataset.along, on: [...host.querySelectorAll("[data-caption]")].filter((c) => c.hasAttribute("data-on") && +getComputedStyle(c).opacity > 0.99).length, card: card.top >= head - 1 && card.bottom <= innerHeight + 1 && card.left >= 0 && card.right <= innerWidth + 1,
-        trasa: trasa.width > 120 && trasa.top >= head - 1 && trasa.bottom <= innerHeight + 1 && trasa.left >= 0 && trasa.right <= innerWidth + 1 && apart && labels.filter((l) => l.hasAttribute("data-on")).length === 1 && labels.length === 4 && labels.filter((l) => +getComputedStyle(l).opacity > 0).map((l) => l.getBoundingClientRect()).every((r, i, all) => r.left >= 0 && r.right <= innerWidth + 1 && (!i || r.left >= all[i - 1].right)) };
-    });
-    const bad = await tidy(page, "[data-circle-stage]");
-    if (!state.live || state.step !== String(step) || state.on !== 1 || !state.card || !state.trasa || (along !== null && Math.abs(state.along - along) > 0.01) || bad.length) circle.push({ f, step, ...state, bad });
-    if (deep(w)) await page.screenshot({ path: `${out}/kruh-${w}-${k}.png` });
+  for (const [k, f] of [0.02, 0.335, 0.67, 1].entries()) {
+    await to("[data-circle]", f, 1700);
+    const state = await page.evaluate((i) => {
+      const host = document.querySelector("[data-circle]"), layer = host.querySelectorAll("[data-layer]")[i], note = layer.querySelector("[data-note]").getBoundingClientRect(), go = host.querySelector("button").getBoundingClientRect(), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
+      const box = [...layer.querySelectorAll("[data-fit]")].filter((e) => e.clientWidth).at(-1).getBoundingClientRect();
+      return { step: host.dataset.step, seen: getComputedStyle(layer).visibility, note: note.top >= box.bottom - 12 && note.left >= 0 && note.right <= innerWidth && note.bottom <= innerHeight, go: go.bottom <= innerHeight && go.top > head && (go.top >= note.bottom - 1 || go.left >= note.right), on: host.querySelectorAll("[data-layer][data-on]").length };
+    }, k);
+    const wrong = await lines(page, `[data-circle] [data-layer]:nth-of-type(${k + 1})`);
+    if (state.step !== String(k) || state.seen !== "visible" || !state.note || !state.go || state.on !== k + 1 || wrong.length) circle.push({ k, ...state, wrong });
+    await shot(`kruh-${k}`);
   }
-  check(`circle ${w}x${h}: one step at a time, its caption, the card and the Trasa on screen`, !circle.length, circle);
-  const slipping = [];
-  for (let k = 0; k <= 30; k++) {
-    await page.evaluate((f) => { const r = document.querySelector("[data-circle]").getBoundingClientRect(); scrollTo({ top: r.top + scrollY + f * (r.height - innerHeight), behavior: "instant" }); }, k / 30);
-    await wait(90);
-    const off = await page.evaluate(() => { const r = document.querySelector("[data-circle] [class*=card]").getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.top < document.querySelector("header[data-film]").getBoundingClientRect().bottom - 1; });
-    if (off) slipping.push(k);
-  }
-  check(`circle ${w}x${h}: the card never leaves the screen on the way`, !slipping.length, slipping);
-  // Spec 029: one map runs through the years, then shows where people go.
+  check(`circle ${w}x${h}: four steps, each with its words, note and button in sight`, !circle.length && (await ground(page)) === "photo", circle);
+  // Roky: seven years and two sets of journeys; the counted countries are the lit ones.
   const years = [], untidy = [];
   for (let k = 0; k < 9; k++) {
-    await to("#historie", k / 8); await wait(2400);
+    await to("#historie", k / 8, 2300);
     years.push(await page.evaluate(() => ({
-      year: [...document.querySelectorAll("#historie [data-digit]")].map((d) => Math.round(-new DOMMatrix(getComputedStyle(d).transform).m42 / d.getBoundingClientRect().height * 11) % 10).join(""),
-      total: parseInt(document.querySelector("#historie [data-total]").textContent, 10),
-      lit: document.querySelectorAll("#historie [data-country][data-in]").length,
-      words: [...document.querySelectorAll("#historie [data-moment]")].filter((e) => +getComputedStyle(e).opacity > 0.5).length,
-      trips: [...document.querySelectorAll("#historie [data-set]")].filter((e) => getComputedStyle(e).visibility === "visible").length,
+      year: document.querySelector("#historie").dataset.year, total: parseInt(document.querySelector("#historie [data-total]").textContent, 10),
+      lit: document.querySelectorAll("#historie g[data-country][data-in]").length,
+      words: [...document.querySelectorAll("#historie [data-moment]")].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length,
+      goals: document.querySelectorAll("#historie g[data-country][data-state=goal]").length,
+      big: [...document.querySelectorAll("#historie [data-fit]")].find((e) => e.clientWidth).dataset.fit,
     })));
-    const bad = await tidy(page, "#historie");
-    // Names of the places are part of the drawing: on the screen and apart.
     const names = await page.evaluate(() => {
-      const all = [...document.querySelectorAll("#historie [data-place][data-on]")].map((e) => [e.textContent, e.getBoundingClientRect()]);
+      const all = [...document.querySelectorAll("#historie [data-set][data-on] text")].map((e) => [e.textContent, e.getBoundingClientRect()]);
       return all.flatMap(([n, a], i) => [...(a.left < 0 || a.right > innerWidth || a.bottom > innerHeight ? [[n, "outside"]] : []), ...all.slice(i + 1).filter(([, b]) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6).map(([m]) => [n, m])]);
     });
-    if (bad.length || names.length) untidy.push([k, bad, names]);
-    if ([0, 3, 6, 8].includes(k)) await page.screenshot({ path: `${out}/mapa-${w}-${k}.png` });
+    bad = [...await tidy(page, "#historie"), ...await lines(page, "#historie"), ...names];
+    if (bad.length) untidy.push([k, bad]);
+    if ([0, 3, 7, 8].includes(k)) await shot(`mapa-${k}`);
   }
-  check(`home years ${w}x${h}: seven years, the counted countries are the lit ones`, JSON.stringify(years.slice(0, 7).map((y) => [y.year, y.total])) === '[["1987",11],["1992",18],["1998",25],["2004",32],["2014",33],["2021",33],["2027",35]]' && years.every((y, k) => y.lit === y.total && y.words === +(k < 7) && y.trips === +(k > 6)), years);
-  check(`home years ${w}x${h}: every step is tidy`, !untidy.length, untidy);
-  // Spec 032 · Čísla: every figure stands tidy and reaches its value; the chart and the ring end whole.
-  const figures = [];
-  for (const name of ["first", "outgoing", "years", "share", "incoming"]) {
-    const q = `#cisla [data-scene="${name}"]`;
-    await to(q, 0); await wait(2000);
-    const bad = await tidy(page, q);
-    const value = await page.evaluate((s) => { const e = document.querySelector(`${s} [data-count]`); return e ? [e.textContent.replace(/\s/g, ""), e.dataset.count] : null; }, q);
-    if (bad.length || (value && value[0] !== value[1])) figures.push([name, bad, value]);
-    if (deep(w)) await page.screenshot({ path: `${out}/cisla-${w}-${name}.png` });
+  check(`home years ${w}x${h}: seven years, the counted countries are the lit ones`, JSON.stringify(years.slice(0, 7).map((y) => [y.year, y.total])) === '[["1987",11],["1992",18],["1998",25],["2004",32],["2014",33],["2021",33],["2027",35]]' && years.slice(0, 7).every((y) => y.lit === y.total && y.words === 1 && y.big === y.year) && years.slice(7).every((y) => y.goals === 5 && y.big === "Kam Češi jezdí" && !y.words), years);
+  check(`home years ${w}x${h}: every step is tidy`, !untidy.length && (await ground(page)) === "teal", untidy);
+  check(`home first half ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
+  await context.close();
+}
+for (const [w, h, touch] of SIZES) {
+  const { context, page, errors } = await open("/", w, h, { touch });
+  await ready(page);
+  const to = (sel, f, ms) => scrollInto(page, sel, f, ms), shot = (name) => (deep(w) || w === 320 ? page.screenshot({ path: `${out}/${name}-${w}.png` }) : null);
+  let bad;
+  // Pozdravy: one window is always open, its greeting and call stand whole.
+  await to("#pribehy", 0, 2000);
+  const wall = await page.evaluate(() => {
+    const open = [...document.querySelectorAll("#pribehy li[data-open]")], story = open[0]?.querySelector("[class*=story]"), box = open[0]?.getBoundingClientRect(), all = [...(story?.children ?? [])].map((e) => e.getBoundingClientRect()), head = document.querySelector("header[data-film]").getBoundingClientRect().bottom;
+    return { open: open.length, inside: all.length === 4 && all.every((r, i) => r.left >= box.left && r.right <= box.right + 1 && r.top >= head - 1 && r.bottom <= innerHeight && (!i || r.top >= all[i - 1].bottom - 4)), hello: [...document.querySelectorAll("#pribehy li:not([data-open]) > a > [class*=hello]")].filter((e) => e.checkVisibility()).every((e) => { const r = e.getBoundingClientRect(); return r.top >= head - 1 && r.bottom <= innerHeight + 1; }) };
+  });
+  check(`home windows ${w}x${h}: one open, its greeting, quote and call whole`, wall.open === 1 && wall.inside && wall.hello && (await ground(page)) === "photo", wall);
+  await shot("pozdravy");
+  // Čísla: four sheets; where the scroll rests one is on top, tidy, and the header has its colour.
+  const sheets = [];
+  for (const [k, [id, color]] of [["first", "orange"], ["outgoing", "coral"], ["incoming", "azure"], ["share", "violet"]].entries()) {
+    await to("[data-stack]", k / 3, 1600);
+    const q = `#cisla [data-scene="${id}"]`, over = await page.evaluate((s) => document.elementFromPoint(innerWidth / 2, innerHeight - 30)?.closest("[data-scene]")?.dataset.scene === s, id);
+    bad = [...await tidy(page, q), ...await lines(page, q)];
+    const picture = await page.evaluate((s) => document.querySelector(`${s} img`).getBoundingClientRect().height, q);
+    if (!over || bad.length || picture < 60 || (await ground(page)) !== color) sheets.push([id, over, bad, picture, await ground(page)]);
+    await shot(`cislo-${k}`);
   }
-  const whole = await page.evaluate(() => ({ bars: [...document.querySelectorAll("#cisla [data-years] li")].map((li) => li.style.getPropertyValue("--g")).join(), ring: parseFloat(document.querySelector("#cisla [data-arc]").style.strokeDasharray) }));
-  check(`home numbers ${w}x${h}: every figure is tidy and counted, the chart and the ring end whole`, !figures.length && whole.bars === Array(11).fill("1.000").join() && whole.ring > 470, { figures, whole });
-  // Sektory: the scroll moves through the five groups; ground, pill and photo follow.
+  check(`home numbers ${w}x${h}: four sheets, each fills the screen with its colour, words and photo`, !sheets.length, sheets);
+  // Obory: five bands; the open one shows its photo and its number, the rest keep their names.
   const groups = [], grounds = new Set();
+  await to('[data-scene="sectors"]', 0, 1200);
   for (let i = 0; i < 5; i++) {
-    await page.evaluate((k) => { const r = document.querySelector('[data-scene="sectors"]').getBoundingClientRect(); scrollTo({ top: r.top + scrollY + ((k + 0.3) / 5) * (r.height - innerHeight), behavior: "instant" }); }, i); await wait(1600);
-    const state = await page.evaluate(() => {
-      const host = document.querySelector('[data-scene="sectors"]'), current = [...host.querySelectorAll("[data-sector]")].filter((b) => b.getAttribute("aria-current") === "true"), pill = host.querySelector("[data-pill]").getBoundingClientRect(), b = current[0]?.getBoundingClientRect();
-      return { at: host.dataset.at, current: current.length, pill: Boolean(b) && Math.abs(pill.left - b.left) < 3 && Math.abs(pill.width - b.width) < 3, ground: getComputedStyle(host.querySelector("[data-sectors-stage]")).backgroundColor };
-    });
-    const bad = await tidy(page, '[data-scene="sectors"]');
+    const band = page.locator("[data-sector]").nth(i);
+    if (touch) await band.tap(); else await band.hover();
+    await wait(1100);
+    const state = await page.evaluate((k) => {
+      const rows = [...document.querySelectorAll('[data-scene="sectors"] li')], row = rows[k], box = row.getBoundingClientRect(), more = row.querySelector("[class*=more]").getBoundingClientRect(), names = rows.map((r) => r.querySelector("[data-fit]").getBoundingClientRect());
+      return { on: rows.filter((r) => r.hasAttribute("data-on")).length, open: document.querySelectorAll("[data-sector]")[k].getAttribute("aria-expanded"), high: box.height > rows[(k + 1) % 5].getBoundingClientRect().height * 2, more: more.top >= names[k].bottom - 6 && more.bottom <= box.bottom + 1 && more.right <= innerWidth, names: names.every((r, j) => r.left >= 0 && r.right <= innerWidth + 1 && r.top >= rows[j].getBoundingClientRect().top - 3), ground: getComputedStyle(row).backgroundColor };
+    }, i);
     grounds.add(state.ground);
-    if (state.at !== String(i) || state.current !== 1 || !state.pill || bad.length) groups.push({ i, ...state, bad });
-    if (deep(w)) await page.screenshot({ path: `${out}/sektory-${w}-${i}.png` });
+    if (state.on !== 1 || state.open !== "true" || !state.high || !state.more || !state.names) groups.push({ i, ...state });
+    if (i === 0 || i === 3) await shot(`obory-${i}`);
   }
-  check(`home sectors ${w}x${h}: the scroll walks through five groups, each with its own ground`, !groups.length && grounds.size === 5, { groups, grounds: [...grounds] });
-  // Spec 032 · Linka: the line runs to the empty circle; at the end the call stands clear of it.
-  const line = [];
-  for (const f of [0, 0.5, 1]) {
-    await to("[data-line] [data-line-track]", f); await wait(2600);
-    const state = await page.evaluate(() => {
-      const host = document.querySelector("[data-line]"), call = host.querySelector("[data-line-call]"), c = call.getBoundingClientRect(), g = host.querySelector("[data-goal]").getBoundingClientRect();
-      return { drawn: +host.dataset.drawn, on: call.hasAttribute("data-on"), goal: g.left >= 0 && g.right <= innerWidth + 1 && g.top >= 0 && g.bottom <= innerHeight + 1, apart: Math.min(c.right, g.right) - Math.max(c.left, g.left) <= 2 || Math.min(c.bottom, g.bottom) - Math.max(c.top, g.top) <= 2, call: c.left >= 0 && c.right <= innerWidth + 1 && c.bottom <= innerHeight + 1 };
-    });
-    const bad = await tidy(page, "[data-line-stage]");
-    if (bad.length || (f === 1 && (state.drawn < 0.95 || !state.on || !state.goal || !state.apart || !state.call)) || (f === 0 && state.on)) line.push({ f, ...state, bad });
-    if (deep(w) || w === 320) await page.screenshot({ path: `${out}/linka-${w}-${f * 2}.png` });
-  }
-  check(`home line ${w}x${h}: drawn to the empty circle, the call comes at the end and stands clear`, !line.length, line);
-  // Every chapter opens the same way.
-  const heads = await page.evaluate(() => ["pribehy-intro", "historie", "pribehy", "cisla", "budoucnost"].map((id) => { const c = document.getElementById(id), k = c?.querySelector(".chapter-kicker"), t = c?.querySelector(".chapter-title"); return [id, k?.textContent.slice(0, 2), t ? getComputedStyle(t).fontWeight + "/" + getComputedStyle(t).fontVariationSettings : null]; }));
-  // Jakub 17. 12.: no numbered kickers; every chapter opens with its title alone.
-  check(`home heads ${w}x${h}: no kicker, one title style outside the scenes`, heads.every(([id, n, t]) => n === undefined && (id === "cisla" || t === heads[0][2])), heads);
-  await to("#pribehy", 0);
-  const title = await page.evaluate(() => { const e = document.querySelector("#pribehy h2"), g = document.createRange(); g.selectNodeContents(e); return innerWidth - g.getBoundingClientRect().right; });
-  check(`home windows ${w}x${h}: the title fits`, title >= 12, title);
-  await to("[class*=doors]", 0);
-  const doors = await page.evaluate(() => [...document.querySelectorAll("[class*=doors] > a")].map((a) => { const r = a.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(a.lastElementChild); const t = g.getBoundingClientRect(); return t.left >= r.left && t.right <= r.right && t.bottom <= r.bottom; }));
-  check(`home doors ${w}x${h}: both calls fit, no overflow, console clean`, doors.length === 2 && doors.every(Boolean) && (await overflow(page)) <= 0 && !errors.length, { doors, errors });
+  check(`home sectors ${w}x${h}: five bands, one open with its number, five colours`, !groups.length && grounds.size === 5 && (await page.evaluate(() => { const r = document.querySelector('[data-scene="sectors"]').getBoundingClientRect(); return r.height <= innerHeight + 1; })), { groups, grounds: [...grounds] });
+  // Léta: the bars end whole.
+  await to('[data-scene="years"]', 1, 1600);
+  bad = [...await tidy(page, '[data-scene="years"]'), ...await lines(page, '[data-scene="years"]')];
+  const bars = await page.evaluate(() => [...document.querySelectorAll("[data-years] li")].map((li) => +(li.style.getPropertyValue("--grow") || 1)));
+  check(`home chart ${w}x${h}: eleven years grown whole, tidy`, bars.length === 11 && bars.every((b) => b === 1) && !bad.length && (await ground(page)) === "sun", { bars, bad });
+  await shot("leta");
+  // Tvoje cesta: both towns whole, the line runs from one to the other and keeps off the words.
+  await to("#budoucnost", 0, 2600);
+  const way = await page.evaluate(() => {
+    const host = document.querySelector("#budoucnost"), path = host.querySelector("[data-route] path"), L = path.getTotalLength(), r = host.getBoundingClientRect(), box = (q) => host.querySelector(q).getBoundingClientRect();
+    const from = box('[data-town="from"]'), to = box('[data-town="to"]'), words = document.createRange();
+    words.selectNodeContents(host.querySelector('[data-label="to"]'));
+    const label = words.getBoundingClientRect(), points = Array.from({ length: 60 }, (_, i) => path.getPointAtLength((L * i) / 59)).map((p) => [p.x + r.left, p.y + r.top]);
+    const inside = (b, [x, y]) => x > b.left && x < b.right && y > b.top && y < b.bottom;
+    return { drawn: parseFloat(path.style.strokeDashoffset) < 1, out: points.filter(([x]) => x < 0 || x > innerWidth).length, over: points.filter((p) => inside(label, p)).length, meets: Math.abs(points[0][1] - from.bottom) < from.height * 0.7 && Math.abs(points.at(-1)[1] - to.top) < to.height * 0.7 };
+  });
+  const tall = await page.evaluate(() => document.querySelector("#budoucnost").getBoundingClientRect().height / innerHeight);
+  bad = [...(await tidy(page, "#budoucnost")).filter((b) => tall < 1.02 || b[1] !== "outside"), ...await lines(page, "#budoucnost")];
+  check(`home way ${w}x${h}: two towns and the line between them`, way.drawn && !way.out && !way.over && way.meets && !bad.length && tall < 1.5 && (await ground(page)) === "violet", { way, tall, bad });
+  await shot("cesta");
+  await page.locator("#way-to").fill("Aix-en-Provence"); await page.locator("#way-from").fill("Ústí nad Labem"); await wait(2200);
+  bad = await lines(page, "#budoucnost");
+  check(`home way ${w}x${h}: long names fit`, !bad.length && (await overflow(page)) <= 0, bad);
+  await shot("cesta-dlouha");
+  // Navždy: the name closes the page.
+  await to("footer[data-head]", 1, 1200);
+  bad = (await lines(page, "footer[data-head]")).filter((b) => !b.includes("under the header") || b.length > 7);
+  check(`home end ${w}x${h}: the name from edge to edge, no overflow, console clean`, !bad.length && (await page.evaluate(() => document.querySelector("header[data-film]").dataset.ground === "ink" || document.querySelector("footer[data-head]").getBoundingClientRect().top > 30)) && (await overflow(page)) <= 0 && !errors.length, { bad, errors });
+  await shot("navzdy");
   await context.close();
 }
 {
   const { context, page, errors } = await open("/");
-  // Spec 032: links inside the scenes can be reached and seen with the keyboard.
-  await page.evaluate(() => document.querySelector("[data-circle]").scrollIntoView()); await wait(1200);
-  await page.focus("[data-circle] [class*=card] a"); await wait(1500);
-  check("home circle: the focused story link is on screen", await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return a.matches("[data-circle] a") && a.getAttribute("href") === "/pribehy/ucitelka" && r.top > 80 && r.bottom < innerHeight; }));
-  await page.focus("[data-line-call] a"); await wait(3200);
-  check("home line: a focused call is brought into view and shown", await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(); return a.matches("[data-line-call] a") && +getComputedStyle(a.closest("[data-line-call]")).opacity > 0.99 && r.top > 80 && r.bottom < innerHeight; }));
+  await ready(page);
+  await scrollInto(page, "#pribehy-intro", 0, 2000); await rest(page);
+  const what = () => page.locator("#pribehy-intro [data-bar] strong").textContent();
+  const before = await what(), last = page.locator("[data-thing]").last(), box = await last.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 200, box.y - 260, { steps: 12 }); await wait(400);
+  const lifted = await last.boundingBox(); await page.mouse.up(); await wait(1200); await rest(page);
+  const fell = await last.boundingBox();
+  check("home suitcase: a hand lifts a thing, it falls again, its story shows", lifted.y < box.y - 120 && fell.y > lifted.y + 80 && (await what()) !== before, { before, now: await what(), box, lifted, fell });
+  await page.focus("[data-thing]"); await wait(300);
+  check("home suitcase: the keyboard names the things and shows their stories", (await page.locator("[data-thing]").first().getAttribute("aria-pressed")) === "true" && /→/.test(await page.locator("[data-thing]").first().getAttribute("aria-label")));
+  await scrollInto(page, "[data-circle]", 0, 1200);
+  const step = () => page.locator("[data-circle]").getAttribute("data-step");
+  const next = page.locator("[data-circle] button"), walked = [];
+  for (let i = 0; i < 4; i++) { await next.focus(); await page.keyboard.press("Enter"); await wait(2600); walked.push(await step()); }
+  check("home circle: the button walks through the four steps and back", walked.join() === "1,2,3,0", walked);
+  await scrollInto(page, "[data-circle]", 0.02, 900);
+  await page.mouse.move(700, 300); await page.mouse.down(); await wait(1700);
+  const held = await page.evaluate(() => getComputedStyle(document.querySelectorAll("[data-circle] [data-layer]")[0]).visibility); await page.mouse.up(); await wait(1200);
+  check("home circle: held down it opens, let go it returns", held === "hidden" && (await page.evaluate(() => getComputedStyle(document.querySelectorAll("[data-circle] [data-layer]")[0]).visibility)) === "visible", held);
   // Jakub 17. 12. 2026: seven chapters; the removed Návrat's anchor still lands on the numbers.
   check("home: seven chapters keep their anchors and order, #tehdy-ted still lands", (await page.evaluate(() => ["hero", "pribehy-intro", "historie", "mapa", "pribehy", "cisla", "budoucnost"].map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? NaN).every((y, i, all) => Number.isFinite(y) && (!i || y > all[i - 1])) && Math.abs(document.getElementById("tehdy-ted").getBoundingClientRect().top - document.getElementById("cisla").getBoundingClientRect().top) < 2)));
-  await page.evaluate(() => scrollTo({ top: document.getElementById("historie").getBoundingClientRect().top + scrollY + 10, behavior: "instant" })); await wait(2200);
+  await scrollInto(page, "#historie", 0.001, 2200);
   const shown = () => page.evaluate(() => [document.querySelector("#historie input").value, document.querySelector("#historie [data-total]").textContent, document.querySelector("#historie [data-moment][data-here] h3").textContent.slice(0, 4)].join());
-  await page.focus("#historie input"); for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowRight"); await wait(2200);
+  await page.focus("#historie input"); for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowRight"); await wait(900);
   check("home years: the keyboard moves the year, the map and its words follow", (await shown()) === "1995,19 zemí,1992", await shown());
-  const [fx, fy] = await page.evaluate(() => window.__eraMap("fi"));
-  await page.mouse.move(fx, fy); await wait(900);
-  const said = () => page.evaluate(() => [...document.querySelectorAll("#historie [data-named][data-on]")].map((e) => e.textContent).join());
-  check("home years: a country under the pointer says its name and year", /Finsko.*1992/.test(await said()), await said());
-  await page.mouse.down(); await page.mouse.move(fx - 160, fy, { steps: 6 }); await wait(900);
-  const turned = await page.evaluate(() => window.__eraMap("fi")); await page.mouse.up();
-  check("home years: a hand turns the map", Math.hypot(turned[0] - fx, turned[1] - fy) > 40, [fx, fy, turned]);
+  const spot = await page.evaluate(() => { const r = document.querySelector('#historie g[data-country="fi"]').getBoundingClientRect(); for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) { const x = r.left + (r.width * i) / 10, y = r.top + (r.height * j) / 10; if (document.elementFromPoint(x, y)?.closest('[data-country="fi"]')) return [x, y]; } return null; });
+  await page.mouse.move(...spot); await wait(900);
+  const hello = await page.evaluate(() => [[...document.querySelectorAll("#historie [data-fit]")][0].dataset.fit, document.querySelector("#historie strong").textContent, document.querySelector("#historie h3").textContent].join());
+  check("home years: a country under the pointer says hello and since when it takes part", /^(Moi|Hei).*Finsko.*1992/.test(hello), hello);
+  await page.mouse.move(700, 850); await page.mouse.down(); await page.mouse.move(1000, 850, { steps: 8 }); await wait(600); await page.mouse.up();
+  const dragged = +(await page.locator("#historie").getAttribute("data-year"));
+  check("home years: a sideways drag turns the years", dragged > 2000, dragged);
   await page.evaluate(() => scrollTo({ top: document.getElementById("mapa").getBoundingClientRect().top + scrollY, behavior: "instant" })); await wait(2200);
-  await page.getByRole("button", { name: "V roce 2023" }).click(); await wait(3000);
-  check("home map: the switch changes the journeys", (await page.evaluate(() => [...document.querySelectorAll("#historie [data-city][data-on]")].map((e) => e.textContent).sort().join())) === "Itálie,Německo,Portugalsko,Slovensko,Španělsko" && (await page.getByRole("button", { name: "V roce 2023" }).getAttribute("aria-pressed")) === "true");
-  await page.evaluate(() => { const r = document.querySelector('[data-scene="sectors"]').getBoundingClientRect(); scrollTo({ top: r.top + scrollY + 0.06 * (r.height - innerHeight), behavior: "instant" }); }); await wait(1800);
-  await page.getByRole("button", { name: /Odborné vzdělávání/ }).click(); await wait(2600);
-  const group = await page.evaluate(() => { const host = document.querySelector('[data-scene="sectors"]'); return [host.dataset.at, host.querySelector("[data-sector][aria-current=true]")?.textContent.slice(0, 8), host.querySelector("[data-figure]").textContent.replace(/\s/g, "")]; });
-  check("home sectors: a click goes to the group, its number follows", group.join() === "2,Odborné ,75200", group);
-  await page.evaluate(() => document.querySelector('#cisla [data-scene="years"]').scrollIntoView({ block: "center", behavior: "instant" })); await wait(2000);
+  await page.getByRole("button", { name: "V roce 2023" }).click(); await wait(2600);
+  check("home map: the switch changes the journeys", (await page.evaluate(() => [...document.querySelectorAll("#historie [data-set][data-on] text")].map((e) => e.textContent).sort().join())) === "Itálie,Německo,Portugalsko,Slovensko,Španělsko" && (await page.getByRole("button", { name: "V roce 2023" }).getAttribute("aria-pressed")) === "true");
+  await scrollInto(page, '[data-scene="sectors"]', 0, 1200);
+  await page.focus("[data-sector]"); await page.keyboard.press("Tab"); await page.keyboard.press("Tab"); await wait(900);
+  check("home sectors: the keyboard opens the bands one by one", (await page.evaluate(() => [...document.querySelectorAll("[data-sector]")].findIndex((b) => b.getAttribute("aria-expanded") === "true"))) === 2);
+  await scrollInto(page, '#cisla [data-scene="years"]', 1, 1600);
   await page.getByRole("button", { name: /^2021: vyjelo/ }).click(); await wait(500);
   const chosen = await page.locator('#cisla [data-scene="years"] [aria-live]').textContent();
-  check("home numbers: a year says how many left and how many came", /2021: vyjelo 5\s710, přijelo 7\s638/.test(chosen), chosen);
+  check("home numbers: a year says how many left and how many came", /2021 vyjelo 5\s710, přijelo 7\s638/.test(chosen), chosen);
   const left = Math.max(0, Math.round((Date.UTC(2027, 5, 15) - Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 864e5));
-  const days = await page.locator("[data-line] [data-days]").textContent();
-  check("home line: the days to 15 June 2027 are right", days.includes(left ? `zbývá ${left} ` : "40 let"), days);
-  const strokes = async (sel, f) => {
-    await page.evaluate(([q, k]) => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: r.top + scrollY + k * Math.max(0, r.height - innerHeight), behavior: "instant" }); }, [sel, f]); await wait(4200);
-    return page.evaluate(async () => {
-      let n = 0; const flat = CanvasRenderingContext2D.prototype, deep = WebGL2RenderingContext.prototype, { clearRect } = flat, { clear } = deep;
-      flat.clearRect = function (...a) { n++; return clearRect.apply(this, a); }; deep.clear = function (...a) { n++; return clear.apply(this, a); };
-      await new Promise((done) => setTimeout(done, 1000));
-      flat.clearRect = clearRect; deep.clear = clear;
-      return n;
-    });
-  };
-  const drawn = { map: await strokes("#historie", 0.5), numbers: await strokes("#cisla", 0.5), end: await strokes("#budoucnost", 0) };
-  check("home drawing: the map lives in sight, nothing else draws", drawn.map > 1 && drawn.numbers === 0 && drawn.end === 0, drawn);
+  const days = await page.locator("#budoucnost [data-days]").textContent();
+  check("home way: the days to 15 June 2027 are right", days.includes(left ? ` ${left} d` : "40 let"), days);
   await page.evaluate(() => document.getElementById("pribehy").scrollIntoView()); await wait(1500);
   await page.locator("#pribehy ol a").nth(3).hover(); await wait(1300); await page.locator("#pribehy ol a").nth(3).click();
   await page.waitForURL("**/pribehy/porto-sos", { timeout: 8000 }); await wait(1500);
   check("home windows: a click walks into the story", (await page.locator("main:visible h1").textContent()).includes("Jakub") && !errors.length, errors);
   await page.goBack(); await page.waitForURL((url) => url.pathname === "/"); await wait(2000);
-  check("home: Back returns with the windows closed", (await page.locator("#pribehy li[data-open], #pribehy[data-entering]").count()) === 0 && !errors.length, errors);
-  // The Trasa in the margin: six stations (seven chapters since 17. 12.), the click takes you to the chapter.
-  await page.evaluate(() => scrollTo({ top: document.getElementById("pribehy-intro").offsetTop + 200, behavior: "instant" })); await wait(900);
-  await page.locator("nav[aria-label='Kapitoly úvodu'] a[href='#mapa']").click(); await wait(2200);
-  check("home Trasa: six stations, a click goes to its chapter", (await page.locator("nav[aria-label='Kapitoly úvodu'] a").count()) === 6 && Math.abs(await page.evaluate(() => document.getElementById("mapa").getBoundingClientRect().top)) < 90 && (await page.locator("nav[aria-label='Kapitoly úvodu'] a[aria-current]").getAttribute("href")) === "#mapa");
+  check("home: Back returns with the first window open", (await page.evaluate(() => [...document.querySelectorAll("#pribehy li")].map((li) => +li.hasAttribute("data-open")).join(""))) === "10000000" && (await page.locator("#pribehy[data-entering]").count()) === 0 && !errors.length, errors);
+  await context.close();
+}
+/* The two towns travel to the form in this tab only: never in the address, and once. */
+for (const key of ["click", "enter"]) {
+  const { context, page, errors } = await open("/");
+  await ready(page);
+  await scrollInto(page, "#budoucnost", 0, 1800);
+  await page.locator("#way-from").fill("Brno"); await page.locator("#way-to").fill("Porto"); await wait(300);
+  if (key === "enter") await page.locator("#way-to").press("Enter"); else await page.locator("#budoucnost a[href='/zapojte-se#pribeh']").click();
+  await page.waitForURL("**/zapojte-se#pribeh", { timeout: 8000 }).catch(() => {}); await wait(2600);
+  const filled = await page.evaluate(() => ["from", "to"].map((name) => [...document.querySelectorAll(`main form [name=${name}]`)].find((e) => e.checkVisibility())?.value).join());
+  check(`home way: the towns wait in the form (${key}), the address stays clean`, filled === "Brno,Porto" && !/Brno|Porto/.test(page.url()) && (await page.evaluate(() => sessionStorage.length)) === 0 && !errors.length, { filled, url: page.url(), errors });
   await context.close();
 }
 {
   const { context, page, errors } = await open("/", 390, 844, { touch: true });
+  await ready(page);
+  await scrollInto(page, "#pribehy-intro", 0, 2000); await rest(page);
+  await page.locator('[data-thing="porto-sos"]').tap(); await wait(400);
+  check("home phone suitcase: a tap shows the story of the thing", (await page.locator('[data-thing="porto-sos"]').getAttribute("aria-pressed")) === "true");
   await page.evaluate(() => document.getElementById("pribehy").scrollIntoView()); await wait(1500);
   const strip = page.locator("#pribehy ol");
-  await strip.evaluate((e) => e.scrollTo({ left: e.children[2].offsetLeft - 20, behavior: "instant" })); await wait(1300);
-  check("home phone stories: a strip of cards, the one in view plays", (await page.evaluate(() => [...document.querySelectorAll("#pribehy ol video")].map((v) => +!v.paused).join(""))) === "00100000" && (await overflow(page)) <= 0);
+  await strip.evaluate((e) => e.scrollTo({ left: e.children[2].offsetLeft, behavior: "instant" })); await wait(1300);
+  check("home phone stories: a strip of screens, the one in view plays", (await page.evaluate(() => [...document.querySelectorAll("#pribehy ol video")].map((v) => +!v.paused).join(""))) === "00100000" && (await overflow(page)) <= 0);
+  const pause = await page.evaluate(() => { const r = document.querySelector("#pribehy > button").getBoundingClientRect(); return [r.width, r.height]; });
+  check("home phone stories: the pause is a round 44 px icon", pause.every((v) => Math.abs(v - 44) < 1), pause);
   await page.locator("#pribehy ol a").nth(2).tap(); await page.waitForURL("**/pribehy/praha-in", { timeout: 8000 }).catch(() => {});
   check("home phone stories: one tap goes in", page.url().endsWith("/pribehy/praha-in") && !errors.length, [page.url(), errors]);
   await context.close();
 }
-{
-  const { context, page } = await open("/", 390, 844, { touch: true, reduced: true });
-  check("home reduced: the circle's four steps, every group's number and the call can be read, no film plays", await page.evaluate(() => {
-    const steps = [...document.querySelectorAll("[data-circle] > ol > li")];
-    return steps.length === 4 && steps.every((e) => e.getBoundingClientRect().height > 40 && e.checkVisibility({ opacityProperty: true }))
-      && [...document.querySelectorAll('[data-scene="sectors"] [data-sector]')].every((b) => /\d/.test(b.innerText))
-      && +getComputedStyle(document.querySelector("[data-line-call]")).opacity === 1
-      && [...document.querySelectorAll("main video")].every((v) => v.paused);
-  }));
+for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
+  const { context, page, errors } = await open("/", w, h, { touch, reduced: true });
+  await scrollInto(page, "#pribehy-intro", 0, 900);
+  const still = await page.evaluate(() => {
+    const bar = document.querySelector("#pribehy-intro [data-bar]").getBoundingClientRect(), sheets = [...document.querySelectorAll("[data-stack] [data-scene]")].map((e) => e.getBoundingClientRect());
+    return {
+      things: [...document.querySelectorAll("[data-thing]")].every((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 < bar.top && r.top > -10; }),
+      sheets: sheets.length === 4 && sheets.every((r, i) => !i || r.top >= sheets[i - 1].bottom - 1),
+      bars: [...document.querySelectorAll("[data-years] li i")].every((e) => e.getBoundingClientRect().height > 10),
+      route: !parseFloat(document.querySelector("#budoucnost [data-route] path").style.strokeDashoffset || 0) && document.querySelector("#budoucnost [data-route] path").getTotalLength() > 100,
+      films: [...document.querySelectorAll("main video")].every((v) => v.paused),
+    };
+  });
+  await scrollInto(page, "[data-circle]", 0, 600);
+  const walked = [];
+  for (let i = 0; i < 3; i++) { await page.locator("[data-circle] button").click(); await wait(300); walked.push(await page.locator("[data-circle] [data-layer][data-on]").count()); }
+  check(`home reduced ${w}: everything stands in its end state, the button changes the picture`, Object.values(still).every(Boolean) && walked.join() === "2,3,4" && !errors.length, { still, walked, errors });
+  await page.screenshot({ path: `${out}/omezeny-kruh-${w}.png` });
+  await context.close();
+}
+
+/* Spec 036: between two chapters a road opens in the colour of the next one. It takes no scroll, covers the header before the chapter comes and is gone when it stands. */
+for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
+  const { context, page, errors } = await open("/", w, h, { touch });
+  await ready(page);
+  const seam = async (sel, p) => { await page.evaluate(([q, k]) => scrollTo({ top: document.querySelector(q).getBoundingClientRect().top + scrollY - innerHeight * (1 - k), behavior: "instant" }), [sel, p]); await wait(700); };
+  const bad = [];
+  for (const [sel, before, to] of [["#historie", "photo", "teal"], ["#cisla", "photo", "orange"], ["#budoucnost", "sun", "violet"]]) {
+    const seen = [];
+    for (const p of [0.04, 0.3, 0.85, 1]) {
+      await seam(sel, p);
+      seen.push(await page.evaluate((to) => {
+        const host = document.querySelector(`[data-passage="${to}"]`), road = host.querySelector("[data-road]"), sky = host.querySelector("[data-sky]"), ys = getComputedStyle(road).clipPath.match(/-?[\d.]+px/g).map(parseFloat);
+        const links = document.querySelector("header[data-film] [aria-controls=chapter-menu]"), name = document.querySelector("header[data-film] a");
+        return { ground: document.querySelector("header[data-film]").dataset.ground, top: Math.round(innerHeight - ys[1]), far: Math.round(ys[2] - ys[0]), on: sky.getBoundingClientRect().bottom > 0, high: host.offsetHeight, words: getComputedStyle(links).color === getComputedStyle(name).color };
+      }, to));
+      if (sel === "#budoucnost") await page.screenshot({ path: `${out}/cesta-otevira-${w}-${p}.png` });
+    }
+    const [start, road, wide, done] = seen;
+    if (start.ground !== before || road.top <= start.top || wide.far <= road.far || wide.far < w * 0.9 || wide.ground !== to || done.ground !== to || !start.words || !done.words || seen.some((s) => s.high)) bad.push([sel, seen]);
+  }
+  check(`home passages ${w}: three roads open, the header follows, no added height`, !bad.length, bad);
+  // The sheets with numbers: one is thrown away over the next one, which lies still.
+  await scrollInto(page, "[data-stack]", 0.2, 900);
+  const thrown = await page.evaluate(() => [...document.querySelectorAll("[data-stack] [data-scene]")].map((e) => [getComputedStyle(e).visibility, new DOMMatrix(getComputedStyle(e).transform).f < -20]));
+  check(`home numbers ${w}: the sheet on top is thrown up, the next one lies under it`, JSON.stringify(thrown) === '[["visible",true],["visible",false],["hidden",false],["hidden",false]]', thrown);
+  await scrollInto(page, "#pribehy", 0, 1200);
+  check(`home windows ${w}: the skyline stands level when it arrives`, (await page.evaluate(() => [...document.querySelectorAll("#pribehy li")].every((li) => !li.style.translate) && !document.querySelector("#pribehy").hasAttribute("data-rising"))));
+  await scrollInto(page, "footer[data-head]", 0, 900);
+  check(`home passages ${w}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
+  await context.close();
+  const still = await open("/", w, h, { touch, reduced: true });
+  check(`home passages ${w}: without motion they are not there`, await still.page.evaluate(() => [...document.querySelectorAll("[data-passage]")].length === 5 && [...document.querySelectorAll("[data-passage]")].every((e) => !e.querySelector("[data-sky]").checkVisibility()) && [...document.querySelectorAll('[data-scene="sectors"] li, #pribehy li')].every((e) => !e.style.translate)));
+  await scrollInto(still.page, "[data-stack] [data-scene]:nth-child(3)", 0, 500);
+  check(`home numbers ${w}: without motion the header takes the colour of every sheet`, (await still.page.evaluate(() => document.querySelector("header[data-film]").dataset.ground)) === "azure");
+  await still.context.close();
+}
+
+/* Low windows: a small laptop with the bars of its browser, and phones on their side. The word never lies on the text under it, the header stays readable to the end, and a scene that stands shows nothing of the next one. */
+for (const [w, h, touch] of [[1366, 657], [1280, 640], [844, 390, true], [667, 375, true]]) {
+  const { context, page } = await open("/", w, h, { touch });
+  await ready(page);
+  const top = await page.evaluate(() => { const r = document.querySelector("#hero [data-film-copy]").getBoundingClientRect(); return { top: r.top, bottom: r.bottom, head: document.querySelector("header[data-film]").offsetHeight * 0.75, end: innerHeight }; });
+  check(`low ${w}x${h}: the opening stands under the header and on the screen`, top.top >= top.head && top.bottom <= top.end, top);
+  const over = [];
+  for (const at of [0, 0.34, 0.67, 1]) {
+    await scrollInto(page, "#historie", at, 1300);
+    const one = await page.evaluate(() => {
+      const word = document.querySelector("#historie [data-fit]").firstElementChild.getBoundingClientRect(), stage = document.querySelector("#historie [data-stage]").getBoundingClientRect();
+      const tops = [...document.querySelectorAll("#historie :is(strong, h3, p, li, button, a)")].filter((e) => !e.closest(".visually-hidden") && e.checkVisibility({ visibilityProperty: true }) && e.offsetWidth).map((e) => e.getBoundingClientRect());
+      return { word: Math.round(word.bottom), text: Math.round(Math.min(...tops.map((r) => r.top))), low: Math.round(Math.max(...tops.map((r) => r.bottom))), end: Math.round(stage.bottom) };
+    });
+    if (one.word > one.text + 4 || one.low > one.end) over.push([at, one]);
+  }
+  check(`low ${w}x${h}: the year and the question end above their text`, !over.length, over);
+  await page.evaluate(() => scrollTo({ top: document.querySelector("#budoucnost").getBoundingClientRect().top + scrollY - innerHeight, behavior: "instant" }));
+  await wait(700);
+  const calm = await page.evaluate(() => { const host = document.querySelector('[data-passage="violet"]'); return [host.querySelector("[data-flying]").getBoundingClientRect().top - innerHeight, getComputedStyle(host.querySelector("[data-road]")).clipPath]; });
+  check(`low ${w}x${h}: the pencil waits under the screen while the chart stands`, calm[0] >= -4, calm);
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await wait(900);
+  const end = await page.evaluate(() => { const z = (e) => +getComputedStyle(e).zIndex, bar = document.querySelector("header[data-film]"), ground = bar.nextElementSibling; return { bar: z(bar), ground: z(ground), footer: z(document.querySelector("footer[data-head]")), shown: getComputedStyle(ground).visibility, colour: bar.dataset.ground }; });
+  check(`low ${w}x${h}: the closing name goes under the header`, end.bar > end.ground && end.ground > end.footer && end.shown === "visible" && end.colour === "ink", end);
+  await page.screenshot({ path: `${out}/nizke-${w}.png` });
   await context.close();
 }
 

@@ -1,0 +1,49 @@
+/* Spec 035. The size of a line follows from its box and its letters alone, so
+   it stands right before the script runs: as high as asked for, unless the
+   words are too long (then narrower letters and a smaller size) or too short
+   (then the line grows until the letters reach both edges). On a low screen a
+   scene sets --most, the size that still leaves room for the rest. */
+.fit {
+  container-type: inline-size;
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.row {
+  --rise: var(--size, calc(var(--unit) * var(--h) * var(--fit-k) / 0.9));
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: 0.9em;
+  margin-top: var(--accent);
+  font-size: min(max(min(var(--rise), calc(100cqw / var(--narrow))), calc(100cqw / var(--wide))), var(--most, 100vw));
+  font-kerning: none;
+  font-variation-settings: "wdth" 30, "wght" var(--wght-display);
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: pre;
+}
+.row.cap {
+  font-size: min(var(--rise), calc(100cqw / var(--narrow)));
+}
+/* Figures have no accents and no descenders: their line can be lower. */
+.row.digits {
+  --rise: var(--size, calc(var(--unit) * var(--h) * var(--fit-k) / 0.76));
+  height: 0.76em;
+}
+.row i {
+  margin-top: -0.07em;
+  font-style: normal;
+  pointer-events: none;
+}
+.row.digits i {
+  margin-top: -0.108em;
+}
+.row[data-live] i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}

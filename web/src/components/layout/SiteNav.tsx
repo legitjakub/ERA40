@@ -31,7 +31,7 @@ const places: { href: string; label: string; section?: string }[] = [
 export function SiteNav() {
   const dialog = useRef<HTMLDialogElement>(null);
   const header = useRef<HTMLElement>(null);
-  const progress = useRef<HTMLDivElement>(null);
+  const ground = useRef<HTMLDivElement>(null);
   const positions = useRef<number[]>([]);
   const [active, setActive] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -56,14 +56,18 @@ export function SiteNav() {
   const audible = pathname.startsWith("/pribehy");
 
   useEffect(() => {
-    const bar = header.current;
+    const bar = header.current, field = ground.current;
     if (!bar) return;
+    const links = bar.lastElementChild as HTMLElement;
     let frame = 0;
     let measureFrame = 0;
     let lastChapter = -1;
-    let maxScroll = 1;
     let openingEnd = 0;
     let viewport = innerHeight;
+    // Spec 035: the header takes the ground of the scene under it.
+    let scenes: HTMLElement[] = [];
+    // A scene of several grounds says which one is on top.
+    const watch = new MutationObserver(() => schedule());
 
     function update() {
       frame = 0;
@@ -79,9 +83,17 @@ export function SiteNav() {
         }
       }
       bar.dataset.light = String(!film || y > openingEnd);
-      progress.current?.style.setProperty(
-        "--progress", String(Math.min(1, y / maxScroll)),
-      );
+      if (!home) return;
+      const line = bar.offsetHeight / 2;
+      const under = scenes.findLast((scene) => {
+        if (!scene.dataset.head) return false; // a passage that does not reach the header yet
+        const { top, bottom } = scene.getBoundingClientRect();
+        return top <= line && bottom > line;
+      })?.dataset.head;
+      // A road between two chapters is wide enough for the links before it is for the name.
+      const road = scenes.find((scene) => scene.hasAttribute("data-right"))?.dataset.next ?? "";
+      if (road !== (links.dataset.ground ?? "")) { if (road) links.dataset.ground = road; else delete links.dataset.ground; }
+      if (under && under !== bar.dataset.ground) bar.dataset.ground = ground.current!.dataset.ground = under;
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
@@ -114,7 +126,9 @@ export function SiteNav() {
         ? [...document.querySelectorAll<HTMLElement>("section[data-story-feed]")].find((e) => e.checkVisibility())
         : undefined;
       if (feed) openingEnd = feed.getBoundingClientRect().bottom + y - bar!.offsetHeight;
-      maxScroll = Math.max(1, document.documentElement.scrollHeight - viewport);
+      scenes = home ? [...document.querySelectorAll<HTMLElement>("[data-head]")] : [];
+      watch.disconnect();
+      for (const scene of scenes) watch.observe(scene, { attributeFilter: ["data-head", "data-right"] });
       schedule();
     }
     function scheduleMeasure() {
@@ -135,7 +149,11 @@ export function SiteNav() {
       window.removeEventListener("resize", scheduleMeasure);
       if (ready) ScrollTrigger.removeEventListener("refresh", scheduleMeasure);
       observer.disconnect();
+      watch.disconnect();
       delete bar.dataset.light;
+      delete bar.dataset.ground;
+      delete field?.dataset.ground;
+      delete links.dataset.ground;
     };
   }, [pathname, home, film, ready]);
 
@@ -177,7 +195,7 @@ export function SiteNav() {
   const prefix = home ? "" : "/";
   return (
     <>
-      <header className={styles.header} ref={header} data-other={!film} data-film={film} data-hero={home && active === 0}>
+      <header className={styles.header} ref={header} data-other={!film} data-film={film} data-home={home} data-hero={home && active === 0}>
         <div className={styles.lockup}>
           <Link className={styles.brand} href="/" aria-label="Erasmus+ navždy – domů" onClick={toTop}>
             <span className={styles.wordmark} />
@@ -207,15 +225,12 @@ export function SiteNav() {
             <span className={styles.menuIcon} aria-hidden="true" />
           </button>
         </div>
-        <div className={styles.progress} ref={progress} aria-hidden="true">
-          <span className={styles.travelled} />
-          <span className={styles.here}><span /></span>
-        </div>
       </header>
+      <div ref={ground} className={styles.ground} aria-hidden="true" />
       <dialog id="chapter-menu" ref={dialog} className={styles.dialog} aria-labelledby="index-title" data-lenis-prevent onClose={() => setMenuOpen(false)}>
         {/* Jakub 17. 12. (second pass): less text, fewer colours. One white
-            sheet, six places in one type size, one button. The yellow dot is
-            the only accent: it marks where you are, as on the Trasa. */}
+            sheet, six places in one type size, one button. The only accent is
+            the yellow behind the word where you are. */}
         <div className={styles.dialogInner}>
           <div className={styles.dialogTop}>
             <h2 id="index-title" className={styles.dialogTitle}>

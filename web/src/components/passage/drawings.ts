@@ -1,0 +1,9 @@
+/** What people carry on the way, in the manner of the things from the suitcase (spec 036). */
+export const drawings = {
+  swallow: '<path fill="#fff" d="M8 92 192 18 84 122z"/><path fill="#cfe4f5" d="M192 18 84 122l46 60z"/><path fill="#007fc7" d="M84 122l-4 50 26-22z"/>',
+  globe: '<path fill="none" stroke="#0b1b33" stroke-width="11" d="M136 20a76 76 0 1 1-104 96"/><path fill="#0b1b33" d="M88 158h20v16h38v16H50v-16h38z"/><circle cx="98" cy="80" r="58" fill="#004494"/><path fill="#ffed00" d="M62 44l30-10 22 14-8 18 14 10-10 26-20 2-10-18-26-6zM126 92l22-8-4 24-18 8zM70 106l18 6-4 16-14-6z"/>',
+  backpack: '<path fill="none" stroke="#0b1b33" stroke-width="11" d="M78 30V16h44v14"/><path fill="#0b1b33" d="M20 104h32v70H36a16 16 0 0 1-16-16zM148 104h32v54a16 16 0 0 1-16 16h-16z"/><path fill="#6434c8" d="M42 82a58 58 0 0 1 116 0v92a14 14 0 0 1-14 14H56a14 14 0 0 1-14-14z"/><path fill="#ffed00" d="M58 116h84v56H58z"/><path fill="#0b1b33" d="M58 116h84v12H58zM92 124h16v22H92z"/><path fill="#fff" d="M82 58h36v32H82z"/>',
+  pencil: '<g transform="translate(14 186) rotate(-45) scale(1.24)"><path fill="#fff" d="M0 0 38-18v36z"/><path fill="#0b1b33" d="M0 0l15-7V7z"/><path fill="#f59d2d" d="M38-18h104v36H38z"/><path fill="#ffed00" d="M38-6h104V6H38z"/><path fill="#0b1b33" d="M142-18h12v36h-12z"/><path fill="#e86f6f" d="M154-18h12a14 14 0 0 1 14 14v8a14 14 0 0 1-14 14h-12z"/></g>',
+  trolley: '<path fill="none" stroke="#5dbfbe" stroke-width="10" d="M70 52V9h60v43"/><path fill="#e86f6f" d="M38 46h124a14 14 0 0 1 14 14v106a14 14 0 0 1-14 14H38a14 14 0 0 1-14-14V60a14 14 0 0 1 14-14z"/><path fill="#0b1b33" d="M46 46h12v134H46zM142 46h12v134h-12z"/><circle cx="50" cy="188" r="12" fill="#5dbfbe"/><circle cx="150" cy="188" r="12" fill="#5dbfbe"/><circle cx="84" cy="88" r="17" fill="#ffed00"/><path fill="#fff" d="M94 112l36-8 8 34-36 8z"/>',
+} as const;
+export type Drawing = keyof typeof drawings;

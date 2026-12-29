@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 50;
   inset: 0 0 auto;
-  height: clamp(64px, 8vh, 80px);
+  height: var(--head);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -41,14 +41,49 @@
   background: white;
   border-bottom: 1px solid var(--c-line);
 }
+/* The scenes run to the edge of the screen, and so does the header over them. */
+.header[data-home="true"] {
+  padding-inline: var(--pad);
+}
+/* Spec 035: on the homepage the header is the top of the scene under it, in
+   the same colour, so nothing white cuts the scene. Over a photo it is clear
+   and only a shade holds the words. */
+.header[data-light="true"][data-ground] {
+  color: var(--t);
+  background: transparent;
+  border-bottom: 0;
+}
+.header[data-light="true"] .right[data-ground] {
+  color: var(--t);
+}
+/* Its colour is a layer of its own: a road between two chapters runs over
+   the colour and under the words (spec 036). */
+.ground {
+  position: fixed;
+  z-index: 3; /* over the footer (2), under a passage (4) */
+  inset: 0 0 auto;
+  height: var(--head);
+  background: var(--g);
+  pointer-events: none;
+  visibility: hidden;
+  transition: background-color 0.2s;
+}
+.header[data-light="true"][data-ground] ~ .ground {
+  visibility: visible;
+}
+.ground[data-ground="photo"] {
+  height: calc(var(--head) * 1.8);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--c-ink) 68%, transparent) 0%,
+    color-mix(in srgb, var(--c-ink) 60%, transparent) 42%,
+    color-mix(in srgb, var(--c-ink) 24%, transparent) 72%,
+    transparent 100%
+  );
+}
 /* Spec 016 / Blueprint §3: over the hero the big „40“ carries the
    anniversary, so the header lockup steps back until the reader departs. */
 .header[data-hero="true"] .forty {
-  visibility: hidden;
-}
-/* Over a film (the hero, the story feed, a story's opening) the reading
-   progress steps back; it returns with the light header. */
-.header[data-film="true"]:not([data-light="true"]) .progress {
   visibility: hidden;
 }
 /* The official Erasmus+ signature (public/brand/README.md) is a mask, so it
@@ -231,6 +266,13 @@
     color: white;
   }
 }
+@media (hover: hover) and (pointer: fine) {
+  .header[data-light="true"][data-ground] .cta:hover {
+    background: var(--t);
+    border-color: var(--t);
+    color: var(--g);
+  }
+}
 .cta:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
@@ -265,56 +307,9 @@
     height: 12px;
   }
 }
-/* Reading progress as Trasa: a strong line travelled, a station where you
-   are, a faint line ahead (spec 024: no dots). Only --progress changes. */
-.progress {
-  --dot: var(--trasa-station);
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  overflow-x: clip;
-  overflow-y: visible;
-  pointer-events: none;
-  color: white;
-  background: color-mix(in srgb, currentColor 28%, transparent);
-}
-.travelled {
-  position: absolute;
-  inset: 0;
-  background: currentColor;
-  transform: scaleX(var(--progress, 0));
-  transform-origin: left;
-}
-.here {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: calc(100% - var(--dot));
-  transform: translateX(calc(var(--progress, 0) * 100%));
-}
-.here > span {
-  position: absolute;
-  top: calc(var(--dot) / -2);
-  width: var(--dot);
-  height: var(--dot);
-  border-radius: 50%;
-  background: var(--c-yellow);
-}
-/* Yellow on white is ~1.2:1. On the light header the line and the station
-   are EU blue, the station set off by a white ring. */
-.header[data-light="true"] .progress,
-.header[data-other="true"] .progress {
-  color: var(--c-eu-blue);
-}
-.header[data-light="true"] .here > span,
-.header[data-other="true"] .here > span {
-  background: var(--c-eu-blue);
-  box-shadow: 0 0 0 2px white;
-}
-
 /* Menu, Jakub 17. 12. 2026 (second pass: "too much, too much text, too
    many colours"). The header's own white and blue, six places in one size
-   and one button. The only accent is the yellow dot where you are. */
+   and one button. The only accent is the yellow behind the word where you are. */
 .dialog {
   position: fixed;
   inset: 0;
@@ -423,16 +418,11 @@
   line-height: 1.1;
   text-decoration: none;
 }
-/* Where you are: the Trasa's yellow station after the word, nothing more. */
-.places a[aria-current]::after {
-  content: "";
-  flex: none;
-  width: 0.32em;
-  height: 0.32em;
-  margin-left: 0.34em;
-  border-radius: 50%;
+/* Where you are: the word stands on yellow (spec 035: no dots). */
+.places a[aria-current] {
+  margin-inline: -0.14em;
+  padding-inline: 0.14em;
   background: var(--c-yellow);
-  box-shadow: 0 0 0 2px var(--c-heading);
 }
 .share {
   display: inline-flex;
@@ -471,7 +461,7 @@
 /* On phones the header keeps the lockup and the menu; "Zapoj se" leads the
    page links inside the menu instead. */
 @media (max-width: 767px) {
-  .header {
+  .header:not([data-home="true"]) {
     padding-inline: 20px;
   }
   .dialogInner {

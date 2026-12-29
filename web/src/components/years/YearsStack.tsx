@@ -10,7 +10,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { scrollToPosition } from "@/lib/motion/scroll";
-import { clamp } from "@/lib/gl/core";
+import { clamp } from "@/lib/motion/math";
 import { follower } from "@/lib/motion/follow";
 import s from "./YearsStack.module.css";
 

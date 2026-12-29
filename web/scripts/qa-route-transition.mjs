@@ -26,8 +26,10 @@ async function prepare(width=390,reduced=false,setup) {
   await page.evaluate(()=>document.fonts.ready);
   return {page,context};
 }
+// The footer lists no pages since spec 024: what it does not hold is in the menu.
 async function link(page,path) {
-  const target=page.locator(`footer a[href="${path}"]`).last();
+  let target=page.locator(`footer a[href="${path}"]`).last();
+  if(!await target.count()){await page.locator('[aria-controls=chapter-menu]').click();target=page.locator(`#chapter-menu a[href="${path}"]`).first();}
   await target.focus();await page.keyboard.press('Enter');
 }
 const check=async(name,fn)=>{
@@ -51,6 +53,9 @@ try {
         await page.waitForFunction(()=>document.querySelector('[data-route-transition]').dataset.state==='full');
         if([390,1440].includes(width)){
           await page.locator('[data-route-transition]').evaluate(root=>root.getAnimations({subtree:true}).forEach(animation=>{animation.pause();animation.currentTime=500;}));
+          // Spec 036: half way the road has opened over the whole page and one thing stands on it.
+          row.road=await page.evaluate(()=>{const box=e=>e.getBoundingClientRect(),halves=[...document.querySelectorAll('[data-route-half]')].map(box),thing=box(document.querySelector('[data-route-thing]'));return{left:Math.min(...halves.map(r=>r.left)),right:innerWidth-Math.max(...halves.map(r=>r.right)),top:Math.max(...halves.map(r=>r.top)),bottom:innerHeight-Math.min(...halves.map(r=>r.bottom)),thing:thing.width,on:thing.right>0&&thing.left<innerWidth&&thing.bottom>0&&thing.top<innerHeight};});
+          assert.ok(['left','right','top','bottom'].every(side=>row.road[side]<=0.5)&&row.road.thing>60&&row.road.on,`the road covers the page: ${JSON.stringify(row.road)}`);
           await page.screenshot({path:`${values.out}/${width}-transition-50.png`});
           await page.locator('[data-route-transition]').evaluate(root=>root.getAnimations({subtree:true}).forEach(animation=>animation.play()));
         }
@@ -78,7 +83,7 @@ try {
   });
   await check('Rapid real Next requests keep the last choice and clear the veil',async()=>{
     const {page,context}=await prepare();
-    await page.evaluate(()=>{for(const href of ['/pribehy','/o-projektu','/zapojte-se'])document.querySelector(`footer a[href="${href}"]`).click();});
+    await page.evaluate(()=>{for(const href of ['/pribehy','/o-projektu','/zapojte-se'])document.querySelector(`#chapter-menu a[href="${href}"]`).click();});
     await page.waitForURL('**/zapojte-se');await idle(page);
     assert.ok(await page.getByRole('heading',{level:1}).isVisible());await context.close();return 'last Next destination wins';
   });
@@ -94,7 +99,7 @@ try {
   });
   await check('Menu navigation closes its dialog',async()=>{
     const {page,context}=await prepare();await page.locator('[aria-controls=chapter-menu]').click();
-    const dialog=page.locator('#chapter-menu');await dialog.getByRole('link',{name:'Sdílet příběh'}).click();
+    const dialog=page.locator('#chapter-menu');await dialog.getByRole('link',{name:'Sdílet svůj příběh'}).click();
     await page.waitForURL('**/zapojte-se');await idle(page);assert.equal(await dialog.getAttribute('open'),null);
     await context.close();return 'dialog closed, page accessible';
   });
@@ -125,6 +130,34 @@ try {
     await page.setViewportSize({width:430,height:900});await idle(page);
     assert.equal(await page.locator('[data-route-transition]').getAttribute('data-active'),null);
     await context.close();return 'address bar height does not cancel; rotation/width clears the veil';
+  });
+  // Spec 036: the pages change under the closed road. Every frame from the click on says what stands on the screen.
+  const film=page=>page.evaluate(()=>{const under=document.querySelector('[data-route-under]'),frames=window.__film=[];const look=()=>{const main=[...document.querySelectorAll('main')].find(e=>e.getClientRects().length>0);frames.push({at:performance.now(),name:main?.querySelector('h1')?.textContent.trim().slice(0,40)??'',time:under.getAnimations()[0]?.currentTime??null,state:document.querySelector('[data-route-transition]').dataset.state});requestAnimationFrame(look);};look();});
+  const click=(page,path)=>page.evaluate(href=>{window.__clicked=performance.now();document.querySelector(`#chapter-menu a[href="${href}"], header a[href="${href}"]`).click();},path);
+  const seen=page=>page.evaluate(()=>window.__film.filter(f=>f.at>=window.__clicked).map(f=>({...f,at:Math.round(f.at-window.__clicked)})));
+  for(const [width,to] of [[1440,'/'],[1440,'/pribehy'],[390,'/'],[390,'/40-let']])await check(`${width} → ${to}: the new page is never seen before the road closes`,async()=>{
+    const {page,context}=await prepare(width);await film(page);await click(page,to);await page.waitForURL(url=>url.pathname===to);await idle(page);
+    const frames=await seen(page),old=frames[0].name,first=frames.find(f=>f.name!==old),end=frames.findLast(f=>f.state==='full');
+    await context.close();
+    assert.ok(first&&first.time>=310&&first.time<=560,`changed at ${JSON.stringify(first)}`);
+    assert.ok(end.at<1900,`the veil lasted ${end.at} ms`);
+    return {changedAt:first.at,lasted:end.at,frames:frames.length};
+  });
+  await check('A page that does not come never keeps the veil',async()=>{
+    const {page,context}=await prepare(390,false,ctx=>ctx.route(/_rsc=/,async route=>{await new Promise(r=>setTimeout(r,3500));await route.continue().catch(()=>{});}));
+    await film(page);await click(page,'/zapojte-se');await page.waitForTimeout(2200);
+    const frames=await seen(page),end=frames.findLast(f=>f.state==='full');
+    assert.ok(end&&end.at<1900&&frames.at(-1).state==='idle',`the veil lasted ${end?.at} ms`);
+    await page.waitForURL('**/zapojte-se',{timeout:8000});assert.ok(await page.getByRole('heading',{level:1}).isVisible());
+    await context.close();return {lasted:end.at};
+  });
+  await check('A second click changes nothing, another link goes straight to its own page',async()=>{
+    const {page,context}=await prepare();await film(page);await click(page,'/zapojte-se');await page.waitForTimeout(150);
+    await page.evaluate(()=>document.querySelector('#chapter-menu a[href="/zapojte-se"]').click());await page.waitForTimeout(60);
+    const time=(await seen(page)).at(-1).time;assert.ok(time>150,`started again: ${time}`);
+    await click(page,'/40-let');await page.waitForURL('**/40-let');await idle(page);
+    const names=[...new Set((await seen(page)).map(f=>f.name))];await context.close();
+    assert.equal(names.length,2,`on the way: ${names}`);return {names};
   });
   report.errors=errors;
   report.pass=report.matrix.every(row=>row.pass)&&report.checks.every(row=>row.pass)&&!errors.length;

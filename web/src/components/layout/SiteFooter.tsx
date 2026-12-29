@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fit } from "@/components/type/Fit";
 import { FooterCall } from "./FooterCall";
 import { MotionSwitch } from "./MotionSwitch";
 import s from "./SiteFooter.module.css";
@@ -7,6 +8,7 @@ import s from "./SiteFooter.module.css";
 export const siteName = "Erasmus+ navždy";
 
 /*
+ * Spec 035: the name closes every page from edge to edge.
  * Spec 024: the end of every page. Jakub 17. 12.: less text. One call to
  * share, the name, the fine print; the menu already lists the pages, so the
  * footer does not list them again, and the running journeys are gone.
@@ -15,13 +17,14 @@ export const siteName = "Erasmus+ navždy";
  */
 export function SiteFooter() {
   return (
-    <footer className={s.footer}>
+    <footer className={s.footer} data-head="ink">
       <FooterCall />
+      <p className="visually-hidden">{siteName}</p>
+      <div className={s.name}>
+        <Fit text="Erasmus+" h={34} />
+        <Fit text="navždy" h={34} />
+      </div>
       <div className={s.inner}>
-        <p className={s.brand}>
-          Erasmus<span className={s.plus}>+</span> navždy
-          <span className={s.forty}><b>40</b> let · 1987–2027</span>
-        </p>
         <nav className={s.info} aria-label="Informace">
           <Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link>
           <Link href="/placeholders">O příbězích a fotografiích</Link>
