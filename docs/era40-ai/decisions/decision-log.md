@@ -126,6 +126,9 @@ Tři rozvržení spreadu (photo-left, photo-right, plate) místo dvou. Je to jen
 | D-049 | 29. 12. 2026 | Předěly a přechody mezi stránkami jsou cesta, která se rozevře (spec 036). Přes předěl letí věc z cesty, listy s čísly se odhazují, okna rostou, pruhy se zasouvají. | Jakub: „přechodama se mi líbí“ maximatherapy.com. Přebíráme princip jednoho gesta, ne mraky, postavičky ani paletu. | Jakub / Claude |
 | D-050 | 29. 12. 2026 | Podstránky stojí v plných barvách jako úvod (spec 037): každá má svou, jednu věc na sáhnutí a jinou stavbu. Lidé jsou vystřižení z fotek a stojí před písmem. Stránka končí názvem té další. | Jakub: „až s podstránkama“. Bledě modrá, bílé karty a prázdné půlky působily jako jiný web. | Jakub / Claude |
 | D-051 | 29. 12. 2026 | Hotové a zkontrolované stránky jdou na `main` hned, bez dalšího ptaní. Nové směry se dál schvalují předem. | Jakub: „pushuj, co máš hotové za stránky, vždy“. | Jakub |
+| D-052 | 29. 12. 2026 | D-051 přestává platit: na `main` se zase nic neposílá bez Jakubova souhlasu, nové nápady se mu nejdřív popíšou. | Jakub: „už aktivně nepushuj nové změny, to mi napiš… a budeme si to schvalovat“ | Jakub |
+| D-053 | 29. 12. 2026 | Zdroje zmizely ze všech scén, z patičky i z „O výročí“. Odkud čísla jsou, zůstává v `src/content`. `/credits` je nově „Autoři fotografií“ a drží jen tři dobové snímky, protože jejich licence jméno autora vyžadují. | Jakub: „všude ty zdroje dej úplně pryč, to je hrozný“ | Jakub |
+| D-054 | 29. 12. 2026 | Homepage od oken příběhů dál a podstránky se Jakubovi líbí a nepřestavují se. Slabé jsou první sekce, návrh je ve spec 038. | Jakub: „to ostatní je úplně zuuuzo“ | Jakub |
 
 ### Audit počítače a tabletu · 17. 12. 2026 noc (D-039)
 Všech 7 typů stránek nasnímáno po 0,9–1,1 obrazovky na 1920 × 1080, 1440 × 900, 1280 × 800, 1024 × 768 a 768 × 1024 (dotyk). Nálezy:

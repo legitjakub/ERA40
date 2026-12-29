@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { Fit } from "@/components/type/Fit";
-import { sectorBreakdown, sectorPeriod, sectorSource } from "@/content/stats";
+import { sectorBreakdown } from "@/content/stats";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
@@ -67,7 +67,7 @@ export function Sectors() {
           );
         })}
       </ul>
-      <p className={s.bar}><strong>Kdo všechno jel?</strong> <span>{sectorPeriod} Zdroj: <a href={sectorSource.url}>{sectorSource.label}</a>.</span></p>
+      <p className={s.bar}><strong>Kdo všechno jel?</strong> <span>Nejen studenti. Počty lidí z&nbsp;Česka za roky 1998–{"\u2060"}2024.</span></p>
     </div>
   );
 }

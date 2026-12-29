@@ -4,8 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as Pointer } from "react";
 import { Fit } from "@/components/type/Fit";
-import { milestones } from "@/content/milestones";
-import { stats, totalsPeriod, totalsSource } from "@/content/stats";
+import { stats } from "@/content/stats";
 import { getStory } from "@/content/stories";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import s from "./FactThrow.module.css";
@@ -14,14 +13,13 @@ type Kind = "fakt" | "model";
 type Card = { text: string; kind: Kind; photo: string; alt: string; note: string; link: { href: string; label: string } };
 
 const count = new Intl.NumberFormat("cs-CZ").format(stats.find((stat) => stat.id === "outgoing-cz")?.value ?? 0);
-const join = milestones.find((m) => m.year === 1998)!;
 const tereza = getStory("valencie"), jana = getStory("ucitelka");
 const cards: Card[] = [
   { text: "V\u00a0roce 2027 bude v\u00a0Erasmu poprvé všech 35 zemí najednou.", kind: "fakt", photo: "/media/placeholders/ph-eu-flag.jpg", alt: "Vlajka Evropské unie", note: "Vracejí se Británie i\u00a0Švýcarsko. Dřív vždycky aspoň jedna země chyběla.", link: { href: "/#historie", label: "Podívat se na mapu" } },
   { text: `${tereza?.name} vyjela do Valencie a\u00a0poprvé tam řekla nahlas, co si myslí, v\u00a0cizím jazyce.`, kind: "model", photo: "/media/stories/valencie.jpg", alt: "Přátelé u společné večeře", note: `${tereza?.name} je modelová postava. Její příběh skládá zkušenosti, které lidé po Erasmu popisují často.`, link: { href: "/pribehy/valencie", label: "Přečíst příběh" } },
-  { text: `Z\u00a0Česka vyjelo s\u00a0Erasmem ${count} lidí.`, kind: "fakt", photo: "/media/placeholders/ph-map-pins.jpg", alt: "Špendlíky na mapě Evropy", note: totalsPeriod, link: { href: totalsSource.url, label: totalsSource.label } },
-  { text: "Na fotografiích jsou skuteční účastníci Erasmu.", kind: "model", photo: "/media/placeholders/ph-group.jpg", alt: "Studenti na schodech před univerzitou", note: "Fotografie a\u00a0záběry jsou ilustrační, z\u00a0Pexels a\u00a0Mixkit. Konkrétní účastníky nezobrazují.", link: { href: "/credits", label: "Zdroje a\u00a0kredity" } },
-  { text: "Česko se do evropských vzdělávacích programů zapojilo v\u00a0roce 1998.", kind: "fakt", photo: "/media/placeholders/ph-charles-bridge.jpg", alt: "Karlův most v Praze nad Vltavou", note: "První čeští studenti vyjeli v\u00a0akademickém roce 1998/1999.", link: { href: join.source.url, label: join.source.label } },
+  { text: `Z\u00a0Česka vyjelo s\u00a0Erasmem ${count} lidí.`, kind: "fakt", photo: "/media/placeholders/ph-map-pins.jpg", alt: "Špendlíky na mapě Evropy", note: "Od roku 1998. A\u00a0ještě víc lidí přijelo k\u00a0nám.", link: { href: "/#cisla", label: "Podívat se na čísla" } },
+  { text: "Na fotografiích jsou skuteční účastníci Erasmu.", kind: "model", photo: "/media/placeholders/ph-group.jpg", alt: "Studenti na schodech před univerzitou", note: "Fotografie a\u00a0záběry jsou ilustrační. Konkrétní účastníky nezobrazují.", link: { href: "/placeholders", label: "O\u00a0příbězích a\u00a0fotografiích" } },
+  { text: "Česko se do evropských vzdělávacích programů zapojilo v\u00a0roce 1998.", kind: "fakt", photo: "/media/placeholders/ph-charles-bridge.jpg", alt: "Karlův most v Praze nad Vltavou", note: "První čeští studenti vyjeli v\u00a0akademickém roce 1998/1999.", link: { href: "/40-let", label: "Projít čtyřicet let" } },
   { text: `${jana?.name} od návratu z\u00a0Tampere učí venku každý pátek.`, kind: "model", photo: "/media/stories/ucitelka.jpg", alt: "Učitelka s dětmi při výuce venku", note: "Modelová postava. Skutečné příběhy teprve sbíráme, a\u00a0to jen se souhlasem autorů.", link: { href: "/zapojte-se", label: "Sdílet svůj příběh" } },
 ];
 const label: Record<Kind, string> = { fakt: "Ověřený fakt", model: "Modelové" };
@@ -89,7 +87,7 @@ export function FactThrow() {
         <Fit text={`${right} ze ${cards.length}`} h={64} digits />
         <Image className={s.people} src="/media/cut/schody.webp" alt="" width={1700} height={1289} sizes="60vw" />
         <div className={s.end}>
-          <p>{right === cards.length ? "Všechno sedí. Fakta i\u00a0modelové příběhy rozeznáš." : "Rozdíl mezi fakty a\u00a0modelovými příběhy najdeš u\u00a0každého čísla i\u00a0příběhu."}</p>
+          <p>{right === cards.length ? "Všechno sedí. Fakta i\u00a0modelové příběhy rozeznáš." : "Nevadí. Co všechno je modelové, máme sepsané na jednom místě."}</p>
           <div className={s.actions}>
             <button type="button" className="pill" onClick={() => { setAnswers([]); go(0); }}>Zkusit znovu</button>
             <Link href="/placeholders">Co všechno je modelové</Link>
@@ -100,7 +98,7 @@ export function FactThrow() {
   return (
     <section className={`scene ${s.game}`} data-ground="azure" data-head={chosen ? (now.kind === "fakt" ? "azure" : "coral") : "ink"} aria-labelledby="fact-title">
       <h2 id="fact-title" className="visually-hidden" ref={title} tabIndex={-1}>Fakt, nebo model?</h2>
-      <p className="visually-hidden">Data a&nbsp;historie na webu jsou ověřené z&nbsp;materiálů Domu zahraniční spolupráce. Příběhy a&nbsp;fotografie jsou zatím modelové. Poznáš, co je co?</p>
+      <p className="visually-hidden">Data a&nbsp;historie na webu jsou ověřené. Příběhy a&nbsp;fotografie jsou zatím modelové. Poznáš, co je co?</p>
       {!chosen && <p className={s.bar}><strong>Poznáš, co je co?</strong> <span>Hoď tvrzení na jednu stranu.</span> <b>{at + 1} ze {cards.length}</b></p>}
       <div className={s.sides}>
         {sides.map(({ kind, name, ground }) => (
@@ -126,7 +124,7 @@ export function FactThrow() {
               <p>{now.note}</p>
               <div className={s.actions}>
                 <button type="button" className="pill pill--yellow" autoFocus onClick={() => go(at + 1)}>{at + 1 < cards.length ? "Další" : "Výsledek"}</button>
-                {now.link.href.startsWith("/") ? <Link href={now.link.href}>{now.link.label}</Link> : <a href={now.link.href}>{now.link.label}</a>}
+                <Link href={now.link.href}>{now.link.label}</Link>
               </div>
             </div>
             <div className={s.proof}><Image src={now.photo} alt="" fill sizes="(max-aspect-ratio: 5/6) 100vw, 52vw" /></div>

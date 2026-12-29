@@ -1875,4 +1875,4 @@ Zámek uvolněn. :3000 běží s novým buildem (restart Claude).
 | Základní commit | `bc03ccf` |
 | Přesné cesty | `web/src/app/{page.tsx,globals.css}`, `web/src/styles/tokens.css`, `web/src/components/{passage,suitcase,type,circle,map,archive,numbers,line,layout,transitions,hero,next,years,quiz,join,pages,story}/**`, `web/src/app/{40-let,tvoje-era,zapojte-se,o-projektu,pribehy}/**`, `web/src/lib/motion/**`, `web/scripts/qa-*.mjs` |
 | Porty | :3071 produkční sestava pro QA |
-| Stav | 035 a 036 jsou na `main` (`739ac71`, `24548da`), 037 jde na `main` 29. 12. 2026 s Jakubovým souhlasem |
+| Stav | 035 a 036 jsou na `main` (`739ac71`, `24548da`), 037 také (`e470f1d`, oprava `2ea6b9a`). Od večera 29. 12. nic na `main` bez nového Jakubova souhlasu: odstranění zdrojů (D-053) je jen na větvi, spec 038 čeká na schválení |

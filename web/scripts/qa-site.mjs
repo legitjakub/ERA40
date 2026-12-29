@@ -220,7 +220,8 @@ for (const [w, h, touch] of SIZES) {
     await to("[data-stack]", k / 3, 1600);
     const q = `#cisla [data-scene="${id}"]`, over = await page.evaluate((s) => document.elementFromPoint(innerWidth / 2, innerHeight - 30)?.closest("[data-scene]")?.dataset.scene === s, id);
     bad = [...await tidy(page, q), ...await lines(page, q)];
-    const picture = await page.evaluate((s) => document.querySelector(`${s} img`).getBoundingClientRect().height, q);
+    // A wide screen and a phone each have their own photo: exactly one shows, and it has loaded.
+    const picture = await page.evaluate((s) => { const seen = [...document.querySelectorAll(`${s} img`)].filter((e) => e.checkVisibility()); return seen.length === 1 && seen[0].naturalWidth ? seen[0].getBoundingClientRect().height : 0; }, q);
     if (!over || bad.length || picture < 60 || (await ground(page)) !== color) sheets.push([id, over, bad, picture, await ground(page)]);
     await shot(`cislo-${k}`);
   }
@@ -632,7 +633,7 @@ for (const [w, h, touch] of SIZES) {
   const { context, page, errors } = await open("/40-let");
   await page.getByRole("button", { name: "Vejít do roku 1987" }).click({ position: { x: 200, y: 100 } }); await wait(2200);
   check("years: a click on the letters walks to 1987", await page.evaluate(() => !document.querySelector('[data-gate="1987"]').inert && document.querySelector("[data-stage]").dataset.head === document.querySelector('[data-gate="1987"]').dataset.ground));
-  check("years: archive photos are credited as such, with their sources", (await page.textContent('[data-gate="1987"]')).includes("Dobová fotografie") && (await page.locator('[data-gate="1987"] a[href^="http"]').count()) > 0);
+  check("years: archive photos say so", (await page.textContent('[data-gate="1987"]')).includes("Dobová fotografie"));
   check("years: console clean", !errors.length, errors);
   await context.close();
 }
@@ -666,7 +667,7 @@ for (const [w, h, touch] of SIZES) {
   await context.close();
 }
 
-/* ---- O výročí: through forty, fact or model, the five bands ---- */
+/* ---- O výročí: through forty, fact or model, the four bands ---- */
 for (const [w, h, touch] of SIZES) {
   const { context, page, errors } = await open("/o-projektu", w, h, { touch }), game = 'section[aria-labelledby="fact-title"]', who = 'section[aria-labelledby="who-title"]';
   const height = await page.evaluate(() => document.querySelector("main section").offsetHeight);
@@ -692,12 +693,12 @@ for (const [w, h, touch] of SIZES) {
   const score = await clear(page, game, "p, button, a");
   check(`about ${w}x${h}: the score counts and stands clear`, (await page.locator(`${game} [data-fit="4 ze 6"]`).count()) === 1 && !score.length, score);
   await at(page, who, 0, 900);
-  for (let k = 0; k < 5; k++) {
+  for (let k = 0; k < 4; k++) {
     await page.locator(`${who} li button`).nth(k).click(); await wait(850);
     const band = await clear(page, `${who} li:nth-child(${k + 1})`, "p, a"), row = await page.evaluate(([q, k]) => { const r = document.querySelectorAll(`${q} li`)[k].getBoundingClientRect(); return { on: document.querySelectorAll(`${q} li[data-on]`).length === 1 && document.querySelectorAll(`${q} li`)[k].hasAttribute("data-on"), fits: r.bottom <= innerHeight + 1 }; }, [who, k]);
     if (band.length || !row.on || !row.fits) check(`about ${w}x${h}: band ${k + 1} opens and its words are clear`, false, { band, ...row });
   }
-  check(`about ${w}x${h}: five bands, one of them open`, (await page.locator(`${who} li[data-on]`).count()) === 1);
+  check(`about ${w}x${h}: four bands, one of them open`, (await page.locator(`${who} li[data-on]`).count()) === 1);
   if (deep(w)) { await page.screenshot({ path: `${out}/pasy-${w}.png` }); await a11y(page, `bands ${w}`); }
   check(`about ${w}x${h}: no overflow, console clean`, (await overflow(page)) <= 0 && !errors.length, errors);
   await context.close();

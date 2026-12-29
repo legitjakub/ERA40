@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Fit } from "@/components/type/Fit";
-import { firstYear, stats, totalsPeriod, totalsSource, yearByYear } from "@/content/stats";
+import { firstYear, stats, yearByYear } from "@/content/stats";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
@@ -16,9 +16,8 @@ const outgoing = stat("outgoing-cz"), incoming = stat("incoming-cz"), satisfacti
 const most = Math.max(...yearByYear.flatMap((one) => [one.out, one.in]));
 
 type Line = { text: string; h: number; digits?: boolean; only?: "wide" | "tall" };
-type Figure = { id: string; ground: string; title: string; lines: Line[]; note: ReactNode; photo: string; alt: string; aim: string };
-const photo = (name: string) => `/media/placeholders/${name}.jpg`;
-const source = ({ url, label }: { url?: string; label: string }) => <a href={url}>{label}</a>;
+type Shot = { id: string; alt: string; aim: string };
+type Figure = { id: string; ground: string; title: string; lines: Line[]; note: string; wide: Shot; tall: Shot };
 
 const figures: Figure[] = [
   {
@@ -27,26 +26,30 @@ const figures: Figure[] = [
       { text: `prvních ${format(firstYear.value)}`, h: 25, only: "wide" }, { text: "studentů", h: 24, only: "wide" },
       { text: format(firstYear.value), h: 40, digits: true, only: "tall" }, { text: "prvních studentů", h: 17, only: "tall" },
     ],
-    note: <>Z&nbsp;Česka vyjeli v&nbsp;akademickém roce 1998/1999. Zdroj: {source(firstYear.source)}.</>,
-    photo: photo("ph-campus-group"), alt: "Studenti s batohy se zdraví v parku", aim: "50% 28%",
+    note: "Vyjeli z\u00a0Česka v\u00a0akademickém roce 1998/1999. Do vstupu do Evropské unie zbývalo šest let.",
+    wide: { id: "ph-fountain", alt: "Čtyři kamarádky se smějí u kašny", aim: "50% 44%" },
+    tall: { id: "ph-campus-group", alt: "Studenti s batohy se zdraví v parku", aim: "50% 28%" },
   },
   {
     id: "outgoing", ground: "coral", title: `${format(outgoing.value)} lidí už vyjelo`,
     lines: [{ text: format(outgoing.value), h: 34, digits: true }, { text: "lidí už vyjelo", h: 20 }],
-    note: <>S&nbsp;Erasmem z&nbsp;Česka. {totalsPeriod} Zdroj: {source(totalsSource)}.</>,
-    photo: photo("ph-bridge-friends"), alt: "Skupina mladých lidí s batohy na mostě", aim: "50% 41%",
+    note: "Od roku 1998 z\u00a0Česka vyrazili studenti, učni, učitelé i\u00a0lidé, kteří pracují s\u00a0mládeží.",
+    wide: { id: "ph-balcony", alt: "Čtyři přátelé na balkoně", aim: "50% 26%" },
+    tall: { id: "ph-bridge-friends", alt: "Skupina mladých lidí s batohy na mostě", aim: "50% 41%" },
   },
   {
     id: "incoming", ground: "azure", title: `${format(incoming.value)} lidí přijelo k nám`,
     lines: [{ text: format(incoming.value), h: 34, digits: true }, { text: "přijelo k nám", h: 20 }],
-    note: <>Tolik lidí si za tu dobu vybralo Česko. {totalsPeriod} Zdroj: {source(totalsSource)}.</>,
-    photo: photo("ph-charles-bridge"), alt: "Karlův most a Staroměstská mostecká věž", aim: "50% 48%",
+    note: "Víc, než kolik jich odsud vyjelo. Evropa jezdí i\u00a0k\u00a0nám.",
+    wide: { id: "ph-charles-bridge", alt: "Karlův most a Staroměstská mostecká věž", aim: "50% 48%" },
+    tall: { id: "ph-charles-bridge", alt: "Karlův most a Staroměstská mostecká věž", aim: "50% 48%" },
   },
   {
     id: "share", ground: "violet", title: `${satisfaction.value} ze 100 je spokojenějších`,
     lines: [{ text: `${satisfaction.value} ze 100`, h: 33, digits: true }, { text: "je spokojenějších", h: 20 }],
-    note: <>Tolik účastníků říká, že výjezd přispěl k&nbsp;jejich spokojenosti se životem. Šetření DZS a&nbsp;STEM/MARK, 2022. Zdroj: {source(satisfaction.sources[0])}.</>,
-    photo: photo("ph-celebration"), alt: "Přátelé s rukama nad hlavou na oslavě", aim: "50% 56%",
+    note: "Tolik účastníků říká, že výjezd přispěl k\u00a0jejich spokojenosti se životem.",
+    wide: { id: "ph-arms-up", alt: "Dva kamarádi s rukama nahoře", aim: "50% 20%" },
+    tall: { id: "ph-celebration", alt: "Přátelé s rukama nad hlavou na oslavě", aim: "50% 56%" },
   },
 ];
 const last = figures.length - 1;
@@ -113,7 +116,9 @@ export function Numbers() {
               <h3 className="visually-hidden">{one.title}</h3>
               {one.lines.map(({ only, ...line }) => <Fit key={line.text} {...line} className={only ? s[only] : ""} />)}
               <p>{one.note}</p>
-              <div className={s.photo}><Image src={one.photo} alt={one.alt} fill sizes="100vw" style={{ objectPosition: one.aim }} /></div>
+              <div className={s.photo}>
+                {(["wide", "tall"] as const).map((size) => <Image key={size} className={s[size]} src={`/media/placeholders/${one[size].id}.jpg`} alt={one[size].alt} fill sizes="100vw" style={{ objectPosition: one[size].aim }} />)}
+              </div>
             </div>
           ))}
         </div>
@@ -151,7 +156,7 @@ export function Numbers() {
         <p className={s.legend}>
           <span><i className={s.keyOut} aria-hidden="true" />Vyjeli z&nbsp;Česka</span>
           <span><i className={s.keyIn} aria-hidden="true" />Přijeli do Česka</span>
-          <span>Studenti i&nbsp;zaměstnanci vysokých škol, 2014–{"\u2060"}2024. Zdroj: {source(totalsSource)}.</span>
+          <span>Studenti i&nbsp;zaměstnanci vysokých škol, 2014–{"\u2060"}2024</span>
         </p>
       </div>
     </section>

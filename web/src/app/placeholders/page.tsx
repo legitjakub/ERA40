@@ -10,7 +10,7 @@ import p from "./placeholders.module.css";
 
 export const metadata: Metadata = {
   title: "O modelovém obsahu",
-  description: "Které příběhy, fotografie a údaje na webu jsou modelové a odkud jsou ty ověřené.",
+  description: "Které příběhy a fotografie na webu jsou modelové a co je ověřené.",
 };
 
 /*
@@ -37,8 +37,7 @@ export default function Placeholders() {
         <div className="band-head">
           <h2 id="models-title" className="chapter-title">Osm modelových postav</h2>
           <p>
-            Jejich jména, cesty i&nbsp;citace jsou smyšlené a&nbsp;fotografie ilustrační, z&nbsp;Pexels
-            a&nbsp;Mixkit. <Link href="/credits">Zdroje a&nbsp;kredity</Link>
+            Jejich jména, cesty i&nbsp;citace jsou smyšlené a&nbsp;fotografie ilustrační.
           </p>
         </div>
         <ul className={p.stories}>

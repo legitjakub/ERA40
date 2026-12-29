@@ -28,7 +28,7 @@ export function SiteFooter() {
         <nav className={s.info} aria-label="Informace">
           <Link href="/ochrana-osobnich-udaju">Ochrana osobních údajů</Link>
           <Link href="/placeholders">O příbězích a fotografiích</Link>
-          <Link href="/credits">Zdroje a obrazové kredity</Link>
+          <Link href="/credits">Autoři fotografií</Link>
           <a href="https://www.dzs.cz/">Dům zahraniční spolupráce</a>
           <a href="https://erasmus-plus.ec.europa.eu/">Erasmus+</a>
         </nav>

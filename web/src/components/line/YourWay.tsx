@@ -132,7 +132,7 @@ export function YourWay() {
       <div className={s.more}>
         <p data-days={days ?? ""}>
           {days === null ? "Erasmu bude 15. června 2027 čtyřicet let." : days ? `Do čtyřicátin Erasmu ${say(days)}.` : "Erasmu je 40 let."}{" "}
-          Schválen byl 15.&nbsp;června 1987 (<a href="https://eur-lex.europa.eu/eli/dec/1987/327/oj">rozhodnutí 87/327/EHS</a>).
+          Tvůj příběh k&nbsp;nim patří.
         </p>
         <div>
           <a href="https://www.dzs.cz/program/erasmus">Vyrazit s&nbsp;Erasmus+</a>

@@ -1,4 +1,4 @@
-/* Spec 037 · five bands without a gap, one of them open. */
+/* Spec 037 · four bands without a gap, one of them open. */
 .who {
   --rows: calc(var(--scene) - var(--head));
   --shut: calc(var(--rows) * 0.125);
@@ -25,7 +25,7 @@
   transition: flex-grow 0.6s var(--ease-out);
 }
 .row[data-on] {
-  flex-grow: 4;
+  flex-grow: 5; /* 5 of 8 parts, a closed band is one */
 }
 .name {
   --size: calc(var(--shut) * 0.76);
@@ -88,7 +88,7 @@
   right: 0;
   top: var(--shut);
   width: 46%;
-  height: calc(var(--rows) / 2 - var(--shut));
+  height: calc(var(--rows) * 0.625 - var(--shut));
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -115,14 +115,14 @@
     --shut: calc(var(--rows) * 0.1);
   }
   .row[data-on] {
-    flex-grow: 6;
+    flex-grow: 7;
   }
   .name {
     --size: calc(var(--shut) * 0.76);
   }
   .show {
     width: 100%;
-    height: calc(var(--rows) * 0.6 - var(--shut) - 176px);
+    height: calc(var(--rows) * 0.7 - var(--shut) - 176px);
   }
   .more {
     right: var(--pad);

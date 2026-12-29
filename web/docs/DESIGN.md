@@ -116,6 +116,8 @@ Implementation: SVG `path` + DrawSVGPlugin (or `stroke-dashoffset`), 2 px stroke
 ### Photography & video
 Documentary, natural light, real places: nádraží, vlak, kampus, knihovna, kolej, evropské ulice, Praha. Real people and moments, slightly desaturated with a fine grain.
 Avoid: stock "students laughing at laptop", over-smooth AI faces, wrong signage, flags as decoration.
+**Sources (Jakub, 29 Dec 2026; supersedes every older line that asks for a source next to a figure):** no source labels or links in the scenes, the footer or the pages. The origin of every figure stays in `src/content`. Authors of the period photographs, whose licences ask for it, stand on `/credits` („Autoři fotografií“) only.
+
 Provenance (Jakub, 15 Nov 2026, direct refinement request): remove repeated „Ilustrační snímek/video“ overlays and model-story pill badges. Explain model content once in normal editorial text at the overview and in the story detail/dialog; retain full metadata, credits and actual archive sources. Photography must not imply a model character is a verified participant. This replaces the earlier requirement for a badge on every photo or quote.
 
 ## 3. Anti-AI-look rules (hard bans)

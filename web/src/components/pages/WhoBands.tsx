@@ -14,12 +14,11 @@ import s from "./WhoBands.module.css";
 const bands: { name: string; ground: string; text: ReactNode; link: ReactNode; logo?: { src: string; alt: string; w: number; h: number }; photo?: { src: string; alt: string } }[] = [
   { name: "Dům zahraniční spolupráce", ground: "teal", text: <>Program Erasmus+ v&nbsp;Česku zajišťuje Dům zahraniční spolupráce.</>, link: <a href="https://www.dzs.cz/">dzs.cz</a>, logo: { src: "/brand/dzs.svg", alt: "Logo Domu zahraniční spolupráce", w: 220, h: 220 } },
   { name: "Evropská unie", ground: "sun", text: <>Program Erasmus+ financuje Evropská unie.</>, link: <a href="https://erasmus-plus.ec.europa.eu/cs">erasmus-plus.ec.europa.eu</a>, logo: { src: "/brand/eu.svg", alt: "Vlajka Evropské unie", w: 330, h: 220 } },
-  { name: "Ověřená čísla", ground: "azure", text: <>Data a&nbsp;historie na webu jsou ověřené z&nbsp;materiálů Domu zahraniční spolupráce.</>, link: <Link href="/40-let">40 let v&nbsp;pohybu</Link>, photo: { src: "ph-map-pins", alt: "Špendlíky na mapě Evropy" } },
-  { name: "Příběhy a fotky", ground: "coral", text: <>Příběhy a&nbsp;fotografie jsou zatím modelové. Skutečné příběhy teprve sbíráme, a&nbsp;to jen se souhlasem autorů.</>, link: <Link href="/credits">Zdroje a&nbsp;kredity</Link>, photo: { src: "ph-friends-wall", alt: "Přátelé sedí na zídce" } },
+  { name: "Příběhy a fotky", ground: "coral", text: <>Příběhy a&nbsp;fotografie jsou zatím modelové. Skutečné příběhy teprve sbíráme, a&nbsp;to jen se souhlasem autorů.</>, link: <Link href="/zapojte-se#pribeh">Sdílet svůj příběh</Link>, photo: { src: "ph-friends-wall", alt: "Přátelé sedí na zídce" } },
   { name: "Kontakt", ground: "violet", text: <>Vydavatel tohoto webu, kontaktní adresa a&nbsp;partneři výročí čekají na potvrzení. Do té doby piš přes formulář.</>, link: <Link href="/zapojte-se#organizace">Formulář pro školy a&nbsp;organizace</Link>, photo: { src: "ph-arms-up", alt: "Dva kamarádi s rukama nahoře" } },
 ];
 
-/** Spec 037 · who stands behind the site: five colours lie on each other, the one you touch opens. */
+/** Spec 037 · who stands behind the site: four colours lie on each other, the one you touch opens. */
 export function WhoBands() {
   const [open, setOpen] = useState(0);
   const root = useRef<HTMLElement>(null);

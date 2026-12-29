@@ -22,15 +22,15 @@ const Cut = ({ name, alt, w, h, sizes }: { name: string; alt: string; w: number;
 );
 const Whole = ({ id, sizes }: { id: string; sizes: string }) => <Image src={photo(id).file} alt={photo(id).alt} fill sizes={sizes} draggable={false} />;
 
-type Look = { ground: string; lead: string; floor: string; note: string; figure: ReactNode };
+type Look = { ground: string; lead: string; floor: string; note?: string; figure: ReactNode };
 const looks: Record<number, Look> = {
-  1987: { ground: "orange", lead: "sun", floor: "blue", note: "Brusel, 30. června 1987, zasedání Evropské rady. Dobová fotografie.", figure: <Whole id="ar-1987-rada" sizes="(max-aspect-ratio: 5/6) 100vw, 48vw" /> },
-  1998: { ground: "azure", lead: "coral", floor: "blue", note: "Karlův most, současná ilustrační fotografie.", figure: <Cut name="karluv-most" alt="Karlův most a Staroměstská mostecká věž" w={1700} h={700} sizes="(max-aspect-ratio: 5/6) 200vw, 100vw" /> },
+  1987: { ground: "orange", lead: "sun", floor: "blue", note: "Evropská rada v\u00a0Bruselu, 30.\u00a0června 1987. Dobová fotografie.", figure: <Whole id="ar-1987-rada" sizes="(max-aspect-ratio: 5/6) 100vw, 48vw" /> },
+  1998: { ground: "azure", lead: "coral", floor: "blue", figure: <Cut name="karluv-most" alt="Karlův most a Staroměstská mostecká věž" w={1700} h={700} sizes="(max-aspect-ratio: 5/6) 200vw, 100vw" /> },
   2004: { ground: "sun", lead: "violet", floor: "blue", note: "Samolepka z\u00a0letáku vlády ČR k\u00a01. květnu 2004.", figure: <Whole id="ar-2004-vitejte" sizes="(max-aspect-ratio: 5/6) 90vw, 54vw" /> },
-  2007: { ground: "violet", lead: "orange", floor: "ink", note: "Současná ilustrační fotografie.", figure: <Cut name="dilna" alt="Mistr ukazuje učni postup v dílně" w={1543} h={1451} sizes="(max-aspect-ratio: 5/6) 100vw, 56vw" /> },
+  2007: { ground: "violet", lead: "orange", floor: "ink", figure: <Cut name="dilna" alt="Mistr ukazuje učni postup v dílně" w={1543} h={1451} sizes="(max-aspect-ratio: 5/6) 100vw, 56vw" /> },
   2014: { ground: "teal", lead: "coral", floor: "blue", note: "Studentka Erasmu na Svalbardu, duben 2017. Dobová fotografie.", figure: <Whole id="ar-2017-svalbard" sizes="(max-aspect-ratio: 5/6) 60vw, 34vw" /> },
-  2021: { ground: "green", lead: "sun", floor: "ink", note: "Současná ilustrační fotografie.", figure: <Cut name="u-reky" alt="Mladí lidé si povídají u řeky v Lisabonu" w={1225} h={1071} sizes="(max-aspect-ratio: 5/6) 100vw, 56vw" /> },
-  2027: { ground: "coral", lead: "teal", floor: "ink", note: "Současná ilustrační fotografie.", figure: <Cut name="oslava" alt="Přátelé s rukama nad hlavou na oslavě" w={1573} h={1700} sizes="(max-aspect-ratio: 5/6) 100vw, 60vw" /> },
+  2021: { ground: "green", lead: "sun", floor: "ink", figure: <Cut name="u-reky" alt="Mladí lidé si povídají u řeky v Lisabonu" w={1225} h={1071} sizes="(max-aspect-ratio: 5/6) 100vw, 56vw" /> },
+  2027: { ground: "coral", lead: "teal", floor: "ink", figure: <Cut name="oslava" alt="Přátelé s rukama nad hlavou na oslavě" w={1573} h={1700} sizes="(max-aspect-ratio: 5/6) 100vw, 60vw" /> },
 };
 const count = milestones.length + 1;
 const PASS = 0.8; // how much a figure grows while you walk past it
@@ -184,7 +184,7 @@ export function YearGates() {
                 <div>
                   <p>{one.text}</p>
                   {one.action && <Link className="pill" href={one.action.href}>{one.action.label}</Link>}
-                  <p className={s.note}>{look.note} Zdroj: <a href={one.source.url}>{one.source.label}</a>.</p>
+                  {look.note && <p className={s.note}>{look.note}</p>}
                 </div>
               </div>
             </article>

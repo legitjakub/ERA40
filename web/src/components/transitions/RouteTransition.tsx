@@ -20,7 +20,7 @@ const looks: Record<string, { ground: string; thing: Drawing }> = {
 const lookOf = (path: string) => looks[path] ?? { ground: "teal", thing: "swallow" };
 /** Spec 024: the destination's own name arrives with its colour. */
 const pageName = (path: string) =>
-  ({ "/": "Erasmus+ navždy", "/40-let": "40 let v pohybu", "/tvoje-era": "Jaký jsi Erasmák?", "/zapojte-se": "Sdílet příběh", "/o-projektu": "O výročí", "/pribehy": "Příběhy", "/credits": "Zdroje", "/placeholders": "O příbězích", "/ochrana-osobnich-udaju": "Ochrana údajů" })[path] ?? "Erasmus+ navždy";
+  ({ "/": "Erasmus+ navždy", "/40-let": "40 let v pohybu", "/tvoje-era": "Jaký jsi Erasmák?", "/zapojte-se": "Sdílet příběh", "/o-projektu": "O výročí", "/pribehy": "Příběhy", "/credits": "Autoři fotografií", "/placeholders": "O příbězích", "/ochrana-osobnich-udaju": "Ochrana údajů" })[path] ?? "Erasmus+ navždy";
 const storyRoute = (path: string) => /^\/pribehy(?:\/[^/]+)?$/.test(path);
 const milliseconds = (value: string) =>
   parseFloat(value) * (value.trim().endsWith("ms") ? 1 : 1000);

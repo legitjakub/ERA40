@@ -46,11 +46,6 @@
   font-weight: var(--wght-heading);
   line-height: 1.2;
 }
-.facts .credit {
-  margin-top: 0.6em;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
 @media (max-width: 767px), (max-aspect-ratio: 1/1) {
   .from {
     width: 100%;

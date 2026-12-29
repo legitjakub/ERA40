@@ -40,7 +40,6 @@ export function StoryWay({ story, ground }: { story: Pick<Story, "from" | "to" |
       <div className={s.foot}>
         <div className={s.facts}>
           <p>{story.mobility}. Obor:&nbsp;{story.field.toLocaleLowerCase("cs")}. Rok&nbsp;{story.year}.</p>
-          <p className={s.credit}>Mapový podklad Natural Earth</p>
         </div>
         <div className={s.to}><Fit text={below} h={26} cap /></div>
       </div>

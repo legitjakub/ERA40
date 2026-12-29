@@ -182,10 +182,10 @@ export function EuropeYears() {
           <div data-on={(!country && travel < 0) || undefined}>
             <strong data-total>{countIn(year)} {zemi(countIn(year))}</strong>
             <ol>
-              {yearSteps.map(({ year: from, title, text, source }, i) => (
+              {yearSteps.map(({ year: from, title, text }, i) => (
                 <li key={from} data-moment data-here={step === i || undefined}>
                   <h3><span className="visually-hidden">{from}: </span>{title}</h3>
-                  <p>{text} <a href={source.url}>Zdroj: {source.label}</a></p>
+                  <p>{text}</p>
                 </li>
               ))}
             </ol>
@@ -200,7 +200,7 @@ export function EuropeYears() {
                 <button key={id} type="button" aria-pressed={Math.max(0, travel) === k} onClick={() => show(YEARS + k)}>{label}</button>
               ))}
             </div>
-            <p>{destinations[Math.max(0, travel)].text} <a href="https://www.dzs.cz/sites/default/files/2024-03/Infografika_20let_finalA4.pdf">Zdroj: Infografika DZS (PDF)</a></p>
+            <p>{destinations[Math.max(0, travel)].text}</p>
           </div>
         </div>
 
