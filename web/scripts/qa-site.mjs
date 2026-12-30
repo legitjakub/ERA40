@@ -1166,6 +1166,21 @@ for (const [path, w, h, touch] of ["/", "/pribehy", "/pribehy/sergio", "/40-let"
   check(`words and films ${path} ${w}: tiles readable, films run only when seen (${rests.length} rests, ${lit} tiles, ${ran} films)`, !problems.length && !errors.length && (lit > 0 || ["/o-projektu", "/pribehy"].includes(path)), { problems, errors });
   await context.close();
 }
+/* The opening film: a real hand on every button. The row with the pause once lay over the other two (30 Dec 2026). */
+for (const [w, h, touch] of [[1440, 900, false], [1280, 640, false], [390, 844, true], [320, 568, true]]) {
+  const { context, page, errors } = await open("/", w, h, { touch });
+  const press = async (selector) => { const r = await page.locator(selector).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); };
+  const paused = () => page.evaluate(() => document.querySelector("video").paused);
+  const film = [await paused()]; await press("[data-film-toggle]"); await wait(300); film.push(await paused()); await press("[data-film-toggle]"); await wait(600); film.push(await paused());
+  const went = {};
+  for (const id of ["pribehy", "historie"]) {
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await wait(900);
+    await press(`#main > :first-child a[href="#${id}"]`); await wait(2600);
+    went[id] = await page.evaluate((to) => location.hash === `#${to}` && Math.abs(document.getElementById(to).getBoundingClientRect().top) < innerHeight * 0.6, id);
+  }
+  check(`opening ${w}x${h}: both buttons lead where they say, the pause stops the film and starts it`, film.join() === "false,true,false" && went.pribehy && went.historie && !errors.length, { film, went, errors });
+  await context.close();
+}
 /* Spec 046 · the drawn cursors and the word that swings from them: only for a mouse, only over a picture, never off the screen. */
 for (const [reduced, w, h] of [[false, 1440, 900], [true, 1440, 900], [false, 1024, 768]]) {
   const { context, page, errors } = await open("/pribehy", w, h, { reduced });

@@ -214,9 +214,11 @@
     text-decoration-thickness: 2px;
   }
 }
-/* The button of the film, on the right in one row with the buttons of the claim. */
+/* The button of the film, on the right in one row with the buttons of the claim.
+   The row lies over those buttons, so only its own button takes the hand. */
 .filmUi {
   position: absolute;
+  pointer-events: none;
   z-index: 3;
   left: clamp(24px, 6vw, 112px);
   right: 6vw;
@@ -226,6 +228,7 @@
   color: white;
 }
 .toggle {
+  pointer-events: auto;
   flex: none;
   width: 48px;
   height: 48px;

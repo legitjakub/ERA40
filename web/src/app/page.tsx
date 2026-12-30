@@ -6,6 +6,7 @@ import { EuropeYears } from "@/components/map/EuropeYears";
 import { Numbers } from "@/components/numbers/Numbers";
 import { YourWay } from "@/components/line/YourWay";
 import { Passage } from "@/components/passage/Passage";
+import { Ahead } from "@/components/ui/Ahead";
 
 export default function HomePage() {
   return (
@@ -38,6 +39,7 @@ export default function HomePage() {
         <Passage to="violet" lead="coral" thing="pencil" writes />
         <YourWay />
         <Passage thing="trolley" rides flight={{ x: [-0.2, 1.6], y: [0, 0], turn: [0, 0], size: 0.52 }} />
+        <Ahead />
     </main>
   );
 }
