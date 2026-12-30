@@ -203,7 +203,7 @@
   <section class="scene" id="kruh" aria-label="Jedna hodina, dvě místa">
     <h2 class="sr">Hodina ve třídě. Hodina venku.</h2>
     <div class="layer"><img src="../../../../web/public/media/placeholders/ph-classroom.jpg" alt="Učitelka a žák ve třídě"><div class="words"><div class="wide" data-fit="Hodina ve třídě." data-h="22"></div><div class="tall" data-fit="Hodina" data-h="24"></div><div class="tall" data-fit="ve třídě." data-h="21"></div></div></div>
-    <div class="layer" data-lens><img src="../../../../web/public/media/stories/ucitelka.jpg" alt="Učitelka s dětmi při výuce venku"><div class="words"><div class="wide" data-fit="Hodina venku." data-h="22"></div><div class="tall" data-fit="Hodina" data-h="24"></div><div class="tall" data-fit="venku." data-h="21"></div></div></div>
+    <div class="layer" data-lens><img src="../../../../web/public/media/story-films/ucitelka.jpg" alt="Učitelka s dětmi při výuce venku"><div class="words"><div class="wide" data-fit="Hodina venku." data-h="22"></div><div class="tall" data-fit="Hodina" data-h="24"></div><div class="tall" data-fit="venku." data-h="21"></div></div></div>
     <i class="edge" aria-hidden="true"></i>
     <button class="btn" type="button" aria-pressed="false">Otevřít kruh</button>
   </section>
@@ -243,7 +243,7 @@
   </section>
   <div class="note small"><p><b>Místo čáry se třemi fotkami a dvou dveří</b>Napíšeš svou cestu a s ní přejdeš do formuláře.</p><p><b>Sáhneš si na</b>jména měst. Přepiš je, písmena vyplní šířku a čára se nakreslí znovu.</p><p><b>Podle</b>linky s jednou smyčkou, kterou už web má. Vlastní návrh, bez reference.</p></div>
 
-  <section class="scene" id="navzdy" aria-label="Erasmus+ navždy"><h2 class="sr">Erasmus+ navždy</h2><div data-fit="Erasmus+" data-h="34"></div><div data-fit="navždy" data-h="34"></div></section>
+  <section class="scene" id="navzdy" aria-label="Erasmus+ forever"><h2 class="sr">Erasmus+ forever</h2><div data-fit="Erasmus+" data-h="34"></div><div data-fit="navždy" data-h="34"></div></section>
   <div class="note small"><p><b>Místo drobné patičky</b>Jeden velký podpis přes celou šířku. Odkazy a loga zůstanou pod ním.</p><p><b>Sáhneš si na</b>písmena, naposledy.</p><p><b>Podle</b><a href="https://stateofaidesign.com/">AI in Design Report 2026</a>: název webu jako obří patička.</p></div>
 
   <section class="end">
@@ -338,14 +338,14 @@ const make = (el, text, digits, cap) => { const f = new Fit(el, text, digits, ca
 
 /* ---- Content ---- */
 const stories = [
-  { id: "valencie", img: "../../../../web/public/media/stories/valencie.jpg", hi: "Hola", name: "Tereza", route: "Olomouc → Valencie", quote: "Poprvé jsem musela říct nahlas, co si myslím, a v cizím jazyce.", thing: "Trojúhelník z ateliéru", on: "Prvákům v ateliéru teď pomáhá připravit první kritiku." },
-  { id: "lipsko", img: "../../../../web/public/media/stories/lipsko.jpg", hi: "Hallo", name: "Ondřej", route: "Brno → Lipsko", quote: "Za tři měsíce jsem se naučil víc němčiny než za šest let ve škole.", thing: "Slovník", on: "Nové kolegy v kanceláři teď zaučuje sám." },
-  { id: "praha-in", img: "../../../../web/public/media/stories/praha-in.jpg", hi: "Ahoj", name: "Inês", route: "Lisabon → Praha", quote: "Praha pro mě nebyla zastávka. Stala se z ní adresa.", thing: "Klíč od pokoje", on: "Novým zahraničním studentům pomáhá s prvním týdnem v Praze." },
-  { id: "porto-sos", img: "../../../../web/public/media/stories/porto-sos.jpg", hi: "Olá", name: "Jakub", route: "Zlín → Porto", quote: "Mistr v dílně mluvil rukama. Rozuměli jsme si od prvního dne.", thing: "Kladivo z dílny", on: "Spolužákům před první praxí ukazuje, jak se domluvit nákresem." },
-  { id: "ucitelka", img: "../../../../web/public/media/stories/ucitelka.jpg", hi: "Moi", name: "Mgr. Jana", route: "Tábor → Tampere", quote: "Vrátila jsem se s jedinou otázkou: proč děti u nás tolik sedí?", thing: "Holínka", on: "Ven teď chodí i další třídy z její školy." },
-  { id: "vymena", img: "../../../../web/public/media/stories/vymena.jpg", hi: "Cześć", name: "Adéla", route: "Liberec → Krakov", quote: "Deset dní, šest zemí, jeden společný film.", thing: "Kamera", on: "Než někdo z nich pošle zprávu kamarádům, ověří si zdroj." },
-  { id: "kariera", img: "../../../../web/public/media/stories/kariera.jpg", hi: "Salut", name: "Martin", route: "Ostrava → Lyon", quote: "Na pohovoru se mě nikdo neptal na známky. Ptali se na Lyon.", thing: "Aktovka", on: "Svůj postup při nedorozumění předává kolegům v mezinárodním týmu." },
-  { id: "pratelstvi", img: "../../../../web/public/media/stories/pratelstvi.jpg", hi: "Ciao", name: "Lucie a Marta", route: "Plzeň → Bologna", quote: "Přátelství pokračuje i deset let po návratu.", plain: true, thing: "Konvička na kávu", on: "Z přátelství dvou studentek se stalo přátelství dvou rodin." },
+  { id: "valencie", img: "../../../../web/public/media/story-films/valencie.jpg", hi: "Hola", name: "Tereza", route: "Olomouc → Valencie", quote: "Poprvé jsem musela říct nahlas, co si myslím, a v cizím jazyce.", thing: "Trojúhelník z ateliéru", on: "Prvákům v ateliéru teď pomáhá připravit první kritiku." },
+  { id: "lipsko", img: "../../../../web/public/media/story-films/lipsko.jpg", hi: "Hallo", name: "Ondřej", route: "Brno → Lipsko", quote: "Za tři měsíce jsem se naučil víc němčiny než za šest let ve škole.", thing: "Slovník", on: "Nové kolegy v kanceláři teď zaučuje sám." },
+  { id: "praha-in", img: "../../../../web/public/media/story-films/praha-in.jpg", hi: "Ahoj", name: "Inês", route: "Lisabon → Praha", quote: "Praha pro mě nebyla zastávka. Stala se z ní adresa.", thing: "Klíč od pokoje", on: "Novým zahraničním studentům pomáhá s prvním týdnem v Praze." },
+  { id: "porto-sos", img: "../../../../web/public/media/story-films/porto-sos.jpg", hi: "Olá", name: "Jakub", route: "Zlín → Porto", quote: "Mistr v dílně mluvil rukama. Rozuměli jsme si od prvního dne.", thing: "Kladivo z dílny", on: "Spolužákům před první praxí ukazuje, jak se domluvit nákresem." },
+  { id: "ucitelka", img: "../../../../web/public/media/story-films/ucitelka.jpg", hi: "Moi", name: "Mgr. Jana", route: "Tábor → Tampere", quote: "Vrátila jsem se s jedinou otázkou: proč děti u nás tolik sedí?", thing: "Holínka", on: "Ven teď chodí i další třídy z její školy." },
+  { id: "vymena", img: "../../../../web/public/media/story-films/vymena.jpg", hi: "Cześć", name: "Adéla", route: "Liberec → Krakov", quote: "Deset dní, šest zemí, jeden společný film.", thing: "Kamera", on: "Než někdo z nich pošle zprávu kamarádům, ověří si zdroj." },
+  { id: "kariera", img: "../../../../web/public/media/story-films/kariera.jpg", hi: "Salut", name: "Martin", route: "Ostrava → Lyon", quote: "Na pohovoru se mě nikdo neptal na známky. Ptali se na Lyon.", thing: "Aktovka", on: "Svůj postup při nedorozumění předává kolegům v mezinárodním týmu." },
+  { id: "pratelstvi", img: "../../../../web/public/media/story-films/pratelstvi.jpg", hi: "Ciao", name: "Lucie a Marta", route: "Plzeň → Bologna", quote: "Přátelství pokračuje i deset let po návratu.", plain: true, thing: "Konvička na kávu", on: "Z přátelství dvou studentek se stalo přátelství dvou rodin." },
 ];
 // Flat drawings in the manner of the quiz figures.
 const things = {

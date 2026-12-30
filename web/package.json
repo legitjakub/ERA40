@@ -8,7 +8,6 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "qa:shots": "node scripts/qa-shots.mjs",
     "media:fetch": "node scripts/fetch-media.mjs",
     "media:hero": "bash scripts/build-hero.sh",
     "qa:site": "node scripts/qa-site.mjs",

@@ -23,7 +23,7 @@ Cesta člověka rozšíří. Písmo to dělá doslova: každý nadpis vyplní ce
 | 879, 452 900, 86 ze 100 | číslo vlevo, prázdno vpravo, kruhový graf | číslice pod prstem | AI in Design Report 2026: jedna barva na kapitolu |
 | Kdo všechno jel? | Sektory s kruhovou fotkou | pět pruhů, otevřený ukáže fotku a počet | AI in Design Report 2026: barevné pásy těsně na sobě |
 | Další příběh je tvůj | OnwardLine a dvě dveře Future | návštěvník přepíše Odkud a Kam, linka se nakreslí znovu | vlastní návrh, navazuje na Linku (spec 032) |
-| Erasmus+ navždy | drobná patička | písmena | AI in Design Report 2026: název jako patička |
+| Erasmus+ forever | drobná patička | písmena | AI in Design Report 2026: název jako patička |
 
 Úvodní film zůstává. Podstránky jsou popsané na konci prototypu, zatím bez vlastního prototypu.
 

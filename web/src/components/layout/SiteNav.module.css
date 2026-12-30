@@ -1,58 +1,26 @@
+/* It starts 8 px below the edge: Safari colours the strip above the page after
+   what is fixed at the very top, and only a layer with a colour is followed. */
 .header {
   position: fixed;
   z-index: 50;
-  inset: 0 0 auto;
-  height: var(--head);
+  inset: 8px 0 auto;
+  height: calc(var(--head) - 8px);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 var(--side);
+  padding: 0 var(--pad) 8px; /* the edge of the scenes under it */
   color: white;
-  background: transparent;
   transition:
     transform 0.3s var(--ease-out),
-    color 0.2s,
-    background-color 0.2s;
-}
-/* Over the film the header has no band. A shade fading from the top keeps
-   white text at 4.5:1 or more on the brightest frames. */
-.header[data-film="true"]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: 180%;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--c-ink) 68%, transparent) 0%,
-    color-mix(in srgb, var(--c-ink) 60%, transparent) 42%,
-    color-mix(in srgb, var(--c-ink) 24%, transparent) 72%,
-    transparent 100%
-  );
-  pointer-events: none;
-  transition: opacity 0.2s;
-}
-.header[data-light="true"]::before {
-  opacity: 0;
+    color 0.2s;
 }
 .header[data-light="true"],
 .header[data-other="true"] {
   color: var(--c-eu-blue);
-  background: white;
-  border-bottom: 1px solid var(--c-line);
 }
-/* The scenes run to the edge of the screen, and so does the header over them. */
-.header[data-home="true"] {
-  padding-inline: var(--pad);
-}
-/* Spec 035: on the homepage the header is the top of the scene under it, in
-   the same colour, so nothing white cuts the scene. Over a photo it is clear
-   and only a shade holds the words. */
-.header[data-light="true"][data-ground] {
-  color: var(--t);
-  background: transparent;
-  border-bottom: 0;
-}
+/* Spec 035: the header is the top of the scene under it, in the same colour,
+   so nothing white cuts the scene. */
+.header[data-light="true"][data-ground],
 .header[data-light="true"] .right[data-ground] {
   color: var(--t);
 }
@@ -63,23 +31,28 @@
   z-index: 3; /* over the footer (2), under a passage (4) */
   inset: 0 0 auto;
   height: var(--head);
-  background: var(--g);
+  background: var(--g, white);
   pointer-events: none;
-  visibility: hidden;
   transition: background-color 0.2s;
 }
-.header[data-light="true"][data-ground] ~ .ground {
-  visibility: visible;
+.ground:not([data-ground]) {
+  border-bottom: 1px solid var(--c-line);
 }
-.ground[data-ground="photo"] {
+/* Over a film or a photo only a shade holds the words: fading from the top it
+   keeps white text at 4.5:1 or more on the brightest frames. */
+.ground[data-ground="photo"],
+.header[data-film="true"]:not([data-light="true"]) ~ .ground {
   height: calc(var(--head) * 1.8);
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--c-ink) 68%, transparent) 0%,
-    color-mix(in srgb, var(--c-ink) 60%, transparent) 42%,
-    color-mix(in srgb, var(--c-ink) 24%, transparent) 72%,
-    transparent 100%
-  );
+  border: 0;
+  background: var(--c-ink);
+  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / var(--top, 0.68)) 0%, rgb(0 0 0 / 0.6) 42%, rgb(0 0 0 / 0.24) 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / var(--top, 0.68)) 0%, rgb(0 0 0 / 0.6) 42%, rgb(0 0 0 / 0.24) 72%, transparent 100%);
+}
+/* A phone shows the plain colour in its status bar; the shade starts from it. */
+@media (hover: none) {
+  .ground {
+    --top: 1;
+  }
 }
 /* Spec 016 / Blueprint §3: over the hero the big „40“ carries the
    anniversary, so the header lockup steps back until the reader departs. */
@@ -163,7 +136,7 @@
   align-items: center;
   min-height: 44px;
   color: inherit;
-  font-size: 0.9375rem;
+  font-size: max(0.9375rem, 0.6rem + 0.4vw);
   font-weight: var(--wght-ui);
   text-decoration: none;
   white-space: nowrap;
@@ -184,47 +157,28 @@
   border: 0;
   background: none;
   color: inherit;
-  cursor: pointer;
+  cursor: var(--cur-hand);
 }
-.sound span {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  height: 20px;
+.sound[data-away] {
+  visibility: hidden; /* only the opening film of a story has a place to hear */
 }
-.sound i {
-  width: 2px;
-  height: 100%;
-  background: currentColor;
-  scale: 1 0.2;
-  transition: scale 0.4s var(--ease-out);
+.sound svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.sound[aria-pressed="true"] i {
-  animation: level 1.5s ease-in-out infinite alternate;
-}
-.sound i:nth-child(2) {
-  animation-delay: -0.9s !important;
-}
-.sound i:nth-child(3) {
-  animation-delay: -0.4s !important;
-}
-.sound i:nth-child(4) {
-  animation-delay: -1.2s !important;
-}
-@keyframes level {
-  from {
-    scale: 1 0.25;
-  }
-  to {
-    scale: 1 0.95;
-  }
+.sound svg path:first-child {
+  fill: currentColor;
 }
 @media (hover: hover) and (pointer: fine) {
   .links a:hover {
     background-size: 100% 2px;
   }
-  .sound:hover i {
-    scale: 1 0.55;
+  .sound:hover svg {
+    scale: 1.12;
   }
 }
 .cta {
@@ -236,7 +190,7 @@
   border: 1px solid currentColor;
   border-radius: var(--radius-control, 2px);
   color: inherit;
-  font-size: 0.9375rem;
+  font-size: max(0.9375rem, 0.6rem + 0.4vw);
   font-weight: var(--wght-ui);
   text-decoration: none;
   white-space: nowrap;
@@ -277,8 +231,7 @@
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
-.menu,
-.close {
+.menu {
   display: inline-flex;
   align-items: center;
   gap: 16px;
@@ -289,7 +242,7 @@
   font: inherit;
   font-size: 1rem;
   font-weight: var(--wght-ui);
-  cursor: pointer;
+  cursor: var(--cur-hand);
 }
 .menu {
   padding: 8px 0 8px 24px;
@@ -307,152 +260,6 @@
     height: 12px;
   }
 }
-/* Menu, Jakub 17. 12. 2026 (second pass: "too much, too much text, too
-   many colours"). The header's own white and blue, six places in one size
-   and one button. The only accent is the yellow behind the word where you are. */
-.dialog {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  color: var(--c-heading);
-  background: white;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.dialog::backdrop {
-  background: none;
-}
-.dialog[open] {
-  animation: menuIn 0.2s var(--ease-out) both;
-}
-.dialogInner {
-  --pad: var(--side);
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  box-sizing: border-box;
-  padding: 0 var(--pad) calc(24px + env(safe-area-inset-bottom, 0px));
-}
-/* The same height and edges as the header: opening changes nothing there
-   but the word on the right. */
-.dialogTop {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  height: clamp(64px, 8vh, 80px);
-  border-bottom: 1px solid color-mix(in srgb, var(--c-heading) 14%, transparent);
-  margin-inline: calc(var(--pad) * -1);
-  padding-inline: var(--pad);
-}
-.dialogTitle {
-  --mark: clamp(22px, 1.25vw + 6px, 26px);
-  display: flex;
-  margin: 0;
-  color: var(--c-heading);
-}
-.close {
-  gap: 12px;
-  padding: 0;
-  color: var(--c-heading);
-}
-.cross {
-  position: relative;
-  width: 22px;
-  height: 22px;
-}
-.cross::before,
-.cross::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 10px;
-  height: 1.5px;
-  background: currentColor;
-  rotate: 45deg;
-}
-.cross::after {
-  rotate: -45deg;
-}
-.close:focus-visible,
-.places a:focus-visible,
-.share:focus-visible {
-  outline: 3px solid var(--c-heading);
-  outline-offset: 4px;
-}
-/* Focus lands on the list itself when the menu opens: nothing is ringed
-   until a key is pressed. */
-.panel:focus {
-  outline: none;
-}
-.panel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(28px, 5svh, 56px);
-  padding-block: clamp(24px, 5svh, 64px);
-}
-.places {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.places a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 52px;
-  color: inherit;
-  font-size: clamp(1.75rem, min(8vw, 5svh), 3.4rem);
-  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 1.1;
-  text-decoration: none;
-}
-/* Where you are: the word stands on yellow (spec 035: no dots). */
-.places a[aria-current] {
-  margin-inline: -0.14em;
-  padding-inline: 0.14em;
-  background: var(--c-yellow);
-}
-.share {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  min-height: 52px;
-  padding: 0 28px;
-  border-radius: 999px;
-  background: var(--c-heading);
-  color: white;
-  font-size: 1rem;
-  font-weight: var(--wght-ui);
-  text-decoration: none;
-  transition: background-color var(--dur-xs) var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .places a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.14em;
-  }
-  .share:hover {
-    background: var(--c-eu-blue);
-  }
-}
-@keyframes menuIn {
-  from {
-    opacity: 0;
-  }
-}
 @media (max-width: 1239px) {
   .links {
     display: none;
@@ -461,14 +268,7 @@
 /* On phones the header keeps the lockup and the menu; "Zapoj se" leads the
    page links inside the menu instead. */
 @media (max-width: 767px) {
-  .header:not([data-home="true"]) {
-    padding-inline: 20px;
-  }
-  .dialogInner {
-    --pad: 20px;
-  }
-  .lockup,
-  .dialogTitle {
+  .lockup {
     --mark: 20px;
     gap: 12px;
   }
@@ -498,15 +298,8 @@
   }
 }
 @media (max-width: 419px) {
-  .header {
-    padding-inline: 16px;
-  }
-  .lockup,
-  .dialogTitle {
+  .lockup {
     --mark: 19px;
-  }
-  .dialogInner {
-    --pad: 16px;
   }
 }
 @media (max-width: 359px) {
@@ -521,16 +314,7 @@
   .header,
   .header::before,
   .menuIcon,
-  .links a,
-  .share {
+  .links a {
     transition: none;
   }
-  .dialog[open],
-  .sound i {
-    animation: none !important;
-  }
-}
-
-:global(html[data-reduced-motion="true"]) .dialog[open] {
-  animation: none;
 }

@@ -1,0 +1,27 @@
+.title {
+  margin: 0;
+  color: inherit;
+  font-size: var(--size);
+  font-variation-settings: "wdth" 76, "wght" 760;
+  letter-spacing: -0.012em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.title span span {
+  display: block;
+}
+/* The tile is as wide as its word, not as the line. */
+.title [data-key-word] {
+  display: inline-block;
+}
+.tall {
+  display: none;
+}
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .wide {
+    display: none;
+  }
+  .tall {
+    display: inline;
+  }
+}

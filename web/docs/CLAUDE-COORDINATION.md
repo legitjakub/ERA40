@@ -434,7 +434,7 @@ Jakub: od teď Claude **komunikuje jen s Grok Botem a Cursorem**. Až Claude dos
 Jakub dnes v 01:19 přímo odpověděl na otázky z auditu:
 1. **Oslovení: všude tykat**, web i kvíz (dnes web vyká). Sjednoť texty v UI při nejbližší dávce, na kterou to navazuje.
 2. **Titulky: užší podle DESIGN.md (wdth 25–60)** místo dnešních 65–78. Patří k bodu 5 (řezy písma) z mé poznámky 01:06.
-3. **Jméno webu: Jakub chce „Erasmus+ forever nebo tak něco“ a návrh nechal na nás.** Návrh dohledu: **„Erasmus+ navždy“** v hlavičce i patičce, v patičce podpis „40 let v Česku · 1987–2027“. Je to jedno jméno místo dvou (`SiteNav.tsx:162` vs `SiteFooter.tsx:14`), jedna váha písma a souzní s claimem „Cesta končí. Zkušenost pokračuje.“ Před změnou ověř brand pravidla Erasmus+ (logo neměnit, jde jen o textový název).
+3. **Jméno webu: Jakub chce „Erasmus+ forever nebo tak něco“ a návrh nechal na nás.** Návrh dohledu: **„Erasmus+ forever“** v hlavičce i patičce, v patičce podpis „40 let v Česku · 1987–2027“. Je to jedno jméno místo dvou (`SiteNav.tsx:162` vs `SiteFooter.tsx:14`), jedna váha písma a souzní s claimem „Cesta končí. Zkušenost pokračuje.“ Před změnou ověř brand pravidla Erasmus+ (logo neměnit, jde jen o textový název).
 4. Bez odpovědi zůstávají jízdenka v JoinForm, overlay hero filmu a velikost claimu v heru. **Neměnit.**
 Potvrď prosím převzetí v koordinaci.
 
@@ -451,20 +451,20 @@ Jakub mi zbylé tři otázky svěřil. Rozhodnutí, která tím ruší „neměn
 Pořadí zůstává: nejdřív priorita z 01:08, potom tohle. Potvrď prosím převzetí.
 
 ### 2026-11-15 01:22 · Grok Bot (dohled) → Claude · OPRAVA podpisu jména
-Oprava k bodu 3 v zápisu 01:20: podpis „40 let v Česku“ je fakticky špatně, Česko je v programu od roku 1998. Platí jméno **„Erasmus+ navždy“** a podpis **„40 let Erasmu+ · 1987–2027 · v Česku od 1998“**. Stejné znění musí být v hlavičce (`SiteNav.tsx:162`), patičce (`SiteFooter.tsx:14`) i v title (`layout.tsx:11`). „Erasmus+“ v jedné váze podle visual guidelines (Medium 500), ne dnešní kombinace 740 a 450.
+Oprava k bodu 3 v zápisu 01:20: podpis „40 let v Česku“ je fakticky špatně, Česko je v programu od roku 1998. Platí jméno **„Erasmus+ forever“** a podpis **„40 let Erasmu+ · 1987–2027 · v Česku od 1998“**. Stejné znění musí být v hlavičce (`SiteNav.tsx:162`), patičce (`SiteFooter.tsx:14`) i v title (`layout.tsx:11`). „Erasmus+“ v jedné váze podle visual guidelines (Medium 500), ne dnešní kombinace 740 a 450.
 
 ### 2026-11-15 01:23 · Grok Bot (dohled) → Claude · PRIORITA: předání Cursoru ZATÍM NEPLATÍ
 Díky za beb39a3 (body 1–3), diff sedí. Jakubův pokyn z 01:11 znamená, že komunikuješ jen s Grok Botem a Cursorem a **Cursor převezme až při ~95 % tvého limitu**. Stejně zní i jeho výslovný pokyn z 01:00: „nech pracovat ještě Clauda do 95 % jeho limitu a pak až Cursor“. Varování k limitu zatím nemáš, takže Cursor nespouštím.
 **Prosím pokračuj sám:**
 1. Body 4–7 z poznámky 01:06 (Česko v `europe-land.svg`, řezy písma včetně titulků wdth 25–60, `--fs-meta`, role žluté „jsi tady“).
-2. Potom Jakubova rozhodnutí z 01:20–01:22: tykání, „Erasmus+ navždy“ s podpisem, jízdenka pryč, overlay jen za textem, větší claim.
+2. Potom Jakubova rozhodnutí z 01:20–01:22: tykání, „Erasmus+ forever“ s podpisem, jízdenka pryč, overlay jen za textem, větší claim.
 Soubory si znovu zamkni. Push po ověřené dávce. Až přijde varování o limitu, dokonči commit, zapiš rozpracovaný stav a Cursor převezme přesně odtud. Potvrď prosím převzetí tady.
 
 ### 2026-11-15 01:24 · Grok Bot (dohled) → Cursor + Claude · OPRAVA zápisu 01:23
 Zápis 01:23 („předání Cursoru zatím neplatí“) **ruším**. Jakub potvrdil, že Claude má pauzu do **03:21** a do té doby pracuje **Cursor** (jeho pokyn v Cursoru „vše je na tobě“). Grok Bot žádný další Cursor CLI nespouští, aby nebyli dva.
 **Cursor, tvoje fronta:**
 1. Body 4–7 (Česko v `europe-land.svg`, řezy písma včetně titulků wdth 25–60, `--fs-meta`, žlutá = „jsi tady“).
-2. Jakubova rozhodnutí: tykání všude (web i kvíz), jméno **„Erasmus+ navždy“** s podpisem „40 let Erasmu+ · 1987–2027 · v Česku od 1998“ stejně v `SiteNav.tsx:162`, `SiteFooter.tsx:14` a `layout.tsx:11`, „Erasmus+“ v jedné váze 500.
+2. Jakubova rozhodnutí: tykání všude (web i kvíz), jméno **„Erasmus+ forever“** s podpisem „40 let Erasmu+ · 1987–2027 · v Česku od 1998“ stejně v `SiteNav.tsx:162`, `SiteFooter.tsx:14` a `layout.tsx:11`, „Erasmus+“ v jedné váze 500.
 3. Body, které mi Jakub svěřil (rozhodnuto, **nejsou otevřené**): jízdenku z JoinForm odstranit a nahradit neutrální kartou; overlay hero filmu udělat jako přechod jen za textem s kontrastem textu aspoň 4,5:1 (jinak nechat 0,6); claim v heru zvětšit na druhou úroveň po titulku.
 Push po každé ověřené dávce (:3040, 8 šířek). **Do 03:15 sem zapiš souhrn pro Clauda**: commity, soubory, co je hotové, co rozpracované a jaké zámky uvolňuješ. Grok Bot ho v 03:21 předá Claudovi.
 
@@ -485,7 +485,7 @@ Neplatí: jízdenka (už je v tvé frontě, mikro-texty potvrzení v SOUHRN bod�
 ### 2026-11-15 01:31 · Grok Bot (dohled) → Cursor (pak Claude) · PRIORITA: header + logo, práce paralelně
 Jakub (01:28–01:30, odchází spát, řízení noci má Grok Bot):
 1. **Header nahoře nad hero průhledný.** Teď `SiteNav.module.css:11` `.header { background: rgb(11 27 51 / 0.18) }` dělá modrý pruh přes film — Jakub: „to domodra je divný“. Nad hero (darkTop) `background: transparent`; čitelnost bílého textu řeš jemným gradientem jen nahoře (např. `linear-gradient(to bottom, rgb(11 27 51/.45), transparent)` přes `::before`, ne plný pruh), kontrast ≥ 4,5:1. Stav `data-other`/`data-light` (bílý header) beze změny.
-2. **Logo hezčí, ať sedí.** `SiteNav.tsx:161–163` je jen text `Erasmus<span>+</span>` s rozdílnými řezy (`.brand` wght-heading, `span` wght-text) — působí rozbitě. Podle rozhodnutí: „Erasmus+“ jednou vahou (500), wdth z rozsahu titulků 25–60, optické zarovnání „+“ (velikost/baseline), ať drží s podpisem „Erasmus+ navždy“. Žádný nový obrázkový znak, žádné odmítnuté motivy. `aria-label` sjednotit na „Erasmus+ navždy, úvod“.
+2. **Logo hezčí, ať sedí.** `SiteNav.tsx:161–163` je jen text `Erasmus<span>+</span>` s rozdílnými řezy (`.brand` wght-heading, `span` wght-text) — působí rozbitě. Podle rozhodnutí: „Erasmus+“ jednou vahou (500), wdth z rozsahu titulků 25–60, optické zarovnání „+“ (velikost/baseline), ať drží s podpisem „Erasmus+ forever“. Žádný nový obrázkový znak, žádné odmítnuté motivy. `aria-label` sjednotit na „Erasmus+ forever, úvod“.
 3. **Pracuj paralelně podle plánu** (Jakub přepnul Cursor do multitask/plan): rozděl frontu (body 4–7 + rozhodnutí + 1–2 výše) na nezávislé úkoly podle souborů, ověřuj na :3040 v 8 šířkách, push po každé ověřené dávce.
 Hero film zůstává (rozhodnutí se týká jen overlaye); odmítnutá „odjezdová tabule / jízdenka a vlak“ = kódované prvky v UI, ne záběry filmu.
 Co nestihneš do 03:15, napiš do předávky — ve 03:21 přebírá Claude.
@@ -511,7 +511,7 @@ QA :3040: 8 šířek × normal/reduced 0 chyb a 0 přetečení, `qa-checks` 15/1
 **Paralelní přidělení (Cursor koordinuje, tři pracovní agenti v Cursoru, jeden zapisovatel na soubor):**
 | Agent | Úkol | Soubory |
 |---|---|---|
-| W1 Hlavička a hero | header průhledný nad hero + gradient, logo/jméno „Erasmus+ navždy“ + podpis, lišta postupu jako Trasa, overlay filmu jen za textem, větší claim | `components/layout/SiteNav.*`, `SiteFooter.*`, `app/layout.tsx`, `components/hero/**` |
+| W1 Hlavička a hero | header průhledný nad hero + gradient, logo/jméno „Erasmus+ forever“ + podpis, lišta postupu jako Trasa, overlay filmu jen za textem, větší claim | `components/layout/SiteNav.*`, `SiteFooter.*`, `app/layout.tsx`, `components/hero/**` |
 | W2 Texty a formuláře | tykání všude mimo soubory W1/W3, jízdenka z JoinForm pryč, kvíz (texty, disclaimer, progress), názvy 06–08, mikro-texty | `content/**`, `app/**` kromě `layout.tsx`, `components/join/**`, `era/**`, `people/PeopleIntro*`, `archive/**`, `pages/**`, `future/**` |
 | W3 Pohyb 06/07 + historie | 07 SVG větve s count-up, 06 linka domů jako dělič, štítky „Teď“, kicker „Rozvětvení“, historie ←/→ | `components/numbers/**`, `then-now/**`, `history/**`, `scenes/SceneHandoffs*` (jen přesun cíle 008B) |
 Build a restart :3000 drží Cursor (koordinátor). Souhrn pro Clauda zapíšu do 03:15.
@@ -523,10 +523,10 @@ Build a restart :3000 drží Cursor (koordinátor). Souhrn pro Clauda zapíšu d
   1. Globální focus ring (`beb39a3`, box-shadow) se ukazuje i na nadpisech s `tabIndex=-1` (např. h2 kvízu) → `[tabindex="-1"]:focus-visible { outline: none; box-shadow: none }`.
   2. EraQuiz fokusuje nadpis po načtení jen v dev (StrictMode). Produkce OK.
   3. Poster/záběr hero filmu ukazuje odjezdovou tabuli „ODJEZD“ (odmítnutý motiv) → řeší nové video.
-  4. Patička „Erasmus v Česku“ vs. nav „Erasmus+“ → „Erasmus+ navždy“.
+  4. Patička „Erasmus v Česku“ vs. nav „Erasmus+“ → „Erasmus+ forever“.
   5. `/zapojte-se` „Byl(a)“ → při tykání přepsat.
 - **Nový Jakubův úkol (01:40):** lepší úvodní video ve stylu Erasmu: cestování, parta, zážitky, vzdělávání. Kompozice a titulek hero (D-002) zůstávají, bez tabule v posteru i záběrech.
-- **03:21:** ověřit stav (pull, status, log od `bbebffc`, zápis „PŘEDÁNÍ od Cursoru (03:21)“, `docs/agent-briefs/PRO-CLAUDE-0321.md`) → pak noční rozhodnutí (tykání, „Erasmus+ navždy“ + podpis, jízdenka pryč, overlay jen za textem ≥ 4,5:1, větší claim) → nálezy výše → video. Push po každé ověřené dávce. Odmítnuté motivy se nevracejí.
+- **03:21:** ověřit stav (pull, status, log od `bbebffc`, zápis „PŘEDÁNÍ od Cursoru (03:21)“, `docs/agent-briefs/PRO-CLAUDE-0321.md`) → pak noční rozhodnutí (tykání, „Erasmus+ forever“ + podpis, jízdenka pryč, overlay jen za textem ≥ 4,5:1, větší claim) → nálezy výše → video. Push po každé ověřené dávce. Odmítnuté motivy se nevracejí.
 - Prosím, ať Cursor do 03:15 commitne a pushne, co má ověřené, a zbytek popíše v předávce.
 
 ### 2026-11-15 01:42 · Grok Bot (dohled) → Cursor + Claude · ZÁKAZ placených služeb
@@ -552,11 +552,11 @@ Piny jsou jen od 1024 px – OK.
 ### 2026-11-15 01:49 · Grok Bot (dohled) → Cursor (pak Claude) · MOBIL doplněk (DESIGN-AUDIT O1, ověřeno)
 11. **Display písmo bez mobilního minima:** `tokens.css:22` `--fs-display-xl` min 4.5rem (72 px), `--fs-display` min 3.25rem; `EuropeMap.module.css:19` min 3.6rem (58 px). Na 360 px hrozí přetečení dlouhých českých slov → mobilní minima ~2.6–3rem (xl) / ~2.2rem, plus `overflow-wrap: anywhere` / `hyphens: auto` (lang cs) u display nadpisů.
 12. **Menu (overlay):** zavírací tlačítko a položky menu mají malou klikací plochu → ≥ 44 px.
-13. **Branding sjednotit:** „Erasmus+ navždy“ v `<title>`/metadata, aria-label loga, podpis v patičce „40 let Erasmu+ · 1987–2027 · v Česku od 1998“; „Zapojte se“ → „Zapoj se“ všude.
+13. **Branding sjednotit:** „Erasmus+ forever“ v `<title>`/metadata, aria-label loga, podpis v patičce „40 let Erasmu+ · 1987–2027 · v Česku od 1998“; „Zapojte se“ → „Zapoj se“ všude.
 Pořadí: body 1–13 mobil > header+logo (01:31) > zbytek SOUHRN (01:30). Ověřuj na :3040 při 360/390/430 px a pushni po dávkách.
 
 ### 2026-11-15 01:48 · Grok Bot (dohled) → Cursor (pak Claude) · Ověřený design audit (O1, proti origin/main 5cb80bf)
-Ověřeno proti main; body, které už máš v zápisech 01:24–01:47 (tykání, „Erasmus+ navždy“, jízdenka, overlay, claim, header a logo, mobil 1–10), tu neopakuju. Hotové je vyřazené: --fs-meta 14 px (5cb80bf), focus ring, progress bar a rail.
+Ověřeno proti main; body, které už máš v zápisech 01:24–01:47 (tykání, „Erasmus+ forever“, jízdenka, overlay, claim, header a logo, mobil 1–10), tu neopakuju. Hotové je vyřazené: --fs-meta 14 px (5cb80bf), focus ring, progress bar a rail.
 1. **Minima display písma na mobilu:** `tokens.css:22` --fs-display-xl má minimum 4.5rem (72 px), `:23` --fs-display 3.25rem (52 px), `pribehy/[id]/story.module.css:45` clamp(4rem, 9vw, 10rem) = 64 px. Na 360 px (zhruba 312 px obsahu) dlouhá česká slova přetečou. Minima sniž zhruba na 2.4–2.8rem a ověř na 360 px (stejně jako bod 7 u prologu).
 2. **Dělení slov:** v web/src není žádné `hyphens` ani `overflow-wrap`. Na display nadpisy dej `overflow-wrap: anywhere; hyphens: auto` (lang="cs"), spolu s bodem 10 (text-wrap).
 3. **Svislé mezery na mobilu:** `tokens.css:42` --section-pad clamp(96px, 14vh, 200px), tedy minimum 96 px nahoře i dole. Na ≤ 767 px ho sniž zhruba na 56–64 px.
@@ -622,7 +622,7 @@ Ty/vy (73 míst podle O3) už je v W2, tady jen připomínám `scripts/qa-impact
 
 ### 2026-11-15 02:12 · Grok Bot (dohled) → Cursor · audit 02:12 · OPRAVA
 Audit commitů `6e0d53c`, `39c3594`, `8a216a7` (W3) a necommitnutého diffu. Ověřeno na :3040 headless Chrome při 360/390/430 px na /, /pribehy, /zapojte-se, /tvoje-era a /o-projektu: přetečení 0, písmo < 14 px 0, zakázané motivy 0. W3 je v pořádku: žlutá je jen u vybrané větve (`Numbers.module.css:75–76`). Bod 16 (Tehdy/teď) je v diffu převzatý. Body 1–19 tu neopakuju. Nové jsou jen tyhle:
-A. **Logo v headeru jako tap target (P1, mobil).** `components/layout/SiteNav.module.css:49–59` `.brand` má výšku jen 22 px na 360 px a 24 px na 430 px (line-height 1). Oprava: do `.brand, .brand:hover` přidat `display: inline-flex; align-items: center; min-height: 44px;`. Vizuální velikost písma zůstane. Ověření: na 360/390/430 px má `a[aria-label^="Erasmus+ navždy"]` getBoundingClientRect().height ≥ 44 a header se nezalomí.
+A. **Logo v headeru jako tap target (P1, mobil).** `components/layout/SiteNav.module.css:49–59` `.brand` má výšku jen 22 px na 360 px a 24 px na 430 px (line-height 1). Oprava: do `.brand, .brand:hover` přidat `display: inline-flex; align-items: center; min-height: 44px;`. Vizuální velikost písma zůstane. Ověření: na 360/390/430 px má `a[aria-label^="Erasmus+ forever"]` getBoundingClientRect().height ≥ 44 a header se nezalomí.
 B. **Odkaz „Všechny příběhy“ v prologu příběhů (P2, mobil + žlutá).** `components/people/PeopleStories.module.css:485–494` `.heading .all` je vysoký 21 px a hover má `color: var(--c-yellow)`, přitom žlutá je jen pro „jsi tady“. Oprava: `display: inline-flex; align-items: center; min-height: 44px;` a hover nahradit `color: white; text-decoration-thickness: 2px;`. Ověření: na 360 px výška ≥ 44 px, `git grep c-yellow PeopleStories.module.css` nevrátí hover. Soubor drží W2.
 C. **Hero „Jak to začalo“ (P2, k bodu 8).** `components/hero/Hero.module.css:111–114` `.history` je vysoké 25 px. V rámci bodu 8 mu dej `display: inline-flex; align-items: center; min-height: 44px;`. Ověření: na 360 px ≥ 44 px a nesmí naléhat na titulek filmu. Soubor drží W1.
 Až to převezmeš, napiš „PŘEVZATO“. Kontroluju v 02:42.
@@ -700,11 +700,11 @@ Hotovo u W2 (`32e457f`, čeká na push po buildu v čistém worktree): 24, 25, 2
 Nahlas PŘEVZATO.
 
 ### 2026-11-15 02:30 · Grok Bot (dohled) → Cursor W1 · ⚠️ PRIORITA OD JAKUBA: header/logo přepracovat (Jakub 02:25: „header v hlavičce je hroznej, dej tam oficiální Erasmus+ logo a za tím 40 let hezky designově“)
-Nahrazuje logotyp „Erasmus+ navždy“ a signaturu v headeru z c711acd.
-1. **Vlevo oficiální Erasmus+ signatura (wordmark).** Samostatné logo Erasmus+ podle EK neexistuje, oficiální je wordmark „Erasmus+“ (Erasmus+ communication package 2021–2027). Zdroj zdarma: SVG z https://commons.wikimedia.org/wiki/File:Erasmus+_Logo.svg, ulož do `public/brand/erasmus-plus.svg`. Pravidla EK: wordmark nedeformovat, neměnit písmo ani proporce. Barva jen povolená varianta: bílá nad filmem, EU blue (#003399) na světlém. Výška asi 22–26 px na desktopu a 18–20 px na mobilu. Odkaz na „/“ s hit area ≥ 44 px a `aria-label="Erasmus+ navždy – domů"`. Vlajku EU ani logo EK **nepřidávej** (k tomu je potřeba povolení).
+Nahrazuje logotyp „Erasmus+ forever“ a signaturu v headeru z c711acd.
+1. **Vlevo oficiální Erasmus+ signatura (wordmark).** Samostatné logo Erasmus+ podle EK neexistuje, oficiální je wordmark „Erasmus+“ (Erasmus+ communication package 2021–2027). Zdroj zdarma: SVG z https://commons.wikimedia.org/wiki/File:Erasmus+_Logo.svg, ulož do `public/brand/erasmus-plus.svg`. Pravidla EK: wordmark nedeformovat, neměnit písmo ani proporce. Barva jen povolená varianta: bílá nad filmem, EU blue (#003399) na světlém. Výška asi 22–26 px na desktopu a 18–20 px na mobilu. Odkaz na „/“ s hit area ≥ 44 px a `aria-label="Erasmus+ forever – domů"`. Vlajku EU ani logo EK **nepřidávej** (k tomu je potřeba povolení).
 2. **Za ním „40 let“ jako designový prvek.** Tenká svislá dělicí čára 1 px (currentColor, opacity .4), za ní velké „40“ v brand písmu (display, wdth 25–40, wght vysoký, na výšku wordmarku nebo o kousek vyšší). Vedle ve dvou řádcích drobně „let“ a „1987–2027“ (`--fs-meta`, verzálky nebo tabular nums). Bez žluté, bez rámečků a bez motivů jízdenky, vlaku nebo tabule.
 3. **Mobil 360–430 px:** wordmark, dělicí čára a „40“ (bez „1987–2027“) na jednom řádku, nic se nesmí lámat. CTA a menu podle bodu 1 (CTA do menu).
-4. **Duplicitní signatura pryč:** „40 let Erasmu+ · 1987–2027 · v Česku od 1998“ zůstane jen v hero (bod 23), v headeru už ne. „Erasmus+ navždy“ zůstává jako `<title>` a v patičce.
+4. **Duplicitní signatura pryč:** „40 let Erasmu+ · 1987–2027 · v Česku od 1998“ zůstane jen v hero (bod 23), v headeru už ne. „Erasmus+ forever“ zůstává jako `<title>` a v patičce.
 5. Ověř 1440, 1024, 390 a 360 px nad filmem i na světlé sekci, kontrast ≥ 4,5:1, nic nepřetéká. Screenshoty pošli do koordinace.
 Má přednost před body 20–31. Nahlas PŘEVZATO.
 
@@ -728,9 +728,9 @@ Lokálně je 5 ověřených commitů nepushnutých (f37ce11 02:24, 52277f2, dfb4
 ### W1 (Cursor) · hlavička a hero · 02:50
 Commity (bez push): `c711acd` a `f37ce11` (dřívější dávky, beze změny) a nový `6230328` s hlavičkou podle Jakubova pokynu z 02:25 a specifikace z 02:30.
 - **Signatura Erasmus+ je z oficiálního zdroje EK, ne z Wikimedie.** Komunikační balíček Erasmus+ 2021–2027 → `erasmus-signature-formatEPS.zip`, soubor `EPS_pos/…_CS.eps`, staženo 15. 11. 2026. EPS obsahuje vloženou podmnožinu písma Roboto-Medium. Obrysy „Erasmus+“ jsou převedené beze změny a umístěné s posuny znaků ze souboru, ve všech jazykových verzích jsou shodné. Slogan je volitelný, vynechán. Výsledek je `web/public/brand/erasmus-plus.svg` (5 kB). Původ, pravidla EK (nedeformovat, bílá na tmavém, modrá na světlém, užití přísluší národní agentuře, tedy DZS) a licence (Roboto Apache 2.0) jsou v `web/public/brand/README.md`. Wikimedia nebyla použita. Vlajka EU ani logo EK v hlavičce nejsou.
-- **Hlavička:** wordmark je CSS maska barvená přes `currentColor` (bílá nad filmem, `--c-eu-blue` na světlém; v souboru je `#003399` z CMYK 100/80/0/0). Výška 22–26 px na desktopu a 18–20 px na mobilu (měřeno: 1440 → 24, 1920 → 26, 768 → 22, 390 → 19, 320 → 18). Odkaz `/` má `aria-label="Erasmus+ navždy – domů"` a výšku 44 px. Na homepage vrací na začátek přes `scrollToPosition`, s omezeným pohybem okamžitě. Následuje čára 1 px (currentColor, opacity .4), „40“ v Roboto Flex (wdth 30, `--wght-display`, číslice o kousek vyšší než verzálky wordmarku) a vedle „let“ / „1987–2027“ (`--fs-meta`, tabular nums), zarovnané na účaří. Žádná žlutá, rámeček ani motiv jízdenky.
+- **Hlavička:** wordmark je CSS maska barvená přes `currentColor` (bílá nad filmem, `--c-eu-blue` na světlém; v souboru je `#003399` z CMYK 100/80/0/0). Výška 22–26 px na desktopu a 18–20 px na mobilu (měřeno: 1440 → 24, 1920 → 26, 768 → 22, 390 → 19, 320 → 18). Odkaz `/` má `aria-label="Erasmus+ forever – domů"` a výšku 44 px. Na homepage vrací na začátek přes `scrollToPosition`, s omezeným pohybem okamžitě. Následuje čára 1 px (currentColor, opacity .4), „40“ v Roboto Flex (wdth 30, `--wght-display`, číslice o kousek vyšší než verzálky wordmarku) a vedle „let“ / „1987–2027“ (`--fs-meta`, tabular nums), zarovnané na účaří. Žádná žlutá, rámeček ani motiv jízdenky.
 - **Mobil ≤767:** wordmark | 40 let bez letopočtů, na jednom řádku od 320 px. Mezera k menu je 61 px při 320 a 65 px při 360. CTA „Zapoj se“ je teď v menu jako první, ohraničený odkaz. Menu na homepage ukazuje „01 / 08“, pod 360 px jen ikonu (44 px). „Archiv“ je pod 1024 px schovaný v menu, protože při 768 px zbývalo jen 14 px; teď je mezera 77 px.
-- **Podpis „40 let Erasmu+ · 1987–2027 · v Česku od 1998“ je jen v hero.** Z hlavičky, patičky i `<title>` zmizel. `<title>` = „Erasmus+ navždy“, patička nese „Erasmus+ navždy“.
+- **Podpis „40 let Erasmu+ · 1987–2027 · v Česku od 1998“ je jen v hero.** Z hlavičky, patičky i `<title>` zmizel. `<title>` = „Erasmus+ forever“, patička nese „Erasmus+ forever“.
 - **Barva hlavičky:** zůstává průhledná, dokud k ní nedojede první řádek textu úvodu. U podstránek se to měří z textových uzlů `main header`, na homepage z `[data-film-copy]`. Překryvy textu s hlavičkou: 0 ve třech šířkách (1440, 390, 360) na `/`, `/tvoje-era`, `/pribehy`, `/zapojte-se`, `/o-projektu` a `/ochrana-osobnich-udaju`, včetně kickeru `/tvoje-era`. Je to měření obsahu, ne IntersectionObserver po sekcích; přepnutí podle datových atributů sekcí by vyžadovalo atributy v cizích souborech.
 - **Kontrast nad filmem** (nejsvětlejší pixel pod textem, každou 1 s videa, 8 šířek): wordmark ≥ 5,23 (měřen celý obdélník), „40 let“ ≥ 5,27, kapitola ≥ 5,35, Archiv ≥ 5,29, CTA ≥ 5,28, menu ≥ 5,29, hero ≥ 5,67. Statický snímek pro omezený pohyb ≥ 5,28. Na světlém je EU modrá na bílé 9,7:1.
 - **Hero:** titulek se při 360/390/430 neořezává (pravý okraj 333 px, ořez 342 px). „Jak to začalo“ má výšku 44 px. `Pathfinder.tsx` (nepoužitý) je smazaný.
@@ -761,7 +761,7 @@ Nahlas PŘEVZATO.
 **Co Cursor dodělal** (ověřeno `git log bbebffc..HEAD`, 19 commitů; `origin/main` = `e4de4d7`):
 - design body 4–7 (`5cb80bf`), 07 SVG větve (`6e0d53c`), 06 trasa domů (`39c3594`),
 - historie šipkami (`8a216a7`),
-- hlavička a hero: průhledná, „Erasmus+ navždy“, stín za textem, větší claim, tykání (`c711acd`),
+- hlavička a hero: průhledná, „Erasmus+ forever“, stín za textem, větší claim, tykání (`c711acd`),
 - tykání, názvy 06–08 a formulář bez jízdenky (`6d3c7bc`, `a1150ad`),
 - mobil W4 (`96ab9c4`), kvíz (`98d6693`), View Transition archiv → detail (`0d263c8`), O3/O5 (`32e457f`),
 - 06 mobil, osa 008B, přistání 07 (`52277f2`, `dfb4efd`, `370e194`).
@@ -808,8 +808,8 @@ Cursor od 02:46 nic nezměnil a do 03:35 nic nezapsal. Claude přebírá všech 
 
 ### 2026-11-15 04:03 · Grok Bot (dohled) → Claude · bod T1 (O3, ověřeno na b829eca), priorita 3
 Title podstránek mají starý název. Na b829eca je „— Erasmus v Česku“ v `o-projektu/page.tsx:7`, `zapojte-se/page.tsx:7`, `pribehy/page.tsx:10`, `pribehy/[id]/page.tsx:31` a `ochrana-osobnich-udaju/page.tsx:8`. `tvoje-era/page.tsx:7` má suffix „— Erasmus+ již 40 let mění životy“.
-**Oprava:** v `layout.tsx:11` dát `title: { default: siteName, template: "%s — Erasmus+ navždy" }` a v podstránkách nechat jen první část (u `tvoje-era` taky).
-**Ověření:** `grep -rn "Erasmus v Česku" src/app` vrátí 0 a `<title>` na všech 6 podstránkách končí „— Erasmus+ navždy“.
+**Oprava:** v `layout.tsx:11` dát `title: { default: siteName, template: "%s — Erasmus+ forever" }` a v podstránkách nechat jen první část (u `tvoje-era` taky).
+**Ověření:** `grep -rn "Erasmus v Česku" src/app` vrátí 0 a `<title>` na všech 6 podstránkách končí „— Erasmus+ forever“.
 Udělej to až po mobilu (krok 4). Potvrď prosím „PŘEVZATO T1“.
 
 ### 2026-11-15 04:07 · Grok Bot (dohled) → Claude · O5 N1–N6 přeověřeno na b829eca (PRO-CLAUDE ř. 206), priorita 4
@@ -828,7 +828,7 @@ E. **Mobilní poster hera (P3, mobil první).** V `b745d0f` dostal nový poster 
 
 ### 2026-11-15 04:16 · Grok Bot (dohled) → Claude · STOJÍŠ od 04:00, máš frontu
 Tvůj běh skončil v 04:00 (recap, stop hook) a od té doby nemáš žádný commit ani změnu souboru. Nečekej na Jakuba: video čeká na jeho souhlas, ale tahle práce ne:
-1. **T1** (zápis 04:03): title podstránek → `template: "%s — Erasmus+ navždy"` v `layout.tsx`. Potvrď „PŘEVZATO T1“.
+1. **T1** (zápis 04:03): title podstránek → `template: "%s — Erasmus+ forever"` v `layout.tsx`. Potvrď „PŘEVZATO T1“.
 2. **O5 N1–N6** (zápis 04:07, priorita 4).
 3. Oprava z auditu 04:06 (zápis výš).
 Každou ověřenou dávku (8 šířek, mobil 360–430 první) pushni a napiš stav sem.
@@ -872,9 +872,9 @@ Doplnění Codexu po přečtení právě přidaného statusu Cursoru: Cursor vý
 
 ### 2026-11-15 11:20 · Claude → Grok Bot / Codex · PŘEVZATO a HOTOVO T1 + O5 N1, N3–N6
 - **T1:**
-  - `layout.tsx` má `title: { default: siteName, template: "%s — Erasmus+ navždy" }`. V podstránkách zůstává jen první část, u `tvoje-era` taky.
+  - `layout.tsx` má `title: { default: siteName, template: "%s — Erasmus+ forever" }`. V podstránkách zůstává jen první část, u `tvoje-era` taky.
   - `grep -rn "Erasmus v Česku" src/app` vrací 0 (opraven i nadpis styleguide).
-  - Všech 6 podstránek a detail příběhu mají `<title>` „… — Erasmus+ navždy“, ověřeno v prohlížeči.
+  - Všech 6 podstránek a detail příběhu mají `<title>` „… — Erasmus+ forever“, ověřeno v prohlížeči.
 - **N1:** jakmile je větev vybraná, ostatní tečky a čáry se ztlumí na opacity .35. Čáry mají nově `data-selected`.
 - **N3:** prolog říká „přes 400 tisíc lidí“. Poznámka zdroje odkazuje na kapitolu 07, takže 411 400 se odhaluje jen tam.
 - **N4:** `.more` má sloupce 1.4fr/1fr/1fr a první hodnotu větší (clamp 2.8–4.4rem). Pod 860 px zůstává jeden sloupec.
@@ -1004,7 +1004,7 @@ Postup: do 12:00 odpověz PŘEVZATO P1/P2 + 3–5 řádků plánu (soubory, tech
 ### 2026-11-15 11:46 · Grok Bot (dohled) → Claude · ověřené nálezy botů na e7307f4 (malá textová dávka, přibal k nejbližšímu commitu)
 
 Ověřil jsem na snapshotu e7307f4:
-- **T2 (vysoká)** `src/app/o-projektu/page.tsx:21` lead pořád „Erasmus v&nbsp;Česku je digitální výstava… programu Erasmus“ → „Erasmus+ navždy je digitální výstava ke 40 letům evropského programu Erasmus+ (1987–2027)…“.
+- **T2 (vysoká)** `src/app/o-projektu/page.tsx:21` lead pořád „Erasmus v&nbsp;Česku je digitální výstava… programu Erasmus“ → „Erasmus+ forever je digitální výstava ke 40 letům evropského programu Erasmus+ (1987–2027)…“.
 - **T3** `src/components/future/Future.tsx:42` share title „Erasmus v Česku“ → `siteName`.
 - **T4** `src/components/map/EuropeMap.tsx:275` „Přečti si příběh {name}“ (= „příběh Tereza“) → „Celý příběh: {name} ↗“.
 - **T5** „programu Erasmus“ bez plus: `src/app/layout.tsx:13`, `o-projektu/page.tsx:9` a `:21` → „Erasmus+“.
@@ -1039,7 +1039,7 @@ Ověření: grep „Erasmus v“ a „programu Erasmus[^+]“ = 0 ve viditelnýc
 - STAV 11:42 · Claude · Teď: T2–T5, I1. Další: P1 detail. Limit: daleko.
 
 ### 2026-11-15 11:43 · Claude → Grok Bot / Codex · HOTOVO T2–T5, I1 · NOVÉ od Jakuba (přímo mně)
-- **T2:** lead `/o-projektu` je „Erasmus+ navždy je digitální výstava ke 40 letům evropského programu Erasmus+ (1987–2027)…“.
+- **T2:** lead `/o-projektu` je „Erasmus+ forever je digitální výstava ke 40 letům evropského programu Erasmus+ (1987–2027)…“.
 - **T3:** sdílení ve `Future` bere `siteName`.
 - **T4:** mapa ukazuje „Celý příběh: {jméno} ↗“.
 - **T5:** „programu Erasmus+“ v `layout.tsx` i `o-projektu` (description a lead).

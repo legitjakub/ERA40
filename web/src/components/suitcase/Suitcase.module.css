@@ -1,4 +1,4 @@
-/* Spec 038 · eight things out of the film, and the place each of them opens. */
+/* Spec 045 · the open suitcase with eight things, and the place each of them opens. */
 .behind {
   position: relative;
   background: var(--g);
@@ -9,33 +9,94 @@
   top: 0;
   scroll-margin-top: 0; /* a phone rests exactly where the film is gone */
 }
-.suitcase {
-  /* The row the things lie in; nothing to read reaches into it. */
-  --low: calc(2.36 * min(5.75vw, 0.12 * var(--scene)) + 1.6svh);
-}
 .behind[data-live] .suitcase {
   position: sticky;
   top: 0;
 }
 .words {
-  --most: calc((var(--scene) - var(--head) - var(--low) - 7svh) / 1.98);
-  display: grid;
-  gap: 0.6svh;
+  --size: min(17.5svh, 11vw);
+  position: absolute;
+  inset: calc(var(--head) + 0.6svh) var(--pad) calc(var(--pad) + 8px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .hint {
-  margin: 2.8svh 0 0;
-  font-size: clamp(1rem, 1.3vw, 1.3rem);
+  max-width: 19em;
+  margin: 0;
+  font-size: var(--fs-note);
   font-weight: var(--wght-heading);
-  line-height: 1.3;
+  line-height: 1.24;
 }
 .tall {
   display: none;
 }
 
+/* The case: the lid, the things and its front lie on each other in one stack. */
+.case {
+  --w: min(45vw, 72svh);
+  position: absolute;
+  z-index: 1;
+  right: var(--pad);
+  bottom: -4px;
+  width: var(--w);
+  height: calc(var(--w) * 0.94);
+  pointer-events: none;
+}
+.front {
+  z-index: 3;
+}
+.case svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.things {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.thing {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: 10vw;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--t);
+  cursor: var(--cur-open);
+  pointer-events: auto;
+  touch-action: pan-y;
+  will-change: transform;
+}
+/* In the hand, beside the case or on its way home it is before the case. */
+.thing[data-out] {
+  z-index: 6;
+}
+.thing:active {
+  cursor: var(--cur-fist);
+}
+.thing:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: -2px;
+}
+.thing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transition: scale 0.25s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
 /* The place opens from the thing itself. */
 .view {
   position: absolute;
-  z-index: 1;
+  z-index: 4;
   inset: 0;
   visibility: hidden;
   overflow: clip;
@@ -46,7 +107,7 @@
   visibility: visible;
 }
 .view[data-on] {
-  z-index: 2;
+  z-index: 5;
   visibility: visible;
   animation: opens 0.85s cubic-bezier(0.6, 0, 0.25, 1) both;
 }
@@ -63,6 +124,9 @@
   to { clip-path: circle(0 at var(--x, 50%) var(--y, 80%)); visibility: hidden; }
 }
 /* The photograph stands beside the sentence, never under it. */
+.place {
+  display: contents;
+}
 .photo {
   position: absolute;
   inset: var(--head) 0 0 57vw;
@@ -72,76 +136,60 @@
   object-fit: cover;
 }
 .answer {
-  --most: calc((var(--scene) - var(--head) - var(--low) - 12svh) / 3.95);
+  --most: calc((var(--scene) - var(--head) - 7svh - 170px) / 3.95);
   position: relative;
   width: calc(56vw - var(--pad));
   padding: calc(var(--head) + 1.6svh) 0 0 var(--pad);
 }
-.answer > * + * {
+.answer > :global([data-fit]) + * {
   margin-top: 0.5svh;
 }
 .answer .who {
-  margin: 2svh 0 0;
-  font-size: clamp(1rem, 1.2vw, 1.2rem);
-  line-height: 1.4;
+  max-width: 25em;
+  margin: 2.4svh 0 0;
+  font-size: var(--fs-note);
+  line-height: 1.3;
 }
-.who a {
-  display: inline-block;
-  padding-block: 10px;
-  margin-block: -10px;
-  font-weight: var(--wght-heading);
-}
-.who a:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 2px;
-}
-
-.things {
+.go {
   position: absolute;
-  z-index: 3;
-  inset: auto var(--pad) 0;
+  left: var(--pad);
+  top: calc(var(--scene) - var(--pad) - 58px);
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+  gap: 12px;
 }
-.thing {
-  width: 11%;
-  aspect-ratio: 1;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  cursor: grab;
-  touch-action: pan-y;
-}
-.thing:active {
-  cursor: grabbing;
-}
-.thing svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.suitcase[data-live] .things {
-  inset: 0;
-  display: block;
-  pointer-events: none;
-}
-.suitcase[data-live] .thing {
+/* The thing in front of its place. */
+.big {
   position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: auto;
-  will-change: transform;
+  z-index: 1;
+  left: 49vw;
+  bottom: 3svh;
+  width: min(34svh, 21vw);
+  aspect-ratio: 1;
+
+  pointer-events: none;
+}
+.big svg {
+  display: block;
+  overflow: visible;
+}
+@media (hover: hover) {
+  .thing:hover svg {
+    scale: 1.12;
+  }
 }
 @media (max-width: 559px), (max-aspect-ratio: 5/6) {
-  .suitcase {
-    --low: calc(4.9 * min(13vw, 0.06 * var(--scene)) + 1svh);
-  }
   .words {
-    --most: calc((var(--scene) - var(--head) - var(--low) - 10svh) / 2.86);
+    --size: min(18.4vw, 8.7svh);
+    justify-content: flex-start;
+    gap: 2.6svh;
+  }
+  .hint {
+    max-width: none;
+  }
+  .case {
+    --w: min(93vw, 43svh);
+    right: calc(50vw - var(--w) / 2);
+    bottom: calc(var(--bars) - 2px);
   }
   .wide {
     display: none;
@@ -150,21 +198,69 @@
     display: block;
   }
   .answer {
-    --most: calc((var(--scene) - var(--head) - var(--low) - 17.5svh) / 4.95);
+    --most: calc((var(--scene) - var(--head) - 38svh - 172px) / 4.95);
     width: auto;
     padding-right: var(--pad);
   }
+  .answer .who {
+    margin-top: 1.6svh;
+  }
+  .go {
+    position: static;
+    margin-top: 14px;
+  }
+  /* The photograph takes what the words above it leave. */
+  .view {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .place {
+    position: relative;
+    display: block;
+    flex: 1;
+    margin-top: 2svh;
+  }
   .photo {
-    inset: calc(var(--scene) - var(--low) - 9svh) 0 0;
+    inset: 0;
     clip-path: polygon(0 5svh, 100% 0, 100% 100%, 0 100%);
+  }
+  .big {
+    left: auto;
+    right: 2vw;
+    bottom: calc(2svh + var(--bars));
+    width: min(38vw, 18svh);
+  }
+  @media (min-width: 700px) {
+    .case {
+      --w: min(80vw, 50svh);
+    }
+  }
+}
+@media (max-width: 359px) {
+  .go :global(.pill) {
+    padding: 0 18px;
+    white-space: nowrap;
   }
 }
 @media (max-height: 559px) and (min-aspect-ratio: 5/6) {
-  .hint,
+  .words {
+    --size: min(15.4svh, 9vw);
+    bottom: 12px;
+  }
+  .hint {
+    max-width: none;
+    font-size: 0.875rem;
+  }
+  .answer {
+    --most: calc((var(--scene) - var(--head) - 112px) / 3.95);
+  }
   .answer .who {
     margin-top: 6px;
     font-size: 0.875rem;
     line-height: 1.25;
+  }
+  .go {
+    top: calc(var(--scene) - 58px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

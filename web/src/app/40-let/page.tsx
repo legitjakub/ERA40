@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function YearsPage() {
   return (
-    <main id="main">
+    <main id="main" data-parts>
       <YearGates />
       <NextPage to="/pribehy" />
     </main>

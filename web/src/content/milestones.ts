@@ -11,7 +11,8 @@ interface TimelineMilestone {
   year: number;
   endYear?: number;
   line: "eu" | "cz";
-  title: string;
+  /** The title in lines; the words between asterisks stand on the tile (spec 040, 045). */
+  title: string[];
   text: string;
   status: "verified" | "proposal";
   source: typeof infographic;
@@ -23,7 +24,7 @@ export const milestones: TimelineMilestone[] = [
   {
     year: 1987,
     line: "eu",
-    title: "Začíná Erasmus",
+    title: ["Začíná", "*Erasmus*"],
     text: "Na zahraniční pobyt mohou poprvé vyjet vysokoškoláci s\u00a0programem Erasmus. Na začátku se zapojuje jedenáct evropských zemí.",
     source: anniversary,
     mediaId: "ar-1987-rada",
@@ -32,7 +33,7 @@ export const milestones: TimelineMilestone[] = [
   {
     year: 1998,
     line: "cz",
-    title: "Česko se připojuje",
+    title: ["Česko se", "*připojuje*"],
     text: "Česko se zapojuje do evropských vzdělávacích programů včetně Erasmu. První čeští studenti vyjíždějí v\u00a0akademickém roce 1998/1999. Do vstupu země do Evropské unie zbývá šest let.",
     source: infographic,
     mediaId: "ph-charles-bridge",
@@ -41,7 +42,7 @@ export const milestones: TimelineMilestone[] = [
   {
     year: 2004,
     line: "cz",
-    title: "Vstup do Evropské unie",
+    title: ["Vstup do", "*Evropské unie*"],
     text: "Česko se stává členem Evropské unie. Studenti z\u00a0českých vysokých škol už mají za sebou první roky zahraničních pobytů.",
     source: infographic,
     mediaId: "ar-2004-vitejte",
@@ -50,8 +51,8 @@ export const milestones: TimelineMilestone[] = [
   {
     year: 2007,
     line: "eu",
-    title: "Celoživotní učení",
-    text: "Erasmus se stává součástí evropského Programu celoživotního učení. Vedle něj v\u00a0programu působí také Comenius, Leonardo da Vinci a\u00a0Grundtvig.",
+    title: ["Školy, učni", "i\u00a0*dospělí*"],
+    text: "Erasmus se stává součástí jednoho programu na celý život. Vedle studentů v\u00a0něm jezdí školáci, učni i\u00a0dospělí.",
     source: infographic,
     mediaId: "ph-team-table",
     status: "verified",
@@ -59,8 +60,8 @@ export const milestones: TimelineMilestone[] = [
   {
     year: 2014,
     line: "eu",
-    title: "Vzniká Erasmus+",
-    text: "Erasmus+ spojuje dosavadní vzdělávací programy. Vedle vysokoškoláků se mohou zapojit také školy, učni, pracovníci s\u00a0mládeží nebo sportovní organizace.",
+    title: ["Jeden program", "*pro všechny*"],
+    text: "Vzniká Erasmus+ a\u00a0spojuje všechno dohromady. Přidat se můžou školy, učni, lidé, kteří pracují s\u00a0mládeží, i\u00a0sportovní kluby.",
     source: anniversary,
     mediaId: "ar-2017-svalbard",
     status: "verified",
@@ -69,8 +70,8 @@ export const milestones: TimelineMilestone[] = [
     year: 2021,
     endYear: 2027,
     line: "eu",
-    title: "Nové období Erasmu+",
-    text: "Na sedmileté období od roku 2021 do roku 2027 má evropský program rozpočet 26,2 miliardy eur.",
+    title: ["Víc peněz", "*na cesty*"],
+    text: "Program na roky 2021 až 2027 má 26,2\u00a0miliardy eur. Je to skoro dvakrát víc než v\u00a0předchozích sedmi letech.",
     source: anniversary,
     mediaId: "ph-lisbon-river",
     status: "verified",
@@ -78,7 +79,7 @@ export const milestones: TimelineMilestone[] = [
   {
     year: 2027,
     line: "eu",
-    title: "Čtyřicet let Erasmu",
+    title: ["Čtyřicet let", "*Erasmu*"],
     text: "Do programu se vracejí Británie a\u00a0Švýcarsko a\u00a0všech 35 zemí je poprvé pohromadě. Pro Česko je to dvacátý devátý rok.",
     source: {
       label: "Evropská komise",

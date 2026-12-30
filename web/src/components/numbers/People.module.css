@@ -1,0 +1,266 @@
+/* Spec 045 · five people side by side; the one you know comes forward.
+   --u is one pixel of the drawing the scene was made in: 1440 × 900 on a wide
+   screen, 390 × 844 on an upright one. */
+.people {
+  --u: min(100vw / 1440, 100svh / 900);
+}
+.tall {
+  display: none;
+}
+.ask,
+.words {
+  position: relative;
+  z-index: 1;
+}
+/* The answer lies on the colour of the person, not on the one of the question. */
+.answer {
+  color: var(--t);
+}
+.ask p,
+.words p {
+  max-width: 34em;
+  margin: 0;
+  padding-top: calc(1.2svh + 0.7vw); /* the tile hangs a little under its line */
+  font-size: var(--fs-note);
+  font-weight: 700; /* white on the azure needs large or bold type */
+  line-height: 1.3;
+}
+.row {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.person {
+  position: absolute;
+  bottom: calc(var(--y, 0) * var(--u));
+  left: calc(var(--x) * 1vw);
+  width: calc(var(--w) * var(--u));
+  aspect-ratio: var(--ratio);
+  pointer-events: none;
+}
+.person[data-person="ucitel"] { --x: 0; --w: 372; --z: 3; }
+.person[data-person="dilna"] { --x: 17.7; --w: 545; --z: 2; }
+.person[data-person="studentka"] { --x: 49.7; --w: 205; --z: 4; }
+.person[data-person="u-reky"] { --x: 58.5; --w: 470; --z: 3; }
+.person[data-person="deda"] { left: auto; right: 0; --w: 318; --z: 5; }
+/* Not `translate`: GSAP would take it over. */
+.people[data-who] .person {
+  bottom: calc(var(--w) * var(--u) / var(--ratio) * -1.12);
+}
+/* Whoever was chosen stands as high as the header lets them. */
+.people[data-who] .person[data-on] {
+  bottom: 0;
+}
+.person[data-on][data-person="ucitel"] { --w: 590; }
+.person[data-on][data-person="dilna"] { --x: -3; --w: 745; }
+.person[data-on][data-person="studentka"] { --x: 66; --w: 312; }
+.person[data-on][data-person="u-reky"] { left: auto; right: 0; --w: 730; }
+.person[data-on][data-person="deda"] { --w: 560; }
+.stand,
+.stand img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.stand {
+  position: relative;
+  z-index: var(--z, 1);
+}
+/* The teacher looks at the others. */
+.person[data-person="ucitel"] img {
+  scale: -1 1;
+}
+.person button {
+  position: absolute;
+  inset: 0 14% 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: white;
+  font: inherit;
+  cursor: var(--cur-hand);
+  pointer-events: auto;
+}
+/* Whoever stands in front takes the tap, and a name is never behind another person. */
+.person button::before {
+  content: "";
+  position: absolute;
+  z-index: calc(var(--z) + 10);
+  inset: 0;
+}
+.person button span {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(18px + var(--bars));
+  translate: -50% 0;
+  padding: 0.28em 0.6em 0.36em;
+  background: var(--c-ink);
+  font-size: clamp(0.9375rem, 1.7vw, 1.75rem);
+  font-variation-settings: "wdth" 76, "wght" 760;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+.person button:focus-visible {
+  outline: none;
+}
+.person button:focus-visible span {
+  outline: 3px solid var(--c-yellow);
+  outline-offset: 3px;
+}
+.people[data-who] .person button {
+  visibility: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .person button:hover span {
+    background: var(--c-yellow);
+    color: var(--c-eu-blue);
+  }
+  .person:has(button:hover) img {
+    animation: hop 0.6s ease-out;
+  }
+}
+@keyframes hop {
+  18% { transform: translateY(1.5%) scale(1.02, 0.98); }
+  50% { transform: translateY(-5%) scale(0.99, 1.015); }
+  82% { transform: translateY(0.8%) scale(1.012, 0.99); }
+}
+.person img {
+  transform-origin: 50% 100%;
+}
+.words {
+  width: 47vw;
+  animation: come 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) 0.22s both;
+}
+.words > span + span {
+  margin-top: 2.2svh;
+}
+.people[data-side="left"] :is(.words, .go) {
+  margin-left: auto;
+}
+@keyframes come {
+  from {
+    opacity: 0;
+    transform: translateY(9svh);
+  }
+}
+.go {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(var(--pad) + 6px + var(--bars));
+  left: var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 8px 26px;
+}
+.go[hidden] {
+  display: none;
+}
+.people[data-side="left"] .go {
+  left: calc(100vw - var(--pad) - 47vw);
+}
+
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  /* The people take what the words above them leave. */
+  .people {
+    --words: 76vw;
+    --u: min(100vw / 390, (97svh - 56px - var(--words)) / 450);
+  }
+  .wide {
+    display: none;
+  }
+  .tall {
+    display: block;
+  }
+  /* Two rows, like a class photograph. */
+  .person[data-person="ucitel"] { --w: 205; --z: 3; }
+  .person[data-person="dilna"] { left: calc(50% - 226 * var(--u)); --y: 122; --w: 262; --z: 1; }
+  .person[data-person="studentka"] { left: calc(50% - 62 * var(--u)); --w: 182; --z: 2; }
+  .person[data-person="u-reky"] { left: calc(50% - 4 * var(--u)); --y: 168; --w: 264; --z: 1; }
+  .person[data-person="deda"] { --w: 200; --z: 3; }
+  .person button span {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px) + var(--bars));
+    font-size: 1rem;
+  }
+  .person:is([data-person="dilna"], [data-person="u-reky"]) button span {
+    bottom: calc(140 * var(--u));
+  }
+  .person[data-person="u-reky"] button span {
+    bottom: calc(104 * var(--u));
+  }
+  .person[data-person="studentka"] button span {
+    left: 26%;
+  }
+  .person[data-on][data-person="ucitel"] { --w: 336; }
+  .person[data-on][data-person="dilna"] { left: -8vw; --w: 430; }
+  .person[data-on][data-person="studentka"] { left: auto; right: 24px; --w: 178; }
+  .person[data-on][data-person="u-reky"] { left: auto; right: calc(-20 * var(--u)); --w: 440; }
+  .person[data-on][data-person="deda"] { --w: 338; }
+  .words {
+    width: auto;
+  }
+  .go,
+  .people[data-side="left"] .go {
+    left: var(--pad);
+    right: var(--pad);
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px) + var(--bars));
+    justify-content: space-between;
+  }
+  /* The buttons stand on the person here: a rim of the ground keeps them off a dark jumper. */
+  .go :global(.pill--ink) {
+    box-shadow: 0 0 0 3px var(--g);
+  }
+}
+@media (max-width: 359px) {
+  .person button span {
+    font-size: 0.875rem;
+  }
+}
+@media (max-aspect-ratio: 5/6) and (min-width: 560px) {
+  .people {
+    --words: 26vw;
+  }
+  .people[data-who] {
+    --words: 52vw;
+  }
+  .person[data-person="dilna"] {
+    --y: 70;
+  }
+  .wide {
+    display: block;
+  }
+  .tall {
+    display: none;
+  }
+  .words {
+    width: 62vw;
+  }
+}
+/* A phone on its side. */
+@media (max-height: 559px) and (min-aspect-ratio: 5/6) {
+  .people {
+    --u: 100svh / 1040;
+  }
+  .people[data-who] {
+    --u: min(100vw / 1440, 100svh / 960);
+  }
+  .words {
+    --most: 21svh;
+  }
+  .words > span + span {
+    margin-top: 1svh;
+  }
+  .ask p,
+  .words p {
+    padding-top: 0.5em;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+  .person button span {
+    bottom: 8px;
+  }
+  .go {
+    bottom: 10px;
+  }
+}

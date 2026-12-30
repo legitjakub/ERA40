@@ -14,7 +14,7 @@
 .stack[data-live] .pile {
   position: sticky;
   top: 0;
-  height: var(--scene);
+  height: var(--full);
   overflow: clip;
 }
 .stack[data-live] .figure {
@@ -25,6 +25,27 @@
 .stop {
   position: absolute;
   top: calc(var(--k) * (100% - 100svh) / (var(--sheets) - 1));
+}
+@media (max-aspect-ratio: 5/6) and (min-height: 560px) {
+  .stack[data-live] {
+    height: auto;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .stop {
+    top: 0;
+  }
+}
+/* Phones: which figure it is and a button that throws it aside, under the film. */
+.turn {
+  order: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0 calc(12px + env(safe-area-inset-bottom, 0px) + var(--bars));
+  font-size: var(--fs-note);
 }
 .figure {
   display: flex;
@@ -37,11 +58,12 @@
   max-width: 46em;
   margin: 0;
   padding: calc(0.8em + 2svh) 0 1em;
-  line-height: 1.4;
+  font-size: var(--fs-note);
+  line-height: 1.35;
 }
 /* White on the azure is 4.3:1: enough only for large or bold type. */
 .figure[data-ground="azure"] > p {
-  font-size: 1.1875rem;
+  font-size: var(--fs-strong);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -51,18 +73,42 @@
   min-height: 0;
   margin-inline: calc(var(--pad) * -1);
 }
-.photo img {
-  object-fit: cover;
+/* Over the people: at the foot of the sheet, the count on its own colour. */
+.figure[data-crowded] .turn {
+  margin-top: auto;
 }
-.numbers a:focus-visible,
-.chart button:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
+.figure[data-crowded] .turn span {
+  padding: 4px 8px;
+  margin-left: -8px;
+  background: var(--g);
+}
+/* The people the number counts, cut out on its colour; they come from both sides. */
+.crowd {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.crowd img {
+  position: absolute;
+  bottom: 0;
+  height: auto;
+}
+.crowd img:first-child {
+  right: 0;
+  width: min(31vw, 48svh);
+  translate: calc(var(--away, 0) * 104%) 0;
+}
+.crowd img:last-child {
+  right: min(33vw, 53svh);
+  width: min(31vw, 47svh);
+  translate: calc(var(--away, 0) * -190%) 0;
 }
 
 /* A wide and low screen: the sentence and its source share a row, so the
    photograph keeps its height. */
-@media (min-aspect-ratio: 18/10) and (min-width: 560px) {
+@media (min-aspect-ratio: 15/10) and (min-width: 560px) {
   .figure {
     display: grid;
     grid-template-columns: 62% minmax(0, 1fr);
@@ -79,114 +125,25 @@
   .photo {
     margin-top: 2.4svh;
   }
+  /* One line only: its note stands under it. */
+  .figure[data-scene="first"] > p {
+    grid-column: 1 / -1;
+    max-width: none;
+    padding-top: calc(1.6svh + 0.7vw); /* the tile hangs a little under its line */
+  }
+  /* The words keep to the left, the people stand beside them. */
+  .figure[data-crowded] {
+    grid-template-columns: 34% minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: start;
+  }
+  .figure[data-crowded] > p {
+    grid-column: 1;
+    align-self: start;
+    padding-top: calc(1.4svh + 0.6vw);
+  }
 }
 
-/* The years: two bars a year, the chosen year opens. */
-.years {
-  display: flex;
-  flex-direction: column;
-}
-.found {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 32px;
-  margin-top: 1.6svh;
-}
-.found a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: inherit;
-  font-size: 1.125rem;
-  font-weight: var(--wght-heading);
-  text-underline-offset: 4px;
-}
-.found a:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
-}
-.detail {
-  margin: 0;
-  min-height: 1.15em;
-  font-size: clamp(1.25rem, 2.6vw, 2.6rem);
-  font-variation-settings: "wdth" 75, "wght" 760;
-  line-height: 1.1;
-}
-.chart {
-  flex: 1 1 0;
-  display: flex;
-  gap: clamp(3px, 0.7vw, 12px);
-  min-height: 0;
-  margin: 2svh 0 0;
-  padding: 0;
-  list-style: none;
-}
-.chart li {
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  transition: flex-grow 0.45s var(--ease-out);
-}
-.chart li[data-on] {
-  flex-grow: 2.4;
-}
-.chart button {
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.out,
-.in {
-  flex: 1;
-  transform: scaleY(var(--grow, 1));
-  transform-origin: 50% 100%;
-  background: var(--c-eu-blue);
-}
-.out {
-  height: calc(var(--out) * 100%);
-}
-.in {
-  height: calc(var(--in) * 100%);
-}
-.in,
-.keyIn {
-  background: white;
-  box-shadow: inset 0 0 0 3px var(--c-eu-blue);
-}
-.chart li > span {
-  padding-top: 8px;
-  font-size: clamp(0.875rem, 1.6vw, 1.6rem);
-  font-variation-settings: "wdth" 75, "wght" 760;
-  line-height: 1;
-  text-align: center;
-}
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
-  margin: 0;
-  padding: 12px 0 calc(14px + env(safe-area-inset-bottom, 0px));
-  line-height: 1.35;
-}
-.legend i {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  margin-right: 8px;
-  vertical-align: -2px;
-}
-.keyOut {
-  background: var(--c-eu-blue);
-}
 @media (max-width: 559px), (max-aspect-ratio: 5/6) {
   .wide {
     display: none;
@@ -194,14 +151,15 @@
   .tall {
     display: block;
   }
-  .figure > p {
-    font-size: 0.95rem;
+  .crowd img:first-child {
+    right: -10vw;
+    bottom: calc(9svh + var(--bars));
+    width: min(85vw, 41svh, (91svh - var(--head) - 42vw - 98px) / 1.08); /* no hand reaches the sentence */
   }
-  .chart li > span b {
-    display: none;
-  }
-  .legend {
-    font-size: 0.875rem;
+  .crowd img:last-child {
+    right: auto;
+    left: -4vw;
+    width: min(74vw, 36svh);
   }
 }
 @media (max-height: 559px) and (min-aspect-ratio: 5/6) {
@@ -210,11 +168,19 @@
     font-size: 0.875rem;
     line-height: 1.25;
   }
-  .legend {
-    padding-block: 6px 8px;
-    font-size: 0.75rem;
+  /* The faces need more room than the number (their heads were cut off). */
+  .figure[data-scene="share"] {
+    --most: 29svh;
   }
-  .detail {
-    font-size: 1.1rem;
+  .figure[data-scene="share"] video,
+  .figure[data-scene="share"] img {
+    object-position: 50% 22% !important;
+  }
+  .crowd img:first-child {
+    width: 41svh;
+  }
+  .crowd img:last-child {
+    right: 45svh;
+    width: 41svh;
   }
 }

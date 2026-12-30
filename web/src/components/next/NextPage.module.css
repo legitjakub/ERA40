@@ -1,22 +1,19 @@
-/* Spec 037 · the next page waits at the end of this one. */
-/* The people stand under a name of one line and beside a name of two (Jakub, 29 Dec 2026). */
+/* Spec 045 · the next page waits at the end of this one: its title, its figure and one button. */
 .next {
-  --people: 50svh;
-  --most: calc((var(--scene) - var(--head) - 3svh - var(--people)) / 1.02);
-  height: var(--scene);
+  --size: min(22.6svh, 14.1vw);
+  /* Beside the title: as tall as the screen under the header, as wide as the title leaves. */
+  --people: min(86svh, var(--room) / var(--ratio));
+  height: var(--full);
 }
-.next[data-lines="2"] {
-  --people: min(74svh, 36vw);
-  --most: calc((var(--scene) - var(--head) - 5svh - 84px) / 2.14);
-}
-.next[data-lines="2"] .link > :global([data-fit]) {
-  width: 49vw;
+.next[data-under] {
+  --size: min(26svh, var(--room));
+  --people: min(var(--scene) - var(--head) - var(--size) * 1.12 - 1svh, 62vw / var(--ratio));
 }
 .link {
   position: absolute;
   inset: 0;
   display: block;
-  padding: calc(var(--head) + 1svh) var(--pad) 0;
+  padding: calc(var(--head) + 0.4svh) var(--pad) 0;
   color: inherit;
   text-decoration: none;
 }
@@ -24,20 +21,22 @@
   outline: 5px solid currentColor;
   outline-offset: -8px;
 }
-.link > :global([data-fit]) + :global([data-fit]) {
-  margin-top: 1svh;
-}
 .people {
   position: absolute;
-  right: 3vw;
+  right: 0.6vw;
   bottom: 0;
   height: var(--people);
+  aspect-ratio: var(--ratio);
+}
+.people > span {
+  display: block;
+  height: 100%;
+  transform-origin: 50% 100%;
 }
 .people img {
   display: block;
-  width: auto;
+  width: 100%;
   height: 100%;
-  transform-origin: 50% 100%;
 }
 .go {
   position: absolute;
@@ -45,7 +44,7 @@
   bottom: calc(var(--pad) + 6px);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .link:hover .people img {
+  .link:hover .people > span {
     animation: hop 0.62s ease-out;
   }
 }
@@ -54,23 +53,22 @@
   50% { transform: translateY(-8%) scale(0.985, 1.02); }
   82% { transform: translateY(1%) scale(1.02, 0.98); }
 }
+/* An upright screen: the title, the button and under them the figure. */
 @media (max-width: 559px), (max-aspect-ratio: 5/6) {
   .next.next {
-    --most: 100vw;
-    --people: 44svh;
-  }
-  .next[data-lines="2"] .link > :global([data-fit]) {
-    width: auto;
+    --size: min(20.6vw, 10.4svh);
+    --people: calc(var(--full) - var(--head) - 0.4svh - 2 * var(--size) - 3svh - 56px - 2svh);
   }
   .people {
-    inset: auto 0 0;
-    display: flex;
-    justify-content: center;
-  }
-  .people img {
-    max-width: none;
+    right: auto;
+    left: 50%;
+    margin-left: calc(var(--people) * var(--ratio) / -2);
   }
   .go {
-    bottom: calc(var(--pad) + 10px + env(safe-area-inset-bottom, 0px));
+    position: relative;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    margin-top: 3svh;
   }
 }

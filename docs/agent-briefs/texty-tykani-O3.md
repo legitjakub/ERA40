@@ -2,7 +2,7 @@
 
 Zdroj pravdy: kopie GitHub `main` `2ef276a` v `/workspace/era40/web-main/` (SOURCE.txt, snapshot 15. 11. 01:07). Jen čtení, nic se v kódu neměnilo.
 
-Rozhodnutí Jakuba: web i kvíz budou všude tykat. Jméno webu „Erasmus+ navždy“ je zatím návrh, proto se v tabulce nepřepisuje.
+Rozhodnutí Jakuba: web i kvíz budou všude tykat. Jméno webu „Erasmus+ forever“ je zatím návrh, proto se v tabulce nepřepisuje.
 
 Kritérium: každý uživatelsky viditelný vykající řetězec (včetně aria-label, placeholder, metadata title/description, chybových hlášek a kvízu). Komentáře v kódu jsou vynechané. Plurál „vy“ ve významu skupiny se v main na těchto místech nevyskytuje — všechny níže uvedené tvary oslovují jednotlivce zdvořile.
 
@@ -105,7 +105,7 @@ Kritérium: každý uživatelsky viditelný vykající řetězec (včetně aria-
 
 ## Místa pro jméno webu
 
-Bez přepisu. V main se střídá „Erasmus v Česku“ a viditelný logotyp „Erasmus+“. Návrh „Erasmus+ navždy“ sem zatím nevpisovat.
+Bez přepisu. V main se střídá „Erasmus v Česku“ a viditelný logotyp „Erasmus+“. Návrh „Erasmus+ forever“ sem zatím nevpisovat.
 
 - `src/components/layout/SiteNav.tsx:161` — `aria-label="Erasmus v Česku, úvod"`
 - `src/components/layout/SiteNav.tsx:162` — viditelný brand „Erasmus+“

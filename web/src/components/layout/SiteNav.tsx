@@ -6,9 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { chapters } from "@/content/chapters";
 import { useMotionReady } from "@/lib/gsap/useScene";
 import { ScrollTrigger } from "@/lib/gsap/setup";
-import { scrollToPosition } from "@/lib/motion/scroll";
+import { placeAt, scrollToPosition } from "@/lib/motion/scroll";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { setPlace, setSound, soundState, useSound, watchSound } from "@/lib/sound";
+import { setPlace, setSound, soundState, useSound, useSoundHere, watchSound } from "@/lib/sound";
+import { Menu } from "./Menu";
 import styles from "./SiteNav.module.css";
 
 // The header links on wide screens.
@@ -17,16 +18,6 @@ const pages = [
   { href: "/40-let", label: "40 let v\u00a0pohybu" },
   { href: "/tvoje-era", label: "Jaký jsi Erasmák?" },
 ] as const;
-
-// The menu: the pages and the two homepage chapters no page repeats.
-const places: { href: string; label: string; section?: string }[] = [
-  { href: "/pribehy", label: "Příběhy" },
-  { href: "/40-let", label: "40 let v\u00a0pohybu" },
-  { href: "/#mapa", label: "Mapa Evropy", section: "mapa" },
-  { href: "/#cisla", label: "Erasmus v\u00a0číslech", section: "cisla" },
-  { href: "/tvoje-era", label: "Jaký jsi Erasmák?" },
-  { href: "/o-projektu", label: "O\u00a0výročí" },
-];
 
 // On a phone these links are in the closed menu, so nothing would load them before the click.
 const ahead = ["/", "/pribehy", "/40-let", "/tvoje-era", "/zapojte-se", "/o-projektu"];
@@ -43,7 +34,7 @@ export function SiteNav() {
   const pathname = usePathname();
   const router = useRouter();
   const home = pathname === "/";
-  const sound = useSound();
+  const sound = useSound(), heard = useSoundHere();
 
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_ERA_QA === "1" || process.env.NODE_ENV === "development")
@@ -95,7 +86,7 @@ export function SiteNav() {
         }
       }
       bar.dataset.light = String(!film || y > openingEnd);
-      const line = bar.offsetHeight / 2;
+      const line = (bar.offsetTop + bar.offsetHeight) / 2;
       const under = scenes.findLast((scene) => {
         if (!scene.dataset.head) return false; // a passage that does not reach the header yet
         const { top, bottom } = scene.getBoundingClientRect();
@@ -104,7 +95,11 @@ export function SiteNav() {
       // A road between two chapters is wide enough for the links before it is for the name.
       const road = scenes.find((scene) => scene.hasAttribute("data-right"))?.dataset.next ?? "";
       if (road !== (links.dataset.ground ?? "")) { if (road) links.dataset.ground = road; else delete links.dataset.ground; }
-      if (under && under !== bar.dataset.ground) bar.dataset.ground = ground.current!.dataset.ground = under;
+      if (under && under !== bar.dataset.ground) {
+        bar.dataset.ground = ground.current!.dataset.ground = under;
+        // Safari shows the body for a moment under a quick swipe: it has the colour of the scene, not white.
+        document.body.style.backgroundColor = getComputedStyle(bar).getPropertyValue("--g");
+      }
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
@@ -130,14 +125,14 @@ export function SiteNav() {
         ? heroTop + copy.offsetTop : Infinity;
       // The film that opens takes its words away first and gives the header up as it parts (spec 038).
       openingEnd = document.querySelector("#hero[data-live]") ? viewport * 0.36 : Math.max(0, Math.min(
-        viewport * 0.5, textTop - bar!.offsetHeight,
+        viewport * 0.5, textTop - bar!.offsetTop - bar!.offsetHeight,
       ));
       // The story feed is film from the first screen to the last (Jakub
       // 17. 12.: like Reels, nothing white across the top of a story).
       const feed = pathname === "/pribehy"
         ? [...document.querySelectorAll<HTMLElement>("section[data-story-feed]")].find((e) => e.checkVisibility())
         : undefined;
-      if (feed) openingEnd = feed.getBoundingClientRect().bottom + y - bar!.offsetHeight;
+      if (feed) openingEnd = feed.getBoundingClientRect().bottom + y - bar!.offsetTop - bar!.offsetHeight;
       scenes = [...document.querySelectorAll<HTMLElement>("[data-head]")];
       watch.disconnect();
       for (const scene of scenes) watch.observe(scene, { attributeFilter: ["data-head", "data-right"] });
@@ -164,36 +159,27 @@ export function SiteNav() {
       watch.disconnect();
       delete bar.dataset.light;
       delete bar.dataset.ground;
+      document.body.style.backgroundColor = "";
       delete field?.dataset.ground;
       delete links.dataset.ground;
     };
   }, [pathname, home, film, ready]);
 
-  function close() {
-    dialog.current?.close();
-    setMenuOpen(false);
-  }
   function open() {
     dialog.current?.showModal();
     setMenuOpen(true);
   }
-  function jump(event: MouseEvent<HTMLAnchorElement>, index: number) {
-    close();
-    if (!home || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-      return;
-    const top = positions.current[index];
+  /** To a chapter of the homepage, while the colour of the menu still covers it. */
+  function jump(id: string) {
+    const top = positions.current[chapters.findIndex((one) => one.id === id)];
     if (!Number.isFinite(top)) return;
-    event.preventDefault();
-    // Lenis also handles anchors on window. Do not let it start a second
-    // scroll from the pinned element's transformed bounding box.
-    event.stopPropagation();
-    history.pushState(null, "", "#" + chapters[index].id);
-    const section = document.getElementById(chapters[index].id);
+    history.pushState(null, "", "#" + id);
+    const section = document.getElementById(id);
     const pinned = section?.parentElement?.classList.contains("pin-spacer") ||
       Boolean(section?.querySelector(".pin-spacer"));
     const margin = section && !pinned
       ? Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0 : 0;
-    scrollToPosition(Math.max(0, top - margin), reduced);
+    placeAt(Math.max(0, top - margin));
   }
 
   function toTop(event: MouseEvent<HTMLAnchorElement>) {
@@ -204,12 +190,11 @@ export function SiteNav() {
     scrollToPosition(0, reduced);
   }
 
-  const prefix = home ? "" : "/";
   return (
     <>
       <header className={styles.header} ref={header} data-other={!film} data-film={film} data-hero={home && active === 0}>
         <div className={styles.lockup}>
-          <Link className={styles.brand} href="/" aria-label="Erasmus+ navždy – domů" onClick={toTop}>
+          <Link className={styles.brand} href="/" aria-label="Erasmus+ forever – domů" onClick={toTop}>
             <span className={styles.wordmark} />
           </Link>
           <p className={styles.forty}>
@@ -229,8 +214,8 @@ export function SiteNav() {
           <Link href="/zapojte-se" className={styles.cta} aria-current={pathname === "/zapojte-se" ? "page" : undefined}>
             Sdílet příběh
           </Link>
-          {audible && <button className={styles.sound} type="button" aria-pressed={sound} aria-label="Zvuk" title={sound ? "Vypnout zvuk" : "Zapnout zvuk"} onClick={() => setSound(!sound)}>
-            <span aria-hidden="true"><i /><i /><i /><i /></span>
+          {audible && <button className={styles.sound} type="button" data-away={(pathname !== "/pribehy" && !heard) || undefined} aria-pressed={sound} aria-label="Zvuk" title={sound ? "Vypnout zvuk" : "Zapnout zvuk"} onClick={() => setSound(!sound)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" />{sound ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13" /> : <path d="M17 9.5l5 5M22 9.5l-5 5" />}</svg>
           </button>}
           <button className={styles.menu} type="button" aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls="chapter-menu" onClick={open}>
             <span className={styles.menuLabel}>Menu</span>
@@ -239,41 +224,7 @@ export function SiteNav() {
         </div>
       </header>
       <div ref={ground} className={styles.ground} aria-hidden="true" />
-      <dialog id="chapter-menu" ref={dialog} className={styles.dialog} aria-labelledby="index-title" data-lenis-prevent onClose={() => setMenuOpen(false)}>
-        {/* Jakub 17. 12. (second pass): less text, fewer colours. One white
-            sheet, six places in one type size, one button. The only accent is
-            the yellow behind the word where you are. */}
-        <div className={styles.dialogInner}>
-          <div className={styles.dialogTop}>
-            <h2 id="index-title" className={styles.dialogTitle}>
-              <span className={styles.wordmark} aria-hidden="true" />
-              <span className="visually-hidden">Erasmus+ · 40 let · menu</span>
-            </h2>
-            <button className={styles.close} onClick={close} aria-label="Zavřít menu">
-              <span className={styles.closeText}>Zavřít</span><span className={styles.cross} aria-hidden="true" />
-            </button>
-          </div>
-          <nav aria-label="Menu" className={styles.panel} tabIndex={-1} autoFocus>
-            <ul className={styles.places}>
-              {places.map(({ href, label, section }) => {
-                const here = section ? home && chapters[active]?.id === section : pathname === href || pathname.startsWith(href + "/");
-                return (
-                  <li key={href}>
-                    <Link
-                      href={section ? prefix + "#" + section : href}
-                      onClick={section ? (event) => jump(event, chapters.findIndex(({ id }) => id === section)) : close}
-                      aria-current={here ? (section ? "location" : "page") : undefined}
-                    >
-                      {label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <Link href="/zapojte-se" onClick={close} className={styles.share} aria-current={pathname === "/zapojte-se" ? "page" : undefined}>Sdílet svůj příběh</Link>
-          </nav>
-        </div>
-      </dialog>
+      <Menu dialog={dialog} open={menuOpen} home={home} at={chapters[active]?.id} pathname={pathname} jump={jump} onClose={() => setMenuOpen(false)} />
     </>
   );
 }

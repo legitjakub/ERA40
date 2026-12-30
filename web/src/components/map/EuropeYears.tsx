@@ -4,6 +4,7 @@ import Link from "next/link";
 import { memo, useRef, useState, type CSSProperties } from "react";
 import { Fit } from "@/components/type/Fit";
 import { countIn, countries, hello, membership, takesPart, yearSteps, type CountryCode } from "@/content/erasmus-countries";
+import { useByParts } from "@/hooks/useByParts";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
@@ -21,6 +22,8 @@ import s from "./EuropeYears.module.css";
 const FIRST = 1987, LAST = 2027, SRC = "/media/europe-countries.svg";
 /** The years the scroll stops at; the slider knows the rest as well. */
 const stops = [1987, 1998, 2027], count = stops.length;
+/** On a phone nothing but time turns the years: when each stop begins, in seconds. */
+const RUN = [0, 1, 3.4];
 const zemi = (n: number) => (n > 4 ? "zemí" : "země");
 
 /** The year between two stops: it waits a moment at each one. */
@@ -40,6 +43,7 @@ const Land = memo(function Land({ code, state }: { code: CountryCode; state?: "i
 export function EuropeYears() {
   const root = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
+  const parts = useByParts();
   const [scene, setScene] = useState(0);
   const [year, setYear] = useState(FIRST);
   const [named, setNamed] = useState<CountryCode | null>(null);
@@ -63,7 +67,7 @@ export function EuropeYears() {
       if (!host) return;
       host.dataset.live = "";
       const map = host.querySelector<SVGSVGElement>("[data-map]")!;
-      let seen = false, lean = 0;
+      let seen = false, lean = 0, ran = 0;
       const follow = () => {
         if (way.scene === now.current.scene) return;
         now.current.scene = way.scene;
@@ -74,14 +78,22 @@ export function EuropeYears() {
       };
       const trigger = ScrollTrigger.create({
         trigger: host, start: "top top", end: "bottom bottom",
-        onUpdate: (self) => { way.update(self.progress); follow(); },
-        onRefresh: (self) => { way.update(self.progress); follow(); },
+        onUpdate: (self) => { if (!parts) { way.update(self.progress); follow(); } },
+        onRefresh: (self) => { if (!parts) { way.update(self.progress); follow(); } },
       });
       const view = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; });
       view.observe(host);
       const tick = (_: number, delta: number) => {
         if (!seen) return;
-        const dt = Math.min(0.3, delta / 1000), at = reduced ? way.scene : way.tick(dt);
+        const dt = Math.min(0.3, delta / 1000);
+        // On a phone the years run by themselves once the map stands there; a finger takes them over.
+        if (parts && hand.current === null) {
+          if (reduced) ran = RUN[count - 1];
+          else if (Math.abs(host.getBoundingClientRect().top) < innerHeight * 0.06) ran += dt;
+          const k = RUN.findLastIndex((from) => ran >= from);
+          if (k >= 0) { way.update(k / (count - 1)); follow(); }
+        }
+        const at = reduced ? way.scene : way.tick(dt);
         if (hand.current === null) turn(yearAt(at));
         if (reduced) return;
         lean += ((pointer.on ? pointer.x / innerWidth - 0.5 : 0) - lean) * chase(5, dt);
@@ -133,7 +145,7 @@ export function EuropeYears() {
         delete host.dataset.live;
       };
     },
-    { dependencies: [reduced], scope: root },
+    { dependencies: [reduced, parts], scope: root },
   );
 
   // The word belongs to the country while one is named, then to the year.

@@ -12,8 +12,7 @@ export default function NotFound() {
   return (
     <main id="main">
       <PageIntro
-        title="Sem žádná cesta nevede."
-        lines={["Sem žádná", "cesta nevede."]}
+        lines={["Sem žádná", "cesta *nevede.*"]}
         ground="coral"
         people={{ src: "batoh", w: 619, h: 1608 }}
         lead="Adresa neexistuje, nebo se změnila."

@@ -1,0 +1,147 @@
+/* Spec 045 · who stands behind the site: one calm scene. */
+.who {
+  --size: min(24svh, 12.9vw);
+  --name: clamp(1.6rem, min(3.2vw, 5.4svh), 4rem);
+  --mark: min(8.4vw, 13.4svh);
+}
+.makers {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--head) + var(--size) + (var(--scene) - var(--head) - var(--size)) * 0.14);
+  left: var(--pad);
+  display: flex;
+  gap: 5vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.makers a {
+  display: block;
+  text-decoration: none;
+}
+.makers a:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: 8px;
+}
+.role {
+  display: block;
+  margin-bottom: 0.5em;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.name {
+  display: block;
+  font-size: var(--name);
+  font-variation-settings: "wdth" 76, "wght" 760;
+  line-height: 1.02;
+  white-space: nowrap;
+}
+/* A mark stands on the colour as it is, without a white field (Jakub, 29 Dec 2026). */
+.mark {
+  display: block;
+  width: max-content;
+  margin-top: 2.6svh;
+  transform-origin: 0 50%;
+}
+.mark img {
+  display: block;
+  width: auto;
+  height: var(--mark);
+}
+.people {
+  position: absolute;
+  right: -0.6vw;
+  bottom: 0;
+  width: min(44.5vw, (var(--scene) - var(--head) - var(--size) - 2svh) * 1.593);
+}
+.people img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.go {
+  position: absolute;
+  left: var(--pad);
+  bottom: calc(var(--pad) + 6px);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .makers a:hover img {
+    animation: hop 0.62s ease-out;
+  }
+}
+@keyframes hop {
+  18% { transform: translateY(4%) scale(1.06, 0.92); }
+  50% { transform: translateY(-22%) rotate(-7deg); }
+  82% { transform: translateY(2%) scale(1.04, 0.95); }
+}
+/* An upright screen: the marks stand beside the names, then the button, the people under them. */
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .who {
+    --size: min(19.6vw, 10svh);
+    --name: min(8.4vw, 4.4svh);
+    --mark: min(19vw, 9.4svh);
+    display: flex;
+    flex-direction: column;
+  }
+  .makers,
+  .go {
+    position: relative;
+    inset: auto;
+  }
+  .makers {
+    flex-direction: column;
+    gap: 2.4svh;
+    margin: 2.6svh 0;
+  }
+  .makers a {
+    position: relative;
+  }
+  .role {
+    margin-bottom: 0.2em;
+    font-size: 1rem;
+  }
+  .mark {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    transform-origin: 100% 50%;
+  }
+  .people {
+    position: relative;
+    right: auto;
+    flex: 1;
+    width: auto;
+    min-height: 0;
+    margin: 2svh calc(-1 * var(--pad)) 0;
+  }
+  .people img {
+    height: 100%;
+    object-fit: cover;
+    object-position: 34% 0;
+  }
+}
+/* A phone held on its side: the marks stand beside the names. */
+@media (max-height: 559px) and (min-aspect-ratio: 5/6) {
+  .makers {
+    top: calc(var(--head) + var(--size) + 5svh);
+    gap: 3.4vw;
+  }
+  .who {
+    --name: 1.4rem;
+  }
+  .role {
+    grid-column: 1 / 3;
+  }
+  .makers a {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 14px;
+  }
+  .mark {
+    grid-area: 2 / 2;
+    align-self: end;
+    margin: 0;
+  }
+}

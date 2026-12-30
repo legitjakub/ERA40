@@ -113,11 +113,11 @@ export function YourWay() {
   );
 
   return (
-    <section ref={root} id="budoucnost" data-section="budoucnost" data-ground="violet" data-head="violet" className={`scene ${s.way}`} aria-labelledby="way-title">
+    <section ref={root} id="budoucnost" data-section="budoucnost" data-part data-ground="violet" data-head="violet" className={`scene ${s.way}`} aria-labelledby="way-title">
       <h2 id="way-title" className="visually-hidden">Další příběh je tvůj</h2>
-      <Fit text="Další příběh je tvůj" h={12} className={`${s.title} ${s.wide}`} />
+      <Fit text="Další příběh je *tvůj*" h={12} className={`${s.title} ${s.wide}`} />
       <Fit text="Další příběh" h={17} className={`${s.title} ${s.tall}`} />
-      <Fit text="je tvůj" h={22} className={`${s.title} ${s.tall}`} />
+      <Fit text="je *tvůj*" h={22} className={`${s.title} ${s.tall}`} />
       <form className={s.form} onSubmit={go}>
         <div className={s.here}>{town("from", "Odkud")}</div>
         <div className={s.gap} />

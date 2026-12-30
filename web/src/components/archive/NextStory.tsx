@@ -10,10 +10,10 @@ import { leaveFilm } from "@/lib/filmHandover";
 import { gsap } from "@/lib/gsap/setup";
 import s from "./NextStory.module.css";
 
-type Props = { id: string; name: string; from: string; to: string };
+type Props = { id: string; name: string; where: string };
 
 /** Spec 021, calmed 17. 12. 2026: the next story waits as one screen of film; you walk in. */
-export function NextStory({ id, name, from, to }: Props) {
+export function NextStory({ id, name, where }: Props) {
   const film = storyFilm(id);
   const href = `/pribehy/${id}`;
   const router = useRouter();
@@ -72,7 +72,7 @@ export function NextStory({ id, name, from, to }: Props) {
 
   return (
     <section ref={root} className={s.next} style={{ "--focus": film.focus } as CSSProperties} aria-label="Další příběh" data-next-story>
-      <Link href={href} prefetch className={s.link} onClick={enter}>
+      <Link href={href} prefetch className={s.link} onClick={enter} data-say="Pojď dál">
         <span className={s.film}>
           <span className={s.view}>
             <Image src={film.poster} alt="" fill sizes="100vw" />
@@ -85,8 +85,7 @@ export function NextStory({ id, name, from, to }: Props) {
         <span className={s.label}>Další příběh</span>
         <span className={s.words}>
           <span className={s.route}>
-            {from} <span aria-hidden="true">⟶</span>
-            <span className="visually-hidden"> – </span> {to}
+            {where}
           </span>
           <span className={s.name}>{name}</span>
         </span>

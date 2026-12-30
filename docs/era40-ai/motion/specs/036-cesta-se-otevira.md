@@ -19,7 +19,7 @@ Mezi kapitolami vyběhne Trasa k obzoru a cesta za ní se rozevře v barvě kapi
 | mezi čísly | horní list odletí nahoru a pootočí se o 17°, střídavě doleva a doprava; další leží pod ním | žádná |
 | Čísla → Obory | pět pruhů se střídavě zasune z obou stran | žádná |
 | graf → Tvoje cesta | korálová, za ní fialová cesta | tužka, která kreslí Trasu |
-| Tvoje cesta → patička | nic se nezakrývá | kufr na kolečkách jede po nápisu „Erasmus+ navždy“ |
+| Tvoje cesta → patička | nic se nezakrývá | kufr na kolečkách jede po nápisu „Erasmus+ forever“ |
 
 Kurzor věci odstrčí. Přechod nepřidává ani pixel scrollu, nic nepřipíná a na scroll nečeká: poloha se počítá přímo z místa předělu. První 2 % cesty nic nekreslí, takže scéna, která stojí, neukazuje nic z té další.
 

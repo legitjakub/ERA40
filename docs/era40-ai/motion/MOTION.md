@@ -11,7 +11,7 @@ Tento dokument doplňuje `web/docs/DESIGN.md` §4–7 (ten je závazný a při r
 3. **Směr = čas a cesta.** Vpřed je zleva doprava a shora dolů. Návrat je přesná inverze (scrub). Nic nesmí jet „proti“ Trase.
 4. **Trasa je páteř.** Žlutá/modrá linka spojuje kapitoly. Nové přechody mají navazovat na její polohu, ne začínat znovu.
 5. **Klidový stav je plakát.** Každý zastavený frame musí být čitelná kompozice (awwwards: „every static frame is a poster“).
-6. **Číslo 40 a „navždy“ jsou motiv, ne ornament.** Použít tam, kde nesou význam (rok 1987→2027, počet let, Trasa, která v závěru neskončí). Nevkládat ∞ ani „40“ do každé interakce. Jakub to výslovně odmítl, viz decision-log.
+6. **Číslo 40 a „forever“ jsou motiv, ne ornament.** Použít tam, kde nesou význam (rok 1987→2027, počet let, Trasa, která v závěru neskončí). Nevkládat ∞ ani „40“ do každé interakce. Jakub to výslovně odmítl, viz decision-log.
 7. **Restrikce před efektem.** Nejdřív odpověz „má se to vůbec hýbat?“ (skill `animate`, krok 1). Často je odpověď ne.
 
 ## 2. Tokeny

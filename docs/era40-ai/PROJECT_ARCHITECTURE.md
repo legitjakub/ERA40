@@ -34,6 +34,12 @@ Git: větev `oslava`, hlavní větev `main`, bez remote. Kořenový `.gitignore`
 | 3D | Žádné (three.js, R3F, OGL nejsou závislosti) |
 | Testy | `@playwright/test` 1.65 (devDependency), vlastní skripty `web/scripts/qa-*.mjs`, axe-core mimo projekt |
 | Data | Typované obsahové soubory `src/content/*.ts|json` |
+| Stránka příběhu | `components/tale/` (`Tale.tsx` šest částí, `open.ts` otevírání slov, `TaleMap.tsx`), texty v `content/stories.ts` (spec 044) |
+| Hračky příběhů | `components/play/`, rám `TaleToy.tsx`, jedna na příběh (spec 042, 044) |
+| Scény ze specu 045 | `numbers/People` (nahradil `Sectors` a graf let), `pages/Who` (nahradil `WhoBands`), `layout/Menu`, `suitcase/Case`, `next/QuizFigure`; společné `ui/Field` (barva, která se otevře od dotyku) a `type/Title` (jiné zalomení na šířku a na výšku) |
+| Mobil po částech | `<main data-parts>`, `[data-part]`, `[data-snap]`, pravidlo v `globals.css`, `hooks/useByParts.ts` (spec 044) |
+| Obří řádky | `components/type/Fit`, `lib/motion/fit.ts`, zalomení vět `lib/lines.ts` (spec 043) |
+| Filmy příběhů | `public/media/story-films/{id}.mp4`, `{id}-s.mp4`, `{id}.jpg`, `content/story-films.ts` |
 | Formulář | `app/api/kontakty/route.ts` → `lib/contacts/store.ts` (NDJSON v `web/data/`) |
 
 Pozor: `web/AGENTS.md` upozorňuje, že Next 16 se liší od tréninkových dat. Před prací s routami čti `web/node_modules/next/dist/docs/`. Pod `cacheComponents` musí být obsah závislý na `params` za `<Suspense>` a route handlery nesmí exportovat `runtime`.
@@ -44,7 +50,7 @@ Homepage (`src/app/page.tsx`) skládá osm kapitol. ID jsou kotvy a nesmí se m�
 
 | # | ID | Komponenta | Pohybová technika dnes |
 |---|---|---|---|
-| 01 | `hero` | `hero/Hero.tsx`, `FilmCaptions.tsx` | video, title line reveal, rok 1987→2027 count, Trasa scaleX, **pin 150 vh** (film → rám, clip-path), DrawSVG trail, magnetické CTA, flexAxes |
+| 01 | `hero` | `hero/Hero.tsx` | video, title line reveal, rok 1987→2027 count, Trasa scaleX, **pin 150 vh** (film → rám, clip-path), DrawSVG trail, magnetické CTA, flexAxes |
 | 02 | `pribehy-intro` | `people/PeopleIntro.tsx`, `TrainSequence.tsx` | scrub čtecího zvýraznění, okno vlaku (IO) |
 | 03 | `historie` | `history/HistoryTimeline.tsx` | **pin**, scrub, DrawSVG dvou linií, clip-path fotek |
 | 04 | `pribehy` | `people/PeopleStories.tsx`, `StoryDialog.tsx`, `StoryDistortion.tsx` | **pin + horizontální rail**, clip-path, WebGL distorze, Flip do detailu |
@@ -52,6 +58,8 @@ Homepage (`src/app/page.tsx`) skládá osm kapitol. ID jsou kotvy a nesmí se m�
 | 06 | `tehdy-ted` | `then-now/ThenNow.tsx` | slider (drag + klávesnice), matchMedia |
 | 07 | `cisla` | `numbers/Numbers.tsx` | counter, scrub sloupců |
 | 08 | `budoucnost` | `future/Future.tsx` | DrawSVG Trasy, quickTo |
+
+Scéna `#dvere` (spec 039) tu byla jen lokálně a 29. 12. 2026 ji Jakub vyřadil. Po třídě s Janou (`circle/BeforeAfter.tsx`) jde zase přechod s glóbusem a mapa.
 
 Globální vrstva: `layout/SiteNav.tsx` (kapitolový index, dialog, progres), `SmoothScroll.tsx` (Lenis + velocity skew `[data-velocity-type]`), `ChapterProgress`, `Pathfinder`, `ui/SectionPortal.tsx` (scrub přechod), `SkipLink`.
 

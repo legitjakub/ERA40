@@ -48,6 +48,20 @@
 .hero[data-live] + :global([data-behind]) > :global(i[data-snap]) {
   top: 170svh;
 }
+/* On a phone the question answers by itself, so it takes one screen and no more. */
+@media (max-aspect-ratio: 5/6) and (min-height: 560px) {
+  .hero[data-live] {
+    height: calc(100lvh + 100svh);
+  }
+  .hero[data-live] + :global([data-behind]) {
+    height: calc(200lvh + var(--full));
+    margin-top: calc(-100lvh - 100svh);
+  }
+  .hero[data-live] + :global([data-behind]) > :global(#pribehy-intro),
+  .hero[data-live] + :global([data-behind]) > :global(i[data-snap]) {
+    top: 100lvh;
+  }
+}
 .halves {
   position: absolute;
   z-index: 1;
@@ -83,8 +97,7 @@
 }
 .frame,
 .media,
-.scrim,
-.captionScrim {
+.scrim {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -98,7 +111,7 @@
   object-fit: cover;
   object-position: 50% 47%;
 }
-/* Ink only behind the left editorial block and under the captions, so the
+/* Ink only behind the left editorial block, so the
    right half of the film keeps its daylight (Blueprint §3). White text over
    the brightest frames needs ~60 % ink for 4.5:1. */
 .scrim {
@@ -109,39 +122,13 @@
   mask-composite: intersect;
   pointer-events: none;
 }
-.captionScrim {
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--c-ink) 64%, transparent) 0%,
-    color-mix(in srgb, var(--c-ink) 64%, transparent) calc(8% + var(--bars, 0px)),
-    transparent calc(23% + var(--bars, 0px))
-  );
-  pointer-events: none;
-}
 .copy {
   position: absolute;
   z-index: 2;
   left: clamp(24px, 6vw, 112px);
-  bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   max-width: 75%;
   color: white;
-}
-.context {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin: 0 0 25px;
-  font-size: 1rem;
-  font-weight: var(--wght-ui);
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-}
-.dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c-yellow);
 }
 /* „40 / let Erasmu+“: a visual row; screen readers get one sentence. */
 .anniversary {
@@ -185,7 +172,7 @@
 .title > span {
   display: block;
   overflow: clip;
-  padding-bottom: 0.1em;
+  padding: 0 0.1em 0.1em 0;
   margin-bottom: -0.1em;
 }
 .title > span > span {
@@ -227,17 +214,15 @@
     text-decoration-thickness: 2px;
   }
 }
-/* Film caption on the left under the CTAs, controls on the right. */
+/* The button of the film, on the right in one row with the buttons of the claim. */
 .filmUi {
   position: absolute;
   z-index: 3;
   left: clamp(24px, 6vw, 112px);
   right: 6vw;
-  bottom: 55px;
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
+  justify-content: flex-end;
   color: white;
 }
 .toggle {
@@ -251,19 +236,7 @@
   color: white;
   font-size: 22px;
   line-height: 1;
-  cursor: pointer;
-}
-/* One line under the words of the film, to its button. */
-.line {
-  position: absolute;
-  z-index: 4;
-  left: clamp(24px, 6vw, 112px);
-  right: calc(6vw + 24px);
-  bottom: 9px;
-  height: 2px;
-  background: white;
-  transform-origin: 0 50%;
-  pointer-events: none;
+  cursor: var(--cur-hand);
 }
 /* RICH sizes scale with the viewport: 200/90 px at 1440 × 900. */
 @media (min-width: 1024px) and (min-height: 680px) {
@@ -277,7 +250,7 @@
 /* Low desktop: a compact anniversary row (40 = claim = 80 px). */
 @media (min-width: 1024px) and (max-height: 679px) {
   .copy {
-    bottom: 97px;
+    bottom: 44px;
   }
   .anniversary {
     --ann: 80px;
@@ -291,24 +264,15 @@
   .label {
     font-size: 29px;
   }
-  .context {
-    margin-bottom: 24px;
-  }
   .title {
     font-size: 80px;
   }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
-  .line {
-    display: none;
-  }
   .copy {
     left: 32px;
     max-width: 90%;
-    bottom: 150px;
-  }
-  .context {
-    font-size: 15px;
+    bottom: 64px;
   }
   .anniversary {
     --ann: 128px;
@@ -335,18 +299,7 @@
     left: 24px;
     right: 24px;
     max-width: none;
-    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
-  }
-  .context {
-    gap: 10px;
-    margin-bottom: 18px;
-    font-size: 13px;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-  }
-  .dot {
-    width: 6px;
-    height: 6px;
+    bottom: calc(36px + env(safe-area-inset-bottom, 0px));
   }
   .anniversary {
     --ann: 96px;
@@ -364,7 +317,7 @@
     font-size: clamp(44px, 12.3vw, 54px);
   }
   .actions {
-    gap: 24px;
+    gap: 18px;
     margin-top: 18px;
   }
   .primary {
@@ -374,8 +327,7 @@
   .filmUi {
     left: 24px;
     right: 24px;
-    bottom: calc(27px + env(safe-area-inset-bottom, 0px));
-    gap: 16px;
+    bottom: calc(40px + env(safe-area-inset-bottom, 0px));
   }
   .toggle {
     width: 44px;
@@ -386,23 +338,10 @@
     mask-image: linear-gradient(to bottom, transparent 32%, #000 54%);
     mask-composite: add;
   }
-  .captionScrim {
-    background: linear-gradient(
-      to top,
-      color-mix(in srgb, var(--c-ink) 64%, transparent),
-      transparent 25%
-    );
-  }
-  .line {
-    display: none;
-  }
 }
 @media (max-width: 379px) {
-  .copy {
-    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-  }
-  .context {
-    font-size: 12px;
+  .filmUi {
+    bottom: calc(36px + env(safe-area-inset-bottom, 0px)); /* beside the second button */
   }
   .anniversary {
     --ann: 88px;
@@ -412,7 +351,7 @@
     height: 71px;
   }
   .title {
-    font-size: 44px;
+    font-size: min(44px, 12.2vw);
   }
   .actions {
     flex-direction: column;
@@ -431,9 +370,6 @@
   }
   .copy {
     bottom: 24px;
-  }
-  .context {
-    display: none;
   }
   .anniversary {
     --ann: min(80px, 16svh);
@@ -455,8 +391,5 @@
   }
   .filmUi {
     bottom: 24px;
-  }
-  .filmUi > :first-child {
-    visibility: hidden; /* the caption would stand on the buttons */
   }
 }

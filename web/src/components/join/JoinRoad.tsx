@@ -22,9 +22,9 @@ const empty: Values = {
 };
 /** Every path has its colour, its title and the people who stand on it. */
 const scenes: Record<ContactPath, { ground: string; title: string[]; people: Person }> = {
-  pribeh: { ground: "violet", title: ["Co z cesty", "pokračuje?"], people: { src: "naruc", w: 1055, h: 894 } },
-  vyjet: { ground: "teal", title: ["Kam by tě", "to táhlo?"], people: { src: "batoh", w: 619, h: 1608 } },
-  organizace: { ground: "orange", title: ["Co", "chystáš?"], people: { src: "dilna", w: 1543, h: 1451 } },
+  pribeh: { ground: "violet", title: ["Co z cesty", "*pokračuje?*"], people: { src: "naruc", w: 1055, h: 894 } },
+  vyjet: { ground: "teal", title: ["Kam by tě", "to *táhlo?*"], people: { src: "batoh", w: 619, h: 1608 } },
+  organizace: { ground: "orange", title: ["Co", "*chystáš?*"], people: { src: "dilna", w: 1543, h: 1451 } },
 };
 // Blueprint v0.2 copy C7–C9: this preview stores records locally only
 // (lib/contacts/store.ts). It promises no reading, reply or deadline until

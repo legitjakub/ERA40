@@ -3,12 +3,12 @@
   position: relative;
 }
 .years[data-live] {
-  height: calc((var(--steps) - 1) * 92svh + var(--scene));
+  height: calc((var(--steps) - 1) * 92svh + var(--full));
 }
 .years[data-live] .stage {
   position: sticky;
   top: 0;
-  height: var(--scene);
+  height: var(--full);
   overflow: clip;
 }
 .years[data-live] .gate {
@@ -40,7 +40,7 @@
   color: inherit;
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cur-hand);
 }
 .year:focus-visible {
   outline: 4px solid currentColor;
@@ -54,13 +54,32 @@
 .half + .half {
   transform-origin: 0% 46%;
 }
+/* The train window of the opening: a film as large as the scene, of which only
+   the window shows. --go opens it to the edges of the screen. */
+.window {
+  --go: 0;
+  --t: calc(100% - var(--b) - var(--free));
+  --b: calc(var(--low) + var(--bars));
+  --l: 0px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  clip-path: inset(calc(var(--t) * (1 - var(--go))) 0 calc(var(--b) * (1 - var(--go))) calc(var(--l) * (1 - var(--go))));
+}
+.window > div {
+  position: absolute;
+  inset: 0;
+  transform: scale(calc(1.16 - 0.16 * var(--go)));
+  transform-origin: 100% 60%;
+}
 /* What stands before the year. */
 .figure {
   position: absolute;
   bottom: 0;
   transform-origin: 50% 100%;
   will-change: transform;
-  cursor: pointer;
+  cursor: var(--cur-hand);
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
 }
@@ -94,24 +113,21 @@
   bottom: calc(var(--pad) + 0.4svh);
   width: min(44vw, 39rem);
 }
-.words h2 {
-  margin: 0 0 0.3em;
-  font-size: clamp(2rem, 4vw, 4.6rem);
-  font-variation-settings: "wdth" 62, "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 0.98;
+.note {
+  max-width: 38rem;
+  margin-top: 2.6svh;
 }
 .words p {
   margin: 0;
-  font-size: clamp(1rem, 1.25vw, 1.25rem);
-  line-height: 1.38;
+  font-size: var(--fs-note);
+  line-height: 1.32;
 }
-.words .note {
+.words .credit {
   margin-top: 0.8em;
-  font-size: 0.875rem;
+  font-size: var(--fs-meta);
 }
 /* The licence of these two photographs asks for the name; it stays in the caption. */
-.words .note a {
+.words .credit a {
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
@@ -119,7 +135,7 @@
   margin-top: 0.9em;
 }
 .gate[data-gate="open"] .words p {
-  font-size: clamp(1.25rem, 2vw, 2.1rem);
+  font-size: var(--fs-lead);
   font-weight: var(--wght-heading);
   line-height: 1.12;
 }
@@ -128,36 +144,42 @@
    front of its letters (Jakub, 29 Dec 2026): people stand beside the year or
    under it. */
 @media (min-width: 560px) and (min-aspect-ratio: 5/6) {
-  /* The year leaves its text and its picture the room they need, however low the screen is. */
+  /* The year leaves its text and its picture the room they need, however low the
+     screen is, and its two halves always stand together: four figures at one cut (spec 043). */
+  .gate:not([data-gate="open"]) .year {
+    width: min(var(--col, 100%), calc(var(--most) * 2.2));
+  }
+  .gate {
+    --size: min(9.4svh, 6.2vw);
+  }
   .year {
     --text: clamp(190px, 45svh, 420px);
     --most: calc((var(--scene) - var(--head) - 2.4svh - var(--text)) / 0.76);
   }
-  /* On a low screen the two halves of the year still stand together. */
-  .gate:is([data-gate="1987"], [data-gate="2004"]) .year {
-    width: min(100%, calc(var(--most) * 2.5));
+  /* Beside: the year and its title in one column, the people in the other. */
+  .gate[data-late] {
+    --size: min(11.6svh, 7.2vw);
+    --col: calc(53vw - var(--pad));
   }
-  /* Beside: the year in one column, the people in the other. */
-  .gate:is([data-gate="open"], [data-gate="2007"], [data-gate="2014"], [data-gate="2021"], [data-gate="2027"]) .year {
-    --text: clamp(210px, 42svh, 420px);
-    width: calc(53vw - var(--pad));
+  .gate[data-late] .year {
+    --text: calc(2 * var(--size) + clamp(120px, 24svh, 260px));
   }
   .gate:is([data-gate="2007"], [data-gate="2014"]) .year {
     margin-left: auto;
   }
   .gate[data-gate="open"] .year {
     --most: calc((var(--scene) - var(--head) - var(--low) - 4svh) / 1.98);
+    width: calc(61vw - var(--pad));
     grid-template-columns: 1fr;
     gap: 1.4svh;
   }
   .gate[data-gate="open"] .half {
     transform-origin: 50% 60%;
   }
-  .gate[data-gate="open"] .figure {
-    right: 2vw;
-    bottom: var(--low);
-    height: min(68svh, 32.5vw);
-    aspect-ratio: 1390 / 1083;
+  .gate[data-gate="open"] .window {
+    --t: var(--head);
+    --b: var(--low);
+    --l: 62.5vw;
   }
   .gate[data-gate="open"] {
     --low: 14svh;
@@ -188,7 +210,7 @@
   }
   .gate[data-gate="1998"] .year {
     --most: calc((var(--scene) - var(--head) - 3.4svh - var(--sunk) - 25.6vw) / 0.76);
-    width: 52vw;
+    --col: 52vw;
     margin-left: auto;
   }
   .gate[data-gate="1998"] .floor {
@@ -235,7 +257,10 @@
     left: calc(47vw + 4px);
     right: var(--pad);
     width: auto;
-    max-width: 40rem;
+    text-align: right;
+  }
+  .gate:is([data-gate="2007"], [data-gate="2014"]) .note {
+    margin-left: auto;
   }
   .gate[data-gate="2021"] .figure {
     right: 1vw;
@@ -246,6 +271,21 @@
     right: 2vw;
     height: min(88svh, 45vw);
     aspect-ratio: 1573 / 1700;
+  }
+}
+/* A phone held on its side: the words stay as large, so the year gives way. */
+@media (max-height: 559px) and (min-aspect-ratio: 5/6) {
+  .gate:not([data-gate="open"]) .year {
+    --text: 222px;
+  }
+  .gate[data-late] {
+    --size: 9.4svh;
+  }
+  .gate[data-late] .year {
+    --text: 236px;
+  }
+  .gate[data-gate="1998"] .words {
+    grid-template-columns: 1fr 2.6fr;
   }
 }
 /* The sky over the hut is empty, so the print starts under it. */
@@ -273,10 +313,11 @@
   }
   .gate[data-gate="open"] {
     --low: 19svh;
-    --free: calc(var(--scene) - var(--low) - var(--head) - 3.6svh - min(74vw, 43svh));
+    --words: min(74vw, 47svh);
+    --free: calc(var(--scene) - var(--low) - var(--head) - 3.6svh - var(--words));
   }
   .gate[data-gate="open"] .year {
-    --most: 100vw;
+    --most: calc(var(--words) / 2.1);
     grid-template-columns: 1fr;
     gap: 1.2svh;
   }
@@ -287,29 +328,33 @@
   .gate[data-gate="open"] .words p {
     font-size: 1.6rem;
   }
+  /* The floor reaches under the bar of the browser, its words stay above it. */
   .floor {
     display: block;
+    height: calc(var(--low) + var(--bars));
   }
   .words {
     right: var(--pad);
-    bottom: 0;
+    bottom: var(--bars);
     display: flex;
     flex-direction: column;
     justify-content: center;
     width: auto;
     height: var(--low);
     color: white;
+    --key: var(--c-yellow); /* the floor is blue or ink, whatever the ground of the year */
+    --key-t: var(--c-eu-blue);
   }
-  .words h2 {
-    font-size: 1.9rem;
+  .gate {
+    --size: min(9.4vw, 5svh);
   }
-  .words .note {
+  .words .credit {
     font-size: 0.8125rem;
   }
   .figure {
     left: 0;
     right: 0;
-    bottom: calc(var(--low) - 1px);
+    bottom: calc(var(--low) + var(--bars) - 1px);
     height: min(46svh, var(--free));
   }
   .figure img {
@@ -320,7 +365,7 @@
     object-fit: cover;
   }
   .gate[data-gate="1998"] .figure {
-    bottom: calc(var(--low) - 4svh);
+    bottom: calc(var(--low) + var(--bars) - 4svh);
     height: min(48svh, var(--free) + 4svh);
   }
   .gate[data-gate="1998"] .figure img {
@@ -330,7 +375,7 @@
   .gate[data-gate="2004"] .figure {
     left: 50%;
     right: auto;
-    bottom: calc(var(--low) + 1.4svh);
+    bottom: calc(var(--low) + var(--bars) + 1.4svh);
     width: min(104vw, (var(--free) - 5svh) * 1.575);
     height: auto;
     margin-left: calc(min(104vw, (var(--free) - 5svh) * 1.575) / -2);
@@ -338,6 +383,41 @@
   }
   .gate[data-gate="2014"] .figure img {
     object-position: 50% 72%;
+  }
+}
+/* The later years stand on one colour: the year, a big title, the text and under them the people. */
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .gate[data-late] {
+    --size: min(16.2vw, 7.6svh);
+    display: flex;
+    flex-direction: column;
+  }
+  .gate[data-gate="2014"] {
+    --size: min(13.9vw, 7.6svh); /* the longest line */
+  }
+  .gate[data-late] .floor {
+    display: none;
+  }
+  .gate[data-late] .words {
+    --key: inherit;
+    --key-t: inherit;
+    position: relative;
+    order: 1;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: auto;
+    margin-top: 1.6svh;
+    color: inherit;
+  }
+  .gate[data-late] .figure {
+    position: relative;
+    order: 2;
+    bottom: 0;
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    margin: 1.6svh calc(-1 * var(--pad)) 0;
   }
 }
 /* A tablet held upright: the year leaves the people more room. */

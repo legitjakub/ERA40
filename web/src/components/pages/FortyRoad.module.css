@@ -6,9 +6,21 @@
 .gate[data-live] {
   height: 260svh;
 }
+.through {
+  top: 160svh;
+}
+/* A phone flies through with one swipe. */
+@media (max-aspect-ratio: 5/6) and (min-height: 560px) {
+  .gate[data-live] {
+    height: calc(100lvh + var(--full));
+  }
+  .through {
+    top: 100lvh;
+  }
+}
 .stage {
   position: relative;
-  height: var(--scene);
+  height: var(--full);
   overflow: clip;
 }
 .gate[data-live] .stage {
@@ -26,6 +38,7 @@
   object-fit: cover;
 }
 .veil {
+  height: calc(100% - var(--bars)); /* the zero ends above the line, also over the bar of a phone */
   overflow: visible;
   will-change: transform;
 }
@@ -47,10 +60,10 @@
 .hint {
   position: absolute;
   left: var(--pad);
-  bottom: var(--pad);
+  bottom: calc(var(--pad) + var(--bars));
   margin: 0;
   color: var(--t);
-  font-size: clamp(1.25rem, 2vw, 2rem);
+  font-size: var(--fs-lead);
   font-weight: var(--wght-heading);
   line-height: 1;
 }
@@ -62,14 +75,14 @@
 .words {
   position: absolute;
   inset: auto 0 0;
-  padding: 16svh var(--pad) calc(var(--pad) + 4px);
+  padding: 16svh var(--pad) calc(var(--pad) + 4px + var(--bars));
   background: linear-gradient(transparent, color-mix(in srgb, var(--c-ink) 82%, transparent) 60%);
   color: white;
 }
 .words p {
   max-width: 44rem;
   margin: 1.6svh 0 0;
-  font-size: clamp(1.125rem, 1.6vw, 1.6rem);
+  font-size: var(--fs-note);
   font-weight: var(--wght-ui);
   line-height: 1.3;
 }

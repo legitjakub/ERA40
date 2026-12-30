@@ -33,4 +33,3 @@ export function follower(count: number) {
     },
   };
 }
-export type Follower = ReturnType<typeof follower>;

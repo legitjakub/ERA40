@@ -3,11 +3,12 @@
 import { useSyncExternalStore } from "react";
 
 /*
- * Real places, not synthetic tones: CC0 field recordings (content/sounds.json).
- * Sound stays off until the visitor turns it on. One place plays at a time
- * and places cross-fade, like walking from one room into another.
+ * Real places, not synthetic tones: every story has one short scene mixed from
+ * public domain field recordings (docs/MEDIA-CREDITS.md), and it opens with the
+ * sound that says where we are. Sound stays off until the visitor turns it on.
+ * One place plays at a time and places cross-fade, like walking from one room
+ * into another.
  */
-export type SoundName = "dia" | "dia-dlouhe" | "potlesk";
 
 const KEY = "era40-sound";
 const EDGE = 0.25; // seconds repeated at both ends of every loop (seamless)
@@ -85,20 +86,10 @@ function start() {
 
 /** Where the visitor is now; `null` is silence. */
 export function setPlace(name: string | null) {
+  if (wanted === name) return;
   wanted = name;
   void change();
-}
-
-export async function playSound(name: SoundName) {
-  if (!read() || context?.state !== "running") return;
-  const asked = context.currentTime;
-  const buffer = await load(name);
-  // A click that arrives late is worse than none.
-  if (!buffer || !read() || context.currentTime - asked > 0.4) return;
-  const source = context.createBufferSource();
-  source.buffer = buffer;
-  source.connect(master);
-  source.start();
+  listeners.forEach((update) => update());
 }
 
 export function setSound(on: boolean) {
@@ -137,15 +128,18 @@ export function watchSound() {
   };
 }
 
+const listen = (update: () => void) => {
+  listeners.add(update);
+  return () => void listeners.delete(update);
+};
+
 export function useSound() {
-  return useSyncExternalStore(
-    (update) => {
-      listeners.add(update);
-      return () => void listeners.delete(update);
-    },
-    read,
-    () => false,
-  );
+  return useSyncExternalStore(listen, read, () => false);
+}
+
+/** Is there anything to hear where the visitor is now? */
+export function useSoundHere() {
+  return useSyncExternalStore(listen, () => wanted !== null, () => false);
 }
 
 /** For tests: what is really sounding. */

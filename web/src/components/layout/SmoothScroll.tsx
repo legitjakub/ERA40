@@ -20,30 +20,25 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     if (!ready || pathname !== "/") return;
     registerGsap();
     let alive = true;
-    // The browser jumps to a chapter anchor (/#mapa) before the pinned scenes
-    // add their spacers, which later pushes the chapter thousands of pixels
-    // down. Re-align once per refresh until the reader scrolls on their own.
+    // The browser jumps to a chapter anchor (/#cisla) before the scenes above it
+    // take their full height, one after another. Keep the chapter in place until
+    // the reader scrolls on their own.
     const chapter = document
       .getElementById(decodeURIComponent(location.hash.slice(1)))
       ?.closest<HTMLElement>("[data-section]");
-    let readerMoved = !chapter;
-    const settle = () => {
-      if (readerMoved || !chapter) return;
-      const top = chapter.getBoundingClientRect().top + scrollY;
+    const settle = new ResizeObserver(() => {
+      const top = chapter!.getBoundingClientRect().top + scrollY;
       if (Math.abs(top - scrollY) > 2) window.scrollTo({ top, behavior: "instant" });
-    };
-    const release = () => {
-      readerMoved = true;
-    };
+    });
     const intents = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
-    if (chapter) {
-      intents.forEach((type) => addEventListener(type, release, { passive: true, once: true }));
-      ScrollTrigger.addEventListener("refresh", settle);
-    }
-    const unsettle = () => {
+    const release = () => {
+      settle.disconnect();
       intents.forEach((type) => removeEventListener(type, release));
-      ScrollTrigger.removeEventListener("refresh", settle);
     };
+    if (chapter) {
+      intents.forEach((type) => addEventListener(type, release, { passive: true }));
+      settle.observe(document.body);
+    }
     document.fonts.ready.then(() => {
       if (alive)
         requestAnimationFrame(() => {
@@ -56,7 +51,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     if (reduced)
       return () => {
         alive = false;
-        unsettle();
+        release();
       };
     const mm = gsap.matchMedia();
     mm.add("(min-width: 1024px) and (pointer: fine)", () => {
@@ -70,14 +65,14 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
           anchors: true,
           prevent: (el) => el.closest("dialog") !== null,
         });
-        const release = attachSmoothScroller(lenis);
+        const detach = attachSmoothScroller(lenis);
         const onScroll = () => ScrollTrigger.update();
         lenis.on("scroll", onScroll);
         const tick = (time: number) => lenis.raf(time * 1000);
         gsap.ticker.add(tick);
         cleanup = () => {
           gsap.ticker.remove(tick);
-          release();
+          detach();
           lenis.off("scroll", onScroll);
           lenis.destroy();
         };
@@ -89,7 +84,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     });
     return () => {
       alive = false;
-      unsettle();
+      release();
       mm.revert();
     };
   }, [reduced, ready, pathname]);

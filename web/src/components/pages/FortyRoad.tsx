@@ -4,6 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Fit } from "@/components/type/Fit";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
+import { keyed } from "@/lib/lines";
 import { useScene } from "@/lib/gsap/useScene";
 import s from "./FortyRoad.module.css";
 
@@ -70,12 +71,14 @@ export function FortyRoad({ title, lines, lead }: { title: string; lines: string
     : [{ char: "4", x: 500, y: 742, anchor: "end" as const }, { char: "0", x: 500, y: 742, anchor: "start" as const }];
   return (
     <section ref={root} className={s.gate} data-ground="orange" aria-labelledby="gate-title">
+      <i data-snap data-part aria-hidden="true" />
+      <i data-snap aria-hidden="true" className={s.through} />
       <div className={s.stage} data-stage data-head="orange">
         <video ref={film} className={s.film} muted loop playsInline preload="metadata" poster="/media/hero/hero-desktop.avif" aria-hidden="true" tabIndex={-1}>
           <source src="/media/hero/hero-mobile.mp4" media="(max-width: 767px)" type="video/mp4" />
           <source src="/media/hero/hero-desktop.mp4" type="video/mp4" />
         </video>
-        <svg className={s.veil} data-veil viewBox="0 0 1000 1000" preserveAspectRatio={tall ? "xMidYMid meet" : "xMidYMid slice"} aria-hidden="true">
+        <svg className={s.veil} data-veil viewBox={tall ? "0 -580 1000 2150" : "0 0 1000 1000"} preserveAspectRatio={tall ? "xMidYMid meet" : "xMidYMid slice"} aria-hidden="true">
           <defs>
             <mask id="forty-road" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000">
               <rect x="-2000" y="-2000" width="5000" height="5000" fill="white" />
@@ -88,7 +91,7 @@ export function FortyRoad({ title, lines, lead }: { title: string; lines: string
         </svg>
         <p className={s.hint} data-hint aria-hidden="true">let Erasmu, 1987–2027</p>
         <div className={s.words} data-words>
-          <h1 id="gate-title" className="visually-hidden">{title}</h1>
+          <h1 id="gate-title" className="visually-hidden">{keyed(title).plain}</h1>
           <div className={s.wide}><Fit text={title} h={26} /></div>
           <div className={s.tall}>{lines.map((line) => <Fit key={line} text={line} h={22} />)}</div>
           <p>{lead}</p>

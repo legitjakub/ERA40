@@ -56,23 +56,30 @@
 }
 /* Spec 024: the destination's name, rising out of a mask. */
 .mask {
+  /* The size of the letters stands here, so the mask leaves room for the ring of a ů and the tail of a j. */
   overflow: hidden;
   margin: 0;
-  padding-bottom: 0.06em;
+  font-size: min(10.4vw, 20svh);
+  margin-top: -0.14em;
+  padding: 0.14em 0 0.2em;
 }
 .type {
   display: block;
   /* One line that fits the longest name ("Jaký jsi Erasmák?") on a phone. */
-  font-size: min(10.4vw, 20svh);
+  font-size: 1em;
   font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
   letter-spacing: var(--ls-display);
   line-height: 1;
   white-space: nowrap;
-  transform: translateY(110%);
+  transform: translateY(140%);
 }
 /* Normal route snapshots must not freeze the live SVG or capture clicks for
    its full second. SharedPhoto routes never receive this class. React remains
    the only owner of the native API. */
+/* A page left behind must not pull the next one to one of its own rests (spec 045). */
+html.routing {
+  scroll-snap-type: none !important;
+}
 .routing:global(::view-transition) { pointer-events: none; }
 .routing:global(::view-transition-group(root)),
 .routing:global(::view-transition-old(root)),

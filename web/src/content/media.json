@@ -1,16 +1,5 @@
 [
   {
-    "id": "ph-train-window-woman",
-    "kind": "image",
-    "file": "/media/placeholders/ph-train-window-woman.jpg",
-    "alt": "Mladá žena se dívá z okna vlaku",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/thoughtful-young-woman-gazing-out-train-window-29817795/",
-    "download": "https://images.pexels.com/photos/29817795/pexels-photo-29817795.jpeg?auto=compress&cs=tinysrgb&w=2400"
-  },
-  {
     "id": "ph-prague-street",
     "kind": "image",
     "file": "/media/placeholders/ph-prague-street.jpg",
@@ -77,27 +66,6 @@
     "download": "https://images.pexels.com/photos/3846255/pexels-photo-3846255.jpeg?auto=compress&cs=tinysrgb&w=2400"
   },
   {
-    "id": "ph-classroom",
-    "kind": "image",
-    "file": "/media/placeholders/ph-classroom.jpg",
-    "alt": "Výuka ve třídě s mapou a glóbusem",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/teacher-teaching-a-student-about-geography-using-a-globe-5428269/",
-    "download": "https://images.pexels.com/photos/5428269/pexels-photo-5428269.jpeg?auto=compress&cs=tinysrgb&w=2400"
-  },
-  {
-    "id": "ph-classroom-empty",
-    "kind": "image",
-    "file": "/media/placeholders/ph-classroom-empty.jpg",
-    "alt": "Police s knihami a květinou v prázdné třídě",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/teacher-teaching-a-student-about-geography-using-a-globe-5428269/"
-  },
-  {
     "id": "ph-youth",
     "kind": "image",
     "file": "/media/placeholders/ph-youth.jpg",
@@ -143,54 +111,6 @@
     "orientation": "landscape"
   },
   {
-    "id": "v-station",
-    "kind": "video",
-    "file": "/media/placeholders/raw/v-station.mp4",
-    "alt": "Rušné nádraží s cestujícími",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/29620090/",
-    "download": "https://www.pexels.com/download/video/29620090/",
-    "orientation": "landscape"
-  },
-  {
-    "id": "v-train-window",
-    "kind": "video",
-    "file": "/media/placeholders/raw/v-train-window.mp4",
-    "alt": "Město za oknem jedoucího vlaku",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/4832768/",
-    "download": "https://www.pexels.com/download/video/4832768/",
-    "orientation": "landscape"
-  },
-  {
-    "id": "v-campus",
-    "kind": "video",
-    "file": "/media/placeholders/raw/v-campus.mp4",
-    "alt": "Studenti odcházejí z univerzity",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/6145687/",
-    "download": "https://www.pexels.com/download/video/6145687/",
-    "orientation": "landscape"
-  },
-  {
-    "id": "v-library",
-    "kind": "video",
-    "file": "/media/placeholders/raw/v-library.mp4",
-    "alt": "Studenti v knihovně",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/8199379/",
-    "download": "https://www.pexels.com/download/video/8199379/",
-    "orientation": "landscape"
-  },
-  {
     "id": "v-friends",
     "kind": "video",
     "file": "/media/placeholders/raw/v-friends.mp4",
@@ -203,18 +123,6 @@
     "orientation": "landscape"
   },
   {
-    "id": "v-platform-dawn",
-    "kind": "video",
-    "file": "/media/placeholders/raw/v-platform-dawn.mp4",
-    "alt": "Prázdné evropské nástupiště za úsvitu",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/31751324/",
-    "download": "https://www.pexels.com/download/video/31751324/",
-    "orientation": "landscape"
-  },
-  {
     "id": "vm-suitcase",
     "kind": "video",
     "file": "/media/placeholders/raw/vm-suitcase.mp4",
@@ -224,18 +132,6 @@
     "license": "Pexels License (free use)",
     "sourceUrl": "https://www.pexels.com/video/9142477/",
     "download": "https://www.pexels.com/download/video/9142477/",
-    "orientation": "portrait"
-  },
-  {
-    "id": "vm-train-night",
-    "kind": "video",
-    "file": "/media/placeholders/raw/vm-train-night.mp4",
-    "alt": "Vlak přijíždí do stanice v noci",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/14536989/",
-    "download": "https://www.pexels.com/download/video/14536989/",
     "orientation": "portrait"
   },
   {
@@ -272,18 +168,6 @@
     "license": "Pexels License (free use)",
     "sourceUrl": "https://www.pexels.com/video/34900857/",
     "download": "https://www.pexels.com/download/video/34900857/",
-    "orientation": "portrait"
-  },
-  {
-    "id": "vm-train-city",
-    "kind": "video",
-    "file": "/media/placeholders/raw/vm-train-city.mp4",
-    "alt": "Město z okna vlaku",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/27874072/",
-    "download": "https://www.pexels.com/download/video/27874072/",
     "orientation": "portrait"
   },
   {
@@ -353,17 +237,6 @@
     "orientation": "landscape"
   },
   {
-    "id": "ph-polaroids",
-    "file": "/media/placeholders/ph-polaroids.jpg",
-    "alt": "Fotoaparáty a polaroidy v cestovním batohu",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/31141783/",
-    "download": "https://images.pexels.com/photos/31141783/pexels-photo-31141783.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
     "id": "ph-charles-bridge",
     "file": "/media/placeholders/ph-charles-bridge.jpg",
     "alt": "Karlův most v Praze nad Vltavou",
@@ -395,17 +268,6 @@
     "license": "Pexels License (free use)",
     "sourceUrl": "https://www.pexels.com/photo/8117476/",
     "download": "https://images.pexels.com/photos/8117476/pexels-photo-8117476.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
-    "id": "ph-bridge-friends",
-    "file": "/media/placeholders/ph-bridge-friends.jpg",
-    "alt": "Skupina mladých lidí s batohy na mostě",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/31587950/",
-    "download": "https://images.pexels.com/photos/31587950/pexels-photo-31587950.jpeg?auto=compress&cs=tinysrgb&w=1800"
   },
   {
     "id": "ph-lisbon-river",
@@ -441,50 +303,6 @@
     "download": "https://images.pexels.com/photos/9943235/pexels-photo-9943235.jpeg?auto=compress&cs=tinysrgb&w=1800"
   },
   {
-    "id": "ph-golden-wall",
-    "file": "/media/placeholders/ph-golden-wall.jpg",
-    "alt": "Lidé na slunci u staré zdi nad vodou",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/13125487/",
-    "download": "https://images.pexels.com/photos/13125487/pexels-photo-13125487.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
-    "id": "ph-golden-street",
-    "file": "/media/placeholders/ph-golden-street.jpg",
-    "alt": "Dva lidé v protisvětle jdou dlážděnou ulicí",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/18267122/",
-    "download": "https://images.pexels.com/photos/18267122/pexels-photo-18267122.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
-    "id": "ph-lisbon-walk",
-    "file": "/media/placeholders/ph-lisbon-walk.jpg",
-    "alt": "Dva přátelé jdou starou ulicí v Lisabonu",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/1187520/",
-    "download": "https://images.pexels.com/photos/1187520/pexels-photo-1187520.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
-    "id": "ph-balcony",
-    "file": "/media/placeholders/ph-balcony.jpg",
-    "alt": "Přátelé se opírají o balkon",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/5152482/",
-    "download": "https://images.pexels.com/photos/5152482/pexels-photo-5152482.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
     "id": "ph-lookout",
     "file": "/media/placeholders/ph-lookout.jpg",
     "alt": "Přátelé se dívají z vyhlídky na západ slunce",
@@ -507,50 +325,6 @@
     "download": "https://images.pexels.com/photos/36729310/pexels-photo-36729310.jpeg?auto=compress&cs=tinysrgb&w=1800"
   },
   {
-    "id": "ph-bay-backpack",
-    "file": "/media/placeholders/ph-bay-backpack.jpg",
-    "alt": "Člověk s batohem hledí na záliv",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/19626639/",
-    "download": "https://images.pexels.com/photos/19626639/pexels-photo-19626639.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
-    "id": "ph-prague-sunset",
-    "file": "/media/placeholders/ph-prague-sunset.jpg",
-    "alt": "Praha a její mosty při západu slunce",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/18895542/",
-    "download": "https://images.pexels.com/photos/18895542/pexels-photo-18895542.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
-    "id": "ph-prague-roofs",
-    "file": "/media/placeholders/ph-prague-roofs.jpg",
-    "alt": "Střechy Prahy v oranžovém světle",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/8365914/",
-    "download": "https://images.pexels.com/photos/8365914/pexels-photo-8365914.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
-    "id": "ph-fountain",
-    "file": "/media/placeholders/ph-fountain.jpg",
-    "alt": "Přítelkyně se smějí u fontány",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/3768884/",
-    "download": "https://images.pexels.com/photos/3768884/pexels-photo-3768884.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
     "id": "ph-study-group",
     "file": "/media/placeholders/ph-study-group.jpg",
     "alt": "Studenti pracují společně v knihovně",
@@ -562,37 +336,14 @@
     "download": "https://images.pexels.com/photos/5940844/pexels-photo-5940844.jpeg?auto=compress&cs=tinysrgb&w=1800"
   },
   {
-    "id": "ph-painting-class",
-    "file": "/media/placeholders/ph-painting-class.jpg",
-    "alt": "Lidé malují na společném kurzu",
+    "id": "ph-class-outside",
+    "file": "/media/placeholders/ph-class-outside.jpg",
+    "alt": "Děti v červených kloboucích kreslí s učitelkou na trávě",
     "kind": "image",
     "status": "illustrative",
     "credit": "Pexels",
     "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/39205339/",
-    "download": "https://images.pexels.com/photos/39205339/pexels-photo-39205339.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
-    "id": "ph-studio",
-    "file": "/media/placeholders/ph-studio.jpg",
-    "alt": "Dva lidé spolupracují ve výtvarném ateliéru",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/36697956/",
-    "download": "https://images.pexels.com/photos/36697956/pexels-photo-36697956.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
-    "id": "ph-pottery",
-    "file": "/media/placeholders/ph-pottery.jpg",
-    "alt": "Lidé pracují s hlínou na venkovním kurzu",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/27901263/",
-    "download": "https://images.pexels.com/photos/27901263/pexels-photo-27901263.jpeg?auto=compress&cs=tinysrgb&w=1800"
+    "sourceUrl": "https://www.pexels.com/video/8951279/"
   },
   {
     "id": "ph-hills",
@@ -606,17 +357,6 @@
     "download": "https://images.pexels.com/photos/11514969/pexels-photo-11514969.jpeg?auto=compress&cs=tinysrgb&w=1800"
   },
   {
-    "id": "ph-coffee-talk",
-    "file": "/media/placeholders/ph-coffee-talk.jpg",
-    "alt": "Dva lidé si povídají venku u kávy",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/photo/6181081/",
-    "download": "https://images.pexels.com/photos/6181081/pexels-photo-6181081.jpeg?auto=compress&cs=tinysrgb&w=1800"
-  },
-  {
     "id": "ph-campus-group",
     "file": "/media/placeholders/ph-campus-group.jpg",
     "alt": "Studenti s batohy se zdraví v parku",
@@ -628,84 +368,81 @@
     "download": "https://images.pexels.com/photos/7683685/pexels-photo-7683685.jpeg?auto=compress&cs=tinysrgb&w=1800"
   },
   {
-    "id": "st-valencie",
-    "file": "/media/stories/valencie.jpg",
-    "alt": "Přátelé u společné večeře",
+    "id": "st-inzenyri",
+    "file": "/media/story-films/inzenyri.jpg",
+    "alt": "Dvě studentky probírají návrhy na nástěnce v ateliéru",
     "kind": "image",
     "status": "illustrative",
     "credit": "Pexels (záběr z videa)",
     "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/5866464/"
+    "sourceUrl": "https://www.pexels.com/video/5386812/",
+    "cut": "5,2–13,8 s"
   },
   {
-    "id": "st-lipsko",
-    "file": "/media/stories/lipsko.jpg",
-    "alt": "Dva lidé pracují nad plány v kanceláři",
+    "id": "st-anne",
+    "file": "/media/story-films/anne.jpg",
+    "alt": "Mladý muž mluví s kolegy na poradě",
     "kind": "image",
     "status": "illustrative",
     "credit": "Pexels (záběr z videa)",
     "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/5583720/"
+    "sourceUrl": "https://www.pexels.com/video/6913859/",
+    "cut": "13,2–22,2 s"
   },
   {
-    "id": "st-praha-in",
-    "file": "/media/stories/praha-in.jpg",
-    "alt": "Barevná ulička v Praze",
+    "id": "st-ostrov",
+    "file": "/media/story-films/ostrov.jpg",
+    "alt": "Mistr v dílně ukazuje učni práci na náčrtku",
     "kind": "image",
     "status": "illustrative",
     "credit": "Pexels (záběr z videa)",
     "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/6158421/"
+    "sourceUrl": "https://www.pexels.com/video/5895494/",
+    "cut": "7,8–16,0 s"
   },
   {
-    "id": "st-porto-sos",
-    "file": "/media/stories/porto-sos.jpg",
-    "alt": "Řemeslník pracuje v dílně",
+    "id": "st-jana",
+    "file": "/media/story-films/jana.jpg",
+    "alt": "Učitelka kreslí s dětmi venku na trávě",
     "kind": "image",
     "status": "illustrative",
     "credit": "Pexels (záběr z videa)",
     "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/4941454/"
+    "sourceUrl": "https://www.pexels.com/video/8951279/",
+    "cut": "1,9–8,8 s"
   },
   {
-    "id": "st-ucitelka",
-    "file": "/media/stories/ucitelka.jpg",
-    "alt": "Učitelka s dětmi při výuce venku",
+    "id": "st-hlasy",
+    "file": "/media/story-films/hlasy.jpg",
+    "alt": "Mladí lidé natáčejí film v kavárně",
     "kind": "image",
     "status": "illustrative",
     "credit": "Pexels (záběr z videa)",
     "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/8924608/"
+    "sourceUrl": "https://www.pexels.com/video/9810700/",
+    "cut": "17,2–26,2 s"
   },
   {
-    "id": "st-vymena",
-    "file": "/media/stories/vymena.jpg",
-    "alt": "Lidé při natáčení filmu",
+    "id": "st-sergio",
+    "file": "/media/story-films/sergio.jpg",
+    "alt": "Vedoucí mluví s mezinárodním týmem u stolu",
     "kind": "image",
     "status": "illustrative",
     "credit": "Pexels (záběr z videa)",
     "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/37903880/"
+    "sourceUrl": "https://www.pexels.com/video/7687927/",
+    "cut": "2,4–10,8 s"
   },
   {
-    "id": "st-kariera",
-    "file": "/media/stories/kariera.jpg",
-    "alt": "Chodci a cyklisté na rušné ulici",
+    "id": "st-rebecca",
+    "file": "/media/story-films/rebecca.jpg",
+    "alt": "Dvě kamarádky se vítají u řeky",
     "kind": "image",
     "status": "illustrative",
     "credit": "Pexels (záběr z videa)",
     "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/32413901/"
-  },
-  {
-    "id": "st-pratelstvi",
-    "file": "/media/stories/pratelstvi.jpg",
-    "alt": "Dvě přítelkyně u kávy",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels (záběr z videa)",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/9808504/"
+    "sourceUrl": "https://www.pexels.com/video/35663138/",
+    "cut": "6,6–15,8 s"
   },
   {
     "id": "ar-1987-rada",
@@ -716,26 +453,6 @@
     "credit": "Bundesarchiv, B 145 Bild-F075760-0010, foto Arne Schambeck",
     "license": "CC BY-SA 3.0 DE",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_B_145_Bild-F075760-0010,_Br%C3%BCssel,_Sitzung_des_Europarates.jpg"
-  },
-  {
-    "id": "ar-1987-brusel",
-    "kind": "image",
-    "file": "/media/archive/ar-1987-brusel.jpg",
-    "alt": "Brusel, 13. dubna 1987: kruhový objezd Schuman u sídla Evropské komise",
-    "status": "archival",
-    "credit": "Evropská komise, Audiovizuální služba",
-    "license": "CC BY 4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Rond-Point_Schuman_in_Brussels_(P-006539-01-26).jpg"
-  },
-  {
-    "id": "ar-2003-podpis",
-    "kind": "image",
-    "file": "/media/archive/ar-2003-podpis.jpg",
-    "alt": "Athény, 16. dubna 2003: podpis smlouvy o přistoupení nových členských států k EU",
-    "status": "archival",
-    "credit": "Evropská komise, Audiovizuální služba, foto Jan Van de Vel",
-    "license": "CC BY 4.0",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Signing_ceremony_of_the_accession_treaty_of_the_New_Member_States_of_the_EU_(P-009815_00-17).jpg"
   },
   {
     "id": "ar-2004-vitejte",
@@ -756,5 +473,144 @@
     "credit": "Evropská komise, Audiovizuální služba, foto Ingun Alette Mæhlum",
     "license": "CC BY 4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Erasmus_students_in_Svalbard,_Norway_(P-034304-00-33).jpg"
+  },
+  {
+    "id": "f-studenti",
+    "kind": "video",
+    "file": "/media/films/studenti.mp4",
+    "alt": "Studenti s batohy se smějí před školou",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/7683405/",
+    "download": "https://www.pexels.com/download/video/7683405/",
+    "orientation": "landscape",
+    "cut": "0,1–11,5 s"
+  },
+  {
+    "id": "f-pratele",
+    "kind": "video",
+    "file": "/media/films/pratele.mp4",
+    "alt": "Čtyři přátelé v bundách se spolu smějí",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/3248275/",
+    "download": "https://www.pexels.com/download/video/3248275/",
+    "orientation": "landscape",
+    "cut": "0,1–9,4 s"
+  },
+  {
+    "id": "f-vlak",
+    "kind": "video",
+    "file": "/media/films/vlak.mp4",
+    "alt": "Červený vlak projíždí údolím ve Švýcarsku, pohled z okna",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/16580206/",
+    "download": "https://www.pexels.com/download/video/16580206/",
+    "orientation": "landscape",
+    "cut": "0,1–9,1 s"
+  },
+  {
+    "id": "st-baterie",
+    "file": "/media/story-films/baterie.jpg",
+    "alt": "Technička u stolu pracuje na desce s elektronikou",
+    "kind": "image",
+    "status": "illustrative",
+    "credit": "Pexels (záběr z videa)",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/9244546/",
+    "cut": "4–13 s"
+  },
+  {
+    "id": "st-zpravy",
+    "file": "/media/story-films/zpravy.jpg",
+    "alt": "Starší lidé se u stolu učí s tabletem a notebookem",
+    "kind": "image",
+    "status": "illustrative",
+    "credit": "Pexels (záběr z videa)",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/7999590/",
+    "cut": "0,5–9,5 s"
+  },
+  {
+    "id": "f-nabijeni",
+    "kind": "video",
+    "file": "/media/films/nabijeni.mp4",
+    "alt": "Bílé auto se nabíjí ze zásuvky",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/9790139/",
+    "download": "https://www.pexels.com/download/video/9790139/",
+    "orientation": "landscape",
+    "cut": "3–9 s, tam a zpět"
+  },
+  {
+    "id": "f-rotoped",
+    "kind": "video",
+    "file": "/media/films/rotoped.mp4",
+    "alt": "Dva mladí lidé cvičí na rotopedu před žlutou stěnou",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/4861147/",
+    "download": "https://www.pexels.com/download/video/4861147/",
+    "orientation": "landscape",
+    "cut": "0,5–9,5 s"
+  },
+  {
+    "id": "f-poslucharna",
+    "kind": "video",
+    "file": "/media/films/poslucharna.mp4",
+    "alt": "Učitel mluví se studenty v posluchárně",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/8198503/",
+    "download": "https://www.pexels.com/download/video/8198503/",
+    "orientation": "landscape",
+    "cut": "1–10 s"
+  },
+  {
+    "id": "f-marseille",
+    "kind": "video",
+    "file": "/media/films/marseille.mp4",
+    "alt": "Pobřeží Marseille a moře",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/35201234/",
+    "download": "https://www.pexels.com/download/video/35201234/",
+    "orientation": "landscape",
+    "cut": "0,5–6,5 s, tam a zpět"
+  },
+  {
+    "id": "f-tablety",
+    "kind": "video",
+    "file": "/media/films/tablety.mp4",
+    "alt": "Starší člověk čte na tabletu",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/7999594/",
+    "download": "https://www.pexels.com/download/video/7999594/",
+    "orientation": "landscape",
+    "cut": "4,6–9 s, tam a zpět"
+  },
+  {
+    "id": "f-debata",
+    "kind": "video",
+    "file": "/media/films/debata.mp4",
+    "alt": "Studenti spolu diskutují v posluchárně",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/8196807/",
+    "download": "https://www.pexels.com/download/video/8196807/",
+    "orientation": "landscape",
+    "cut": "3–12 s"
   }
 ]

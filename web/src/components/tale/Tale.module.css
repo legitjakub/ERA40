@@ -1,0 +1,153 @@
+/*
+ * Spec 044 · six parts on one stage. Without the script, or with reduced
+ * motion, they simply follow each other. Every sentence of the page has one
+ * size, every text another one, and they share one edge.
+ */
+.tale { --length: 8.8; position: relative; --line: min(6.5vw, 13.4svh); --room: 100svh; background: var(--c-ink); }
+.stage { position: relative; overflow: clip; }
+.part {
+  position: relative;
+  isolation: isolate;
+  height: max(var(--room), 480px);
+  overflow: clip;
+  background: var(--g);
+  color: var(--t);
+}
+.tale[data-live] { height: calc(100lvh * var(--length)); }
+.tale[data-live] > .stage { position: sticky; top: 0; height: 100lvh; }
+.tale[data-live] .part { position: absolute; inset: 0; height: auto; padding-bottom: calc(100lvh - 100svh); }
+.tale:not([data-live]) :is(.giant, .stop) { display: none; }
+.stop { position: absolute; top: calc(var(--i) * 100lvh); width: 1px; height: 100svh; }
+
+.giant {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  color: var(--t);
+  line-height: 1.04;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.giant, .line, .part h1, .list b {
+  margin: 0;
+  font-weight: var(--wght-display);
+  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
+  letter-spacing: var(--ls-display);
+}
+.line, .part h1 { color: inherit; }
+/* The tail of a j hangs out on the left: with room of its own Safari wipes it as the line rises. */
+.line { margin-left: -0.12em; padding-left: 0.12em; font-size: var(--line); line-height: 1.07; text-wrap: balance; }
+.text { max-width: 31em; margin: 0; font-size: min(var(--fs-lead), 3.5svh); font-weight: 500; line-height: 1.36; text-wrap: pretty; }
+
+/* The key word on the colour it opens into. */
+.word { position: relative; isolation: isolate; display: inline-block; margin: 0 -0.07em; padding: 0 0.07em; background: none; line-height: 1.04; white-space: nowrap; }
+.word::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.03em 0 -0.03em;
+  background: var(--g);
+  clip-path: polygon(0 3.5%, 100% 0, 100% 100%, 0 96.5%);
+  transform: scaleX(var(--tile, 1));
+  transform-origin: 0 50%;
+}
+.word.deep::before { bottom: -0.14em; }
+.word.tall::before { top: -0.17em; }
+.part .word { color: color-mix(in srgb, var(--t) calc(var(--tile, 1) * 100%), var(--from, var(--t))); }
+
+/* 0 · the name on its film */
+.name { background: var(--c-ink); }
+.name > * { position: absolute; inset: 0; }
+.opening { z-index: 2; display: flex; flex-direction: column; justify-content: space-between; height: 100svh; padding: calc(var(--head) + 16px) var(--side) max(36px, 5svh); color: white; pointer-events: none; }
+.opening a { color: inherit; pointer-events: auto; }
+.word.big { font-size: min(15vw, 27svh); }
+.where { display: block; margin-top: 1.1em; font-size: var(--fs-lead); font-weight: 500; font-variation-settings: "wdth" 100, "wght" 560; letter-spacing: 0; line-height: 1.3; }
+
+/* 1 and 4 · a picture on one side, words on the other */
+.photo, .map { position: absolute; z-index: 1; top: 0; bottom: 0; }
+.photo { left: 0; width: 47%; clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); }
+.photo img, .film img, .film video { object-fit: cover; }
+.words { display: flex; flex-direction: column; justify-content: center; gap: min(5svh, 44px); height: 100svh; padding-top: var(--head); }
+.words .line { font-size: min(8vw, 16.4svh); line-height: 1.04; }
+.begin .words { margin-left: 49%; padding-right: var(--pad); }
+.led .words { width: 48%; padding-left: var(--side); }
+.led .line { margin-right: -4%; }
+.map { right: 0; width: 49%; background: var(--c-ink); clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); }
+.map svg { position: absolute; inset: var(--head) 3% 2% 15%; width: 82%; height: calc(98% - var(--head)); overflow: visible; fill: color-mix(in srgb, white 16%, var(--c-ink)); }
+.map use { stroke: var(--c-ink); stroke-width: 1.4; }
+.map .land { transition: fill 0.5s linear; }
+.map svg[data-on] .land { fill: var(--g); }
+.map text { font-size: calc(var(--f) * 1px); fill: var(--t); font-weight: 700; text-anchor: middle; dominant-baseline: middle; opacity: 0; transition: opacity 0.3s linear; paint-order: stroke; stroke: var(--g); stroke-width: 5px; stroke-linejoin: round; }
+.map svg[data-on] text { opacity: 1; }
+
+/* 2 · the hard part, to be done by hand */
+.hard { display: flex; flex-direction: column; padding: calc(var(--head) + min(5svh, 44px)) var(--side) 0; }
+
+/* 3 · the turn: a film, and the words on a slanted band under it */
+.film { position: absolute; inset: 0 0 32% 0; }
+.film video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.turn .band {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  align-items: end;
+  gap: 5vw;
+  padding: calc(5vw + min(5svh, 40px)) var(--side) calc(min(7svh, 60px) + 100lvh - 100svh);
+  background: var(--g);
+  clip-path: polygon(0 0, 100% 5vw, 100% 100%, 0 100%);
+}
+
+/* 5 · five words */
+.five { display: flex; flex-direction: column; height: auto; min-height: var(--room); }
+.list { flex: 1; display: grid; grid-auto-rows: 1fr; min-height: 0; margin: 0; padding: var(--head) 0 0; list-style: none; }
+.list li { min-height: 0; background: var(--g); color: var(--t); }
+.list a { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 3vw; height: 100%; padding: 0 var(--side); color: inherit; text-decoration: none; }
+.list b { display: block; font-size: min(12.2svh, 9vw); line-height: 1; white-space: nowrap; transition: translate 0.35s var(--ease-out); }
+.list span { font-size: min(var(--fs-lead), 3.4svh); font-weight: 500; line-height: 1.25; }
+@media (hover: hover) { .list a:hover b { translate: 0.18em 0; } }
+.list a:focus-visible { outline: 4px solid currentColor; outline-offset: -8px; }
+.end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 28px; padding: 14px var(--side); background: var(--c-ink); color: white; }
+/* The dark end reaches under the bar of the browser. */
+.tale[data-live] .five { padding-bottom: 0; }
+.tale[data-live] .end { padding-bottom: calc(14px + 100lvh - 100svh); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+
+/* Upright screens: the picture above, the words under it. */
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  /* One swipe, one part: every part stops at the edge of the screen. */
+  :global(html):has(.tale[data-live]) { scroll-snap-type: y mandatory; }
+  :global(html):has(.tale[data-live]) :global([data-next-story]) { scroll-snap-align: start; }
+  :global(html):has(.tale[data-live]) :global(body > footer) { scroll-snap-align: end; }
+  .stop { scroll-snap-align: start; scroll-snap-stop: always; }
+  .tale { --length: 6; --line: min(11.6vw, 7.4svh); --side: var(--pad); }
+  .opening { padding-bottom: 26px; }
+  .word.big { font-size: min(22.5vw, 16svh); }
+  .text { font-size: min(var(--fs-lead), 2.6svh); }
+  /* The words take what they need, the picture everything above them. */
+  .begin, .led, .turn { display: flex; flex-direction: column; }
+  .photo, .map, .film { position: relative; inset: auto; flex: 1; width: 100%; min-height: 0; }
+  .film { margin-bottom: -5vw; }
+  .photo { clip-path: polygon(0 0, 100% 0, 100% 91%, 0 100%); }
+  .map svg { inset: calc(var(--head) + 4px) 4% 9%; width: 92%; height: calc(91% - var(--head) - 4px); }
+  .map text { font-size: calc(var(--f) * 1.1px); }
+  .map { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 91%); }
+  .words, .led .words { gap: 2.2svh; width: auto; height: auto; margin: 0; padding: 2.6svh var(--pad) 4svh; }
+  .begin .words { margin: 0; }
+  .words .line { font-size: min(14.4vw, 6.9svh); }
+  .led .line { margin-right: 0; }
+  .hard { display: flex; flex-direction: column; padding: calc(var(--head) + 2svh) var(--pad) 0; }
+  .turn .band { position: relative; grid-template-columns: 1fr; gap: 2.2svh; padding: calc(5vw + 2.4svh) var(--pad) calc(3.4svh + 100lvh - 100svh); }
+  .list a { grid-template-columns: 1fr; align-content: center; gap: 0.3svh; padding: 0 var(--pad); }
+  .list b { font-size: min(8.2svh, 14.2vw); }
+  .list span { font-size: min(1.1875rem, 2.4svh); }
+  .end { padding: 12px var(--pad); }
+}
+/* The smallest phones: both buttons in one row, so the five words keep their height. */
+@media (max-width: 359px) {
+  .actions { flex-wrap: nowrap; gap: 8px; }
+  .actions > :global(.pill) { padding-inline: 14px; font-size: 0.875rem; white-space: nowrap; }
+}

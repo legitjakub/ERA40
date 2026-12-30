@@ -4,17 +4,16 @@
   box-sizing: border-box;
 }
 :root {
-  --paper: var(--c-paper);
   --ink: var(--c-ink);
-  --teal: var(--c-eu-blue);
-  --amber: var(--c-eplus-ink);
   --line: var(--c-line);
-  --font-ui: var(--font-brand);
-  --font-display: var(--font-brand);
   color-scheme: light;
 }
 html {
   scroll-behavior: auto;
+  cursor: var(--cur-arrow);
+}
+:where(a[href], button, select, summary, label, input:is([type="checkbox"], [type="radio"])) {
+  cursor: var(--cur-hand);
 }
 body {
   margin: 0;
@@ -25,6 +24,10 @@ body {
   font-size: 1.0625rem;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+}
+/* Under a film the page is dark from its first frame; Safari shows the body around it. */
+body:has(header[data-film="true"]) {
+  background: var(--c-ink);
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -82,7 +85,8 @@ button {
     article,
     main,
     header,
-    footer
+    footer,
+    nav
   )[tabindex="-1"]:focus {
   outline: none;
   box-shadow: none;
@@ -114,7 +118,10 @@ figcaption {
 [id] {
   scroll-margin-top: 64px;
 }
-#hero {
+/* A scene is a whole screen and the header takes its colour: an address opens it at its very top. */
+#hero,
+[data-section],
+[data-part] {
   scroll-margin-top: 0;
 }
 .skip-link {
@@ -189,6 +196,10 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
 
 /* Spec 035: the ground of a scene and the type on it. The header reads the
    same attribute and takes the colour of the scene under it. */
+/* Spec 040: the tile under a key word and the letters on it. */
+:root,
+[data-ground] { --key: var(--c-yellow); --key-t: var(--c-eu-blue); }
+[data-ground="sun"] { --key: var(--c-eu-blue); --key-t: var(--c-yellow); }
 [data-ground="sun"] { --g: var(--g-sun); --t: var(--t-sun); }
 [data-ground="teal"] { --g: var(--g-teal); --t: var(--t-teal); }
 [data-ground="orange"] { --g: var(--g-orange); --t: var(--t-orange); }
@@ -201,7 +212,7 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
 .scene {
   position: relative;
   isolation: isolate;
-  height: var(--scene);
+  height: var(--full);
   padding: var(--head) var(--pad) 0;
   overflow: clip;
   background: var(--g);
@@ -318,31 +329,32 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 0 28px;
+  min-height: max(52px, 3.25em);
+  padding: 0 1.75em;
   border: 0;
   border-radius: 999px;
   background: var(--pill-bg);
   color: var(--pill-fg);
   font: inherit;
-  font-size: 1rem;
+  font-size: clamp(1rem, 0.72rem + 0.32vw, 1.4rem); /* a wide screen has larger buttons too */
   font-weight: var(--wght-ui);
   line-height: 1.1;
   text-decoration: none;
-  cursor: pointer;
+  cursor: var(--cur-hand);
   transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
 }
 .pill--yellow.pill--yellow { --pill-bg: var(--c-yellow); --pill-fg: var(--c-ink); }
 .pill--light.pill--light { --pill-bg: white; --pill-fg: var(--c-eu-blue); }
+.pill--ground.pill--ground { --pill-bg: var(--g); --pill-fg: var(--t); box-shadow: inset 0 0 0 2px var(--t); }
 .pill--ink.pill--ink { --pill-bg: var(--c-ink); --pill-fg: white; }
-.pill--plain.pill--plain { padding: 0 24px; }
+.pill--plain.pill--plain { padding: 0 1.5em; }
 .pill--ghost.pill--ghost {
   --pill-bg: transparent;
   --pill-fg: currentColor;
   box-shadow: inset 0 0 0 1.5px currentColor;
   color: inherit;
 }
-.pill:disabled { opacity: 0.55; cursor: default; }
+.pill:disabled { opacity: 0.55; cursor: var(--cur-arrow); }
 .pill:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .pill.pill { transition: none; }
@@ -358,11 +370,36 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
   height: 1px;
   opacity: 0;
   pointer-events: none;
+}
+/* Without motion the scenes are lower and simply follow one another: a rest left there would pull into the next one. */
+[data-live] > [data-snap] {
   scroll-snap-align: start;
 }
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
   /* Only a live scene's markers count: a page Next keeps hidden has none. */
   html:has([data-live] > [data-snap]) {
     scroll-snap-type: y proximity;
+  }
+}
+/* Spec 044: on an upright screen one swipe is one finished screen, never two
+   and never a half. Scenes that hold still have their [data-snap], the others
+   are a [data-part] as a whole. */
+@media (max-aspect-ratio: 5/6) and (min-height: 560px) {
+  /* A part fills the screen also when the bars of the browser are gone. */
+  [data-parts] {
+    --bars: calc(100lvh - 100svh);
+    --full: calc(var(--scene) + var(--bars));
+  }
+  html:has([data-parts] [data-live] > [data-snap]) {
+    scroll-snap-type: y mandatory;
+  }
+  [data-parts] [data-live] > [data-snap],
+  html:has([data-parts] [data-live] > [data-snap]) [data-part] {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scroll-margin-top: 0; /* a chapter address leaves room for the header, a rest does not */
+  }
+  html:has([data-parts] [data-live] > [data-snap]) body > footer {
+    scroll-snap-align: end;
   }
 }

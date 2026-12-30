@@ -1,4 +1,4 @@
-/* Spec 038 · one lesson, two places: a classroom beside its sentence and a film over the whole screen. */
+/* Spec 045 · one lesson, two places: the children under a question, the same children on a meadow. */
 .circle {
   position: relative;
   background: var(--c-ink); /* the foot of the windows runs on beside the slant */
@@ -16,11 +16,20 @@
 .rest + .rest + .rest {
   top: 210svh;
 }
+@media (max-aspect-ratio: 5/6) and (min-height: 560px) {
+  .circle[data-live] {
+    height: calc(100lvh + var(--full));
+  }
+  .rest + .rest,
+  .rest + .rest + .rest {
+    top: 100lvh;
+  }
+}
 .stage {
-  --foot: calc(var(--pad) + 48px + 16px + env(safe-area-inset-bottom, 0px));
+  --foot: calc(var(--pad) + 48px + 16px + env(safe-area-inset-bottom, 0px) + var(--bars));
   position: relative;
   isolation: isolate;
-  height: var(--scene);
+  height: var(--full);
   overflow: clip;
   background: var(--g);
   color: var(--t);
@@ -37,39 +46,57 @@
 }
 .note {
   margin: 1.8svh 0 0;
-  font-size: clamp(1.05rem, 1.35vw, 1.4rem);
+  font-size: var(--fs-note);
   line-height: 1.35;
 }
 
-/* The classroom: letters in one column, the photograph in the other. */
-.before .words {
-  --most: calc((var(--scene) - var(--head) - var(--foot) - 14svh) / 1.98);
+/* The question, and the children who sit under it. */
+.question {
+  --size: min(16.4svh, 10.3vw);
   position: absolute;
-  left: var(--pad);
-  top: calc(var(--head) + 1svh);
-  width: calc(56vw - var(--pad));
+  z-index: 1;
+  inset: calc(var(--head) + 0.6svh) var(--pad) auto;
 }
-.before .words > * + :not(.note) {
-  margin-top: 1svh;
+.question .note {
+  max-width: 19em;
+  font-weight: var(--wght-heading);
+  line-height: 1.24;
 }
-.before .note {
-  max-width: 32rem;
-}
-.room {
+/* The photograph as large as the children in it need: the cut-out is its left 2095 of 2600 points. */
+.box {
+  --kids: min(59vw, 94svh);
   position: absolute;
-  inset: var(--head) 0 0 58vw;
+  right: calc(var(--kids) * -0.241);
+  bottom: calc(var(--bars) - 2svh);
+  width: calc(var(--kids) * 1.2411);
+  aspect-ratio: 2600 / 1462;
+  transform-origin: 0 0;
+  pointer-events: none;
 }
-.room img,
-/* Under the open film the classroom is gone, its words with it. */
-.circle[data-whole] .before,
-.circle:not([data-live]):not([data-step="0"]) .before {
+.kids {
+  z-index: 2;
+}
+.kids img {
+  display: block;
+  width: 80.58%;
+  height: auto;
+}
+.meadow img {
+  object-fit: cover;
+}
+.meadow img,
+.outside video {
+  scale: -1 1; /* the teacher sits on the side of the words */
+}
+.circle[data-whole] :is(.kids, .question),
+.circle:not([data-live]):not([data-step="0"]) :is(.kids, .question) {
   visibility: hidden;
 }
-.outside > img,
-.outside > video {
-  object-fit: cover;
-  pointer-events: none;
-  -webkit-touch-callout: none;
+/* Without motion the meadow is simply the picture of the next step. */
+.circle:not([data-live]) .meadow {
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 /* The film: its words change in place, one sentence rolls up, the next one follows. */
@@ -84,15 +111,19 @@
 .outside[data-on] {
   visibility: visible;
 }
-.outside > img,
-.outside > video {
-  object-position: 62% 40%;
-}
+/* The photograph comes to life once it fills the screen. */
 .outside > video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.circle[data-whole] .outside > video {
+  opacity: 1;
+  transition-duration: 0.9s;
 }
 .outside::after {
   content: "";
@@ -100,7 +131,7 @@
   inset: 42% 0 0;
   background: linear-gradient(to top, rgb(11 27 51 / 0.94), rgb(11 27 51 / 0.72) 40%, rgb(11 27 51 / 0));
 }
-.circle[data-live]:not([data-wide]) .outside::after {
+.circle[data-live][data-step="0"] .outside::after {
   opacity: 0;
 }
 .outside::after,
@@ -122,46 +153,29 @@
 .outside .words[data-gone] > * {
   transform: translateY(-60%);
 }
-.circle:not([data-live]) .outside .words[data-on] > *,
-.circle[data-wide] .outside .words[data-on] > * {
+.outside .words[data-on] > * {
   transform: none;
   opacity: 1;
 }
 .outside .words > :not(.note) {
   color: var(--c-yellow);
 }
-.edge {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  top: 0;
-  border: 4px solid var(--c-yellow);
-  border-radius: 50%;
-  pointer-events: none;
-  visibility: hidden;
-}
 .go {
   position: absolute;
   z-index: 3;
   left: var(--pad);
-  bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px) + var(--bars));
   display: flex;
   align-items: center;
   gap: 24px;
 }
-.go :is(a, span) {
+.go a {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  color: var(--t);
-}
-.go span {
-  font-size: 0.9375rem;
-}
-.circle[data-wide] .go :is(a, span),
-.circle:not([data-live]):not([data-step="0"]) .go :is(a, span) {
   color: white;
 }
+
 @media (max-width: 559px), (max-aspect-ratio: 5/6) {
   .wide {
     display: none;
@@ -170,28 +184,24 @@
     display: block;
   }
   .stage {
-    --foot: calc(var(--pad) + 88px + env(safe-area-inset-bottom, 0px));
+    --foot: calc(var(--pad) + 88px + env(safe-area-inset-bottom, 0px) + var(--bars));
   }
-  /* The photograph takes what the two lines and their note leave, down to the button. */
-  .before {
-    display: flex;
-    flex-direction: column;
-    gap: 2svh;
-    height: 100%;
-    box-sizing: border-box;
-    padding: calc(var(--head) + 1svh) 0 var(--foot);
+  .question {
+    --size: min(19.6vw, 9.2svh);
   }
-  .before .words {
-    --most: 19svh;
-    position: static;
-    width: auto;
-    padding: 0 var(--pad);
+  .question .note {
+    max-width: none;
   }
-  .room {
-    position: relative;
-    inset: auto;
-    flex: 1;
-    min-height: 0;
+  /* The children take what the question and the button leave. */
+  .box {
+    --kids: calc((var(--scene) - var(--head) - 3 * min(19.6vw, 9.2svh) - 2 * var(--pad) - 128px) * 1.437);
+    bottom: calc(2 * var(--pad) + 56px + env(safe-area-inset-bottom, 0px) + var(--bars));
+  }
+  .meadow img {
+    object-position: 82% 50%;
+  }
+  .outside > video {
+    object-position: 74% 50%;
   }
   .note {
     margin-top: max(10px, 1.4svh);
@@ -204,15 +214,13 @@
     gap: 0 20px;
     right: var(--pad);
   }
-  .go span {
-    flex-basis: 100%;
-    order: -1;
-    min-height: 32px;
+  .circle[data-step="0"] .go :global(.pill) {
+    width: 100%;
   }
 }
 @media (max-height: 559px) and (min-aspect-ratio: 5/6) {
   .stage {
-    --foot: calc(var(--pad) + 44px + 6px);
+    --foot: calc(var(--pad) + 52px + 8px);
   }
   .note {
     margin-top: 14px;

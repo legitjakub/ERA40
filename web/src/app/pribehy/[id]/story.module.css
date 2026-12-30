@@ -1,48 +1,16 @@
 .page {
   background: var(--c-ink);
 }
-/* The story opens as a film, the way the homepage does (spec 020); a road
-   then opens over it into the colour of the story (spec 037). */
-.inside {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-.inside > * {
-  grid-area: 1 / 1;
-}
-.hero {
-  position: relative;
-  z-index: 2;
+.wait {
   min-height: 100svh;
-  pointer-events: none;
-}
-.heroText {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 100svh;
-  padding: calc(clamp(64px, 8vh, 80px) + 20px) calc(var(--side) + 72px) 44px
-    var(--side);
-  color: white;
-  pointer-events: none;
-}
-.heroText a {
-  pointer-events: auto;
-}
-.heroText:focus-within {
-  opacity: 1 !important;
 }
 .back {
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  /* The right padding is for the pause button at the bottom only. */
-  margin: 0 -72px auto 0;
+  margin: 0;
   align-items: center;
   white-space: nowrap;
-  padding-bottom: 30px;
   font-size: 0.9375rem;
   font-weight: var(--wght-ui);
   font-variant-numeric: tabular-nums;
@@ -54,52 +22,6 @@
   color: inherit;
   text-underline-offset: 5px;
 }
-.title {
-  margin: 0;
-  color: white;
-}
-.route {
-  display: block;
-  margin: 0 0 12px;
-  font-variation-settings:
-    "wdth" 100,
-    "wght" var(--wght-ui);
-  letter-spacing: normal;
-  line-height: 1.35;
-  font-size: clamp(1rem, 1.3vw, 1.2rem);
-  font-weight: var(--wght-ui);
-}
-.route span {
-  margin-inline: 0.45em;
-}
-.name {
-  display: block;
-  margin: 0;
-  font-size: clamp(4.4rem, 9vw, 10rem);
-  font-variation-settings:
-    "wdth" var(--wdth-display),
-    "wght" var(--wght-display);
-  letter-spacing: var(--ls-display);
-  line-height: 1.04;
-  animation: rise 0.9s var(--ease-out) both;
-}
-.label {
-  margin: 28px 0 0;
-  color: var(--c-mute);
-  font-size: var(--fs-meta);
-}
-@keyframes rise {
-  from {
-    transform: translateY(0.35em);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .name {
-    animation: none;
-  }
-}
-
 /* Previous / next story beside the counter (and swipe on touch, StorySwipe). */
 .pager {
   white-space: nowrap;
@@ -115,7 +37,7 @@
   min-height: 44px;
   color: inherit;
   text-decoration: none;
-  font-size: 1.125rem;
+  font-size: var(--fs-strong);
   border-radius: 50%;
   transition: background-color var(--dur-xs) var(--ease-out);
 }

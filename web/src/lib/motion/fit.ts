@@ -13,6 +13,7 @@ import { chase, clamp, mix as lerp } from "./math";
 const AXIS = [25, 40, 58, 80, 100, 125, 151];
 const TRACK = -1.6; // tracking, in the table's unit (advance at 100 px)
 const WEIGHT = 820;
+// In the table the 4 is a little wider than in the font: its bar would touch the next figure.
 const glyphs: Record<string, number[]> = table;
 
 function advance(char: string, width: number) {
@@ -83,6 +84,8 @@ export class FitLine {
   end = 0;
   width = 0;
   private font = 0;
+  /** Spec 043: one headline, one cut. A word too short for its line ends sooner, its letters are not stretched. */
+  private wide = 84;
   private chars: string[] = [];
   private cells: HTMLElement[] = [];
   private mid: number[] = [];
@@ -93,20 +96,28 @@ export class FitLine {
   private at = 0;
   private rest = 0;
   private seen = false;
+  /** The tile under the key word, and since when the line rests on the screen. */
+  private tile: HTMLElement | null = null;
+  private key = [0, 0];
+  private margin = 0;
+  private since = 0;
   private size: ResizeObserver;
   private view: IntersectionObserver;
 
   constructor(private box: HTMLElement, private row: HTMLElement, private still: boolean, private changed?: () => void) {
     row.dataset.live = "";
     this.size = new ResizeObserver(() => this.measure());
-    this.view = new IntersectionObserver(([entry]) => { this.seen = entry.isIntersecting; }, { rootMargin: "40px" });
+    this.view = new IntersectionObserver(([entry]) => { this.seen = entry.isIntersecting; if (!this.seen) this.light(false); }, { rootMargin: "40px" });
     this.size.observe(box);
     this.view.observe(box);
     if (!still) join(this);
   }
   /** Reads the letters React has written. */
   load() {
-    this.cells = [...this.row.children] as HTMLElement[];
+    this.cells = [...this.row.querySelectorAll("i")];
+    this.tile = this.row.querySelector("b");
+    this.key = (this.tile?.dataset.tile ?? "0 0").split(" ").map(Number);
+    if (this.still) this.light(true);
     this.chars = this.cells.map((cell) => cell.textContent ?? "");
     this.mid = this.chars.map((_, i) => (i + 0.5) / this.chars.length);
     this.measure();
@@ -117,14 +128,30 @@ export class FitLine {
     if (!(width > 0 && font > 0)) { this.width = 0; return; }
     this.width = width;
     this.font = font;
+    this.wide = this.row.hasAttribute("data-digits") ? 108 : 84;
+    // The tile is a little wider than its word, but never touches the edge of the screen.
+    const { left, right } = this.box.getBoundingClientRect();
+    this.margin = Math.min(font * 0.06, Math.max(4, Math.min(left, document.documentElement.clientWidth - right) * 0.7));
     this.last = [];
     this.draw();
     this.changed?.();
   }
+  /** Opens the tile, or shuts it out of sight so that it opens again on the next visit. */
+  private light(on: boolean) {
+    if (!on) this.since = 0;
+    if (this.tile || !on) this.row.toggleAttribute("data-on", on);
+  }
   look() {
-    if (!this.seen || !this.width || !(this.row.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true)) return false;
+    if (!this.seen || !this.width || !(this.row.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true)) {
+      if (this.since) this.light(false);
+      return false;
+    }
     const r = this.box.getBoundingClientRect(), px = (pointer.x - r.left) / r.width;
     const off = Math.max(0, r.top - pointer.y, pointer.y - r.bottom) / Math.max(60, r.height * 0.6);
+    if (this.tile && (this.since || (r.top > 0 && r.bottom < innerHeight))) {
+      this.since ||= performance.now();
+      if (performance.now() - this.since > 320) this.light(true);
+    }
     this.near = pointer.on && px > -0.05 && px < 1.05 ? clamp(1 - off, 0, 1) : 0;
     this.at = px;
     this.rest = clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1) * 0.8 + 0.1;
@@ -143,7 +170,7 @@ export class FitLine {
     const near = this.mid.map((m) => Math.exp(-(((m - this.focus) / 0.17) ** 2)));
     const at = (base: number, i: number) => clamp(base + 92 * amp * near[i], AXIS[0], AXIS[AXIS.length - 1]);
     // The shared base width that makes the letters fill the line exactly.
-    let low = -90, high = 160;
+    let low = -90, high = this.wide;
     for (let k = 0; k < 18; k++) {
       const base = (low + high) / 2;
       if (this.chars.reduce((sum, char, i) => sum + advance(char, at(base, i)), 0) > target) high = base; else low = base;
@@ -151,8 +178,9 @@ export class FitLine {
     // Every new width is a new font the browser has to build, so the letters
     // move in steps too small to see (about a pixel) and the fonts are used again.
     const step = this.font < 180 ? 2 : this.font < 360 ? 1 : 0.5;
-    let x = 0;
+    let x = 0, left = 0, right = 0;
     this.chars.forEach((char, i) => {
+      if (i === this.key[0]) left = x;
       const width = at(low, i), a = advance(char, width), cell = this.cells[i];
       if (this.last[i] === undefined || Math.abs(this.last[i] - width) > step * 0.75) {
         this.last[i] = clamp(Math.round(width / step) * step, AXIS[0], AXIS[AXIS.length - 1]);
@@ -162,7 +190,12 @@ export class FitLine {
       cell.style.transform = `translate3d(${(((x + (a - advance(char, this.last[i])) / 2) * this.font) / 100).toFixed(1)}px, 0, 0)`;
       this.mid[i] = (x + a / 2) / target;
       x += a;
+      if (i === this.key[1] - 1) right = x;
     });
+    if (this.tile) {
+      const pad = this.margin;
+      this.tile.style.transform = `translate3d(${((left * this.font) / 100 - pad).toFixed(1)}px, 0, 0) scaleX(${(((right - left) * this.font) / 10000 + pad / 50).toFixed(4)})`;
+    }
     this.end = (x * this.font) / 100;
   }
   stop() {
@@ -170,6 +203,8 @@ export class FitLine {
     this.size.disconnect();
     this.view.disconnect();
     delete this.row.dataset.live;
-    for (const cell of this.cells) cell.removeAttribute("style");
+    this.light(false);
+    this.tile?.removeAttribute("style");
+    for (const cell of this.cells) for (const name of ["transform", "font-variation-settings"]) cell.style.removeProperty(name);
   }
 }

@@ -1,0 +1,42 @@
+.key {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  margin: 0 -0.08em;
+  padding: 0 0.08em;
+}
+.key::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.04em 0 -0.02em;
+  background: var(--key);
+  clip-path: polygon(0 3.5%, 100% 0, 100% 100%, 0 96.5%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+/* Room for the accent of a capital: Č, Š, Ú. */
+.key.tall::before {
+  top: -0.1em;
+}
+/* Room for the tail of a j or a y. */
+.key.deep::before {
+  bottom: -0.13em;
+}
+.key[data-on] {
+  color: var(--key-t);
+  transition: color 0.2s linear 0.1s;
+}
+.key[data-on]::before {
+  transform: none;
+  transition: transform var(--dur-key) cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+/* The scene is still bringing the words: the tile opens once they stand. */
+[data-quiet] .key[data-on] {
+  color: inherit;
+  transition: none;
+}
+[data-quiet] .key[data-on]::before {
+  transform: scaleX(0);
+  transition: none;
+}

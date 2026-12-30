@@ -1,0 +1,34 @@
+/* The drawn Erasmák in the suitcase; its layers lean apart by --x and --y. */
+.case {
+  --x: 0;
+  --y: 0;
+  aspect-ratio: 3 / 4;
+  transform-origin: 50% 100%;
+}
+.case svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sheet {
+  position: absolute;
+  inset: 0 0 20%;
+}
+.sheet svg {
+  translate: calc(var(--x) * var(--d, 0) * 1px) calc(var(--y) * var(--d, 0) * 0.4px);
+}
+.turned {
+  animation: turn 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  transform-origin: 50% 100%;
+}
+@keyframes turn {
+  from { transform: scale(0.86, 0.7); }
+}
+.lid {
+  translate: calc(var(--x) * -12px) 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .turned { animation: none; }
+}

@@ -5,11 +5,12 @@ import { SkipLink } from "@/components/layout/SkipLink";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter, siteName } from "@/components/layout/SiteFooter";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
+import { CursorWord } from "@/components/cursor/CursorWord";
 import { RouteTransition } from "@/components/transitions/RouteTransition";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: siteName, template: "%s — Erasmus+ navždy" },
+  title: { default: siteName, template: "%s — Erasmus+ forever" },
   description:
     "40 let programu Erasmus+ (1987–2027), Česko od roku 1998. Příběhy o tom, kam lidi zkušenost posunula a co díky ní předávají dál. Chronologie, mapa Evropy a ověřená čísla DZS.",
   robots: {
@@ -31,6 +32,7 @@ export default function RootLayout({
           <SiteNav />
           {children}
           <SiteFooter />
+          <CursorWord />
           <RouteTransition />
         </SmoothScroll>
       </body>

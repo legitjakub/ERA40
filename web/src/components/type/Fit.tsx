@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { keyed } from "@/lib/lines";
 import { ems, FitLine, learn } from "@/lib/motion/fit";
 import s from "./Fit.module.css";
 
@@ -13,11 +14,14 @@ const rise = (text: string) => (/[ÁČĆĎÉĚÍŇÓŘŠŚŤÚŮÝŽ]/.test(text
  * the words: the words themselves stand in a heading beside it.
  * `h` is the height of the line in hundredths of the scene under the header.
  * `cap` keeps that height even when a short word does not reach the edge.
+ * Letters between asterisks are the key word (spec 040): once the line rests
+ * on the screen a tile opens behind them like a door and they change colour.
  */
-export function Fit({ text, h, digits = false, cap = false, className = "", lineRef, onChange }: {
+export function Fit({ text: marked, h, digits = false, cap = false, className = "", lineRef, onChange }: {
   text: string; h: number; digits?: boolean; cap?: boolean; className?: string;
   lineRef?: RefObject<FitLine | null>; onChange?: () => void;
 }) {
+  const { plain: text, from, to } = keyed(marked);
   const box = useRef<HTMLSpanElement>(null);
   const own = useRef<FitLine | null>(null);
   const change = useRef(onChange);
@@ -41,21 +45,25 @@ export function Fit({ text, h, digits = false, cap = false, className = "", line
     if (learn(text)) {
       const style = box.current!.style;
       style.setProperty("--narrow", ems(text, 30).toFixed(3));
-      style.setProperty("--wide", ems(text, digits ? 142 : 134).toFixed(3));
+      style.setProperty("--wide", ems(text, digits ? 104 : 66).toFixed(3));
     }
     own.current?.load();
-  }, [text, digits]);
+  }, [text, digits, from, to]);
 
   return (
     <span
       ref={box}
       className={`${s.fit} ${className}`}
-      style={{ "--h": h, "--narrow": ems(text, 30).toFixed(3), "--wide": ems(text, digits ? 142 : 134).toFixed(3), "--accent": `${rise(text)}em` } as CSSProperties}
+      style={{ "--h": h, "--narrow": ems(text, 30).toFixed(3), "--wide": ems(text, digits ? 104 : 66).toFixed(3), "--accent": `${rise(text)}em` } as CSSProperties}
       aria-hidden="true"
       data-fit={text}
     >
-      <span className={`${s.row} ${digits ? s.digits : ""} ${cap ? s.cap : ""}`}>
-        {[...text].map((char, i) => <i key={i}>{char}</i>)}
+      <span className={`${s.row} ${digits ? s.digits : ""} ${cap ? s.cap : ""}`} data-digits={digits || undefined}>
+        {to > from && <b className={/[gjpqy]/.test(text.slice(from, to)) ? s.deep : ""} data-tile={`${from} ${to}`}><u /></b>}
+        {[...text].map((char, i) => i >= from && i < to
+          // The tile slows down as it opens; a letter turns when the edge passes it.
+          ? <i key={i} data-key style={{ "--d": (1 - Math.cbrt(1 - (i - from + 0.5) / (to - from))).toFixed(3) } as CSSProperties}>{char}</i>
+          : <i key={i}>{char}</i>)}
       </span>
     </span>
   );

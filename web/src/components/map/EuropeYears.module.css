@@ -3,12 +3,12 @@
   position: relative;
 }
 .years[data-live] {
-  height: calc((var(--steps) - 1) * 88svh + var(--scene));
+  height: calc((var(--steps) - 1) * 88svh + var(--full));
 }
 .stage {
   --foot: 88px; /* where the text under the year ends, and how high it is */
   --facts: 158px;
-  cursor: ew-resize;
+  cursor: var(--cur-sides);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -20,6 +20,14 @@
 .stop {
   position: absolute;
   top: calc(var(--k) * (100% - 100svh) / (var(--steps) - 1));
+}
+@media (max-aspect-ratio: 5/6) and (min-height: 560px) {
+  .years[data-live] {
+    height: auto;
+  }
+  .stop {
+    top: 0;
+  }
 }
 /* The year ends where its text begins, and before the map begins. */
 .stage > .word {
@@ -54,7 +62,7 @@
   stroke: rgb(255 255 255 / 0.6);
   stroke-width: 1.1;
   transition: fill 0.35s;
-  cursor: pointer;
+  cursor: var(--cur-hand);
 }
 .land[data-state] {
   fill: white;
@@ -107,13 +115,14 @@
 }
 .facts h3 {
   margin: 0.5em 0 0.2em;
-  font-size: clamp(1.25rem, 1.9vw, 1.9rem);
+  font-size: var(--fs-lead);
   font-variation-settings: "wdth" 75, "wght" 760;
   line-height: 1.1;
 }
 .facts p {
   margin: 0;
-  line-height: 1.4;
+  font-size: var(--fs-note);
+  line-height: 1.35;
 }
 .facts > div > a {
   display: inline-flex;
@@ -129,7 +138,7 @@
   position: absolute;
   z-index: 1;
   left: var(--pad);
-  bottom: 20px;
+  bottom: calc(20px + var(--bars));
   width: calc(100% - 2 * var(--pad));
   height: 44px;
   margin: 0;
@@ -137,7 +146,7 @@
   -webkit-appearance: none;
   background: linear-gradient(currentColor, currentColor) center / 100% 4px no-repeat;
   color: inherit;
-  cursor: ew-resize;
+  cursor: var(--cur-sides);
 }
 .time::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -160,7 +169,7 @@
 /* An upright screen: the year, under it the map, under the map its text. */
 @media (max-width: 559px), (max-aspect-ratio: 5/6) {
   .stage {
-    --facts: 218px;
+    --facts: 232px;
   }
   .stage > .word {
     --most: 24svh;
@@ -172,21 +181,18 @@
   .map {
     left: 0;
     right: 0;
-    top: calc(var(--head) + min(18.4svh, 45vw) + 1svh);
+    top: calc(var(--head) + min(18.4svh, 45vw) + 2.8svh); /* Norway stays clear of the year */
     bottom: auto;
     width: 100%;
-    height: calc(var(--scene) - var(--head) - min(18.4svh, 45vw) - 1svh - 68px - var(--facts));
+    height: calc(var(--scene) - var(--head) - min(18.4svh, 45vw) - 2.8svh - 68px - var(--facts));
   }
   .facts {
     right: var(--pad);
-    bottom: 68px;
+    bottom: calc(68px + var(--bars));
     width: auto;
   }
   .facts strong {
     font-size: 2.9rem;
-  }
-  .facts p {
-    font-size: 0.95rem;
   }
 }
 @media (max-height: 559px) and (min-aspect-ratio: 5/6) {
@@ -219,7 +225,7 @@
 }
 @media (max-width: 559px) and (max-height: 699px) {
   .stage {
-    --facts: 186px;
+    --facts: 208px;
   }
   .facts strong {
     font-size: 2.2rem;

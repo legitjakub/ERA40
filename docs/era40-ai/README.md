@@ -23,7 +23,7 @@ Trvalá znalostní báze pro vylepšování **existujícího** webu ERA40 (40 le
 | `workflows/` | Reference → specifikace → schválení → implementace → QA |
 | `decisions/` | Rozhodnutí, poučení, QA nálezy |
 | `technical/capability-map.md` | Fáze 11: šest disciplín → technika → stav znalostí |
-| `motion/creative-language.md` | Motivy (40, navždy, propojení, cesta, lidé, proměna, čas) a gramatika Trasy |
+| `motion/creative-language.md` | Motivy (40, forever, propojení, cesta, lidé, proměna, čas) a gramatika Trasy |
 | `motion/audit-2026-11-14.md` | Audit přechodů kapitol, nálezy, co zamítnuto |
 | `motion/specs/` | Specifikace ke schválení (001–004) |
 

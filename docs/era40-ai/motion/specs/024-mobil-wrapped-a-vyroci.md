@@ -30,7 +30,7 @@ Priorita: mobil. Desktop nesmí utrpět. Žádné generické fade-iny, jeden jaz
 | Úvodní film | Na mobilu přes celou obrazovku bez bílých okrajů. Na počítači se při scrollu dál přivírá do zaobleného okna. Pozadí pod filmem je mátové, ne bílé. |
 | Tečkované čáry | Všude jsou slabé plné linky. |
 | Menu | Tmavá místnost s očíslovanými řádky (číslo, název, poznámka, šipka). Kapitoly úvodu jsou vodorovný pás čipů. „Omezit pohyb“ je přepínač. |
-| Patička | Tmavá: výzva „Co z tvé cesty pokračuje?“, pás cest z příběhů, značka „Erasmus+ navždy“, odkazy velkým písmem, loga na bílých štítcích. Na úvodní stránce výzva chybí, protože tam končí kapitola Budoucnost. |
+| Patička | Tmavá: výzva „Co z tvé cesty pokračuje?“, pás cest z příběhů, značka „Erasmus+ forever“, odkazy velkým písmem, loga na bílých štítcích. Na úvodní stránce výzva chybí, protože tam končí kapitola Budoucnost. |
 | Tlačítka | Společný systém `.pill`: plně zaoblené, se šipkou v kroužku, který se při najetí pootočí. Varianty žlutá, světlá, inkoustová, obrysová a bez šipky. Použito ve filmu, příbězích, kvízu, mapě, formuláři, 404 a O výročí. |
 | 06 Návrat a 07 Čísla v úvodu | Nový „Wrapped“: připnutá scéna, jedna obrazovka na myšlenku, střih plochou barvou a v pozadí pomalu kreslené linky cest. Návrat: „Pobyt skončil. Zkušenost ne.“ a „Komu se to vrátilo?“ (tři karty). Čísla: počítadlo do 411 400, pásy sektorů podle podílu, 86 % vyplněné textem, dvojice 450 000 a 103 mil. €. Zdroje u každého čísla. |
 | `/40-let` | Stoh obálek: každý rok je obálka s hřbetem, dobovou nebo ilustrační fotkou, velkým rokem a textem. Další obálka přijede zdola, předchozí se nakloní a odjede. Šipky ↑/↓ a počitadlo „01 / 07“. Pod tím stejná Wrapped čísla „Erasmus z Česka v číslech“. Kolo a pruhy sektorů jsou smazané. |

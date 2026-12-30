@@ -5,25 +5,23 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as Pointer } from "react";
 import { Fit } from "@/components/type/Fit";
 import { stats } from "@/content/stats";
-import { getStory } from "@/content/stories";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import s from "./FactThrow.module.css";
 
-type Kind = "fakt" | "model";
+type Kind = "fakt" | "omyl";
 type Card = { text: string; kind: Kind; photo: string; alt: string; note: string; link: { href: string; label: string } };
 
 const count = new Intl.NumberFormat("cs-CZ").format(stats.find((stat) => stat.id === "outgoing-cz")?.value ?? 0);
-const tereza = getStory("valencie"), jana = getStory("ucitelka");
 const cards: Card[] = [
   { text: "V\u00a0roce 2027 bude v\u00a0Erasmu poprvé všech 35 zemí najednou.", kind: "fakt", photo: "/media/placeholders/ph-eu-flag.jpg", alt: "Vlajka Evropské unie", note: "Vracejí se Británie i\u00a0Švýcarsko. Dřív vždycky aspoň jedna země chyběla.", link: { href: "/#historie", label: "Podívat se na mapu" } },
-  { text: `${tereza?.name} vyjela do Valencie a\u00a0poprvé tam řekla nahlas, co si myslí, v\u00a0cizím jazyce.`, kind: "model", photo: "/media/stories/valencie.jpg", alt: "Přátelé u společné večeře", note: `${tereza?.name} je modelová postava. Její příběh skládá zkušenosti, které lidé po Erasmu popisují často.`, link: { href: "/pribehy/valencie", label: "Přečíst příběh" } },
+  { text: "Žáci z\u00a0Bruselu si zahráli na Evropský parlament. Bez tlumočníků.", kind: "fakt", photo: "/media/story-films/anne.jpg", alt: "Studenti u\u00a0skleněné tabule", note: "Hledali kompromis anglicky, i\u00a0když se zpočátku báli mluvit. Jejich učitelka je Anne.", link: { href: "/pribehy/anne", label: "Přečíst příběh" } },
   { text: `Z\u00a0Česka vyjelo s\u00a0Erasmem ${count} lidí.`, kind: "fakt", photo: "/media/placeholders/ph-map-pins.jpg", alt: "Špendlíky na mapě Evropy", note: "Od roku 1998. A\u00a0ještě víc lidí přijelo k\u00a0nám.", link: { href: "/#cisla", label: "Podívat se na čísla" } },
-  { text: "Na fotografiích jsou skuteční účastníci Erasmu.", kind: "model", photo: "/media/placeholders/ph-group.jpg", alt: "Studenti na schodech před univerzitou", note: "Fotografie a\u00a0záběry jsou ilustrační. Konkrétní účastníky nezobrazují.", link: { href: "/pribehy", label: "Projít příběhy" } },
-  { text: "Česko se do evropských vzdělávacích programů zapojilo v\u00a0roce 1998.", kind: "fakt", photo: "/media/placeholders/ph-charles-bridge.jpg", alt: "Karlův most v Praze nad Vltavou", note: "První čeští studenti vyjeli v\u00a0akademickém roce 1998/1999.", link: { href: "/40-let", label: "Projít čtyřicet let" } },
-  { text: `${jana?.name} od návratu z\u00a0Tampere učí venku každý pátek.`, kind: "model", photo: "/media/stories/ucitelka.jpg", alt: "Učitelka s dětmi při výuce venku", note: "Modelová postava. Skutečné příběhy teprve sbíráme, a\u00a0to jen se souhlasem autorů.", link: { href: "/zapojte-se", label: "Sdílet svůj příběh" } },
+  { text: "Erasmus je jen pro vysokoškoláky.", kind: "omyl", photo: "/media/placeholders/ph-group.jpg", alt: "Studenti na schodech před univerzitou", note: "Vyjíždí i\u00a0mládež, odborné školy, žáci a\u00a0učitelé ze škol nebo lidé ze vzdělávání dospělých.", link: { href: "/#cisla", label: "Podívat se, kdo jel" } },
+  { text: "86 lidí ze 100 říká, že výjezd přispěl k\u00a0jejich spokojenosti se životem.", kind: "fakt", photo: "/media/placeholders/ph-friends-wall.jpg", alt: "Přátelé sedí na zídce", note: "Odpovídali účastníci z\u00a0Česka v\u00a0roce 2022.", link: { href: "/#cisla", label: "Podívat se na čísla" } },
+  { text: "Čeští studenti mohli na Erasmus až po vstupu do Evropské unie.", kind: "omyl", photo: "/media/placeholders/ph-charles-bridge.jpg", alt: "Karlův most v Praze nad Vltavou", note: "První vyjeli už v\u00a0akademickém roce 1998/1999. Do vstupu do unie zbývalo šest let.", link: { href: "/40-let", label: "Projít čtyřicet let" } },
 ];
-const label: Record<Kind, string> = { fakt: "Ověřený fakt", model: "Modelové" };
-const sides: { kind: Kind; name: string; ground: string }[] = [{ kind: "fakt", name: "Fakt", ground: "azure" }, { kind: "model", name: "Model", ground: "coral" }];
+const label: Record<Kind, string> = { fakt: "Fakt", omyl: "Omyl" };
+const sides: { kind: Kind; name: string; ground: string }[] = [{ kind: "fakt", name: "Fakt", ground: "azure" }, { kind: "omyl", name: "Omyl", ground: "coral" }];
 
 /*
  * Spec 037 · the screen has two sides. A statement stands between them on its
@@ -55,7 +53,7 @@ export function FactThrow() {
   const lean = (dx: number) => {
     const el = card.current!;
     el.style.transform = dx ? `translate(${dx}px, ${Math.abs(dx) * 0.06}px) rotate(${dx * 0.04}deg)` : "";
-    el.parentElement!.dataset.lean = dx < -24 ? "fakt" : dx > 24 ? "model" : "";
+    el.parentElement!.dataset.lean = dx < -24 ? "fakt" : dx > 24 ? "omyl" : "";
   };
   const down = (event: Pointer<HTMLDivElement>) => {
     if (reduced || event.button) return;
@@ -75,19 +73,19 @@ export function FactThrow() {
     const h = held.current;
     if (!h || h.id !== event.pointerId) return;
     held.current = null;
-    if (event.type === "pointerup" && (Math.abs(h.far) > innerWidth * 0.12 || (Math.abs(h.vx) > 0.5 && Math.abs(h.far) > 24))) return void choose(h.far < 0 ? "fakt" : "model");
+    if (event.type === "pointerup" && (Math.abs(h.far) > innerWidth * 0.12 || (Math.abs(h.vx) > 0.5 && Math.abs(h.far) > 24))) return void choose(h.far < 0 ? "fakt" : "omyl");
     card.current!.animate([{ transform: card.current!.style.transform || "none" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.3,1.5,.5,1)" });
     lean(0);
   };
 
   if (done)
     return (
-      <section className={`scene ${s.game} ${s.score}`} data-ground="sun" data-head="sun" aria-labelledby="fact-title">
-        <h2 id="fact-title" className="visually-hidden" ref={title} tabIndex={-1}>Fakt, nebo model? Výsledek {right} z {cards.length}</h2>
+      <section data-part className={`scene ${s.game} ${s.score}`} data-ground="sun" data-head="sun" aria-labelledby="fact-title">
+        <h2 id="fact-title" className="visually-hidden" ref={title} tabIndex={-1}>Fakt, nebo omyl? Výsledek {right} z {cards.length}</h2>
         <Fit text={`${right} ze ${cards.length}`} h={64} digits />
         <Image className={s.people} src="/media/cut/schody.webp" alt="" width={1700} height={1289} sizes="60vw" />
         <div className={s.end}>
-          <p>{right === cards.length ? "Všechno sedí. Fakta i\u00a0modelové příběhy rozeznáš." : "Nevadí. U\u00a0každého modelového příběhu je to napsané."}</p>
+          <p>{right === cards.length ? "Všechno sedí. O\u00a0Erasmu víš své." : "Nevadí. Teď už víš, jak to je."}</p>
           <div className={s.actions}>
             <button type="button" className="pill" onClick={() => { setAnswers([]); go(0); }}>Zkusit znovu</button>
             <Link href="/pribehy">Projít příběhy</Link>
@@ -96,10 +94,10 @@ export function FactThrow() {
       </section>
     );
   return (
-    <section className={`scene ${s.game}`} data-ground="azure" data-head={chosen ? (now.kind === "fakt" ? "azure" : "coral") : "ink"} aria-labelledby="fact-title">
-      <h2 id="fact-title" className="visually-hidden" ref={title} tabIndex={-1}>Fakt, nebo model?</h2>
-      <p className="visually-hidden">Data a&nbsp;historie na webu jsou ověřené. Příběhy a&nbsp;fotografie jsou zatím modelové. Poznáš, co je co?</p>
-      {!chosen && <p className={s.bar}><strong>Poznáš, co je co?</strong> <span>Hoď tvrzení na jednu stranu.</span> <b>{at + 1} ze {cards.length}</b></p>}
+    <section data-part className={`scene ${s.game}`} data-ground="azure" data-head={chosen ? (now.kind === "fakt" ? "azure" : "coral") : "ink"} aria-labelledby="fact-title">
+      <h2 id="fact-title" className="visually-hidden" ref={title} tabIndex={-1}>Fakt, nebo omyl?</h2>
+      <p className="visually-hidden">Šest vět o&nbsp;Erasmu. Poznáš, co je fakt a&nbsp;co omyl?</p>
+      {!chosen && <p className={s.bar}><strong>Fakt, nebo omyl?</strong> <span>Hoď tvrzení na jednu stranu.</span> <b>{at + 1} ze {cards.length}</b></p>}
       <div className={s.sides}>
         {sides.map(({ kind, name, ground }) => (
           <button key={kind} type="button" className={s.side} data-side={kind} data-ground={ground} onClick={() => void choose(kind)} disabled={!!chosen}>
@@ -108,7 +106,7 @@ export function FactThrow() {
           </button>
         ))}
         {!chosen && (
-          <div key={at} ref={card} className={s.card} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          <div key={at} ref={card} className={s.card} data-say="Hoď" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
             <div className={s.photo}><Image src={now.photo} alt={now.alt} fill sizes="(max-aspect-ratio: 5/6) 84vw, 40vw" draggable={false} /></div>
             <p className={s.statement}>{now.text}</p>
           </div>
@@ -116,7 +114,7 @@ export function FactThrow() {
       </div>
       {chosen && (
         <div className={s.answer} data-ground={now.kind === "fakt" ? "azure" : "coral"} data-from={now.kind} aria-live="polite">
-          <Fit text={chosen === now.kind ? "Ano, " + (now.kind === "fakt" ? "fakt" : "model") : "Ne, " + (now.kind === "fakt" ? "fakt" : "model")} h={42} />
+          <Fit text={chosen === now.kind ? "Ano, " + (now.kind === "fakt" ? "fakt" : "omyl") : "Ne, " + (now.kind === "fakt" ? "fakt" : "omyl")} h={42} />
           <div className={s.why}>
             <div>
               <p className={s.statement}>{now.text}</p>

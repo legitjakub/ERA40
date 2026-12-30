@@ -14,7 +14,7 @@
 /* Spec 038: the windows rise over the scene before them. */
 .windows[data-over] {
   z-index: 2;
-  margin-top: -100svh;
+  margin-top: calc(-100svh - var(--bars));
 }
 .windows[data-rising] {
   background: none;
@@ -160,7 +160,7 @@
   line-height: 0.95;
 }
 .quote {
-  font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+  font-size: var(--fs-note);
   line-height: 1.35;
 }
 .enter,
@@ -175,7 +175,7 @@
   color: var(--c-ink);
   font-size: 1rem;
   font-weight: var(--wght-ui);
-  cursor: pointer;
+  cursor: var(--cur-hand);
 }
 .intro {
   position: absolute;
@@ -198,7 +198,7 @@
   line-height: 0.92;
 }
 .intro p {
-  margin: 22px 0 0;
+  margin: 38px 0 0; /* the tile of the key word hangs under its line */
   font-size: var(--fs-lead);
   line-height: 1.35;
 }
@@ -218,7 +218,7 @@
   background: color-mix(in srgb, var(--c-ink) 72%, transparent);
   color: white;
   font-size: var(--fs-meta);
-  cursor: pointer;
+  cursor: var(--cur-hand);
 }
 @media (hover: hover) and (pointer: fine) {
   .window:hover .enter,
@@ -255,8 +255,8 @@
     font-size: min(18.5vw, 12svh);
   }
   .intro p {
-    margin-top: 14px;
-    font-size: 1.125rem;
+    margin-top: 24px;
+    font-size: var(--fs-strong);
   }
   .intro button {
     align-self: flex-start;
@@ -280,9 +280,16 @@
     width: max(100vw, 100svh);
     transform: translateX(calc(-50% + var(--aim)));
   }
-  .window::before,
   .city {
     display: none;
+  }
+  /* Ink behind the header and the number of the story. */
+  .window::before,
+  .wall li[data-open] .window::before {
+    inset: 0 0 auto;
+    height: 170px;
+    background: linear-gradient(color-mix(in srgb, var(--c-ink) 74%, transparent) 40%, transparent);
+    opacity: 1;
   }
   .window::after {
     inset: 38% 0 0;
@@ -355,7 +362,7 @@
   .windows[data-chapter] .story {
     left: var(--pad);
     right: var(--pad);
-    bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px) + var(--bars));
   }
 }
 /* Jakub 17. 12.: the feed moves like Reels. One push, one story: the scroll
@@ -403,7 +410,7 @@
    of the screen and its greeting opens with it. */
 .windows[data-chapter] {
   --wide: 7fr;
-  height: var(--scene);
+  height: var(--full);
   min-height: 0;
   overflow: hidden;
 }
@@ -559,5 +566,14 @@
     background: currentColor;
     clip-path: polygon(0 0, 100% 50%, 0 100%);
     translate: 2px 0;
+  }
+}
+/* A phone on its side: the name of the place stands aside, not in the title. */
+@media (max-height: 559px) and (min-aspect-ratio: 5/6) {
+  .reel b {
+    top: auto;
+    right: var(--side);
+    bottom: 24px;
+    left: auto;
   }
 }

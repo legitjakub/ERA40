@@ -48,11 +48,12 @@ try {
       row.stateAtRouteChange=await page.locator('[data-route-transition]').getAttribute('data-state');
       // Spec 024: the cover carries the name of the page it opens.
       row.name=await page.locator('[data-route-type]').textContent();
-      if(!reduced)assert.equal(row.name,'Sdílet příběh','the cover names the destination');
+      if(!reduced)assert.equal(row.name,'Sdílet svůj příběh','the cover names the destination');
       if(!reduced){
         await page.waitForFunction(()=>document.querySelector('[data-route-transition]').dataset.state==='full');
         if([390,1440].includes(width)){
-          await page.locator('[data-route-transition]').evaluate(root=>root.getAnimations({subtree:true}).forEach(animation=>{animation.pause();animation.currentTime=500;}));
+          await page.locator('[data-route-transition]').evaluate(root=>root.getAnimations({subtree:true}).forEach(animation=>{const {delay,iterations}=animation.effect.getTiming();animation.pause();animation.currentTime=500+(iterations===Infinity?0:delay);}));
+          // From the menu the road starts later (spec 045): its colour is already over the screen.
           // Spec 036: half way the road has opened over the whole page and one thing stands on it.
           row.road=await page.evaluate(()=>{const box=e=>e.getBoundingClientRect(),halves=[...document.querySelectorAll('[data-route-half]')].map(box),thing=box(document.querySelector('[data-route-thing]'));return{left:Math.min(...halves.map(r=>r.left)),right:innerWidth-Math.max(...halves.map(r=>r.right)),top:Math.max(...halves.map(r=>r.top)),bottom:innerHeight-Math.min(...halves.map(r=>r.bottom)),thing:thing.width,on:thing.right>0&&thing.left<innerWidth&&thing.bottom>0&&thing.top<innerHeight};});
           assert.ok(['left','right','top','bottom'].every(side=>row.road[side]<=0.5)&&row.road.thing>60&&row.road.on,`the road covers the page: ${JSON.stringify(row.road)}`);
@@ -75,8 +76,8 @@ try {
   await check('Window → story hands the film over, without the panel',async()=>{
     const {page,context}=await prepare();await link(page,'/pribehy');await page.waitForURL('**/pribehy');await idle(page);
     await page.evaluate(()=>{window.__blueFrames=[];window.__watch=setInterval(()=>{if(document.querySelector('[data-route-transition]').hasAttribute('data-active'))window.__blueFrames.push(performance.now());},10);});
-    const card=page.locator('main a[href="/pribehy/praha-in"]').first();await card.focus();await page.keyboard.press('Enter');
-    await page.waitForURL('**/pribehy/praha-in');await page.waitForTimeout(600);
+    const card=page.locator('main a[href="/pribehy/anne"]').first();await card.focus();await page.keyboard.press('Enter');
+    await page.waitForURL('**/pribehy/anne');await page.waitForTimeout(600);
     assert.ok(await page.locator('[data-story-film]').isVisible());
     const fullFrames=await page.evaluate(()=>{clearInterval(window.__watch);return window.__blueFrames.length;});
     assert.equal(fullFrames,0);await context.close();return {fullFrames};
@@ -108,8 +109,8 @@ try {
     await link(page,'/zapojte-se');await page.waitForURL('**/zapojte-se');await idle(page);
     assert.ok(await page.getByRole('heading',{level:1}).isVisible());
     await link(page,'/pribehy');await page.waitForURL('**/pribehy');await idle(page);
-    await page.locator('main a[href="/pribehy/praha-in"]').first().focus();await page.keyboard.press('Enter');
-    await page.waitForURL('**/pribehy/praha-in');await page.getByRole('heading',{level:1}).waitFor();await idle(page);
+    await page.locator('main a[href="/pribehy/anne"]').first().focus();await page.keyboard.press('Enter');
+    await page.waitForURL('**/pribehy/anne');await page.getByRole('heading',{level:1}).waitFor();await idle(page);
     assert.equal(await page.locator('[data-route-transition]').getAttribute('data-active'),null);
     assert.ok(await page.getByRole('heading',{level:1}).isVisible());
     await context.close();return 'panel fallback and film handover on actual Next routes';

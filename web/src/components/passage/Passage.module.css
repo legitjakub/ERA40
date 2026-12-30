@@ -25,6 +25,10 @@
   height: calc(100svh + 1.5px); /* no hairline over the chapter that comes */
   background: var(--g);
 }
+.air {
+  position: absolute;
+  inset: 0;
+}
 .thing {
   position: absolute;
   left: 0;

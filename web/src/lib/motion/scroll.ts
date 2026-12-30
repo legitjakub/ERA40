@@ -20,3 +20,9 @@ export function scrollToPosition(top: number, reduced: boolean) {
     window.scrollTo({ top, behavior: reduced ? "instant" : "smooth" });
   }
 }
+
+/** Straight there, with nothing moving on the way: for a jump behind a cover. */
+export function placeAt(top: number) {
+  if (current) current.scrollTo(top, { immediate: true, force: true });
+  else window.scrollTo({ top, behavior: "instant" });
+}

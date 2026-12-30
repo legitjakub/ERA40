@@ -3,23 +3,12 @@
 :root {
   /* Colour */
   --c-eu-blue: #004494; /* EU emblem blue: titles, links, buttons, the Trasa */
-  --c-eplus: #007fc7; /* Erasmus+ blue: large text ≥24px, graphics. Not small text on white (4.3:1) */
-  --c-eplus-ink: #006ba8; /* links / small text on white (5.7:1) */
   --c-yellow: #ffed00; /* EU yellow: accent only, on blue/ink. Never text on white */
   --c-ink: #0b1b33;
   --c-paper: #ffffff;
-  --c-sky: #eaf1f7;
   --c-heading: var(--c-eu-blue); /* every title and large figure on light */
-  /* Flat fields, same values as content/fields.ts (spec 020) */
-  --f-sun: #ffe36e;
-  --f-mint: #b5e2cd;
-  --f-coral: #ffbfa8;
-  --f-sky: #cfe4f5;
-  --c-white: #ffffff;
   --c-mute: #3a475d;
   --c-line: #c9d6e3;
-  --c-field-line: #7d8a9c; /* form field borders: 3.5:1 on white (WCAG 1.4.11) */
-  --c-scrim: rgb(11 27 51 / 0.45);
   /* Spec 035 (approved 29. 12. 2026): one strong ground per homepage chapter.
      EU yellow and the topic colours of the Erasmus+ manual (p. 7), which it
      offers there as suggestions. --t-* is the type that stands on each. */
@@ -37,6 +26,12 @@
   --t-azure: #ffffff; /* 4.6:1 */
   --g-green: #689f38;
   --t-green: #0b1b33; /* 5.4:1 */
+  /* Spec 046: the cursors, drawn by scripts/cursors.mjs in the block at the end of this file. */
+  --cur-arrow: auto;
+  --cur-hand: pointer;
+  --cur-open: grab;
+  --cur-fist: grabbing;
+  --cur-sides: ew-resize;
   --c-focus-inner: #ffed00; /* focus ring, inner (on blue/ink) */
   --c-focus-outer: #0b1b33; /* focus ring, outer (on white/sky) */
 
@@ -45,20 +40,16 @@
     "Roboto Flex Variable", "Roboto Flex", Roboto, Arial, sans-serif;
   /* Mobile minimums keep long Czech words inside ~312 px of content at 360 px;
      the slopes still reach the same desktop sizes (1440 px ≈ 193 / 112 / 64 px). */
-  --fs-display-xl: clamp(2.75rem, 13.8vw - 0.35rem, 13.75rem);
-  --fs-display: clamp(2.25rem, 0.6rem + 7.5vw, 7rem);
-  --fs-h2: clamp(1.875rem, 1.2rem + 3.4vw, 4rem);
-  --fs-lead: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
-  --fs-body: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
-  --fs-meta: 0.875rem;
+  /* Spec 043, one scale under the giant lines: lead, note, strong, body (17 px), meta. */
+  --fs-lead: clamp(1.3rem, 2vw, 2.3rem);
+  --fs-strong: 1.1875rem;
+  --fs-note: clamp(1.0625rem, 0.3rem + 0.9vw + 0.6svh, 2.4rem); /* spec 041: the sentence under a giant line */
+  --fs-meta: clamp(0.875rem, 0.6rem + 0.36vw, 1.2rem);
   --radius-card: clamp(18px, 2vw, 28px); /* spec 024: cards and windows */
   --sheet-r: clamp(24px, 3vw, 40px); /* spec 028: the rounded top of a sheet */
   --band-y: clamp(64px, 11vh, 128px); /* spec 028: the space above and below every section */
   --fs-chapter: clamp(2.8rem, 6.2vw, 7rem); /* spec 023: every homepage chapter title */
-  --lh-display: 0.9;
-  --lh-body: 1.55;
   /* Roboto Flex: four weight roles and two widths. Use these, not raw numbers. */
-  --wght-text: 400; /* body, lead, form input */
   --wght-ui: 600; /* meta, labels, buttons, navigation */
   --wght-heading: 740; /* subheadings, emphasis, small titles */
   --wght-display: 820; /* display headings and large figures */
@@ -67,25 +58,21 @@
   --ls-display: -0.018em; /* every display heading and large figure */
 
   /* Layout */
-  --max-w: 1440px;
   --side: clamp(20px, 6vw, 92px); /* one page edge for the header and every chapter */
-  --gutter: 24px;
-  --cols: 12;
-  --section-pad: clamp(96px, 14vh, 200px);
   --radius-control: 999px; /* spec 024: round controls */
 
   /* Spec 035: a homepage chapter is one screen, filled from edge to edge. */
   --pad: clamp(14px, 1.7vw, 28px); /* the edge of the screen inside a scene */
   --head: clamp(64px, 8vh, 80px); /* the header lies over the top of a scene */
   --scene: max(560px, 100svh);
+  --bars: 0px; /* spec 044: what a phone browser frees when its bars leave (globals.css, [data-parts]) */
+  --full: calc(var(--scene) + var(--bars)); /* the height of a scene with its ground; what is read stays within --scene */
   --unit: calc((var(--scene) - var(--head)) / 100); /* 1 % of what the header leaves */
   --fit-k: 1; /* the same words take less height on an upright screen */
 
   /* Motion (mirror of src/motion/presets.ts) */
   --dur-xs: 0.3s;
-  --dur-s: 0.6s;
-  --dur-m: 0.9s;
-  --dur-l: 1.4s;
+  --dur-key: 0.75s; /* spec 040: the tile of a key word opens */
   --dur-route: 1s; /* approved choreography 014, UI handoff only */
   --dur-route-fade: 0.16s; /* reduced motion / no native shared photo */
   /* D-007 (decided 15. 11., delegated by Jakub): CSS matches GSAP.
@@ -94,29 +81,10 @@
   --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* Trasa motif */
-  --trasa-stroke: 2px;
-  --trasa-station: 10px;
-
   /* Layers */
-  --z-canvas: 0;
-  --z-content: 1;
-  --z-header: 50;
   --z-overlay: 100;
 }
 
-@media (max-width: 1023px) {
-  :root {
-    --gutter: 16px;
-    --trasa-stroke: 1.5px;
-  }
-}
-
-@media (max-width: 767px) {
-  :root {
-    --section-pad: clamp(56px, 8vh, 64px);
-  }
-}
 @media (max-width: 559px), (max-aspect-ratio: 5/6) {
   :root {
     --fit-k: 0.72;
@@ -127,5 +95,17 @@
   :root {
     --head: 56px;
     --scene: max(320px, 100svh);
+  }
+}
+/* Native cursors, so they never lag. Who asks for higher contrast or forced colours keeps the ones of the system. */
+@supports (cursor: image-set(url("/cursors/arrow.png") 1x) 2 2, auto) {
+  @media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-contrast: no-preference) {
+    :root {
+      --cur-arrow: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x) 2 2, auto;
+      --cur-hand: image-set(url("/cursors/hand.png") 1x, url("/cursors/hand@2x.png") 2x) 12 2, pointer;
+      --cur-open: image-set(url("/cursors/open.png") 1x, url("/cursors/open@2x.png") 2x) 16 14, grab;
+      --cur-fist: image-set(url("/cursors/fist.png") 1x, url("/cursors/fist@2x.png") 2x) 16 14, grabbing;
+      --cur-sides: image-set(url("/cursors/sides.png") 1x, url("/cursors/sides@2x.png") 2x) 16 16, ew-resize;
+    }
   }
 }

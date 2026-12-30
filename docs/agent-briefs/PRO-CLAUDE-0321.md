@@ -69,7 +69,7 @@ Stav v e4de4d7 na boxu **neověřen**. V 8a216a7 řada věcí ještě zbývala (
 | 10 | Nezlomitelná mezera po jednopísmenných předložkách; `text-wrap: balance` / `pretty`; sirotek „zdá.“ | `EuropeMap.tsx:92` |
 | 11 | Mobilní minima display písma + `overflow-wrap` / `hyphens: auto` (lang cs); `--section-pad` na mobilu ~56–64 px | `tokens.css:22`, `story.module.css:45`, `EuropeMap.module.css:19` |
 | 12 | Menu: zavírací křížek a položky ≥ 44 px | `SiteNav.module.css` `.close` |
-| 13 | Branding „Erasmus+ navždy“, patička, `<title>`, „Zapoj se“, aria-label. Část (wordmark) je v 6230328 — header neopravovat | viz §2 |
+| 13 | Branding „Erasmus+ forever“, patička, `<title>`, „Zapoj se“, aria-label. Část (wordmark) je v 6230328 — header neopravovat | viz §2 |
 | 14 | Mapa: hit-area měst ≥ 44 px, „Číst příběh“ ≥ 44 px, ořez západu na mobilu | `EuropeMap.tsx:167`, `EuropeMap.module.css:172–179, 209–217` |
 | 15 | Kvíz „Zpět“/`.text`, detail „Všechny příběhy“ (`.back a`; A–C už hotové — ověř, ať se nezdvojuje), /zapojte-se po odeslání | `EraQuiz.module.css:97–101, 289–292`, `story.module.css:19–32`, `JoinForm.module.css:346–357` |
 | 16 | Tehdy/teď na ≤ 680 px skládat pod sebe (fotka nahoře, text „Dnes“ na plnou šířku). **To není přepínač v 06** — ten je hotový | `ThenNow.module.css` (v zápisech `:316–319`; v starší kopii bylo `:281–283`) |
@@ -108,7 +108,7 @@ Znovu se neotevírají jako otázky.
 1. **Mobil 360–430 px = priorita č. 1.**
 2. **Všude tykat.** Zdroj `bots/texty-tykani-O3.md` (73 míst, v 8a216a7 všech 73 platilo). „Zapojte se“ → **„Zapoj se“**: `SiteNav.tsx:26, 176`, `SiteFooter.tsx:19`, `zapojte-se/page.tsx:7, 16` (O3 uvádí i `ochrana-osobnich-udaju/page.tsx:21`).
 3. **Titulky Roboto Flex `wdth` 25–60.** W3 v 8a216a7 už část posunulo (hero wdth 42–56, `--wdth-display: 56`); zbytek ověř na e4de4d7.
-4. **Název „Erasmus+ navždy“** v headeru, patičce i `<title>`. Podpis: **„40 let Erasmu+ · 1987–2027 · v Česku od 1998“**. „Erasmus+“ v **Medium 500** (jedna váha). Aria-label loga sladit (`SiteNav.tsx:161`) na „Erasmus+ navždy, úvod“. Nikdy „40 let v Česku“ — ČR od 1998.
+4. **Název „Erasmus+ forever“** v headeru, patičce i `<title>`. Podpis: **„40 let Erasmu+ · 1987–2027 · v Česku od 1998“**. „Erasmus+“ v **Medium 500** (jedna váha). Aria-label loga sladit (`SiteNav.tsx:161`) na „Erasmus+ forever, úvod“. Nikdy „40 let v Česku“ — ČR od 1998.
 5. **Jízdenka z formuláře pryč** (`JoinForm.tsx:13, 190–195, 492`). Není otázka. Náhrada: úsek Trasy (plná / žlutý bod / tečky), mikro-texty v `SOUHRN.md` bod 4. Žádný jiný suvenýr ani vlaková grafika.
 6. **Overlay hero filmu** jen gradient za textem, bílý text **kontrast ≥ 4,5:1**. Plošný scrim `.6` (`Hero.module.css:26–27`) zesvětlit mimo text.
 7. **Větší claim** v hero. **Průhledný header** místo pruhu a hezčí logo — rozpracovává Cursor, neopravovat.
@@ -186,7 +186,7 @@ Z `predavka-O3.md` a `reference-analyza-O3.md`:
 
 1. Po pushi W2 (tykání, jízdenka, „Zapoj se“) grep v `src/`: `Zapojte|Vaše|Váš|vám|Vás|jste|můžete`. Má být 0, kromě právních textů, pokud je Jakub nechce tykat. Soupis 73 míst: `texty-tykani-O3.md`. Viditelné nápisy mimo formulář: `Future.tsx:67, 75` „Vaše cesta“, `Numbers.tsx:121–122`, `JoinForm.tsx:184` (O3 R6).
 2. Ověřit bod 24 na 360 px (každý popisek na jednom řádku, znění z `texty-cisla-O3.md`) a bod 23 (v hero není „Erasmus v Česku 1987 — 2027“, jen rozhodnutá signatura).
-3. Textové body po mobilu: **R3** jedna sada názvů kapitol (`chapters.ts:3–10` vs `Pathfinder.tsx:6–15`; SOUHRN bod 3 navrhuje Návrat · Rozvětvení · Pokračování — sladit jednu sadu, kotvy `id` neměnit); **R5** CTA rozkazem a tykáním (`Hero.tsx:265` „Objevovat příběhy“ → „Objev příběhy“, „Číst příběh“ → „Čti příběh“, `Future.tsx:79, 83`); **R9** řazení archivu: tři volby včetně „Podle roku“, pod kartou vždy jméno; **R10** detail: titul je trasa a jméno, `figcaption` místo a rok (navazuje na bod 31), title s „Erasmus+ navždy“. Dále R8 (jedna věta k gestu u railu, pak zmizí) a R12 (kickry sentence case, signatura s tečkami jen na určených místech).
+3. Textové body po mobilu: **R3** jedna sada názvů kapitol (`chapters.ts:3–10` vs `Pathfinder.tsx:6–15`; SOUHRN bod 3 navrhuje Návrat · Rozvětvení · Pokračování — sladit jednu sadu, kotvy `id` neměnit); **R5** CTA rozkazem a tykáním (`Hero.tsx:265` „Objevovat příběhy“ → „Objev příběhy“, „Číst příběh“ → „Čti příběh“, `Future.tsx:79, 83`); **R9** řazení archivu: tři volby včetně „Podle roku“, pod kartou vždy jméno; **R10** detail: titul je trasa a jméno, `figcaption` místo a rok (navazuje na bod 31), title s „Erasmus+ forever“. Dále R8 (jedna věta k gestu u railu, pak zmizí) a R12 (kickry sentence case, signatura s tečkami jen na určených místech).
 
 **Hotovo, když** grep tykání je čistý, signatura a popisky čísel sedí, názvy kapitol jsou jedna sada na 360 i desktopu. **Kontrola:** O3.
 

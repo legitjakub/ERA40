@@ -68,7 +68,7 @@ Implementation: SVG `path` + DrawSVGPlugin (or `stroke-dashoffset`), 2 px stroke
 - **Stories:** the ending of each story has a line „Dál:“ (`onward` in `content/story-impact.ts`). For a real story it comes from the interview, never from the model story.
 
 **Spec 035 · Cesta rozšiřuje (29 Dec 2026, approved by Jakub in full colours; replaces the look of the homepage under the film):**
-- **Type:** a display line fills the width of the screen. `components/type/Fit` sets its size and the `wdth` of every letter from the box, and a hand near the letters spreads them. The width moves in steps of about a pixel, because every new value is a new font for the browser. The tables of widths are in `lib/motion/advances.json`.
+- **Type:** a display line is as large as the screen lets it be. `components/type/Fit` sets its size from the box, and a hand near the letters spreads them. **One headline, one cut (spec 043):** letters widen to `wdth` 84 at most (figures 108); a line too short for that ends sooner, it is never stretched to the edge. The width moves in steps of about a pixel, because every new value is a new font for the browser. The tables of widths are in `lib/motion/advances.json`.
 - **Colour:** every scene stands on one full colour, given by `data-ground` (`--g` ground, `--t` text in `globals.css`): sun, teal, orange, coral, violet, azure, green, ink. Azure is the Erasmus+ blue one shade deeper (`#007AC0`), so white passes 4.5:1 on it even in the header. The scenes touch; there are no gaps and no white cards between them.
 - **One thing to touch in every scene:** things from the suitcase, the circle, the year, the windows, the figures, the sector bands, the two towns.
 - **Header:** on the homepage it takes the colour of the scene under it (`data-head`). Over a photo it is clear with an ink shade.
@@ -124,7 +124,23 @@ Avoid: stock "students laughing at laptop", over-smooth AI faces, wrong signage,
 
 **Spec 038 · the beginning of the homepage (29 Dec 2026):** the film opens like a suitcase (two halves of its last frame swing away from the reader, up and down on a phone), eight things fly out of it and each opens its story over the whole screen; the story windows follow at once, then Jana's lesson in a circle, then Europe in three years.
 
-Provenance (Jakub, 15 Nov 2026, direct refinement request): remove repeated „Ilustrační snímek/video“ overlays and model-story pill badges. Explain model content once in normal editorial text at the overview and in the story detail/dialog; retain full metadata, credits and actual archive sources. Photography must not imply a model character is a verified participant. This replaces the earlier requirement for a badge on every photo or quote.
+**Key words and films (specs 040 and 041, 29 Dec 2026):** a word that carries the sentence may stand on a solid yellow tile (blue on a yellow ground). The tile opens once from the left, then stands. At most two on a screen, none on every line. `*slovo*` in `Fit`, `<Key>` in running text. Four short silent films (`Film`, `public/media/films/`) run only while they are seen; on /40-let the first one is a train window that opens to the whole screen before the road to 1987 opens in it.
+
+**The sentence under a giant line (spec 041):** `--fs-note`, 17 to 28 px, tied to the width and the height of the screen. No scene sets its own size for it, except on low screens.
+
+**One small scale (spec 043):** under the giant lines there are `--fs-lead` (21 to 37 px), `--fs-note`, `--fs-strong` (19 px), body and `--fs-meta`. Do not add neighbours. Sentences set large are broken by `evenLines`: after a comma or a full stop, never after a preposition.
+
+**Story toys (spec 042):** every story page has one thing to do, taken from what happened in it, always in the same scene (giant line, toy, one sentence). It can be finished by hand, by finger and by „Ukaž mi to“ from the keyboard. Sizes inside a toy come from its stage (`cqh`).
+
+**Drawings and the menu (spec 041):** a drawing that flies between two chapters comes out from under the header, it never crosses the menu.
+
+**Eight changes after the review (spec 045, 30 Dec 2026, approved by Jakub):** one gesture a scene. The menu takes the colour of the place under the hand and its people run in. The suitcase is seen open and the things lie in it. Five people somebody may know answer with the number of their part of the programme (`numbers/People`, in place of the sector bands and the chart of years). Strips under each other stay only at the end of a story and in the form. A new colour of a scene opens from the touched place (`ui/Field`). Long headings go through `type/Title`. People may be cut out of a frame of a film too.
+
+**Safari on a phone (spec 045):** the strip behind the clock takes the colour of what is fixed at the very top, so the header starts 8 px lower and its colour is the layer `.ground`. In a scene that holds still the last `--bars` pixels are covered while the browser shows its bar: a ground reaches there, words never do.
+
+Spec 039 (four doors) was withdrawn by Jakub on 29 Dec 2026 and is not on the web.
+
+Provenance (D-071, Jakub 30 Dec 2026, replaces 15 Nov): the site carries no notes that footage is illustrative or stories are models. All content is a stand-in and is replaced before launch; until then the site stays `noindex`. Keep metadata and licences in `media.json`; legally required photo credits stay by the photo. **No picture on letters:** a cut-out figure or a card never covers a heading at rest, at any size.
 
 ## 3. Anti-AI-look rules (hard bans)
 1. Giant outline/transparent numerals or words in the background.
@@ -162,6 +178,7 @@ Lenis: `lerp: 0.1`, smoothWheel on, smoothTouch off. Disabled under reduced moti
 
 ### Per-breakpoint
 - Desktop ≥1024: pins and horizontal rails allowed. Max pin length 250 vh.
+- **Phones, one swipe = one finished part** (D-070, Jakub 30. 12. 2026): nothing rests half way and no screen repeats only for an animation. What is not the next part comes by itself, by a tap or sideways. Forms and the quiz scroll freely.
 - Mobile <1024: no pins longer than 100 vh, no horizontal scroll-hijack (use native swipe carousels with snap), shorter text splits (lines only).
 - Reduced motion: everything visible statically, route lines pre-drawn, video replaced by poster with a play button.
 
@@ -202,6 +219,7 @@ Each spec lists: **Start → Scroll → End → Reverse → Mobile → Reduced**
 
 ### 02 PROLOG — „Proč na tom záleží“
 - Layout: white background. A large statement (Display) across 9 cols: **„Od roku 1998 vyjelo s Erasmem do zahraničí přes 411 000 lidí z Česka. Každý se vrátil trochu jiný.“** The number comes from `CONTENT-FACTS` and shows its period in a footnote.
+> - Since 30 Dec 2026 (spec 046, Jakub: „to tam tak nějak taky vyčisti“) the sentence with the years, its dot, the captions of the film and the white line are gone. What stands on the film: „40 let Erasmu+“, the claim, two buttons and the pause.
 - Start → Scroll: words go from 15 % to 100 % ink opacity, scrubbed word-by-word with scroll (reading-highlight effect). The Trasa underlines „trochu jiný“ when that word activates.
 - End: a footnote with source fades in. Then the Trasa bends downward into the timeline.
 - Mobile: same effect, scrub over a shorter distance.
@@ -287,5 +305,5 @@ Warm cream background + serif display + terracotta accent; near-black + acid acc
 ### Global UI
 - Header: Erasmus+ logo left (official file from the EC logo download centre, unmodified, with clear space), a minimal chapter index (01–08) with a progress Trasa along the top, and a menu button. It hides on scroll down and shows on scroll up.
 - Chapter index opens an overlay with chapter names. Every chapter is reachable by keyboard.
-- Cursor: native. No custom cursor (it would be an AI-look risk and adds no meaning here).
+- Cursor (spec 046, 30 Dec 2026, Jakub's wish; replaces „native only“): five flat drawings in two halves, yellow and orange with an ink outline, set as native CSS cursors (`--cur-*` in `tokens.css`, drawn by `scripts/cursors.mjs`), so they never lag. Over a picture that answers the hand, `data-say` swings one key word tile out from under it. No trailing dot, no hidden system cursor, nothing on touch, and the system's own cursors with forced colours or higher contrast.
 - Loader: none. The poster appears instantly.

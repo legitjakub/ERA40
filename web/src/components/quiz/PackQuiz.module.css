@@ -40,38 +40,12 @@
 }
 /* The figure and its suitcase stand on the floor of the screen, before the letters. */
 .case {
-  --x: 0;
-  --y: 0;
   position: absolute;
   right: 6vw;
   bottom: 0;
   height: min(82svh, 52vw);
   aspect-ratio: 3 / 4;
   transform-origin: 50% 100%;
-}
-.case svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.sheet {
-  position: absolute;
-  inset: 0 0 20%;
-}
-.sheet svg {
-  translate: calc(var(--x) * var(--d, 0) * 1px) calc(var(--y) * var(--d, 0) * 0.4px);
-}
-.turned {
-  animation: turn 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-  transform-origin: 50% 100%;
-}
-@keyframes turn {
-  from { transform: scale(0.86, 0.7); }
-}
-.lid {
-  translate: calc(var(--x) * -12px) 0;
 }
 .words {
   position: absolute;
@@ -84,12 +58,12 @@
   margin: 0 0 0.7em;
 }
 .lead {
-  font-size: clamp(1.35rem, 2.1vw, 2.2rem);
+  font-size: var(--fs-lead);
   font-weight: var(--wght-heading);
   line-height: 1.12;
 }
 .text {
-  font-size: 1.125rem;
+  font-size: var(--fs-strong);
   line-height: 1.38;
 }
 .words .note {
@@ -113,7 +87,7 @@
   font-weight: var(--wght-heading);
   text-decoration: underline;
   text-underline-offset: 4px;
-  cursor: pointer;
+  cursor: var(--cur-hand);
 }
 .quiz :is(button):focus-visible {
   outline: 4px solid currentColor;
@@ -156,7 +130,7 @@
   align-items: center;
   gap: 24px;
   margin: 1.4svh 0 0;
-  font-size: 1.1875rem;
+  font-size: var(--fs-strong);
   font-weight: 700;
 }
 .answers {
@@ -188,7 +162,7 @@
   color: var(--t);
   font: inherit;
   text-align: left;
-  cursor: grab;
+  cursor: var(--cur-open);
 }
 .answers button:focus-visible {
   outline: 5px solid currentColor;
@@ -227,7 +201,7 @@
   align-items: flex-end;
   min-height: 2.3em;
   margin-top: 1.4svh;
-  font-size: clamp(1.1875rem, 1.65vw, 1.75rem);
+  font-size: var(--fs-lead);
   font-weight: 700;
   line-height: 1.12;
 }
@@ -242,6 +216,11 @@
 }
 
 @media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  /* The floor reaches under the bar of the browser, its words stay above it. */
+  .quiz {
+    --bars: calc(100lvh - 100svh);
+    height: calc(var(--scene) + var(--bars));
+  }
   /* The letters end above the head of the figure. */
   .title {
     --most: calc((var(--scene) - var(--head) - 3svh - 33svh - 37svh) / 2.02);
@@ -259,7 +238,7 @@
   .quiz:not([data-step="ask"]) .case {
     right: auto;
     left: 50%;
-    bottom: calc(var(--floor) - 1px);
+    bottom: calc(var(--floor) + var(--bars) - 1px);
     height: 36svh;
     margin-left: -13.5svh;
   }
@@ -276,8 +255,8 @@
     justify-content: center;
     align-items: flex-start;
     width: auto;
-    height: var(--floor);
-    padding: 0 var(--pad) env(safe-area-inset-bottom, 0px);
+    height: calc(var(--floor) + var(--bars));
+    padding: 0 var(--pad) calc(env(safe-area-inset-bottom, 0px) + var(--bars));
     background: var(--c-ink);
     color: white;
   }
@@ -316,21 +295,43 @@
   }
   .quiz[data-step="ask"] .case {
     right: auto;
+    bottom: calc(var(--floor) + var(--bars) - 1px);
     left: 50%;
     height: 27svh;
     margin-left: -10.1svh;
   }
   .answers {
+    height: calc(var(--floor) + var(--bars));
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
+    grid-template-rows: calc(var(--floor) / 2) calc(var(--floor) / 2 + var(--bars));
   }
   .answers button {
     padding: 1.2svh var(--pad) 1.4svh;
+  }
+  .answers li:nth-child(n + 3) button {
+    padding-bottom: calc(1.4svh + var(--bars));
   }
   .say {
     min-height: 2.24em;
     margin-top: 0.8svh;
     font-size: 1rem;
+  }
+}
+/* A tablet held upright: the same words on a floor twice as wide. */
+@media (min-width: 560px) and (max-aspect-ratio: 5/6) {
+  .say,
+  .text {
+    font-size: 1.375rem;
+  }
+  .words p:not(.text, .note) {
+    font-size: 1.875rem;
+    line-height: 1.12;
+  }
+  .question p {
+    font-size: 1.1875rem;
+  }
+  .words .note {
+    font-size: 0.9375rem;
   }
 }
 /* The smallest phones. */
@@ -362,7 +363,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .title[data-new], .turned, .question, .answers li {
+  .title[data-new], .question, .answers li {
     animation: none;
   }
 }

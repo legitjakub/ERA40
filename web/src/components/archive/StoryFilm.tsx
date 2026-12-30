@@ -6,10 +6,11 @@ import { storyFilm } from "@/content/story-films";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { takeFilm } from "@/lib/filmHandover";
 import { setPlace } from "@/lib/sound";
+import { PlayMark } from "@/components/ui/PlayMark";
 import s from "./StoryFilm.module.css";
 
 /** The story's film fills the opening and then keeps the reader company. */
-export function StoryFilm({ id, alt }: { id: string; alt: string }) {
+export function StoryFilm({ id, alt, covered = false }: { id: string; alt: string; covered?: boolean }) {
   const film = storyFilm(id);
   const reduced = usePrefersReducedMotion();
   const box = useRef<HTMLDivElement>(null);
@@ -44,7 +45,7 @@ export function StoryFilm({ id, alt }: { id: string; alt: string }) {
     if (!element) return;
     let seen = false;
     const update = () => {
-      if (seen && !reduced && !stopped && !document.hidden) void element.play().catch(() => {});
+      if (seen && !reduced && !stopped && !covered && !document.hidden) void element.play().catch(() => {});
       else element.pause();
     };
     const observer = new IntersectionObserver(([entry]) => {
@@ -57,13 +58,13 @@ export function StoryFilm({ id, alt }: { id: string; alt: string }) {
       observer.disconnect();
       document.removeEventListener("visibilitychange", update);
     };
-  }, [reduced, stopped]);
+  }, [reduced, stopped, covered]);
 
   // The place sounds only with its opening film (Jakub, 2 Dec 2026): once
   // the opening scrolls away, or the film is stopped, the page goes quiet.
   useEffect(() => {
     const opening = box.current?.closest("[data-story-inside]")?.querySelector("[data-story-hero]");
-    if (!opening || stopped) {
+    if (!opening || stopped || covered) {
       setPlace(null);
       return;
     }
@@ -76,7 +77,7 @@ export function StoryFilm({ id, alt }: { id: string; alt: string }) {
       observer.disconnect();
       setPlace(null);
     };
-  }, [id, stopped]);
+  }, [id, stopped, covered]);
 
   return (
     <div className={s.stage} style={{ "--focus": film.focus } as CSSProperties} data-story-stage>
@@ -94,9 +95,10 @@ export function StoryFilm({ id, alt }: { id: string; alt: string }) {
         className={s.toggle}
         hidden={reduced}
         aria-label={stopped ? "Pustit video" : "Zastavit video"}
+        data-say={stopped ? "Pustit" : "Pauza"}
         onClick={() => setStopped(!stopped)}
       >
-        <span aria-hidden="true">{stopped ? "▶" : "Ⅱ"}</span>
+        <PlayMark playing={!stopped} />
       </button>
     </div>
   );

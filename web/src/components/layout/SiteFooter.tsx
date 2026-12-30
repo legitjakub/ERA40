@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Fit } from "@/components/type/Fit";
+import { mark } from "@/lib/lines";
 import { MotionSwitch } from "./MotionSwitch";
 import s from "./SiteFooter.module.css";
 
 /* One wording for the footer and the page title. */
-export const siteName = "Erasmus+ navždy";
+export const siteName = "Erasmus+ forever";
 
 /*
  * Spec 035: the name closes every page from edge to edge.
@@ -19,9 +20,9 @@ export function SiteFooter() {
     <footer className={s.footer} data-head="ink">
       <p className="visually-hidden">{siteName}</p>
       <div className={s.name}>
-        <Fit text={siteName} h={34} className={s.wide} />
+        <Fit text={mark(siteName, "forever")} h={34} className={s.wide} />
         <Fit text="Erasmus+" h={34} className={s.tall} />
-        <Fit text="navždy" h={34} className={s.tall} />
+        <Fit text="*forever*" h={34} className={s.tall} />
       </div>
       <div className={s.inner}>
         <nav className={s.info} aria-label="Informace">

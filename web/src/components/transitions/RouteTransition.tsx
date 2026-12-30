@@ -20,12 +20,14 @@ const looks: Record<string, { ground: string; thing: Drawing }> = {
 const lookOf = (path: string) => looks[path] ?? { ground: "teal", thing: "swallow" };
 /** Spec 024: the destination's own name arrives with its colour. */
 const pageName = (path: string) =>
-  ({ "/": "Erasmus+ navždy", "/40-let": "40 let v pohybu", "/tvoje-era": "Jaký jsi Erasmák?", "/zapojte-se": "Sdílet příběh", "/o-projektu": "O výročí", "/pribehy": "Příběhy", "/ochrana-osobnich-udaju": "Ochrana údajů" })[path] ?? "Erasmus+ navždy";
+  ({ "/": "Erasmus+ forever", "/40-let": "40 let v pohybu", "/tvoje-era": "Jaký jsi Erasmák?", "/zapojte-se": "Sdílet příběh", "/o-projektu": "O výročí", "/pribehy": "Příběhy", "/ochrana-osobnich-udaju": "Ochrana údajů" })[path] ?? "Erasmus+ forever";
 const storyRoute = (path: string) => /^\/pribehy(?:\/[^/]+)?$/.test(path);
 const milliseconds = (value: string) =>
   parseFloat(value) * (value.trim().endsWith("ms") ? 1 : 1000);
 type Intent = { from: string; to: string };
 type Run = (from: string, to: string, committed: boolean) => void;
+/** Spec 045: a place chosen in the menu. Its colour already covers the screen, `lag` ms from now at the latest. */
+type Covered = { lag: number; ground: string; name: string; art: string };
 
 /* The pages change under the closed road, not before it (spec 036). The page
    loads from the click on; React keeps the old one on the screen for as long
@@ -73,6 +75,7 @@ export function RouteTransition() {
     let rock: Animation | undefined;
     let deadline: ReturnType<typeof setTimeout> | undefined, turn: typeof deadline;
     let generation = 0;
+    let lag = 0;
     let since = 0, here = false; // since when the closed road waits; whether the new page has come
     let viewportWidth = innerWidth;
 
@@ -98,25 +101,25 @@ export function RouteTransition() {
         if (current === generation) clear();
       }).catch(() => {});
       // A network request or cancelled animation must never leave a veil.
-      deadline = setTimeout(clear, duration + 200);
+      deadline = setTimeout(clear, lag + duration + 200);
     };
     /** The road opens again, no sooner than the name can be read. */
     const go = () => {
       if (!since) return;
-      const at = duration * CLOSED + Math.min(duration * STILL, performance.now() - since);
+      const at = lag + duration * CLOSED + Math.min(duration * STILL, performance.now() - since);
       since = 0;
       root.removeAttribute("data-wait");
       clearTimeout(turn);
       clearTimeout(deadline);
       for (const animation of animations) { animation.currentTime = at; animation.play(); }
-      deadline = setTimeout(clear, duration - at + 200);
+      deadline = setTimeout(clear, lag + duration - at + 200);
     };
     /** Time stands while the pages change, however long the new one takes to build. */
     const change = () => {
       if (!here) {
         since = performance.now();
         clearTimeout(deadline);
-        for (const animation of animations) { animation.pause(); animation.currentTime = duration * CLOSED; }
+        for (const animation of animations) { animation.pause(); animation.currentTime = lag + duration * CLOSED; }
         turn = setTimeout(go, PATIENCE);
         // A page that is still on its way: the thing rocks on the closed road, and
         // a finger does not reach the old page under it. It keeps rocking as it leaves.
@@ -141,19 +144,20 @@ export function RouteTransition() {
       root.dataset.state = "fade";
       track([main.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: fade, easing })]);
     };
-    const full = (to: string, held: boolean) => {
-      const { ground, thing } = lookOf(to);
+    const full = (to: string, held: boolean, covered?: Covered) => {
+      const look = lookOf(to), ground = covered?.ground ?? look.ground;
+      lag = covered?.lag ?? 0;
       root.dataset.ground = ground;
       lead.dataset.ground = ground === "sun" ? "coral" : "sun";
-      type.textContent = pageName(to);
-      object.innerHTML = drawings[thing];
+      type.textContent = covered?.name ?? pageName(to);
+      object.innerHTML = covered?.art ?? drawings[look.thing];
       if (!under.animate) return;
       root.dataset.state = "full";
       root.setAttribute("data-active", "");
       document.documentElement.classList.add(s.routing);
       // The way widens twice: a road opens in the colour of the page and
       // covers the old one, then it opens again and the new page is behind it.
-      const road = (from: number, over: number): Keyframe[] => [
+      const road = (from: number, over: number): Keyframe[] => covered ? [] : [
         { clipPath: "polygon(50% 100%, 50% 100%, 58% 100%, 42% 100%)", offset: 0 },
         { clipPath: "polygon(50% 100%, 50% 100%, 58% 100%, 42% 100%)", offset: from, easing: "cubic-bezier(.3,0,.5,1)" },
         { clipPath: "polygon(48.5% 0%, 51.5% 0%, 92% 100%, 8% 100%)", offset: mix(from, over, 0.52), easing: "cubic-bezier(.4,0,.4,1)" },
@@ -164,39 +168,41 @@ export function RouteTransition() {
       const wide = Math.atan(innerWidth / 2 / (innerHeight * 0.2)) * (180 / Math.PI) + 3;
       const swing = (side: 1 | -1): Keyframe[] => [
         { transform: "rotate(0deg)", offset: 0 },
-        { transform: "rotate(0deg)", offset: CLOSED + STILL, easing: "cubic-bezier(.6,0,.4,1)" },
+        // The thing and the name go first: the new title must not show in slices behind them.
+        { transform: "rotate(0deg)", offset: CLOSED + STILL + 0.08, easing: "cubic-bezier(.5,0,.3,1)" },
         { transform: `rotate(${(side * wide).toFixed(1)}deg)`, offset: 1 },
       ];
-      const whole = { duration, fill: "both" } as const;
+      const whole = { duration, delay: lag, fill: "both" } as const;
       track([
         under.animate(road(0.05, 0.31), whole),
         lead.animate(road(0, 0.24), whole),
-        lead.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0, offset: 0.41 }, { opacity: 0 }], whole),
+        lead.animate(covered ? [{ opacity: 0 }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0, offset: 0.41 }, { opacity: 0 }], whole),
         left.animate(swing(1), whole),
         right.animate(swing(-1), whole),
         object.animate([
           { transform: "translateY(110vh) rotate(-50deg)", offset: 0 },
           { transform: "translateY(110vh) rotate(-50deg)", offset: 0.08, easing: "cubic-bezier(.2,.8,.3,1)" },
           { transform: "translateY(0) rotate(6deg)", offset: CLOSED },
-          { transform: "translateY(0) rotate(6deg)", offset: CLOSED + STILL, easing: "cubic-bezier(.6,0,.7,.4)" },
-          { transform: "translateY(-120vh) rotate(40deg)", offset: 0.9 },
+          { transform: "translateY(0) rotate(6deg)", offset: CLOSED + STILL, easing: "cubic-bezier(.5,0,.8,.6)" },
+          { transform: "translateY(-120vh) rotate(40deg)", offset: 0.78 },
           { transform: "translateY(-120vh) rotate(40deg)", offset: 1 },
         ], whole),
         type.animate([
-          { transform: "translateY(110%)", offset: 0 },
-          { transform: "translateY(110%)", offset: 0.12, easing },
-          { transform: "translateY(0)", offset: 0.36 },
+          { transform: "translateY(140%)", offset: 0 },
+          // The name rises once the road covers the screen; sooner its tops lay as dashes over the old page.
+          { transform: "translateY(140%)", offset: 0.25, easing },
+          { transform: "translateY(0)", offset: CLOSED },
           { transform: "translateY(0)", offset: CLOSED + STILL, easing: "cubic-bezier(.6,0,.7,.4)" },
-          { transform: "translateY(-110%)", offset: 0.7 },
-          { transform: "translateY(-110%)", offset: 1 },
+          { transform: "translateY(-140%)", offset: 0.7 },
+          { transform: "translateY(-140%)", offset: 1 },
         ], whole),
       ]);
       here = !held;
       if (!held) return;
       shut(to);
-      turn = setTimeout(change, duration * CLOSED);
+      turn = setTimeout(change, lag + duration * CLOSED);
     };
-    const transition = (from: string, to: string, committed: boolean, held = false) => {
+    const transition = (from: string, to: string, committed: boolean, held = false, covered?: Covered) => {
       if (from === to) return;
       const armed = intent.current?.from === from && intent.current.to === to;
       const shared = storyRoute(from) && storyRoute(to);
@@ -214,7 +220,7 @@ export function RouteTransition() {
         // Another link before the pages have changed: the first page is not shown on the way.
         if (held) gate = null;
         clear();
-        full(to, held);
+        full(to, held, covered);
       } else if (root.dataset.state === "full") arrived();
       else quiet(); // the road has already opened again: the late page does not just jump in
     };
@@ -230,7 +236,10 @@ export function RouteTransition() {
       const from = route(location.pathname), to = route(url.pathname);
       if (from === to) { intent.current = null; clear(); return; }
       if (/\.[a-z0-9]+$/i.test(to)) return;
-      transition(from, to, false, true);
+      const menu = link.closest<HTMLElement>("dialog[data-lag]");
+      transition(from, to, false, true, menu ? {
+        lag: Number(menu.dataset.lag), ground: link.dataset.ground!, name: link.dataset.name!, art: link.querySelector("svg")?.innerHTML ?? drawings[lookOf(to).thing],
+      } : undefined);
     };
     // Back and forward change the page at once: the browser has already moved the scroll.
     const pop = () => transition(previous.current, route(location.pathname), false);

@@ -9,7 +9,7 @@ import { Passage } from "@/components/passage/Passage";
 
 export default function HomePage() {
   return (
-    <main id="main">
+    <main id="main" data-parts>
       <link
         rel="preload"
         as="image"

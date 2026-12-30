@@ -19,7 +19,7 @@
 }
 .words p {
   margin: 0;
-  font-size: clamp(1.35rem, 2.1vw, 2.3rem);
+  font-size: var(--fs-lead);
   font-weight: var(--wght-heading);
   line-height: 1.16;
   text-wrap: balance;
@@ -54,9 +54,26 @@
     right: var(--pad);
     width: auto;
   }
+  /* With a person: the title, the words and the buttons, under them the person on the foot of the screen. */
+  .intro[data-beside] {
+    display: flex;
+    flex-direction: column;
+  }
+  .intro[data-beside] .words {
+    position: static;
+    order: 1;
+    margin: 2.4svh 0;
+  }
   .people {
-    right: 4vw;
-    bottom: 26svh;
-    height: 36svh;
+    position: relative;
+    right: auto;
+    order: 2;
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    text-align: center;
+  }
+  .people img {
+    margin: auto;
   }
 }

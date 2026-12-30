@@ -18,9 +18,8 @@ export default function PrivacyPage() {
   return (
     <main id="main">
       <PageIntro
-        title="Tvoje údaje, tvoje volba."
-        lines={["Tvoje údaje,", "tvoje volba."]}
-        tall={["Tvoje", "údaje,", "tvoje", "volba."]}
+        lines={["Tvoje údaje,", "tvoje *volba.*"]}
+        tall={["Tvoje", "údaje,", "tvoje", "*volba.*"]}
         ground="azure"
         lead="Jak zacházíme s&nbsp;údaji z&nbsp;formuláře Sdílet příběh."
       />

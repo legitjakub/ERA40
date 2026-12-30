@@ -9,8 +9,7 @@ export default function RouteError({ reset }: { error: Error; reset: () => void 
   return (
     <main id="main">
       <PageIntro
-        title="Tady se cesta přerušila."
-        lines={["Tady se cesta", "přerušila."]}
+        lines={["Tady se cesta", "*přerušila.*"]}
         ground="orange"
         people={{ src: "batoh", w: 619, h: 1608 }}
         lead="Stránku se nepodařilo zobrazit."

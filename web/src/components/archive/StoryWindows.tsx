@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import { Fit } from "@/components/type/Fit";
-import { stories } from "@/content/stories";
+import { Key } from "@/components/type/Key";
+import { firstLine, stories } from "@/content/stories";
 import { storyFilm } from "@/content/story-films";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
@@ -25,7 +26,7 @@ const subscribe = (change: () => void) => {
 };
 /** Spec 035: on the homepage each place says hello in its own language. */
 const greeting: Record<string, string> = {
-  valencie: "Hola", lipsko: "Hallo", "praha-in": "Ahoj", "porto-sos": "Olá", ucitelka: "Moi", vymena: "Cześć", kariera: "Salut", pratelstvi: "Ciao",
+  sergio: "Ciao", ostrov: "Hej", anne: "Moi", hlasy: "Hola", rebecca: "Salut", baterie: "Ahoj", inzenyri: "Hello", zpravy: "Servus",
 };
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -297,6 +298,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
       ref={section}
       id={chapter ? "pribehy" : undefined}
       data-section={chapter ? "lide" : undefined}
+      data-part={chapter || undefined}
       data-head={chapter ? "photo" : undefined}
       data-chapter={chapter ? "03" : undefined}
       data-story-feed={chapter ? undefined : ""}
@@ -317,6 +319,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
                 href={`/pribehy/${story.id}`}
                 prefetch={open ? true : undefined}
                 className={s.window}
+                data-say="Pojď dál"
                 style={{ "--focus": film.focus } as CSSProperties}
                 onPointerEnter={(event) => !phone && event.pointerType === "mouse" && entering < 0 && setActive(i)}
                 onFocus={(event) => !phone && event.currentTarget.matches(":focus-visible") && entering < 0 && setActive(i)}
@@ -334,14 +337,14 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
                 </span>
                 {chapter
                   ? <span className={s.hello}><Fit text={greeting[story.id]} h={0} cap /></span>
-                  : <span className={s.city} aria-hidden="true">{story.to}</span>}
+                  : <span className={s.city} aria-hidden="true">{story.name}</span>}
                 <span className={s.count} aria-hidden="true">{two(i + 1)} / {two(stories.length)}</span>
                 <span className={s.story}>
                   {chapter && <Fit text={greeting[story.id]} h={34} cap />}
-                  {!chapter && <span className={s.route}>{story.from} → {story.to}, {story.year}</span>}
+                  {!chapter && <span className={s.route}>{story.where}</span>}
                   {!chapter && <strong>{story.name}</strong>}
-                  <span className={s.quote}>„{story.quote}“</span>
-                  {chapter && <span className={s.who}><b>{story.name}</b>, {story.from} → {story.to}, {story.year}. Modelový příběh.</span>}
+                  <span className={s.quote}>{firstLine(story)}</span>
+                  {chapter && <span className={s.who}><b>{story.name}</b>, {story.where}</span>}
                   <span className={`${s.enter} pill pill--yellow`}>Vstoupit do příběhu</span>
                 </span>
               </Link>
@@ -356,12 +359,12 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
             {stories.map((story, i) => (
               <span key={story.id} style={{ "--i": i } as CSSProperties}>
                 <Image src={storyFilm(story.id).poster} alt="" fill sizes="100vw" priority={i === 0} />
-                <b>{story.to}</b>
+                <b>{story.name}</b>
               </span>
             ))}
           </span>
         )}
-        <Title id="windows-title">{chapter ? <>Osm cest, osm pozdravů. Osm modelových příběhů.</> : <>Osm oken<br />do&nbsp;Evropy</>}</Title>
+        <Title id="windows-title">{chapter ? <>Osm cest, osm pozdravů. Osm příběhů.</> : <>Osm oken<br />do&nbsp;<Key>Evropy</Key></>}</Title>
         {!chapter && <p>{phone ? <>Posouvej dolů a&nbsp;poslouchej</> : <>Posouvej kolečkem a&nbsp;poslouchej</>}, jak to místo zní.</p>}
         {!chapter && phone && <p className={s.down} aria-hidden="true">Posuň dolů</p>}
         {!chapter && !sound && (

@@ -11,12 +11,8 @@ export const totalsSource = {
   url: "https://www.dzs.cz/sites/default/files/2026-03/DZS-v-cislech-a-obrazech-II_0.pdf",
 };
 export const totalsPeriod = "Od roku 1998, údaj zveřejněný v\u00a0březnu 2026.";
-/** The split by sector is older than the totals and says so. */
-export const sectorSource = {
-  label: "DZS, Mozaika, jaro 2025 (PDF)",
-  url: "https://www.dzs.cz/sites/default/files/mosaic/2025-03/Mozaika_2025-JARO.pdf",
-};
-export const sectorPeriod = "Výzvy 1998–\u20602024, stav k\u00a024.\u00a02.\u00a02025.";
+/* The split by sector is older than the totals: calls 1998 to 2024 as of 24 Feb 2025,
+ * DZS, Mozaika, spring 2025, https://www.dzs.cz/sites/default/files/mosaic/2025-03/Mozaika_2025-JARO.pdf */
 
 export const stats: Stat[] = [
   {
@@ -75,15 +71,9 @@ export const firstYear = {
 };
 
 export const sectorBreakdown = [
-  { id: "he", label: "Vysoké školy", value: 192400, detail: "117\u00a0000 studentů, 22\u00a0200 stážistů a\u00a053\u00a0200 zaměstnanců vysokých škol." },
-  { id: "youth", label: "Neformální vzdělávání mládeže", value: 115500, detail: "Mladí lidé, pracovníci s\u00a0mládeží a\u00a0dobrovolníci." },
-  { id: "vet", label: "Odborné vzdělávání", value: 75200, detail: "61\u00a0200 žáků a\u00a014\u00a0000 zaměstnanců odborných škol." },
-  { id: "school", label: "Školní vzdělávání", value: 52900, detail: "Žáci a\u00a0jejich učitelé." },
-  { id: "adult", label: "Vzdělávání dospělých", value: 10000, detail: "Zaměstnanci organizací, které učí dospělé." },
+  { id: "he", label: "Vysoké školy", value: 192400 },
+  { id: "youth", label: "Neformální vzdělávání mládeže", value: 115500 },
+  { id: "vet", label: "Odborné vzdělávání", value: 75200 },
+  { id: "school", label: "Školní vzdělávání", value: 52900 },
+  { id: "adult", label: "Vzdělávání dospělých", value: 10000 },
 ];
-
-/** Higher education, students and staff: out of Czechia and into Czechia, year by year (same PDF, pp. 22–27). */
-export const yearByYear = [
-  [2014, 10940, 10858], [2015, 11280, 10796], [2016, 10762, 12071], [2017, 10820, 13759], [2018, 11358, 14716], [2019, 12127, 15242],
-  [2020, 6618, 9985], [2021, 5710, 7638], [2022, 11433, 15056], [2023, 13501, 16790], [2024, 14003, 17353],
-].map(([year, out, back]) => ({ year, out, in: back }));

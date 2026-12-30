@@ -2,19 +2,18 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as Pointer } from "react";
 import { Fit } from "@/components/type/Fit";
-import { LAYERS, blank, questions, result, types, type Layer, type TypeId } from "@/content/erasmus-types";
+import { LAYERS, questions, result, types, type Layer, type TypeId } from "@/content/erasmus-types";
 import { useBeat } from "@/hooks/useBeat";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import { openRoad } from "@/lib/motion/road";
 import { drawSticker } from "@/lib/sticker";
+import { Figure, lineup, type Pieces } from "./Figure";
 import s from "./PackQuiz.module.css";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Step = "intro" | "ask" | "result";
-type Pieces = Partial<Record<Layer, TypeId>>;
 
-const INTRO: TypeId = "spojovatel";
 const READY = "PNG s průhledným pozadím. Obrázek vzniká jen ve tvém prohlížeči.";
 const asks = ["sun", "teal", "orange", "violet", "green", "azure"];
 const all = ["coral", "azure", "sun", "violet", "orange", "teal", "green"];
@@ -24,13 +23,12 @@ const lines = [["První hodina", "v cizím městě.", "Co uděláš?"], ["Co si 
 const colours = (at: number) => { const rest = all.filter((one) => one !== asks[at]); return [0, 1, 2, 3].map((k) => rest[(k + at) % rest.length]); };
 const own: Record<TypeId, { ground: string; lines: string[] }> = {
   dobrodruh: { ground: "coral", lines: ["Dobrodruh"] },
-  spojovatel: { ground: "sun", lines: ["Spojovatel", "lidí"] },
-  snilek: { ground: "violet", lines: ["Věčný", "snílek"] },
-  menic: { ground: "green", lines: ["Měnič", "světa"] },
-  kuchyn: { ground: "orange", lines: ["Šéf společné", "kuchyně"] },
-  slova: { ground: "teal", lines: ["Sběratel", "slov"] },
+  spojovatel: { ground: "sun", lines: ["Spojovatel", "*lidí*"] },
+  snilek: { ground: "violet", lines: ["Věčný", "*snílek*"] },
+  menic: { ground: "green", lines: ["Měnič", "*světa*"] },
+  kuchyn: { ground: "orange", lines: ["Šéf společné", "*kuchyně*"] },
+  slova: { ground: "teal", lines: ["Sběratel", "*slov*"] },
 };
-const DEPTH: Record<Layer, number> = { back: -26, body: -8, head: 0, hair: 9, face: 6, prop: 20 };
 
 const bounds = new Map<string, Box>();
 /** Where a piece sits on the shared 600 × 640 sheet, measured once. */
@@ -80,14 +78,12 @@ export function PackQuiz() {
 
   // Before the first question the figure keeps turning into someone else, piece by piece.
   const beat = useBeat(figure, 900, step === "intro");
-  const cast = Object.keys(types) as TypeId[], from = cast.indexOf(INTRO);
   const pieces: Pieces =
     step === "intro"
-      ? Object.fromEntries(LAYERS.map((layer, i) => [layer, cast[(from + Math.floor((beat + LAYERS.length - 1 - i) / LAYERS.length)) % cast.length]]))
+      ? lineup(beat)
       : winner
         ? Object.fromEntries(LAYERS.map((layer) => [layer, winner]))
         : Object.fromEntries(picks.slice(0, at).map((pick, i) => [LAYERS[i], questions[i].a[pick].main]));
-  const bare = LAYERS.some((layer) => !pieces[layer]);
 
   const painted = useRef(false);
   useEffect(() => {
@@ -217,21 +213,11 @@ export function PackQuiz() {
       <div ref={field} className={s.field} aria-hidden="true" />
       {step !== "ask" && (
         <div key={winner ?? "intro"} className={s.title} data-new={winner ?? undefined}>
-          {(winner ? own[winner].lines : ["Jaký jsi", "Erasmák?"]).map((line, k, { length }) => <Fit key={line} text={line} h={length > 1 ? (winner ? (/[ŠČŘŽ]/.test(line) ? 25 : 32) : k ? 31 : 29) : 50} />)}
+          {(winner ? own[winner].lines : ["Jaký jsi", "*Erasmák?*"]).map((line, k, { length }) => <Fit key={line} text={line} h={length > 1 ? (winner ? (/[ŠČŘŽ]/.test(line) ? 25 : 32) : k ? 31 : 29) : 50} />)}
         </div>
       )}
 
-      <div ref={figure} className={s.case} aria-hidden="true">
-        <svg className={s.lid} viewBox="0 0 600 800"><path fill="#0b1b33" d="M62 236h476a30 30 0 0 1 30 30v394H32V266a30 30 0 0 1 30-30z" /><path fill="#fff" d="M64 268h472v380H64z" /><path fill="#ffed00" d="M150 268h26v380h-26zM424 268h26v380h-26z" /></svg>
-        <div className={s.sheet} data-sheet>
-          {bare && <svg viewBox="0 0 600 640" dangerouslySetInnerHTML={{ __html: blank.replaceAll("#fff", "#cfe4f5") }} />}
-          {LAYERS.map((layer) => {
-            const id = pieces[layer];
-            return id && <svg key={layer + id} viewBox="0 0 600 640" className={step === "ask" ? undefined : s.turned} style={{ "--d": DEPTH[layer] } as React.CSSProperties} dangerouslySetInnerHTML={{ __html: types[id][layer] }} />;
-          })}
-        </div>
-        <svg className={s.shell} viewBox="0 0 600 800"><path fill="#0b1b33" d="M12 612h576v156a32 32 0 0 1-32 32H44a32 32 0 0 1-32-32z" /><path fill="#ffed00" d="M0 600h600v28H0zM112 616h62v50h-62zM426 616h62v50h-62z" /><path fill="none" stroke="#ffed00" strokeWidth="18" strokeLinecap="round" d="M236 736v-22q0-22 22-22h84q22 0 22 22v22" /></svg>
-      </div>
+      <Figure ref={figure} className={s.case} pieces={pieces} turns={step !== "ask"} />
 
       {step === "intro" && (
         <section className={s.words}>
@@ -261,7 +247,7 @@ export function PackQuiz() {
                   onClickCapture={(event) => { if (dragged.current) { dragged.current = false; event.preventDefault(); event.stopPropagation(); } }}
                   onClick={(event) => void answer(i, event.currentTarget.querySelector<HTMLElement>("[data-art]")!)}
                 >
-                  <span className={s.art} data-art aria-hidden="true" onPointerDown={grab} onPointerMove={drag} onPointerUp={(event) => drop(event, i)} onPointerCancel={(event) => drop(event, i)}>
+                  <span className={s.art} data-art data-say="Beru" aria-hidden="true" onPointerDown={grab} onPointerMove={drag} onPointerUp={(event) => drop(event, i)} onPointerCancel={(event) => drop(event, i)}>
                     <Piece id={main} layer={LAYERS[at]} />
                   </span>
                   <span className={s.say}>{text}</span>

@@ -3,7 +3,8 @@
    words are too long (then narrower letters and a smaller size) or too short
    (then the line grows until the letters reach both edges). On a low screen a
    scene sets --most, the size that still leaves room for the rest. */
-.fit {
+/* No weight of its own: the class a scene adds always wins, whichever stylesheet loads first. */
+:where(.fit) {
   container-type: inline-size;
   display: block;
   width: 100%;
@@ -26,7 +27,7 @@
   white-space: pre;
 }
 .row.cap {
-  font-size: min(var(--rise), calc(100cqw / var(--narrow)));
+  font-size: min(var(--rise), calc(100cqw / var(--narrow)), var(--most, 100vw));
 }
 /* Figures have no accents and no descenders: their line can be lower. */
 .row.digits {
@@ -46,4 +47,53 @@
   left: 0;
   top: 0;
   will-change: transform;
+}
+
+/* Spec 040. The key word stands on a tile: --key and --key-t come from the
+   ground (globals.css). The outer box follows the letters, the inner one opens
+   from its hinge on the left; its far edge is a touch higher, like a door ajar. */
+.row b {
+  display: none;
+}
+.row[data-live] b {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: calc(-0.03em - max(0em, var(--accent) - 0.05em));
+  bottom: 0.03em;
+  width: 100px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.row[data-live] b.deep {
+  bottom: -0.13em;
+}
+.row b u {
+  position: absolute;
+  inset: 0;
+  background: var(--key);
+  clip-path: polygon(0 3.5%, 100% 0, 100% 100%, 0 96.5%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.row[data-on] b u {
+  transform: none;
+  transition: transform var(--dur-key) cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.row[data-on] i[data-key] {
+  color: var(--key-t);
+  transition: color 0.06s linear calc(var(--dur-key) * var(--d));
+}
+/* Tiles lie under the letters of every line around them. */
+:has(> .fit b) {
+  isolation: isolate;
+}
+:has(> .fit b) > .fit .row[data-live] i {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .row[data-on] b u,
+  .row[data-on] i[data-key] {
+    transition: none;
+  }
 }

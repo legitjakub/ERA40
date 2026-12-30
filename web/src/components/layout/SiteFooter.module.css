@@ -40,7 +40,7 @@
   align-items: center;
   min-height: 44px;
   color: white;
-  font-size: 1.125rem;
+  font-size: var(--fs-strong);
   font-weight: var(--wght-ui);
   text-underline-offset: 5px;
 }
@@ -105,7 +105,7 @@
   gap: 12px;
   min-height: 44px;
   color: inherit;
-  cursor: pointer;
+  cursor: var(--cur-hand);
 }
 .motion input {
   appearance: none;
@@ -115,7 +115,7 @@
   margin: 0;
   border-radius: 999px;
   background: rgb(255 255 255 / 0.22);
-  cursor: pointer;
+  cursor: var(--cur-hand);
   transition: background-color 0.2s var(--ease-out);
 }
 .motion input::after {
@@ -139,6 +139,24 @@
 .motion input:focus-visible {
   outline: 3px solid var(--c-yellow);
   outline-offset: 3px;
+}
+/* Never more than one screen of a phone, also between the bars of its browser. */
+@media (max-aspect-ratio: 5/6) and (max-height: 760px) {
+  .name {
+    --most: 14svh;
+    gap: 1svh;
+  }
+  .inner {
+    gap: 12px;
+    padding: 20px var(--pad) 12px;
+  }
+  .partners {
+    gap: 12px 32px;
+    padding-top: 16px;
+  }
+  .partner img {
+    height: 52px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .motion input,
