@@ -31,5 +31,5 @@ Pryč je řádek s roky a tečkou, tenká bílá čára, popisky záběrů a jej
 ## Oprava po nasazení (30. 12. 2026)
 
 - **Tlačítka na filmu nešla stisknout.** Řada s pauzou ležela přes „Objev příběhy“ i „Jak to začalo“. Řada teď ruku pouští a bere ji jen pauza. Našel Jakub na živém webu.
-- **Obrázky úvodní stránky** si řeknou o načtení pět obrazovek předem (`ui/Ahead.tsx`). Na živém webu jinak rychlý návštěvník potkal prázdnou scénu.
+- **Obrázky úvodní stránky** si řeknou o načtení pět obrazovek předem (`ui/Ahead.tsx`). Na živém webu jinak rychlý návštěvník potkal prázdnou scénu. Hlídá se celá sekce, ne obrázek: postava schovaná pod okrajem scény se jinak nikdy nepočítá jako blízká.
 - **Poučení:** vrstva přes celou řádku potřebuje `pointer-events: none`. Kontrola „je tlačítko vidět“ nestačí, `qa-site.mjs` na úvodu opravdu klikne a ověří, kam to vedlo.
