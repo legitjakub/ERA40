@@ -335,6 +335,45 @@
   }
 }
 /* The smallest phones. */
+/* A phone whose browser keeps its bars: the result still fits under the suitcase. */
+@media (max-width: 559px) and (max-height: 760px) {
+  .quiz[data-step="result"] {
+    --floor: 40svh;
+  }
+  .quiz[data-step="result"] .title {
+    --most: calc((var(--scene) - var(--head) - 3svh - 40svh - 30svh) / 2.16);
+  }
+  .quiz[data-step="result"] .case {
+    height: 29svh;
+    margin-left: -10.9svh;
+  }
+  .quiz[data-step="result"] .words p {
+    margin-bottom: 0.4em;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .quiz[data-step="result"] .words .note {
+    margin-bottom: 0;
+    font-size: 0.75rem;
+  }
+  .steps {
+    flex-wrap: nowrap;
+    gap: 14px;
+    white-space: nowrap;
+  }
+  .steps :global(.pill.pill) {
+    min-height: 46px;
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 359px) {
+  .steps {
+    gap: 10px;
+  }
+  .steps :global(.pill.pill) {
+    padding-inline: 12px;
+  }
+}
 @media (max-width: 559px) and (max-height: 620px) {
   .text {
     display: none;

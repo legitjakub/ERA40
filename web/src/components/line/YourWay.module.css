@@ -37,6 +37,11 @@
 .label[data-label="from"] {
   margin-top: clamp(18px, 3svh, 30px); /* clear of the tile above */
 }
+.label small {
+  margin-left: 0.5em;
+  font-size: inherit;
+  font-weight: 500;
+}
 .town {
   position: relative;
 }
@@ -155,7 +160,7 @@
     width: 100%;
   }
   .gap {
-    min-height: 9svh;
+    min-height: 7.5svh;
   }
   .more {
     gap: 0 24px;
@@ -183,7 +188,15 @@
     min-height: 7svh;
   }
   .go {
+    flex-wrap: nowrap;
+    gap: 8px;
     margin-top: 14px;
+  }
+  /* Both buttons in one row, so the links under them stay on the screen. */
+  .go :global(.pill.pill) {
+    flex: 1 1 auto;
+    padding-inline: 10px;
+    white-space: nowrap;
   }
   .more {
     margin-top: 6px;
@@ -191,5 +204,40 @@
   }
   .more div {
     gap: 0 14px;
+  }
+}
+/* The three links keep one row on every phone, the two buttons on a narrow one too. */
+@media (max-width: 429px) {
+  .more {
+    font-size: 0.875rem;
+  }
+  .more div {
+    gap: 0 16px;
+  }
+}
+@media (max-width: 379px) {
+  .go {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .go :global(.pill.pill) {
+    flex: 1 1 auto;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+}
+/* The smallest phones: the countdown gives its lines to the links. */
+@media (max-aspect-ratio: 5/6) and (max-height: 620px) {
+  .title {
+    --most: 8svh;
+  }
+  .title + .title {
+    --most: 9.5svh;
+  }
+  .town {
+    --most: 9.5svh;
+  }
+  .more p {
+    display: none;
   }
 }

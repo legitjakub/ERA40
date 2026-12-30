@@ -19,6 +19,18 @@
 .passage[data-live][data-rides] .sky {
   height: calc(100svh + 80px); /* no longer than the footer */
 }
+/* Spec 047 · on a phone the road opens over the whole screen, not along the seam. */
+.passage[data-live][data-whole] .sky {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh;
+}
+.passage[data-whole] .sky > i {
+  height: 100%;
+}
+.passage[data-whole] .thing {
+  width: calc(min(52vw, 30svh) * var(--size));
+}
 .sky > i {
   position: absolute;
   inset: 0 0 auto;
@@ -37,8 +49,13 @@
   aspect-ratio: 1;
   will-change: transform;
 }
+@media (max-aspect-ratio: 5/6) and (min-height: 560px) {
+  .passage[data-live][data-rides] .sky {
+    height: 200svh;
+  }
+}
 .passage[data-rides] .thing {
-  width: min(clamp(120px, 26vmin, 270px) * var(--size), var(--head) + 32px); /* under the last line of the scene above */
+  width: var(--ride, min(clamp(120px, 26vmin, 270px) * var(--size), var(--head) + 32px)); /* under the last line of the scene above */
 }
 .thing svg {
   display: block;

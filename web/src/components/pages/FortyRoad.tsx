@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Fit } from "@/components/type/Fit";
+import { useByParts } from "@/hooks/useByParts";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import { keyed } from "@/lib/lines";
 import { useScene } from "@/lib/gsap/useScene";
+import { CALM, calm } from "@/lib/motion/calm";
+import { clamp } from "@/lib/motion/math";
 import s from "./FortyRoad.module.css";
 
 const UPRIGHT = "(max-aspect-ratio: 1/1)";
@@ -24,6 +27,7 @@ const subscribe = (change: () => void) => {
 export function FortyRoad({ title, lines, lead }: { title: string; lines: string[]; lead: string }) {
   const root = useRef<HTMLElement>(null), film = useRef<HTMLVideoElement>(null);
   const reduced = usePrefersReducedMotion();
+  const parts = useByParts();
   const tall = useSyncExternalStore(subscribe, upright, () => false);
   useEffect(() => {
     const video = film.current;
@@ -45,9 +49,11 @@ export function FortyRoad({ title, lines, lead }: { title: string; lines: string
         veil.style.transformOrigin = `${box.left + box.width * (tall ? 0.16 : 0.18) - frame.left}px ${box.top + box.height * 0.5 - frame.top}px`;
       };
       aim();
+      // On a phone the flight keeps its own pace: the swipe is over sooner than the eye is through the zero (spec 047).
       const flight = gsap.timeline({
+        paused: parts,
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: host, start: "top top", end: "bottom bottom", scrub: 0.4, invalidateOnRefresh: true, onRefresh: aim },
+        scrollTrigger: parts ? undefined : { trigger: host, start: "top top", end: "bottom bottom", scrub: 0.4, invalidateOnRefresh: true, onRefresh: aim },
         onUpdate: () => { const head = flight.progress() > 0.42 ? "photo" : "orange"; if (stage.dataset.head !== head) stage.dataset.head = head; },
       });
       flight
@@ -55,7 +61,19 @@ export function FortyRoad({ title, lines, lead }: { title: string; lines: string
         .fromTo(hint, { opacity: 1 }, { opacity: 0, duration: 0.12 }, 0)
         .fromTo(veil, { opacity: 1 }, { opacity: 0, duration: 0.08 }, 0.56)
         .fromTo(words, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.24, ease: "power2.out" }, 0.58);
+      let at = -1;
+      const follow = (_: number, delta: number) => {
+        const { top, height } = host.getBoundingClientRect(), to = clamp(-top / Math.max(1, height - stage.offsetHeight));
+        if (to === at) return;
+        at = at < 0 ? to : calm(at, to, to, Math.min(0.05, delta / 1000), CALM.window);
+        flight.progress(at);
+      };
+      if (parts) gsap.ticker.add(follow);
+      const room = new ResizeObserver(() => { if (parts && at <= 0) aim(); });
+      room.observe(stage);
       return () => {
+        gsap.ticker.remove(follow);
+        room.disconnect();
         flight.scrollTrigger?.kill();
         flight.kill();
         delete host.dataset.live;
@@ -63,7 +81,7 @@ export function FortyRoad({ title, lines, lead }: { title: string; lines: string
         gsap.set([veil, words, hint], { clearProps: "all" });
       };
     },
-    { dependencies: [reduced, tall], scope: root },
+    { dependencies: [reduced, tall, parts], scope: root },
   );
 
   const digit = tall

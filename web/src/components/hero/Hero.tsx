@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Key } from "@/components/type/Key";
 import { useScene } from "@/lib/gsap/useScene";
 import { gsap } from "@/lib/gsap/setup";
+import { useByParts } from "@/hooks/useByParts";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { DUR, EASE } from "@/lib/gsap/presets";
+import { CALM, calm, opening } from "@/lib/motion/calm";
 import { chase, clamp } from "@/lib/motion/math";
 import { scrollToPosition } from "@/lib/motion/scroll";
 import { PlayMark } from "@/components/ui/PlayMark";
@@ -31,6 +34,7 @@ export function Hero() {
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const reduced = usePrefersReducedMotion();
+  const parts = useByParts();
   const portrait = useSyncExternalStore(
     subscribeViewport,
     () => matchMedia("(max-width: 767px)").matches,
@@ -131,11 +135,16 @@ export function Hero() {
           half.style.transform = `rotate${axis}(${((i ? -way : way) * angle).toFixed(3)}deg)`;
         });
         section.toggleAttribute("data-open", p >= 0.14);
+        section.toggleAttribute("data-parted", p >= 0.36); // the scene behind shows between the halves: the header stands on it
       };
       const goal = () => clamp(-section.getBoundingClientRect().top / Math.max(1, section.offsetHeight - stage.offsetHeight));
       const tick = (_: number, delta: number) => {
         const to = goal(), gap = to - at;
-        at = Math.abs(gap) < 0.0006 || Math.abs(gap) > 0.9 ? to : at + gap * chase(13, Math.min(0.05, delta / 1000));
+        const dt = Math.min(0.05, delta / 1000), next = Math.abs(gap) < 0.0006 ? to : at + gap * chase(13, dt);
+        // A film that is out of sight has nothing to play; a swipe on a phone is slower than the finger.
+        const away = section.getBoundingClientRect().bottom < stage.offsetHeight * 0.9;
+        at = away || last < 0 ? to : parts ? calm(at, next, to, dt, CALM.film) : Math.abs(gap) > 0.9 ? to : next;
+        opening.at = at;
         if (at !== last) draw((last = at));
       };
       const again = new ResizeObserver(() => { taken = false; last = -1; });
@@ -175,12 +184,14 @@ export function Hero() {
         ui.removeEventListener("focusin", focus);
         delete section.dataset.live;
         section.removeAttribute("data-open");
+        section.removeAttribute("data-parted");
+        opening.at = 0;
         copy.inert = ui.inert = false;
         for (const element of [copy, ui, frame, ...scrims, ...halves]) element.removeAttribute("style");
         if (state.hold) { state.hold = false; state.sync(); }
       };
     },
-    { scope: root, dependencies: [reduced] },
+    { scope: root, dependencies: [reduced, parts] },
   );
 
   async function toggleFilm() {
@@ -281,9 +292,9 @@ export function Hero() {
           <a className={`${styles.primary} pill pill--yellow`} href="#pribehy">
             Objev příběhy
           </a>
-          <a className={styles.history} href="#historie">
+          <Link className={styles.history} href="/40-let">
             Jak to začalo
-          </a>
+          </Link>
         </div>
       </div>
       <div className={styles.filmUi} data-film-ui>

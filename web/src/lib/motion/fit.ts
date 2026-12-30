@@ -1,5 +1,6 @@
 import { gsap } from "@/lib/gsap/setup";
 import table from "./advances.json";
+import { covered } from "./calm";
 import { chase, clamp, mix as lerp } from "./math";
 
 /*
@@ -79,6 +80,27 @@ function part(line: FitLine) {
   pointer.on = false;
 }
 
+/*
+ * Every line asks for its measure and all of them are read before the first is
+ * written. One by one, each line made the browser lay the whole page out again:
+ * a slow phone stood still for seconds after a load.
+ */
+const waiting = new Set<FitLine>();
+function ask(line: FitLine) {
+  if (!waiting.size) queueMicrotask(settle);
+  waiting.add(line);
+}
+/** Measures what waits right now, for whoever draws after a line in the same breath. */
+export function settle() {
+  const all = [...waiting];
+  waiting.clear();
+  for (const line of all.filter((each) => each.read())) line.write();
+}
+const owners = new WeakMap<Element, FitLine>();
+let boxes: ResizeObserver | undefined;
+/** One observer for all: its lines come in one call, so they are measured together too. */
+const sizes = () => (boxes ??= new ResizeObserver((entries) => { for (const { target } of entries) { const line = owners.get(target); if (line) ask(line); } }));
+
 export class FitLine {
   /** Where the last letter ends, in px: a short name does not reach the edge. */
   end = 0;
@@ -101,14 +123,15 @@ export class FitLine {
   private key = [0, 0];
   private margin = 0;
   private since = 0;
-  private size: ResizeObserver;
   private view: IntersectionObserver;
+  /** The letters changed: they are placed again even when the line has kept its size. */
+  private fresh = true;
 
   constructor(private box: HTMLElement, private row: HTMLElement, private still: boolean, private changed?: () => void) {
     row.dataset.live = "";
-    this.size = new ResizeObserver(() => this.measure());
     this.view = new IntersectionObserver(([entry]) => { this.seen = entry.isIntersecting; if (!this.seen) this.light(false); }, { rootMargin: "40px" });
-    this.size.observe(box);
+    owners.set(box, this);
+    sizes().observe(box);
     this.view.observe(box);
     if (!still) join(this);
   }
@@ -120,18 +143,26 @@ export class FitLine {
     if (this.still) this.light(true);
     this.chars = this.cells.map((cell) => cell.textContent ?? "");
     this.mid = this.chars.map((_, i) => (i + 0.5) / this.chars.length);
-    this.measure();
+    this.fresh = true;
+    ask(this);
   }
-  private measure() {
+  /** Only reads; tells whether there is anything to write. */
+  read() {
     const width = this.box.clientWidth, font = parseFloat(getComputedStyle(this.row).fontSize);
     // A line hidden in this layout is measured once it shows.
-    if (!(width > 0 && font > 0)) { this.width = 0; return; }
+    if (!(width > 0 && font > 0)) { this.width = 0; return false; }
+    if (width === this.width && font === this.font && !this.fresh) return false;
+    this.fresh = false;
     this.width = width;
     this.font = font;
     this.wide = this.row.hasAttribute("data-digits") ? 108 : 84;
     // The tile is a little wider than its word, but never touches the edge of the screen.
     const { left, right } = this.box.getBoundingClientRect();
     this.margin = Math.min(font * 0.06, Math.max(4, Math.min(left, document.documentElement.clientWidth - right) * 0.7));
+    return true;
+  }
+  /** Only writes. */
+  write() {
     this.last = [];
     this.draw();
     this.changed?.();
@@ -148,7 +179,7 @@ export class FitLine {
     }
     const r = this.box.getBoundingClientRect(), px = (pointer.x - r.left) / r.width;
     const off = Math.max(0, r.top - pointer.y, pointer.y - r.bottom) / Math.max(60, r.height * 0.6);
-    if (this.tile && (this.since || (r.top > 0 && r.bottom < innerHeight))) {
+    if (this.tile && !covered() && (this.since || (r.top > 0 && r.bottom < innerHeight))) {
       this.since ||= performance.now();
       if (performance.now() - this.since > 320) this.light(true);
     }
@@ -200,7 +231,8 @@ export class FitLine {
   }
   stop() {
     part(this);
-    this.size.disconnect();
+    waiting.delete(this);
+    sizes().unobserve(this.box);
     this.view.disconnect();
     delete this.row.dataset.live;
     this.light(false);

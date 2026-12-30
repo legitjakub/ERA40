@@ -3,9 +3,9 @@ import { JoinRoad } from "@/components/join/JoinRoad";
 import { NextPage } from "@/components/next/NextPage";
 
 export const metadata: Metadata = {
-  title: "Sdílet příběh",
+  title: "Zapojit se",
   description:
-    "Sdílej svou cestu s Erasmem, nech si poslat, jak vyjet, nebo zapoj svou školu či organizaci do 40 let Erasmu.",
+    "Přidej svůj příběh, napiš, kam by tě to táhlo, nebo zapoj svou školu či organizaci do 40 let Erasmu.",
 };
 
 export default function JoinPage() {

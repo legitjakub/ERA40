@@ -66,6 +66,8 @@ export function SiteNav() {
     let measureFrame = 0;
     let lastChapter = -1;
     let openingEnd = 0;
+    /** The film that opens takes its words away first and gives the header up as it parts (spec 038). */
+    let parting: HTMLElement | null = null;
     let viewport = innerHeight;
     // Spec 035: the header takes the ground of the scene under it.
     let scenes: HTMLElement[] = [];
@@ -85,7 +87,7 @@ export function SiteNav() {
           setActive(next);
         }
       }
-      bar.dataset.light = String(!film || y > openingEnd);
+      bar.dataset.light = String(!film || (parting?.hasAttribute("data-live") ? parting.hasAttribute("data-parted") : y > openingEnd));
       const line = (bar.offsetTop + bar.offsetHeight) / 2;
       const under = scenes.findLast((scene) => {
         if (!scene.dataset.head) return false; // a passage that does not reach the header yet
@@ -110,7 +112,7 @@ export function SiteNav() {
       const y = window.scrollY;
       // A pinned section moves independently of the document. Its spacer
       // stays in normal flow and is the stable source for navigation.
-      positions.current = home ? chapters.map(({ id }) => {
+      positions.current = home ? chapters.map((id) => {
         const section = document.getElementById(id);
         const anchor = section?.parentElement?.classList.contains("pin-spacer")
           ? section.parentElement : section;
@@ -123,8 +125,8 @@ export function SiteNav() {
       const heroTop = positions.current[0];
       const textTop = copy && Number.isFinite(heroTop)
         ? heroTop + copy.offsetTop : Infinity;
-      // The film that opens takes its words away first and gives the header up as it parts (spec 038).
-      openingEnd = document.querySelector("#hero[data-live]") ? viewport * 0.36 : Math.max(0, Math.min(
+      parting = document.querySelector<HTMLElement>("#hero[data-live]");
+      openingEnd = Math.max(0, Math.min(
         viewport * 0.5, textTop - bar!.offsetTop - bar!.offsetHeight,
       ));
       // The story feed is film from the first screen to the last (Jakub
@@ -136,6 +138,7 @@ export function SiteNav() {
       scenes = [...document.querySelectorAll<HTMLElement>("[data-head]")];
       watch.disconnect();
       for (const scene of scenes) watch.observe(scene, { attributeFilter: ["data-head", "data-right"] });
+      if (parting) watch.observe(parting, { attributeFilter: ["data-parted"] });
       schedule();
     }
     function scheduleMeasure() {
@@ -171,7 +174,7 @@ export function SiteNav() {
   }
   /** To a chapter of the homepage, while the colour of the menu still covers it. */
   function jump(id: string) {
-    const top = positions.current[chapters.findIndex((one) => one.id === id)];
+    const top = positions.current[chapters.findIndex((one) => one === id)];
     if (!Number.isFinite(top)) return;
     history.pushState(null, "", "#" + id);
     const section = document.getElementById(id);
@@ -212,7 +215,7 @@ export function SiteNav() {
             ))}
           </nav>
           <Link href="/zapojte-se" className={styles.cta} aria-current={pathname === "/zapojte-se" ? "page" : undefined}>
-            Sdílet příběh
+            Zapojit se
           </Link>
           {audible && <button className={styles.sound} type="button" data-away={(pathname !== "/pribehy" && !heard) || undefined} aria-pressed={sound} aria-label="Zvuk" title={sound ? "Vypnout zvuk" : "Zapnout zvuk"} onClick={() => setSound(!sound)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" />{sound ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13" /> : <path d="M17 9.5l5 5M22 9.5l-5 5" />}</svg>
@@ -224,7 +227,7 @@ export function SiteNav() {
         </div>
       </header>
       <div ref={ground} className={styles.ground} aria-hidden="true" />
-      <Menu dialog={dialog} open={menuOpen} home={home} at={chapters[active]?.id} pathname={pathname} jump={jump} onClose={() => setMenuOpen(false)} />
+      <Menu dialog={dialog} open={menuOpen} home={home} at={chapters[active]} pathname={pathname} jump={jump} onClose={() => setMenuOpen(false)} />
     </>
   );
 }

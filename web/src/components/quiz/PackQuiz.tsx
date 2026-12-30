@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as Pointer } from "react";
 import { Fit } from "@/components/type/Fit";
 import { LAYERS, questions, result, types, type Layer, type TypeId } from "@/content/erasmus-types";
 import { useBeat } from "@/hooks/useBeat";
+import { useByParts } from "@/hooks/useByParts";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import { openRoad } from "@/lib/motion/road";
@@ -14,6 +16,7 @@ import s from "./PackQuiz.module.css";
 type Box = { x: number; y: number; w: number; h: number };
 type Step = "intro" | "ask" | "result";
 
+const DRAWING = "Připravuji samolepku.";
 const READY = "PNG s průhledným pozadím. Obrázek vzniká jen ve tvém prohlížeči.";
 const asks = ["sun", "teal", "orange", "violet", "green", "azure"];
 const all = ["coral", "azure", "sun", "violet", "orange", "teal", "green"];
@@ -62,8 +65,16 @@ function Piece({ id, layer }: { id: TypeId; layer: Layer }) {
  * grows on the figure that stands in it. One step, not two. Every question
  * opens its own colour as a road. Nothing is stored or sent.
  */
-export function PackQuiz() {
+export function PackQuiz({ similar }: { similar: Partial<Record<TypeId, { id: string; name: string }>> }) {
   const reduced = usePrefersReducedMotion();
+  const parts = useByParts();
+  // Next keeps the page behind hidden with its attributes: only an effect takes the rest away with it.
+  useEffect(() => {
+    const host = root.current!;
+    if (!parts || reduced) return;
+    host.dataset.live = "";
+    return () => { delete host.dataset.live; };
+  }, [parts, reduced]);
   const root = useRef<HTMLDivElement>(null), field = useRef<HTMLDivElement>(null), figure = useRef<HTMLDivElement>(null);
   const focus = useRef<HTMLElement | null>(null);
   const busy = useRef(false), dragged = useRef(false);
@@ -209,7 +220,8 @@ export function PackQuiz() {
   const canShare = sticker !== null && Boolean(navigator.canShare?.({ files: [sticker] }));
 
   return (
-    <div ref={root} className={`scene ${s.quiz}`} data-step={step} data-ground={ground} data-head={ground}>
+    <div ref={root} className={`scene ${s.quiz}`} data-step={step} data-ground={ground} data-head={ground} data-part>
+      {parts && !reduced && <i data-snap style={{ top: 0 }} aria-hidden="true" />}
       <div ref={field} className={s.field} aria-hidden="true" />
       {step !== "ask" && (
         <div key={winner ?? "intro"} className={s.title} data-new={winner ?? undefined}>
@@ -222,7 +234,7 @@ export function PackQuiz() {
       {step === "intro" && (
         <section className={s.words}>
           <h1 className="visually-hidden">Jaký jsi Erasmák?</h1>
-          <p className={s.lead}>Šest otázek složí tvého dvojníka. Odpovědi házej do kufru.</p>
+          <p className={s.lead}>Šest otázek složí tvého dvojníka. Vyber odpověď, nebo ji hoď do kufru.</p>
           <button type="button" className="pill pill--yellow" onClick={() => show(0, [])}>Začít skládat</button>
           <p className={s.note}>Bez registrace. Odpovědi se neukládají ani neodesílají.</p>
         </section>
@@ -268,7 +280,8 @@ export function PackQuiz() {
             {canShare && <button type="button" className={s.plain} onClick={share}>Sdílet</button>}
             <button type="button" className={s.plain} onClick={() => show(0, [])}>Znovu</button>
           </div>
-          <p className={s.note} role="status">{message}</p>
+          <p className={s.note} role="status">{sticker || message !== READY ? message : DRAWING}</p>
+          {similar[winner!] && <p className={s.note}><Link href={`/pribehy/${similar[winner!]!.id}`}>Podobný příběh: {similar[winner!]!.name}</Link></p>}
         </section>
       )}
     </div>

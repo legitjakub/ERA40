@@ -21,7 +21,7 @@ export default function PrivacyPage() {
         lines={["Tvoje údaje,", "tvoje *volba.*"]}
         tall={["Tvoje", "údaje,", "tvoje", "*volba.*"]}
         ground="azure"
-        lead="Jak zacházíme s&nbsp;údaji z&nbsp;formuláře Sdílet příběh."
+        lead="Jak zacházíme s&nbsp;údaji z&nbsp;formuláře Zapojit se."
       />
       <ol className={p.route} aria-label="Cesta tvých údajů">
         <li data-ground="sun">
@@ -29,8 +29,8 @@ export default function PrivacyPage() {
           <span>Pošleš jen to, co sám vybereš: příběh, zájem o&nbsp;výjezd nebo dotaz školy.</span>
         </li>
         <li data-ground="coral">
-          <strong>Přečte ho redakce.</strong>
-          <span>Odpoví ti nebo s&nbsp;tebou připraví příběh. Údaje neprodáváme.</span>
+          <strong>Uvidí ho jen redakce.</strong>
+          <span>Bez tvého schválení nic nezveřejníme. Údaje neprodáváme.</span>
         </li>
         <li data-ground="teal">
           <strong>Pak je smažeme.</strong>

@@ -174,7 +174,10 @@ for (const [w, h, touch] of SIZES) {
   await screens(page, 0.55, 1300); opening.push(await film()); await shot("film"); await loose.evaluate((e) => e.remove());
   // Kufr: eight things fall into the open suitcase and come to rest in it.
   const parts = parted(w, h);
-  await screens(page, 1, parts ? 900 : 1500); if (!parts) await rest(page); opening.push(await film());
+  await screens(page, 1, 1500); if (!parts) await rest(page);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector("#hero [data-film]")).opacity === "0" && [...document.querySelectorAll("[data-half]")].every((e) => getComputedStyle(e).visibility === "hidden"), null, { timeout: 8000 }).catch(() => {});
+  if (parts) await wait(900); // the things fall once the film is away
+  opening.push(await film());
   check(`film ${w}x${h}: it parts in two halves and is gone when the question stands`, opening.join(" ") === "1,hidden,hidden 0,visible,visible 0,hidden,hidden", opening);
   const things = await page.evaluate(() => {
     const box = document.querySelector("[data-suitcase] [data-case] svg").getBoundingClientRect();
@@ -544,6 +547,8 @@ for (const [path, w, h, touch] of RESTS) {
   for (const y of tops.length ? tops : [0]) {
     await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y); await wait(1500);
     if (path === "/") await rest(page);
+    // On a phone a part of a story opens in its own time (spec 047).
+    await page.waitForFunction(() => [...document.querySelectorAll("[data-tale][data-live] [data-now]")].every((e) => !e.style.clipPath && [...e.querySelectorAll("[data-in]")].every((m) => !m.style.translate)), null, { timeout: 8000 }).catch(() => {});
     await look(y);
   }
   // What a phone shows after a tap instead of after a swipe.
@@ -588,7 +593,7 @@ for (const [w, h, touch] of SIZES) {
     if (i === 3) { await page.screenshot({ path: `${out}/okna-${w}-otevrene.png` }); if (deep(w)) await a11y(page, `windows open ${w}`); }
   }
   check(`windows ${w}x${h}: an open window holds its words and film`, !problems.length, problems);
-  const gaps = await page.evaluate(() => [...document.querySelectorAll("main ol > li")].filter((li) => { const r = li.getBoundingClientRect(), v = li.querySelector("[class*=view]").getBoundingClientRect(); return v.left > r.left + 1 || v.right < r.right - 1 || v.top > r.top + 1 || v.bottom < r.bottom - 1; }).length);
+  const gaps = await page.evaluate(() => [...document.querySelectorAll("main ol > li:has([class*=view])")].filter((li) => { const r = li.getBoundingClientRect(), v = li.querySelector("[class*=view]").getBoundingClientRect(); return v.left > r.left + 1 || v.right < r.right - 1 || v.top > r.top + 1 || v.bottom < r.bottom - 1; }).length);
   check(`windows ${w}x${h}: every film covers its window`, !gaps, gaps);
   await context.close();
 }
@@ -674,6 +679,8 @@ const part = async (page, i, ms = 1500) => {
     const hand = matchMedia("(max-width: 767px), (max-aspect-ratio: 1/1)").matches;
     scrollTo({ top: host.getBoundingClientRect().top + scrollY + (k ? (hand ? k : 1.55 * k - 0.34) : 0) * host.querySelector("[data-stage]").clientHeight, behavior: "instant" });
   }, i);
+  // A phone opens the word in its own time (spec 047), longer on a busy machine.
+  await page.waitForFunction((k) => { const one = document.querySelector(`[data-part="${k}"]`); return !document.querySelector("[data-tale][data-live]") || (one.hasAttribute("data-now") && !one.style.clipPath); }, i, { timeout: 8000 }).catch(() => {});
   await wait(ms);
 };
 for (const id of STORIES) for (const [w, h, touch] of ["sergio", "hlasy"].includes(id) ? SIZES : [[1440, 900], [390, 844, true]]) {
@@ -743,10 +750,7 @@ async function play(page, id) {
   if (id === "ostrov") for (const i of [1, 3, 4]) { await toy.locator("button").nth(i).click(); await wait(500); }
   if (id === "anne") for (let i = 0; i < 8; i++) { await toy.locator("button").nth(i).click(); await wait(80); }
   if (id === "hlasy" || id === "baterie") await hold(9000);
-  if (id === "rebecca") for (let i = 0; i < 500 && !(await done()); i++) {
-    const turn = await page.evaluate(() => { const t = new DOMMatrix(getComputedStyle(document.querySelector("[data-toy] > [class*=plate]")).transform); return (Math.atan2(t.b, t.a) * 180) / Math.PI; });
-    if (Math.abs(turn) < 2.5) { await m.click(...at(0.5, 0.3)); await wait(60); } else await wait(8);
-  }
+  if (id === "rebecca") await m.click(...at(0.5, 0.3)); // one touch, whenever it comes
   if (id === "inzenyri") {
     await m.move(...at(0.1, 0.5)); await m.down();
     for (let k = 0; k < 18 && !(await done()); k++) for (let i = 0; i <= 24; i++) { await m.move(...at(k % 2 ? 0.97 - i * 0.036 : 0.1 + i * 0.036, 0.5)); await wait(20); }
@@ -1166,6 +1170,59 @@ for (const [path, w, h, touch] of ["/", "/pribehy", "/pribehy/sergio", "/40-let"
   check(`words and films ${path} ${w}: tiles readable, films run only when seen (${rests.length} rests, ${lit} tiles, ${ran} films)`, !problems.length && !errors.length && (lit > 0 || ["/o-projektu", "/pribehy"].includes(path)), { problems, errors });
   await context.close();
 }
+/* Spec 048 · only a town the visitor wrote travels to the form, and a consent belongs to the path it was given on. */
+{
+  const { context, page } = await open("/", 390, 844, { touch: true });
+  await ready(page); await scrollInto(page, "#budoucnost", 0, 1500);
+  await page.locator("#way-from").fill("Brno"); await page.locator("#budoucnost a[href='/zapojte-se#pribeh']").click();
+  await page.waitForURL("**/zapojte-se#pribeh", { timeout: 8000 }).catch(() => {}); await wait(2200);
+  const towns = await page.evaluate(() => ["from", "to"].map((name) => document.querySelector(`main form [name=${name}]`).value).join());
+  check("form: our example town stays at home", towns === "Brno,", towns);
+  await page.fill("[name=story]", "Tohle je zkouška dlouhá dost."); await page.fill("[name=name]", "Test"); await page.fill("[name=email]", "test@example.test");
+  await page.check("[name=publishConsent]"); await page.check("[name=privacyConsent]");
+  await page.check("input[value=vyjet]", { force: true }); await wait(600);
+  check("form: another path asks for the consent again", !(await page.isChecked("[name=privacyConsent]")));
+  await page.check("[name=privacyConsent]");
+  let sent; await page.route("**/api/kontakty", (route) => { sent = JSON.parse(route.request().postData()); return route.fulfill({ status: 500, json: {} }); }, { times: 1 });
+  await page.click(submit); await wait(900);
+  check("form: only the fields of the chosen path leave the browser", sent?.path === "vyjet" && !("story" in sent) && !("publishConsent" in sent) && !("from" in sent), { sent });
+  await context.close();
+}
+/* Spec 048 · every story in one list on a phone; the map and the years can be walked through without a drag. */
+{
+  const { context, page, errors } = await open("/pribehy", 390, 844, { touch: true });
+  await wait(900); await page.getByRole("button", { name: "Vybrat příběh" }).tap(); await wait(700);
+  const list = await page.evaluate(() => { const rows = [...document.querySelectorAll("dialog[open] li")].map((e) => e.getBoundingClientRect()); return { rows: rows.length, high: Math.min(...rows.map((r) => r.height)), whole: rows.every((r) => r.right <= innerWidth && r.bottom <= innerHeight + 1) }; });
+  await a11y(page, "story list"); await page.screenshot({ path: `${out}/seznam-390.png` });
+  await page.locator("dialog[open] li a").last().tap(); await page.waitForURL("**/pribehy/zpravy", { timeout: 9000 }).catch(() => {}); await wait(1500);
+  check("stories 390: the last one is two taps away", list.rows === STORIES.length && list.high >= 44 && list.whole && page.url().endsWith("/zpravy") && !errors.length, { ...list, url: page.url(), errors });
+  await context.close();
+}
+for (const [w, h, touch] of [[1440, 900], [390, 844, true], [844, 390, true]]) {
+  const { context, page, errors } = await open("/", w, h, { touch });
+  await ready(page); await scrollInto(page, "#historie", 0.001, 1500);
+  await page.locator("#historie button", { hasText: "1998" }).click(); await wait(900);
+  const read = () => page.evaluate(() => ({ year: document.querySelector("#historie").dataset.year, fresh: document.querySelector("#historie [data-fresh]")?.textContent, yellow: document.querySelectorAll('#historie [data-state="new"]').length, hello: document.querySelector('#historie [data-state="hello"]')?.dataset.country, says: document.querySelector("#historie h3").checkVisibility({ visibilityProperty: true }) }));
+  const turned = await read(); await page.locator("#historie select").selectOption("mt"); await wait(300); if (!touch) { await page.mouse.move(w * 0.3, h * 0.5); await wait(300); } const named = await read();
+  check(`map ${w}: a year and a country are chosen from the keyboard too, yellow says what it means`, turned.year === "1998" && turned.yellow > 0 && parseInt(turned.fresh) === turned.yellow && named.hello === "mt" && named.says && !errors.length, { turned, named, errors });
+  await context.close();
+}
+{
+  const { context, page, errors } = await open("/40-let"); await wait(900);
+  await page.getByRole("button", { name: "2004", exact: true }).focus(); await page.keyboard.press("Enter"); await wait(3200);
+  const at = () => page.evaluate(() => ({ gate: document.activeElement.closest("[data-gate]")?.dataset.gate, open: [...document.querySelectorAll("[data-gate]")].filter((e) => !e.inert).map((e) => e.dataset.gate).join() })), chosen = await at();
+  await page.keyboard.press("Enter"); await wait(2600); const next = await at();
+  check("years: a year is chosen and walked through from the keyboard", chosen.gate === "2004" && chosen.open === "2004" && next.gate === "2007" && !errors.length, { chosen, next, errors });
+  await context.close();
+}
+/* Spec 048 · on a phone lying down the end of the page stands whole under the header. */
+for (const [w, h] of [[667, 375], [844, 390], [932, 430]]) {
+  const { context, page, errors } = await open("/o-projektu", w, h, { touch: true });
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })); await wait(1500);
+  const end = await page.evaluate(() => { const head = document.querySelector("header[data-film]").getBoundingClientRect().bottom, name = [...document.querySelectorAll("footer [data-closing] [data-fit]")].find((e) => e.clientWidth).getBoundingClientRect(), foot = document.querySelector("footer").getBoundingClientRect(); return { head, name: name.top, foot: foot.bottom - innerHeight }; });
+  check(`footer ${w}x${h}: the name stands under the header`, end.name >= end.head - 2 && Math.abs(end.foot) < 2 && !errors.length, { ...end, errors });
+  await context.close();
+}
 /* The opening film: a real hand on every button. The row with the pause once lay over the other two (30 Dec 2026). */
 for (const [w, h, touch] of [[1440, 900, false], [1280, 640, false], [390, 844, true], [320, 568, true]]) {
   const { context, page, errors } = await open("/", w, h, { touch });
@@ -1173,11 +1230,12 @@ for (const [w, h, touch] of [[1440, 900, false], [1280, 640, false], [390, 844, 
   const paused = () => page.evaluate(() => document.querySelector("video").paused);
   const film = [await paused()]; await press("[data-film-toggle]"); await wait(300); film.push(await paused()); await press("[data-film-toggle]"); await wait(600); film.push(await paused());
   const went = {};
-  for (const id of ["pribehy", "historie"]) {
-    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await wait(900);
-    await press(`#main > :first-child a[href="#${id}"]`); await wait(2600);
-    went[id] = await page.evaluate((to) => location.hash === `#${to}` && Math.abs(document.getElementById(to).getBoundingClientRect().top) < innerHeight * 0.6, id);
-  }
+  await press('#main > :first-child a[href="#pribehy"]'); await wait(2600);
+  went.pribehy = await page.evaluate(() => location.hash === "#pribehy" && Math.abs(document.getElementById("pribehy").getBoundingClientRect().top) < innerHeight * 0.6);
+  // The beginning is told on its own page; the map would have run on to 2027 (spec 048).
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await wait(900);
+  await press('#main > :first-child a[href="/40-let"]'); await page.waitForURL("**/40-let", { timeout: 9000 }).catch(() => {}); await wait(1500);
+  went.historie = new URL(page.url()).pathname === "/40-let" && (await page.evaluate(() => scrollY)) < 4;
   check(`opening ${w}x${h}: both buttons lead where they say, the pause stops the film and starts it`, film.join() === "false,true,false" && went.pribehy && went.historie && !errors.length, { film, went, errors });
   await context.close();
 }
@@ -1207,6 +1265,86 @@ for (const [reduced, w, h] of [[false, 1440, 900], [true, 1440, 900], [false, 10
   await page.touchscreen.tap(195, 700); await wait(200);
   const seen = await page.evaluate(() => ({ on: document.querySelector("[data-cursor-word]").hasAttribute("data-open"), cursor: getComputedStyle(document.documentElement).cursor }));
   check("cursor: a finger sees neither the drawing nor the word", !seen.on && seen.cursor === "auto" && !errors.length, { seen, errors });
+  await context.close();
+}
+/* Spec 047 · a phone: a passage takes its time, ends, and every part is one screen. */
+for (const [w, h] of [[320, 568], [360, 640], [390, 844], [430, 932]]) {
+  const { context, page, errors } = await open("/", w, h, { hasTouch: true, isMobile: true });
+  const tall = () => page.evaluate(() => [...document.querySelectorAll("[data-part], main > nav, body > footer")].filter((e) => e.getBoundingClientRect().height > innerHeight + 1).map((e) => e.id || e.tagName));
+  check(`calm phone ${w}: every part of the homepage is one screen`, !(await tall()).length, await tall());
+  const cdp = await context.newCDPSession(page);
+  for (const to of ["teal", "violet"]) {
+    const from = await page.evaluate((to) => { const top = Math.round(document.querySelector(`[data-passage="${to}"]`).getBoundingClientRect().top + scrollY) - innerHeight; scrollTo({ top, behavior: "instant" }); return top; }, to);
+    await wait(1200);
+    const seen = page.evaluate(async (to) => {
+      const sky = document.querySelector(`[data-passage="${to}"] [data-sky]`), start = performance.now();
+      let shown = 0, last = start;
+      while (performance.now() - start < 3200) { await new Promise(requestAnimationFrame); const now = performance.now(); if (getComputedStyle(sky).visibility === "visible") shown += now - last; last = now; }
+      return { shown: Math.round(shown), left: [sky, ...sky.querySelectorAll("*")].some((e) => getComputedStyle(e).visibility === "visible") ? "visible" : "hidden", y: scrollY };
+    }, to);
+    await cdp.send("Input.synthesizeScrollGesture", { x: w * 0.9, y: h * 0.75, yDistance: -h * 0.6, speed: 2600, gestureSourceType: "touch", preventFling: false });
+    const way = await seen;
+    check(`calm phone ${w}: the way to ${to} is seen for a second and leaves`, way.shown > 850 && way.shown < 2300 && way.left === "hidden" && Math.abs(way.y - from - h) < 3, { way, from });
+  }
+  const y = await page.evaluate(() => Math.round(scrollY));
+  await page.reload();
+  await wait(2200);
+  check(`calm phone ${w}: a reload keeps the place`, Math.abs((await page.evaluate(() => scrollY)) - y) < 3 && !errors.length, { y, errors });
+  await page.goto(`${origin}/tvoje-era`);
+  await wait(1500);
+  check(`calm phone ${w}: the quiz page is made of whole screens`, !(await tall()).length && (await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)) === "y mandatory", await tall());
+  // A phone that drops frames moves far in one of them: it is still a swipe, not a jump.
+  const slow = page.evaluate(async () => {
+    const sky = document.querySelector("[data-whole] [data-sky]"), start = performance.now();
+    let shown = 0, last = start;
+    while (performance.now() - start < 3600) {
+      const busy = performance.now() + 110;
+      while (performance.now() < busy);
+      await new Promise(requestAnimationFrame);
+      const now = performance.now();
+      if (getComputedStyle(sky).visibility === "visible") shown += now - last;
+      last = now;
+    }
+    return Math.round(shown);
+  });
+  await cdp.send("Input.synthesizeScrollGesture", { x: w * 0.9, y: h * 0.75, yDistance: -h * 0.6, speed: 2600, gestureSourceType: "touch", preventFling: false });
+  const kept = await slow;
+  check(`calm phone ${w}: the way is seen when frames are dropped`, kept > 850 && kept < 2600, kept);
+  await context.close();
+}
+/* An address with a broken anchor (/#%) names no chapter; it must not take the page down. */
+for (const hash of ["#%", "#%E0%A4%A", "#neznam"]) {
+  const { context, page, errors } = await open(`/${hash}`, 1280, 800);
+  const page404 = await page.evaluate(() => ({ main: !!document.querySelector("main #hero"), title: document.querySelector("h1")?.textContent ?? "" }));
+  check(`address /${hash}: the homepage opens at its top`, page404.main && !!page404.title && (await page.evaluate(() => scrollY)) < 4 && !errors.length, { page404, errors });
+  await context.close();
+}
+/* The caret and the line between the towns follow a name as it is written. */
+for (const [w, h] of [[1440, 900], [390, 844]]) {
+  const { context, page, errors } = await open("/", w, h);
+  await page.evaluate(() => scrollTo({ top: document.querySelector("[data-town=from]").closest("section").getBoundingClientRect().top + scrollY, behavior: "instant" }));
+  await wait(2000);
+  const input = page.locator("[data-town=from] input"), caret = () => page.evaluate(() => parseFloat(document.querySelector("[data-town=from]").style.getPropertyValue("--caret")));
+  await input.evaluate((e) => e.focus({ preventScroll: true }));
+  const at = [];
+  for (const name of ["Aš", "Hradec Králové", "Aš"]) { await input.fill(name); at.push(await caret()); }
+  check(`towns ${w}: the caret follows the name at once`, at[1] > at[0] * 1.5 && Math.abs(at[2] - at[0]) < 14 /* the letters swell a little */ && !errors.length, { at, errors });
+  await context.close();
+}
+/* A slow phone: headlines are measured together. One by one, each of them made the browser lay
+   the whole page out again and it stood still for seconds. Layouts are counted, not timed. */
+for (const path of ["/", "/40-let", "/pribehy", "/zapojte-se"]) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), page = await context.newPage(), cdp = await context.newCDPSession(page);
+  await cdp.send("Performance.enable");
+  await page.addInitScript(() => {
+    window.__reads = 0;
+    const width = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth");
+    Object.defineProperty(Element.prototype, "clientWidth", { ...width, get() { const t = performance.now(), v = width.get.call(this); if (performance.now() - t > 0.08) window.__reads++; return v; } });
+  });
+  await page.goto(origin + path);
+  await wait(2500);
+  const reads = await page.evaluate(() => window.__reads), lines = await page.locator("[data-fit]").count();
+  check(`load ${path}: headlines are measured together, not one by one`, reads < 20, { reads, lines });
   await context.close();
 }
 /* Smoothness, against an empty page: a laptop in low power mode caps both at 30 fps. */

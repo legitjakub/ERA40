@@ -1,0 +1,19 @@
+/* Spec 048 · the list of stories: rows in the colours the stories open with. It is written inside
+   the opening of the wall, which lets touches through and hides itself: the list takes neither,
+   and it stands on the screen, not on the page. */
+.dialog.dialog[open] { position: fixed; z-index: auto; inset: 0; }
+.dialog { visibility: visible; pointer-events: auto; box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: auto; overscroll-behavior: contain; background: var(--c-ink); color: white; }
+.dialog[open] { display: flex; flex-direction: column; animation: comes 0.45s var(--ease-out); }
+.dialog::backdrop { background: var(--c-ink); }
+@keyframes comes { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+.top { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 10px var(--pad); }
+.dialog .top button { align-self: center; min-height: 44px; margin: 0; padding: 0 2px; border: 0; background: none; color: inherit; font: inherit; font-weight: var(--wght-ui); text-decoration: underline; text-underline-offset: 4px; cursor: var(--cur-hand); }
+.list { flex: 1; display: grid; grid-auto-rows: minmax(60px, 1fr); margin: 0; padding: 0; list-style: none; }
+.list li { background: var(--g); color: var(--t); }
+.list a { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 14px; box-sizing: border-box; height: 100%; padding: 4px var(--pad); color: inherit; text-decoration: none; }
+.list b { font-size: min(11vw, max(34px, 58dvh / var(--rows))); font-weight: var(--wght-display); font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display); letter-spacing: var(--ls-display); line-height: 1.02; }
+.list span { font-weight: 500; }
+.dialog:focus { outline: none; }
+.dialog :focus-visible { box-shadow: none; outline: 4px solid currentColor; outline-offset: -6px; }
+.dialog .top button:focus-visible { outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .dialog[open] { animation: none; } }

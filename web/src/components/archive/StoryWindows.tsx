@@ -6,27 +6,29 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import { Fit } from "@/components/type/Fit";
 import { Key } from "@/components/type/Key";
-import { firstLine, stories } from "@/content/stories";
+import { firstLine, onWall as stories, stories as all } from "@/content/stories";
 import { storyFilm } from "@/content/story-films";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
+import { counted } from "@/lib/czech";
 import { leaveFilm } from "@/lib/filmHandover";
 import { arrive } from "@/lib/motion/arrive";
 import { setPlace, setSound, useSound } from "@/lib/sound";
+import { StoryList } from "./StoryList";
 import s from "./StoryWindows.module.css";
+
+/** A story without its own sound is quiet. */
+const heard = (k: number) => (stories[k]?.sound ? stories[k].id : null);
 
 const OPEN = 900; // same as --open in the stylesheet
 const last = stories.length - 1;
+const [tales, windows] = [counted(all.length, "příběhy", "příběhů"), counted(stories.length, "okna", "oken")];
 const PHONE = "(max-width: 1023px), (max-aspect-ratio: 1/1)";
 const subscribe = (change: () => void) => {
   const query = matchMedia(PHONE);
   query.addEventListener("change", change);
   return () => query.removeEventListener("change", change);
-};
-/** Spec 035: on the homepage each place says hello in its own language. */
-const greeting: Record<string, string> = {
-  sergio: "Ciao", ostrov: "Hej", anne: "Moi", hlasy: "Hola", rebecca: "Salut", baterie: "Ahoj", inzenyri: "Hello", zpravy: "Servus",
 };
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -37,7 +39,8 @@ const two = (n: number) => String(n).padStart(2, "0");
  * Spec 023: phones get no windows. /pribehy is a feed of eight screens,
  * the homepage a strip of eight screens; one tap goes in, the story in view
  * is the one that plays.
- * Spec 035: on the homepage a greeting fills every window from edge to edge
+ * Spec 048: the wall holds the first eight; StoryList offers all of them.
+ * Spec 035: on the homepage each place says hello in its own language: a greeting fills every window from edge to edge
  * and one window is always open, so the wall needs no title over it.
  */
 export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
@@ -126,7 +129,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
 
   useEffect(() => {
     // The homepage has no sound (Jakub, 1 Dec 2026).
-    if (!chapter && entering < 0) setPlace(active < 0 ? null : stories[active].id);
+    if (!chapter && entering < 0) setPlace(heard(active));
   }, [active, chapter, entering]);
 
   // Films play only while the wall is on screen. The closed wall plays all
@@ -215,7 +218,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
           void video.play().catch(() => {});
         } else video.pause();
       });
-      if (!chapter) setPlace(current < 0 ? null : stories[current].id);
+      if (!chapter) setPlace(heard(current));
     };
     const observer = new IntersectionObserver(
       (entries) => {
@@ -336,11 +339,11 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
                   <video src={film.small} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
                 </span>
                 {chapter
-                  ? <span className={s.hello}><Fit text={greeting[story.id]} h={0} cap /></span>
+                  ? <span className={s.hello}><Fit text={story.hello} h={0} cap /></span>
                   : <span className={s.city} aria-hidden="true">{story.name}</span>}
                 <span className={s.count} aria-hidden="true">{two(i + 1)} / {two(stories.length)}</span>
                 <span className={s.story}>
-                  {chapter && <Fit text={greeting[story.id]} h={34} cap />}
+                  {chapter && <Fit text={story.hello} h={34} cap />}
                   {!chapter && <span className={s.route}>{story.where}</span>}
                   {!chapter && <strong>{story.name}</strong>}
                   <span className={s.quote}>{firstLine(story)}</span>
@@ -364,9 +367,10 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
             ))}
           </span>
         )}
-        <Title id="windows-title">{chapter ? <>Osm cest, osm pozdravů. Osm příběhů.</> : <>Osm oken<br />do&nbsp;<Key>Evropy</Key></>}</Title>
+        <Title id="windows-title">{chapter ? <>{tales.number} {tales.noun} z&nbsp;Evropy</> : <>{windows.number} {windows.noun}<br />do&nbsp;<Key>Evropy</Key></>}</Title>
         {!chapter && <p>{phone ? <>Posouvej dolů a&nbsp;poslouchej</> : <>Posouvej kolečkem a&nbsp;poslouchej</>}, jak to místo zní.</p>}
         {!chapter && phone && <p className={s.down} aria-hidden="true">Posuň dolů</p>}
+        {!chapter && (phone || all.length > stories.length) && <StoryList />}
         {!chapter && !sound && (
           <button type="button" className="pill pill--yellow pill--plain" onClick={() => setSound(true)}>
             Zapnout zvuk

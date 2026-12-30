@@ -10,7 +10,7 @@ import { PlayMark } from "@/components/ui/PlayMark";
 import s from "./StoryFilm.module.css";
 
 /** The story's film fills the opening and then keeps the reader company. */
-export function StoryFilm({ id, alt, covered = false }: { id: string; alt: string; covered?: boolean }) {
+export function StoryFilm({ id, alt, sound = false, covered = false }: { id: string; alt: string; sound?: boolean; covered?: boolean }) {
   const film = storyFilm(id);
   const reduced = usePrefersReducedMotion();
   const box = useRef<HTMLDivElement>(null);
@@ -64,7 +64,7 @@ export function StoryFilm({ id, alt, covered = false }: { id: string; alt: strin
   // the opening scrolls away, or the film is stopped, the page goes quiet.
   useEffect(() => {
     const opening = box.current?.closest("[data-story-inside]")?.querySelector("[data-story-hero]");
-    if (!opening || stopped || covered) {
+    if (!opening || !sound || stopped || covered) {
       setPlace(null);
       return;
     }
@@ -77,23 +77,25 @@ export function StoryFilm({ id, alt, covered = false }: { id: string; alt: strin
       observer.disconnect();
       setPlace(null);
     };
-  }, [id, stopped, covered]);
+  }, [id, sound, stopped, covered]);
 
   return (
     <div className={s.stage} style={{ "--focus": film.focus } as CSSProperties} data-story-stage>
       <div ref={box} className={s.film} data-story-film>
         <div className={s.view}>
         <Image src={film.poster} alt={alt} fill priority sizes="100vw" />
-        <video ref={video} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}>
-          <source src={film.small} media="(max-width: 767px)" type="video/mp4" />
-          <source src={film.large} type="video/mp4" />
-        </video>
+        {film.large && (
+          <video ref={video} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}>
+            <source src={film.small} media="(max-width: 767px)" type="video/mp4" />
+            <source src={film.large} type="video/mp4" />
+          </video>
+        )}
         </div>
       </div>
       <button
         type="button"
         className={s.toggle}
-        hidden={reduced}
+        hidden={reduced || !film.large}
         aria-label={stopped ? "Pustit video" : "Zastavit video"}
         data-say={stopped ? "Pustit" : "Pauza"}
         onClick={() => setStopped(!stopped)}

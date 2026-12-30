@@ -6,10 +6,8 @@ import { chase, clamp } from "@/lib/motion/math";
 import type { Toy } from "./TaleToy";
 import s from "./TaleToy.module.css";
 
-const loud = ["Zítra", "bez", "internetu!"], small = ["Jen v\u00a0jedné", "ulici. Na", "deset minut."];
-
-/** Zprávy: under the glass a loud headline says what really happened; once all of it was read, the truth stays. */
-export function Loupe({ on, done, help, reduced, finish }: Toy) {
+/** Under the glass a loud headline says what really happened; once all of it was read, the truth stays. */
+export function Loupe({ on, done, help, reduced, finish, loud, small }: Toy & { loud: string[]; small: string[] }) {
   const root = useRef<HTMLDivElement>(null), end = useRef(finish);
   useScene(
     () => {

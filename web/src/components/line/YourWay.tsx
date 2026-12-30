@@ -8,8 +8,9 @@ import { Fit } from "@/components/type/Fit";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
-import { packJourney } from "@/lib/journey";
-import type { FitLine } from "@/lib/motion/fit";
+import { packJourney, TOWN } from "@/lib/journey";
+import { uncovered } from "@/lib/motion/calm";
+import { settle, type FitLine } from "@/lib/motion/fit";
 import s from "./YourWay.module.css";
 
 // 87/327/EEC was adopted on 15 June 1987.
@@ -30,7 +31,8 @@ export function YourWay() {
   const router = useRouter();
   const [towns, setTowns] = useState(start);
   const [days, setDays] = useState<number | null>(null);
-  const own = towns.from !== start.from || towns.to !== start.to;
+  /** Only a town the visitor wrote is theirs; the other one is our example. */
+  const [mine, setMine] = useState({ from: false, to: false });
 
   // The date belongs to the visitor, so it is read in the browser.
   useEffect(() => {
@@ -48,7 +50,7 @@ export function YourWay() {
     const find = (name: string) => host.querySelector<HTMLElement>(`[data-town="${name}"]`)!;
     const upright = matchMedia("(max-width: 559px), (max-aspect-ratio: 5/6)");
     const pen = { drawn: reduced ? 1 : 0 };
-    let length = 1, seen = false;
+    let length = 1, seen = false, off: (() => void) | undefined;
     const ink = () => { path.style.strokeDashoffset = (length * (1 - pen.drawn)).toFixed(1); };
     const route = (again: boolean) => {
       const from = lineFrom.current, to = lineTo.current;
@@ -77,21 +79,22 @@ export function YourWay() {
       if (!entry.isIntersecting) return;
       seen = true;
       view.disconnect();
-      route(true);
+      off = uncovered(() => route(true)); // the pencil of the passage first, then its line
     }, { rootMargin: "0px 0px -50% 0px" });
     view.observe(host);
     return () => {
       size.disconnect();
       view.disconnect();
+      off?.();
       gsap.killTweensOf(pen);
       redraw.current = () => {};
       path.removeAttribute("style");
     };
   }, [reduced]);
 
-  useEffect(() => { redraw.current(true); }, [towns]);
+  useEffect(() => { settle(); redraw.current(true); }, [towns]);
 
-  const pack = () => { if (own) packJourney({ from: towns.from.trim(), to: towns.to.trim() }); };
+  const pack = () => { if (mine.from || mine.to) packJourney({ from: mine.from ? towns.from.trim() : "", to: mine.to ? towns.to.trim() : "" }); };
   const go = (event: FormEvent) => {
     event.preventDefault();
     pack();
@@ -99,13 +102,13 @@ export function YourWay() {
   };
   const town = (key: keyof typeof start, label: string) => (
     <>
-      <label className={s.label} data-label={key} htmlFor={`way-${key}`}>{label}</label>
+      <label className={s.label} data-label={key} htmlFor={`way-${key}`}>{label}{key === "from" && <small> Přepiš města na svoje</small>}</label>
       <div className={s.town} data-town={key}>
         <Fit text={towns[key] || "\u00a0"} h={19} cap lineRef={key === "from" ? lineFrom : lineTo} />
         <input
-          id={`way-${key}`} value={towns[key]} maxLength={24} autoComplete="off" spellCheck={false}
+          id={`way-${key}`} value={towns[key]} maxLength={TOWN} autoComplete="off" spellCheck={false}
           onFocus={(event) => event.target.select()}
-          onChange={(event) => setTowns((current) => ({ ...current, [key]: event.target.value }))}
+          onChange={(event) => { setTowns((current) => ({ ...current, [key]: event.target.value })); setMine((now) => ({ ...now, [key]: true })); }}
         />
         <i className={s.caret} aria-hidden="true" />
       </div>
@@ -136,8 +139,8 @@ export function YourWay() {
         </p>
         <div>
           <a href="https://www.dzs.cz/program/erasmus">Vyrazit s&nbsp;Erasmus+</a>
-          <a href="https://erasmus-plus.ec.europa.eu/">O&nbsp;programu Erasmus+</a>
-          <ShareButton title={siteName} label="Sdílet" />
+          <a href="https://erasmus-plus.ec.europa.eu/">O&nbsp;programu</a>
+          <ShareButton title={siteName} label="Sdílet odkaz" />
         </div>
       </div>
     </section>

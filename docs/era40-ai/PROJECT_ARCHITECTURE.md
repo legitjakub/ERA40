@@ -34,7 +34,7 @@ Git: větev `oslava`, hlavní větev `main`, bez remote. Kořenový `.gitignore`
 | 3D | Žádné (three.js, R3F, OGL nejsou závislosti) |
 | Testy | `@playwright/test` 1.65 (devDependency), vlastní skripty `web/scripts/qa-*.mjs`, axe-core mimo projekt |
 | Data | Typované obsahové soubory `src/content/*.ts|json` |
-| Stránka příběhu | `components/tale/` (`Tale.tsx` šest částí, `open.ts` otevírání slov, `TaleMap.tsx`), texty v `content/stories.ts` (spec 044) |
+| Stránka příběhu | `components/tale/` (`Tale.tsx` šest částí, `open.ts` otevírání slov, `TaleMap.tsx`), jeden příběh = jeden soubor v `content/stories/` (spec 048, návod `web/docs/PRIBEHY.md`) |
 | Hračky příběhů | `components/play/`, rám `TaleToy.tsx`, jedna na příběh (spec 042, 044) |
 | Scény ze specu 045 | `numbers/People` (nahradil `Sectors` a graf let), `pages/Who` (nahradil `WhoBands`), `layout/Menu`, `suitcase/Case`, `next/QuizFigure`; společné `ui/Field` (barva, která se otevře od dotyku) a `type/Title` (jiné zalomení na šířku a na výšku) |
 | Mobil po částech | `<main data-parts>`, `[data-part]`, `[data-snap]`, pravidlo v `globals.css`, `hooks/useByParts.ts` (spec 044) |

@@ -1,12 +1,15 @@
+import { calm } from "./calm";
+
 /*
  * Spec 030. The scroll now owns the picture at every pixel, not only when it
  * crosses into the next scene. Jakub's rule of 17. 12. 2026 still holds: a
  * story never stops halfway. So the scene follows the finger while it moves,
  * and when the finger rests it travels on to the nearest whole scene.
+ * `time`: the seconds one scene takes at least (spec 047), 0 for no limit.
  */
 const REST = 130; // ms without scroll before the scene finishes by itself
 
-export function follower(count: number) {
+export function follower(count: number, time?: () => number) {
   const last = count - 1;
   let goal = 0, touched = -Infinity, at = Number.NaN;
   return {
@@ -28,7 +31,8 @@ export function follower(count: number) {
       // A jump from a menu or a link does not fly through everything between.
       if (Math.abs(target - at) > 1.6) at = target - Math.sign(target - at) * 1.6;
       const gap = target - at;
-      at = Math.abs(gap) < 0.0008 ? target : at + gap * (1 - Math.exp(-(rest ? 4.2 : 9) * dt));
+      const next = Math.abs(gap) < 0.0008 ? target : at + gap * (1 - Math.exp(-(rest ? 4.2 : 9) * dt)), least = time?.();
+      at = least ? calm(at, next, target, dt, least) : next;
       return at;
     },
   };

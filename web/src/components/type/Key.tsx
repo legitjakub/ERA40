@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { uncovered } from "@/lib/motion/calm";
 import s from "./Key.module.css";
 
 /**
@@ -11,14 +12,15 @@ export function Key({ children }: { children: ReactNode }) {
   const word = useRef<HTMLSpanElement>(null), letters = typeof children === "string" ? children : "";
   useEffect(() => {
     const element = word.current!;
-    let wait: ReturnType<typeof setTimeout> | undefined;
+    let wait: ReturnType<typeof setTimeout> | undefined, off: (() => void) | undefined;
     const view = new IntersectionObserver(([entry]) => {
       clearTimeout(wait);
-      if (entry.intersectionRatio >= 0.9) wait = setTimeout(() => element.toggleAttribute("data-on", true), 320);
+      off?.();
+      if (entry.intersectionRatio >= 0.9) off = uncovered(() => { wait = setTimeout(() => element.toggleAttribute("data-on", true), 320); });
       else if (!entry.isIntersecting) element.removeAttribute("data-on");
     }, { threshold: [0, 0.9] });
     view.observe(element);
-    return () => { clearTimeout(wait); view.disconnect(); };
+    return () => { clearTimeout(wait); off?.(); view.disconnect(); };
   }, []);
   return <span ref={word} className={`${s.key} ${/[gjpqy]/.test(letters) ? s.deep : ""} ${/[ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(letters) ? s.tall : ""}`} data-key-word>{children}</span>;
 }

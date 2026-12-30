@@ -385,6 +385,9 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
    and never a half. Scenes that hold still have their [data-snap], the others
    are a [data-part] as a whole. */
 @media (max-aspect-ratio: 5/6) and (min-height: 560px) {
+  :root {
+    --ride: min(24vw, 11svh); /* spec 047: the trolley and its room over the name that closes the page */
+  }
   /* A part fills the screen also when the bars of the browser are gone. */
   [data-parts] {
     --bars: calc(100lvh - 100svh);

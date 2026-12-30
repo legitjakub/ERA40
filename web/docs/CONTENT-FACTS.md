@@ -63,7 +63,7 @@ Doplnit z archivu DZS (🟡): Tempus jako předchůdce v 90. letech (ověřit u 
 
 ## 4. Příběhy
 - Souhlasy se zveřejněním skutečných příběhů nebyly k implementaci dodány. **Přednost mají skutečné příběhy** z dzs.cz (články o účastnících, magazín Mozaika). Každý má `status: "verified"`, odkaz na zdroj a skutečné jméno a destinaci podle zdroje. Citace se nesmí upravovat.
-- Modelové příběhy jsou v `src/content/stories.ts` (8 typů mobilit) a slouží do doby, než je nahradí skutečné. Každý má viditelný štítek „Modelový příběh – ilustrační“ a smyšlené jméno bez vazby na reálné osoby.
+- Modelové příběhy jsou v `src/content/stories/` (8 typů mobilit) a slouží do doby, než je nahradí skutečné. Každý má viditelný štítek „Modelový příběh – ilustrační“ a smyšlené jméno bez vazby na reálné osoby.
 
 ## 5. Hero video – shot list (30–45 s, bez mluveného slova, hudba bez autorských nároků)
 1. Detail: ruka zapíná zip kufru (ráno, okno) 2. Praha hl. n., odjezdová tabule 3. Vlak se rozjíždí, pohled z okna – krajina 4. Příjezd: nové město, první krok z nádraží 5. Kampus, chodba, knihovna 6. Kolej – společná kuchyně, smích, různé jazyky 7. Večerní ulice, skupina přátel 8. Zpáteční cesta, pohled z okna, úsměv 9. Poslední záběr: stejné okno jako v úvodu – jiný člověk.

@@ -6,8 +6,9 @@
   height: calc((var(--steps) - 1) * 88svh + var(--full));
 }
 .stage {
-  --foot: 88px; /* where the text under the year ends, and how high it is */
-  --facts: 158px;
+  --tick: 22px; /* the three years under the slider */
+  --foot: calc(74px + var(--tick)); /* where the text under the year ends, and how high it is */
+  --facts: calc(9.4 * var(--fs-note) + 44px);
   cursor: var(--cur-sides);
   touch-action: pan-y;
   user-select: none;
@@ -52,9 +53,9 @@
 .map {
   position: absolute;
   right: 1vw;
-  bottom: 76px;
+  bottom: calc(66px + var(--tick));
   width: 50vw;
-  height: calc(var(--scene) - var(--head) - 76px);
+  height: calc(var(--scene) - var(--head) - 66px - var(--tick));
   overflow: visible;
 }
 .land {
@@ -66,7 +67,7 @@
 }
 .land[data-state] {
   fill: white;
-  stroke: var(--g);
+  stroke: var(--c-ink);
 }
 .land[data-state="new"] {
   fill: var(--g-sun);
@@ -79,7 +80,7 @@
   z-index: 1;
   left: var(--pad);
   bottom: var(--foot);
-  width: min(27rem, 40vw);
+  width: min(34rem, 45vw);
   display: grid;
   align-items: end;
 }
@@ -120,16 +121,60 @@
   line-height: 1.1;
 }
 .facts p {
+  max-width: 27rem;
   margin: 0;
   font-size: var(--fs-note);
   line-height: 1.35;
 }
-.facts > div > a {
+/* How many joined this year, in the colour they have on the map. */
+.sum {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sum span {
+  display: inline-block;
+  padding: 0.1em 0.45em;
+  background: var(--g);
+  color: var(--t);
+  font-size: var(--fs-note);
+  font-weight: var(--wght-ui);
+  visibility: hidden;
+}
+.facts > div[data-on] .sum span[data-fresh] {
+  visibility: visible;
+}
+.facts .more {
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 22px;
+  white-space: nowrap;
+}
+.more a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
-.facts a:focus-visible,
+.more select {
+  width: 8.6em;
+  min-height: 44px;
+  margin: 0 0 0 -3px;
+  padding: 0 0 0 3px; /* Safari cuts the V of the first word at the edge */
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: var(--cur-hand);
+}
+.more option {
+  color: var(--c-ink);
+}
+.facts :is(a, select):focus-visible,
+.ticks button:focus-visible,
 .time:focus-visible {
   outline: 3px solid var(--c-eu-blue);
   outline-offset: 3px;
@@ -138,7 +183,7 @@
   position: absolute;
   z-index: 1;
   left: var(--pad);
-  bottom: calc(20px + var(--bars));
+  bottom: calc(14px + var(--tick) + var(--bars));
   width: calc(100% - 2 * var(--pad));
   height: 44px;
   margin: 0;
@@ -150,26 +195,86 @@
 }
 .time::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 20px;
+  box-sizing: border-box;
+  width: 22px;
   height: 44px;
+  border: 3px solid var(--c-ink);
   background: var(--c-yellow);
 }
 .time::-moz-range-thumb {
-  width: 20px;
+  box-sizing: border-box;
+  width: 22px;
   height: 44px;
-  border: 0;
+  border: 3px solid var(--c-ink);
   border-radius: 0;
   background: var(--c-yellow);
 }
+/* The years stand under their places on the slider. */
+.ticks {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--pad) + 11px);
+  right: calc(var(--pad) + 11px);
+  bottom: var(--bars);
+  height: 40px;
+  margin: 0;
+  pointer-events: none;
+}
+.ticks button {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--at) * 100%);
+  min-width: 48px;
+  height: 40px;
+  padding: 0 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-note);
+  font-weight: var(--wght-ui);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  display: grid;
+  place-items: end center;
+  translate: -50% 0;
+  cursor: var(--cur-hand);
+  pointer-events: auto;
+}
+.ticks button:first-child {
+  translate: -11px 0;
+  justify-items: start;
+}
+.ticks button:last-child {
+  translate: calc(-100% + 11px) 0;
+  justify-items: end;
+}
+.ticks button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+/* A low screen has no room for a second giant line: the number stands with its text. */
 @media (max-height: 799px) and (min-aspect-ratio: 5/6) {
   .stage {
-    --foot: 74px;
+    --foot: calc(62px + var(--tick));
+  }
+  .stage > .total {
+    display: none;
+  }
+  .facts strong {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-size: 2.6rem;
   }
 }
 /* An upright screen: the year, under it the map, under the map its text. */
 @media (max-width: 559px), (max-aspect-ratio: 5/6) {
   .stage {
-    --facts: 232px;
+    --facts: 236px;
   }
   .stage > .word {
     --most: 24svh;
@@ -184,11 +289,11 @@
     top: calc(var(--head) + min(18.4svh, 45vw) + 2.8svh); /* Norway stays clear of the year */
     bottom: auto;
     width: 100%;
-    height: calc(var(--scene) - var(--head) - min(18.4svh, 45vw) - 2.8svh - 68px - var(--facts));
+    height: calc(var(--scene) - var(--head) - min(18.4svh, 45vw) - 2.8svh - 62px - var(--tick) - var(--facts));
   }
   .facts {
     right: var(--pad);
-    bottom: calc(68px + var(--bars));
+    bottom: calc(62px + var(--tick) + var(--bars));
     width: auto;
   }
   .facts strong {
@@ -197,35 +302,35 @@
 }
 @media (max-height: 559px) and (min-aspect-ratio: 5/6) {
   .stage {
-    --foot: 60px;
+    --tick: 16px;
+    --foot: calc(56px + var(--tick));
     --facts: 150px;
   }
   .map {
-    bottom: 56px;
-    height: calc(var(--scene) - var(--head) - 60px);
-  }
-  .stage > .total {
-    display: none;
+    bottom: calc(54px + var(--tick));
+    height: calc(var(--scene) - var(--head) - 56px - var(--tick));
   }
   .facts {
-    width: 46vw;
+    width: 52vw; /* its sentence in one line: Safari leaves only 280 px of height here */
   }
   .facts strong {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
     font-size: 1.9rem;
   }
   .facts p {
+    max-width: none;
     font-size: 0.8125rem;
     line-height: 1.25;
   }
 }
+@media (max-width: 339px) {
+  .facts .more {
+    gap: 0 12px;
+    font-size: 0.875rem;
+  }
+}
 @media (max-width: 559px) and (max-height: 699px) {
   .stage {
-    --facts: 208px;
+    --facts: 212px;
   }
   .facts strong {
     font-size: 2.2rem;

@@ -5,20 +5,25 @@ import { Suspense } from "react";
 import { NextStory } from "@/components/archive/NextStory";
 import { StorySwipe } from "@/components/archive/StorySwipe";
 import { Tale } from "@/components/tale/Tale";
-import { firstLine, getStory, stories } from "@/content/stories";
+import { firstLine, getStory, stories, wordsOf } from "@/content/stories";
+import { checkStories } from "@/content/stories/check";
+import { inWords } from "@/lib/czech";
 import s from "./story.module.css";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const generateStaticParams = () => stories.map(({ id }) => ({ id }));
+export function generateStaticParams() {
+  checkStories();
+  return stories.map(({ id }) => ({ id }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const story = getStory((await params).id);
-  return story ? { title: `${story.name}: příběh v\u00a0pěti slovech`, description: `${firstLine(story)} ${story.turns[0].text}` } : {};
+  return story ? { title: `${story.name}: příběh ${inWords(wordsOf(story).length)}`, description: `${firstLine(story)} ${story.turns[0].text}` } : {};
 }
 
 // URL data stays behind Suspense so the shared App Shell can be prefetched;
-// the eight stories are still fully prerendered via generateStaticParams.
+// the stories are still fully prerendered via generateStaticParams.
 export default function StoryPage({ params }: Props) {
   return (
     <main id="main" className={s.page}>

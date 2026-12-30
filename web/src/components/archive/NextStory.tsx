@@ -71,15 +71,17 @@ export function NextStory({ id, name, where }: Props) {
   }
 
   return (
-    <section ref={root} className={s.next} style={{ "--focus": film.focus } as CSSProperties} aria-label="Další příběh" data-next-story>
+    <section ref={root} className={s.next} style={{ "--focus": film.focus } as CSSProperties} aria-label="Další příběh" data-next-story data-head="photo">
       <Link href={href} prefetch className={s.link} onClick={enter} data-say="Pojď dál">
         <span className={s.film}>
           <span className={s.view}>
             <Image src={film.poster} alt="" fill sizes="100vw" />
-            <video ref={video} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}>
-              <source src={film.small} media="(max-width: 767px)" type="video/mp4" />
-              <source src={film.large} type="video/mp4" />
-            </video>
+            {film.large && (
+              <video ref={video} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}>
+                <source src={film.small} media="(max-width: 767px)" type="video/mp4" />
+                <source src={film.large} type="video/mp4" />
+              </video>
+            )}
           </span>
         </span>
         <span className={s.label}>Další příběh</span>

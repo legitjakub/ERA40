@@ -6,8 +6,8 @@ import { clamp, mix } from "@/lib/motion/math";
 import type { Toy } from "./TaleToy";
 import s from "./TaleToy.module.css";
 
-/** Hlasy: the word starts as a whisper and grows for as long as it is held. */
-export function Speak({ on, done, help, reduced, finish }: Toy) {
+/** The word starts as a whisper and grows for as long as it is held. */
+export function Speak({ on, done, help, reduced, finish, word }: Toy & { word: string }) {
   const root = useRef<HTMLButtonElement>(null), held = useRef(false), end = useRef(finish);
   useScene(
     () => {
@@ -32,9 +32,9 @@ export function Speak({ on, done, help, reduced, finish }: Toy) {
   return (
     <button ref={root} type="button" className={s.speak} data-toy onPointerDown={hold} onPointerUp={rest} onPointerCancel={rest} onPointerLeave={rest}
       onKeyDown={(event) => { if (event.key === " " || event.key === "Enter") hold(); }} onKeyUp={rest} onBlur={rest} onContextMenu={(event) => event.preventDefault()}>
-      <span className="visually-hidden">Podrž: slyším</span>
+      <span className="visually-hidden">Podrž: {word}</span>
       <span>
-        <Fit text="slyším" h={48} />
+        <Fit text={word} h={48} />
       </span>
     </button>
   );

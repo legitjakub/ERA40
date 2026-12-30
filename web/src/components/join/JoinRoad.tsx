@@ -6,8 +6,8 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject 
 import { drawings } from "@/components/passage/drawings";
 import { Fit } from "@/components/type/Fit";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { audienceOptions, contactPaths, mobilityOptions, validateContact, type ContactPath } from "@/lib/contacts/schema";
-import { unpackJourney } from "@/lib/journey";
+import { audienceOptions, contactPaths, mobilityOptions, onlyPath, STORY_MIN, validateContact, type ContactPath } from "@/lib/contacts/schema";
+import { TOWN, unpackJourney } from "@/lib/journey";
 import type { FitLine } from "@/lib/motion/fit";
 import { openRoad } from "@/lib/motion/road";
 import s from "./JoinRoad.module.css";
@@ -72,12 +72,18 @@ export function JoinRoad() {
   const sent = status === "sent", sending = status === "sending";
   const { ground: own, title, people } = scenes[path], ground = sent ? "sun" : own;
 
+  /** A consent belongs to the path it was given on. */
+  const choose = (next: ContactPath) => {
+    setPath(next);
+    setValues((current) => ({ ...current, publishConsent: false, privacyConsent: false }));
+  };
+
   // Links such as /zapojte-se#pribeh preselect a path; the towns written at the end of the homepage are already here.
   useEffect(() => {
     const pick = () => {
       const hash = window.location.hash.slice(1);
       if (!contactPaths.some(({ id }) => id === hash)) return;
-      setPath(hash as ContactPath);
+      choose(hash as ContactPath);
       setStatus((current) => (current === "sent" ? "idle" : current));
     };
     const journey = unpackJourney();
@@ -124,7 +130,7 @@ export function JoinRoad() {
   const wide = (key: string, words: string, hint: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}, note?: string) => (
     <div className={s.town} data-town={key}>
       {label(key, words, note)}
-      <Wide text={text(key)} hint={hint}><input {...field(key)} autoComplete="off" spellCheck={false} maxLength={120} {...extra} /></Wide>
+      <Wide text={text(key)} hint={hint}><input {...field(key)} autoComplete="off" spellCheck={false} maxLength={TOWN} {...extra} /></Wide>
       {error(key)}
     </div>
   );
@@ -140,7 +146,7 @@ export function JoinRoad() {
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (sending) return;
-    const payload = { ...values, path }, checked = validateContact(payload);
+    const payload = onlyPath(values, path), checked = validateContact(payload);
     if (!checked.ok) {
       setErrors(checked.errors);
       point(checked.errors);
@@ -196,7 +202,7 @@ export function JoinRoad() {
               <legend className="visually-hidden">Co je ti nejblíž?</legend>
               {contactPaths.map(({ id, label: words }) => (
                 <label key={id} id={id} className={s.path} data-ground={path === id ? "ink" : scenes[id].ground} data-active={path === id}>
-                  <input type="radio" name="path" value={id} checked={path === id} onChange={() => { setPath(id); history.replaceState(null, "", "#" + id); setErrors({}); setStatus("idle"); }} />
+                  <input type="radio" name="path" value={id} checked={path === id} onChange={() => { choose(id); history.replaceState(null, "", "#" + id); setErrors({}); setStatus("idle"); }} />
                   <span>{words}</span>
                 </label>
               ))}
@@ -208,9 +214,9 @@ export function JoinRoad() {
             <p className={s.lead}>{contactPaths.find(({ id }) => id === path)!.lead}</p>
             {path === "pribeh" && (
               <>
-                {wide("from", "Odkud", "Olomouc", {}, "město nebo škola")}
+                {wide("from", "Odkud", "Olomouc", {}, "město nebo škola, nepovinné")}
                 {wide("to", "Kam", "Valencie", { required: true })}
-                {row("story", "Co ti z\u00a0cesty zůstalo?", undefined, <textarea {...field("story")} rows={4} maxLength={6000} required placeholder="Okamžik, člověk, věta, kterou si pamatuješ. Pár řádků stačí." />, 160)}
+                {row("story", "Co ti z\u00a0cesty zůstalo?", `aspoň ${STORY_MIN} znaků`, <textarea {...field("story")} rows={4} maxLength={6000} required placeholder="Okamžik, člověk, věta, kterou si pamatuješ. Pár řádků stačí." />, 160)}
               </>
             )}
             {path === "vyjet" && wide("destination", "Kam by tě to táhlo?", "Valencie", {}, "nepovinné")}

@@ -12,6 +12,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { pointer } from "@/lib/motion/fit";
+import { byParts, CALM } from "@/lib/motion/calm";
 import { follower } from "@/lib/motion/follow";
 import { chase, clamp, mix } from "@/lib/motion/math";
 import { scrollToPosition } from "@/lib/motion/scroll";
@@ -47,6 +48,8 @@ const PASS = 0.8; // how much a figure grows while you walk past it
  */
 export function YearGates() {
   const root = useRef<HTMLElement>(null);
+  /** The scene the keyboard goes to: its button takes the focus once it stands there. */
+  const want = useRef(-1);
   const reduced = usePrefersReducedMotion();
 
   useScene(
@@ -61,7 +64,7 @@ export function YearGates() {
       });
       const [out, both, wide, back] = ["power2.out", "power2.inOut", "power1.inOut", "back.out(1.5)"].map((name) => gsap.parseEase(name));
       const part = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
-      const way = follower(count), lean = { x: 0, y: 0 };
+      const phone = matchMedia(byParts), way = follower(count, () => (phone.matches ? CALM.gate : 0)), lean = { x: 0, y: 0 };
       const film = host.querySelector("video");
       let W = 0, H = 0, seen = false, last = "";
 
@@ -106,6 +109,7 @@ export function YearGates() {
           one.cover.style.clipPath = one.film && cut > 0 ? "inset(100%)" : road(cut);
           one.lead.style.clipPath = road(part(cut, 0.07, 1));
           one.gate.inert = come < 0.6 || q > 0.4;
+          if (want.current === k && come === 1 && q < 0.1) { want.current = -1; one.gate.querySelector("button")!.focus({ preventScroll: true }); }
         });
         const top = p > 0.56 ? gates[i + 1].ground : gates[i].film && p > FULL * 0.6 ? "photo" : gates[i].ground;
         if (stage.dataset.head !== top) stage.dataset.head = top;
@@ -159,6 +163,7 @@ export function YearGates() {
 
   const go = (index: number) => {
     const host = root.current!, live = host.dataset.live !== undefined, top = host.getBoundingClientRect().top + scrollY;
+    want.current = live && index < count && host.contains(document.activeElement) ? index : -1;
     if (live) scrollToPosition(top + (index * (host.offsetHeight - innerHeight)) / (count - 1), reduced);
     else host.querySelectorAll("[data-gate]")[index]?.scrollIntoView({ behavior: "smooth" });
   };
@@ -184,14 +189,14 @@ export function YearGates() {
           </button>
           <div className={s.window} data-film="vlak"><div><Film first id="vlak" alt="Červený vlak projíždí údolím ve Švýcarsku, pohled z&nbsp;okna" aim="100% 50%" still={reduced} /></div></div>
           <i className={s.floor} data-floor data-tone="blue" />
-          <div className={s.words} data-words data-tone="blue"><p>Sedm roků, které Erasmus změnily. Každý je brána, projdi jí.</p></div>
+          <div className={s.words} data-words data-tone="blue"><p>Sedm roků, které Erasmus změnily. Každý je brána, projdi jí.</p><p className={s.pick} role="group" aria-label="Vybrat rok">{milestones.map((one, k) => <button key={one.year} type="button" onClick={() => go(k + 1)}>{one.year}</button>)}</p></div>
         </div>
         {milestones.map((one, k) => {
           const look = looks[one.year], year = String(one.year), next = milestones[k + 1];
           return (
             <article key={one.year} className={`scene ${s.gate}`} data-gate={one.year} data-late={one.year > 2004 || undefined} data-ground={look.ground} data-side={[1, 1, 1, -1, -1, 1, 1][k]} data-head={reduced ? look.ground : ""} style={{ "--z": count - k - 1 } as CSSProperties}>
               <i className={s.lead} data-lead data-ground={look.lead} /><i className={s.cover} data-cover />
-              <button type="button" className={s.year} onClick={() => go(k + 2)} tabIndex={-1} data-say="Projdi">
+              <button type="button" className={s.year} onClick={() => go(k + 2)} data-say="Projdi">
                 <span className="visually-hidden">{next ? `Projít do roku ${next.year}` : "Pokračovat"}</span>
                 <span className={s.half} data-half="a"><Fit text={year.slice(0, 2)} h={62} digits /></span>
                 <span className={s.half} data-half="b"><Fit text={year.slice(2)} h={62} digits /></span>

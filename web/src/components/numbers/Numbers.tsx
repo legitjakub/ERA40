@@ -33,12 +33,12 @@ const figures: Figure[] = [
   {
     id: "outgoing", ground: "coral", title: `${format(outgoing.value)} lidí už vyjelo`, count: outgoing.value,
     lines: [{ text: format(outgoing.value), h: 25, digits: true }, { text: "lidí už *vyjelo*", h: 17 }],
-    note: `Od roku 1998 z\u00a0Česka vyrazili studenti, učni, učitelé i\u00a0lidé, kteří pracují s\u00a0mládeží. A\u00a0${format(incoming.value)} lidí přijelo k\u00a0nám.`,
+    note: `Od roku 1998 z\u00a0Česka vyrazili studenti, učni, učitelé i\u00a0lidé, kteří pracují s\u00a0mládeží. A\u00a0${format(incoming.value)} lidí přijelo k\u00a0nám. Údaje jsou z\u00a0března 2026.`,
   },
   {
-    id: "share", ground: "violet", title: `${satisfaction.value} ze 100 je spokojenějších`,
-    lines: [{ text: `${satisfaction.value} ze 100`, h: 25, digits: true }, { text: "je *spokojenějších*", h: 17 }],
-    note: "Tolik účastníků říká, že výjezd přispěl k\u00a0jejich spokojenosti se životem.",
+    id: "share", ground: "violet", title: `${satisfaction.value} lidí ze 100 říká, že jim výjezd prospěl`,
+    lines: [{ text: `${satisfaction.value} ze 100`, h: 25, digits: true }, { text: "říká: *prospělo mi to*", h: 17 }],
+    note: "Tolik účastníků v\u00a0roce 2022 řeklo, že výjezd přispěl k\u00a0jejich spokojenosti se životem.",
     film: { id: "pratele", alt: "Čtyři přátelé v\u00a0bundách se spolu smějí", aim: "50% 34%" },
   },
 ];

@@ -10,6 +10,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { arrive } from "@/lib/motion/arrive";
+import { CALM } from "@/lib/motion/calm";
 import { clamp, format } from "@/lib/motion/math";
 import s from "./People.module.css";
 
@@ -45,7 +46,7 @@ export function People() {
       const settle = arrive(host, (p) => stands.forEach((one, k) => {
         const left = 1 - ease(clamp((p - 0.34 - k * 0.055) / 0.42));
         one.style.translate = p < 1 ? `0 ${(left * 108).toFixed(2)}%` : "";
-      }));
+      }), CALM.come);
       return () => {
         settle();
         for (const one of stands) one.style.translate = "";
@@ -88,7 +89,7 @@ export function People() {
           <Fit text="Koho z nich *znáš?*" h={19} className={s.wide} />
           <Fit text="Koho" h={18} className={s.tall} />
           <Fit text="z nich *znáš?*" h={17} className={s.tall} />
-          <p>Ťukni na člověka. Uvidíš, kolik lidí z&nbsp;jeho světa už z&nbsp;Česka vyjelo.</p>
+          <p>Vyber člověka. Uvidíš, kolik lidí z&nbsp;jeho světa vyjelo z&nbsp;Česka v&nbsp;letech 1998 až 2024.</p>
         </div>
       )}
       <ul className={s.row} inert={who !== null}>

@@ -187,6 +187,7 @@
 }
 .intro button {
   pointer-events: auto;
+  margin-right: 10px;
 }
 .intro :is(h1, h2) {
   margin: 0 0 0 -0.02em;
@@ -343,6 +344,12 @@
     width: 88vw;
     height: 100%;
     scroll-snap-align: start;
+  }
+  .wall li :is(.story, .count) {
+    transition: opacity 0.3s var(--ease-out);
+  }
+  .windows[data-chapter] .wall:has(li[data-open]) li:not([data-open]) :is(.story, .count) {
+    opacity: 0;
   }
   .windows[data-chapter] .view {
     left: 0;
@@ -575,5 +582,18 @@
     right: var(--side);
     bottom: 24px;
     left: auto;
+  }
+}
+/* The smallest phones: the title stays clear of the button above it. */
+@media (max-width: 559px) and (max-height: 620px) {
+  .intro {
+    padding-bottom: 5svh;
+  }
+  .intro p {
+    margin-top: 16px;
+  }
+  .intro button {
+    min-height: 46px;
+    margin-top: 10px;
   }
 }

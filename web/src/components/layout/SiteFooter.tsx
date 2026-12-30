@@ -19,7 +19,7 @@ export function SiteFooter() {
   return (
     <footer className={s.footer} data-head="ink">
       <p className="visually-hidden">{siteName}</p>
-      <div className={s.name}>
+      <div className={s.name} data-closing>
         <Fit text={mark(siteName, "forever")} h={34} className={s.wide} />
         <Fit text="Erasmus+" h={34} className={s.tall} />
         <Fit text="*forever*" h={34} className={s.tall} />

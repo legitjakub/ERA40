@@ -7,10 +7,13 @@ import { useRef, useState, type CSSProperties } from "react";
 import { Passage } from "@/components/passage/Passage";
 import type { Drawing } from "@/components/passage/drawings";
 import { Title } from "@/components/type/Title";
+import { stories } from "@/content/stories";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { counted } from "@/lib/czech";
 import { gsap } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { arrive } from "@/lib/motion/arrive";
+import { CALM } from "@/lib/motion/calm";
 import { clamp } from "@/lib/motion/math";
 import s from "./NextPage.module.css";
 
@@ -19,10 +22,11 @@ const QuizFigure = dynamic(() => import("./QuizFigure"));
 /** `under`: a wide group stands under a title of one line; otherwise the figure stands beside a title of two.
     `room`: how much of the width the longest line needs, or leaves to the figure (vw). */
 type Next = { room: number; lines: [string, string]; go: string; ground: string; lead: string; thing: Drawing; under?: boolean; people?: string; w: number; h: number };
+const tales = counted(stories.length, "příběhy", "příběhů");
 /** The grounds are those of the passage between pages (spec 036). */
 const pages: Record<string, Next> = {
-  "/40-let": { lines: ["40 let", "v\u00a0*pohybu*"], go: "Projít roky", room: 35, ground: "teal", lead: "coral", thing: "globe", people: "batoh", w: 619, h: 1608 },
-  "/pribehy": { lines: ["Osm", "*příběhů*"], go: "Vybrat si", room: 15.4, ground: "ink", lead: "azure", thing: "swallow", under: true, people: "zed", w: 1700, h: 911 },
+  "/40-let": { lines: ["40 let", "v\u00a0*pohybu*"], go: "Projít roky", room: 35, ground: "teal", lead: "coral", thing: "backpack", people: "batoh", w: 619, h: 1608 },
+  "/pribehy": { lines: [tales.number, `*${tales.noun}*`], go: "Vybrat si", room: 15.4, ground: "ink", lead: "azure", thing: "swallow", under: true, people: "zed", w: 1700, h: 911 },
   "/tvoje-era": { lines: ["Jaký jsi", "*Erasmák?*"], go: "Zjistit to", room: 35, ground: "coral", lead: "sun", thing: "backpack", w: 3, h: 4 },
   "/zapojte-se": { lines: ["Sdílej", "*příběh*"], go: "Napsat ho", room: 54, ground: "violet", lead: "sun", thing: "pencil", people: "naruc", w: 1055, h: 894 },
   "/o-projektu": { lines: ["Čtyřicet", "let *cest*"], go: "O\u00a0výročí", room: 12.2, ground: "orange", lead: "violet", thing: "globe", under: true, people: "kasna", w: 1378, h: 865 },
@@ -43,7 +47,7 @@ export function NextPage({ to }: { to: string }) {
       const host = root.current;
       if (!host || reduced) return;
       const figure = host.querySelector<HTMLElement>("[data-people]")!, ease = gsap.parseEase("back.out(1.3)");
-      const settle = arrive(host, (p) => { figure.style.translate = p < 1 ? `0 ${((1 - ease(clamp((p - 0.45) / 0.5))) * 104).toFixed(2)}%` : ""; });
+      const settle = arrive(host, (p) => { figure.style.translate = p < 1 ? `0 ${((1 - ease(clamp((p - 0.45) / 0.5))) * 104).toFixed(2)}%` : ""; }, CALM.come);
       return () => { settle(); figure.style.translate = ""; };
     },
     { dependencies: [reduced], scope: root },

@@ -19,7 +19,7 @@ export default function NotFound() {
       >
         <div className={s.actions}>
           <Link className="pill" href="/">
-            Zpět na výstavu
+            Na úvod
           </Link>
           <Link className="pill pill--ghost" href="/pribehy">
             Všechny příběhy

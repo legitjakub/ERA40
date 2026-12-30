@@ -1,9 +1,9 @@
 /*
- * Spec 044 · six parts on one stage. Without the script, or with reduced
+ * Spec 044 · the parts of a story on one stage (--parts: how many follow the name). Without the script, or with reduced
  * motion, they simply follow each other. Every sentence of the page has one
  * size, every text another one, and they share one edge.
  */
-.tale { --length: 8.8; position: relative; --line: min(6.5vw, 13.4svh); --room: 100svh; background: var(--c-ink); }
+.tale { --length: calc(1.05 + var(--parts) * 1.55); position: relative; --line: min(6.5vw, 13.4svh); --room: 100svh; background: var(--c-ink); }
 .stage { position: relative; overflow: clip; }
 .part {
   position: relative;
@@ -39,6 +39,7 @@
 .line, .part h1 { color: inherit; }
 /* The tail of a j hangs out on the left: with room of its own Safari wipes it as the line rises. */
 .line { margin-left: -0.12em; padding-left: 0.12em; font-size: var(--line); line-height: 1.07; text-wrap: balance; }
+.by { display: block; margin-top: 0.7em; font-size: var(--fs-strong); font-weight: var(--wght-ui); font-variation-settings: normal; letter-spacing: 0; line-height: 1.3; }
 .text { max-width: 31em; margin: 0; font-size: min(var(--fs-lead), 3.5svh); font-weight: 500; line-height: 1.36; text-wrap: pretty; }
 
 /* The key word on the colour it opens into. */
@@ -65,7 +66,9 @@
 .word.big { font-size: min(15vw, 27svh); }
 .where { display: block; margin-top: 1.1em; font-size: var(--fs-lead); font-weight: 500; font-variation-settings: "wdth" 100, "wght" 560; letter-spacing: 0; line-height: 1.3; }
 
-/* 1 and 4 · a picture on one side, words on the other */
+.first { display: block; max-width: 24em; margin-top: 0.5em; font-size: min(1.55rem, 3.2svh); font-weight: 500; font-variation-settings: "wdth" 100, "wght" 560; letter-spacing: 0; line-height: 1.22; text-wrap: balance; }
+
+/* A picture on one side, words on the other */
 .photo, .map { position: absolute; z-index: 1; top: 0; bottom: 0; }
 .photo { left: 0; width: 47%; clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); }
 .photo img, .film img, .film video { object-fit: cover; }
@@ -79,13 +82,15 @@
 .map use { stroke: var(--c-ink); stroke-width: 1.4; }
 .map .land { transition: fill 0.5s linear; }
 .map svg[data-on] .land { fill: var(--g); }
-.map text { font-size: calc(var(--f) * 1px); fill: var(--t); font-weight: 700; text-anchor: middle; dominant-baseline: middle; opacity: 0; transition: opacity 0.3s linear; paint-order: stroke; stroke: var(--g); stroke-width: 5px; stroke-linejoin: round; }
-.map svg[data-on] text { opacity: 1; }
+.map .place { opacity: 0; transition: opacity 0.3s linear; }
+.map svg[data-on] .place { opacity: 1; }
+.map rect { fill: var(--g); }
+.map text { fill: var(--t); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 
-/* 2 · the hard part, to be done by hand */
+/* Something to be done by hand */
 .hard { display: flex; flex-direction: column; padding: calc(var(--head) + min(5svh, 44px)) var(--side) 0; }
 
-/* 3 · the turn: a film, and the words on a slanted band under it */
+/* A film, and the words on a slanted band under it */
 .film { position: absolute; inset: 0 0 32% 0; }
 .film video { position: absolute; inset: 0; width: 100%; height: 100%; }
 .turn .band {
@@ -101,12 +106,12 @@
   clip-path: polygon(0 0, 100% 5vw, 100% 100%, 0 100%);
 }
 
-/* 5 · five words */
+/* The end · the words of the story */
 .five { display: flex; flex-direction: column; height: auto; min-height: var(--room); }
 .list { flex: 1; display: grid; grid-auto-rows: 1fr; min-height: 0; margin: 0; padding: var(--head) 0 0; list-style: none; }
 .list li { min-height: 0; background: var(--g); color: var(--t); }
 .list a { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 3vw; height: 100%; padding: 0 var(--side); color: inherit; text-decoration: none; }
-.list b { display: block; font-size: min(12.2svh, 9vw); line-height: 1; white-space: nowrap; transition: translate 0.35s var(--ease-out); }
+.list b { display: block; font-size: min(61svh / var(--parts), 15svh, 9vw); line-height: 1; white-space: nowrap; transition: translate 0.35s var(--ease-out); }
 .list span { font-size: min(var(--fs-lead), 3.4svh); font-weight: 500; line-height: 1.25; }
 @media (hover: hover) { .list a:hover b { translate: 0.18em 0; } }
 .list a:focus-visible { outline: 4px solid currentColor; outline-offset: -8px; }
@@ -114,6 +119,7 @@
 /* The dark end reaches under the bar of the browser. */
 .tale[data-live] .five { padding-bottom: 0; }
 .tale[data-live] .end { padding-bottom: calc(14px + 100lvh - 100svh); }
+.back { margin: 0; font-weight: var(--wght-ui); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
 
 /* Upright screens: the picture above, the words under it. */
@@ -123,7 +129,7 @@
   :global(html):has(.tale[data-live]) :global([data-next-story]) { scroll-snap-align: start; }
   :global(html):has(.tale[data-live]) :global(body > footer) { scroll-snap-align: end; }
   .stop { scroll-snap-align: start; scroll-snap-stop: always; }
-  .tale { --length: 6; --line: min(11.6vw, 7.4svh); --side: var(--pad); }
+  .tale { --length: calc(1 + var(--parts)); --line: min(11.6vw, 7.4svh); --side: var(--pad); }
   .opening { padding-bottom: 26px; }
   .word.big { font-size: min(22.5vw, 16svh); }
   .text { font-size: min(var(--fs-lead), 2.6svh); }
@@ -133,7 +139,6 @@
   .film { margin-bottom: -5vw; }
   .photo { clip-path: polygon(0 0, 100% 0, 100% 91%, 0 100%); }
   .map svg { inset: calc(var(--head) + 4px) 4% 9%; width: 92%; height: calc(91% - var(--head) - 4px); }
-  .map text { font-size: calc(var(--f) * 1.1px); }
   .map { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 91%); }
   .words, .led .words { gap: 2.2svh; width: auto; height: auto; margin: 0; padding: 2.6svh var(--pad) 4svh; }
   .begin .words { margin: 0; }
@@ -142,7 +147,7 @@
   .hard { display: flex; flex-direction: column; padding: calc(var(--head) + 2svh) var(--pad) 0; }
   .turn .band { position: relative; grid-template-columns: 1fr; gap: 2.2svh; padding: calc(5vw + 2.4svh) var(--pad) calc(3.4svh + 100lvh - 100svh); }
   .list a { grid-template-columns: 1fr; align-content: center; gap: 0.3svh; padding: 0 var(--pad); }
-  .list b { font-size: min(8.2svh, 14.2vw); }
+  .list b { font-size: min(41svh / var(--parts), 10svh, 14.2vw); }
   .list span { font-size: min(1.1875rem, 2.4svh); }
   .end { padding: 12px var(--pad); }
 }

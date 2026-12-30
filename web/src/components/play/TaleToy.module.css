@@ -56,7 +56,11 @@
   transform: rotate(12deg);
   transform-origin: 4.4% 8.4%;
 }
-[data-done] .plate { background: var(--c-yellow); color: var(--c-eu-blue); transform: none !important; transition: transform 0.18s var(--ease-out); }
+[data-done] .plate { background: var(--c-yellow); color: var(--c-eu-blue); transform: none; transition: transform 0.18s var(--ease-out); }
+[data-done] .plate b { animation: learned 0.4s var(--ease-out); }
+.plate[data-swings] { animation: swings 3s ease-in-out infinite alternate; }
+@keyframes swings { from { transform: rotate(4deg); } to { transform: rotate(17deg); } }
+@media (prefers-reduced-motion: reduce) { .plate[data-swings] { animation: none; } }
 .plate b { font-size: min(44cqh, 24cqw); line-height: 1; }
 .plate i { position: absolute; top: 8.4%; left: 4.4%; width: clamp(14px, 1.7vw, 26px); aspect-ratio: 1; border-radius: 50%; background: var(--c-yellow); translate: -50% -50%; }
 .plate i + i { left: 95.6%; scale: 0; transition: scale 0.3s var(--ease-out) 0.14s; }

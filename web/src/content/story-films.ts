@@ -1,12 +1,9 @@
-/** The film of each story: file names follow the story id, `focus` is the
- * horizontal point that stays visible through a narrow window (0–1). */
-const focus: Record<string, number> = {
-  sergio: 0.42, ostrov: 0.6, anne: 0.48, hlasy: 0.78, rebecca: 0.52, baterie: 0.42, inzenyri: 0.74, zpravy: 0.55, jana: 0.7,
-};
+import { getStory } from "./stories";
 
-export const storyFilm = (id: string) => ({
-  small: `/media/story-films/${id}-s.mp4`,
-  large: `/media/story-films/${id}.mp4`,
-  poster: `/media/story-films/${id}.jpg`,
-  focus: focus[id] ?? 0.5,
-});
+/** The film of the first screen of a story, or the photograph that stands for it. `focus` is the
+ * horizontal point that stays visible through a narrow window (0–1). */
+export function storyFilm(id: string): { poster: string; small?: string; large?: string; focus: number } {
+  const { focus, still } = getStory(id)!.film;
+  if (still) return { poster: `/media/placeholders/${still}.jpg`, focus };
+  return { small: `/media/story-films/${id}-s.mp4`, large: `/media/story-films/${id}.mp4`, poster: `/media/story-films/${id}.jpg`, focus };
+}

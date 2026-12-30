@@ -8,6 +8,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { arrive } from "@/lib/motion/arrive";
+import { CALM } from "@/lib/motion/calm";
 import { clamp } from "@/lib/motion/math";
 import s from "./Who.module.css";
 
@@ -28,7 +29,7 @@ export function Who() {
       const settle = arrive(host, (p) => {
         people.style.translate = p < 1 ? `0 ${((1 - ease(clamp((p - 0.5) / 0.45))) * 104).toFixed(2)}%` : "";
         marks.forEach((mark, i) => { mark.style.scale = p < 1 ? ease(clamp((p - 0.5 - i * 0.12) / 0.34)).toFixed(3) : ""; });
-      });
+      }, CALM.come);
       return () => { settle(); people.style.translate = ""; for (const mark of marks) mark.style.scale = ""; };
     },
     { dependencies: [reduced], scope: root },
@@ -47,7 +48,7 @@ export function Who() {
           </li>
         ))}
       </ul>
-      <Link className={`pill pill--ink ${s.go}`} href="/zapojte-se#organizace">Napiš nám</Link>
+      <Link className={`pill pill--ink ${s.go}`} href="/zapojte-se#organizace">Chystáš oslavu? Napiš nám</Link>
       <div className={s.people} data-people><Image src="/media/cut/kasna.webp" alt="Čtyři kamarádky si povídají na kašně" width={1378} height={865} sizes="(max-aspect-ratio: 5/6) 112vw, 50vw" /></div>
     </section>
   );

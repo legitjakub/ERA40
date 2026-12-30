@@ -5,7 +5,17 @@ import { usePathname } from "next/navigation";
 import { useMotionReady } from "@/lib/gsap/useScene";
 import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { keepPlace } from "@/lib/motion/place";
 import { attachSmoothScroller } from "@/lib/motion/scroll";
+
+/** What the address points at. A broken one (/#%) points at nothing. */
+function named() {
+  try {
+    return document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  } catch {
+    return null;
+  }
+}
 
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const ready = useMotionReady();
@@ -14,6 +24,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.reducedMotion = String(reduced);
   }, [reduced]);
+  useEffect(() => (ready ? keepPlace() : undefined), [ready, pathname]);
   useEffect(() => {
     // The exhibition needs a scroll clock; reading pages and forms use the
     // browser's native scroll, without an idle Lenis ticker or stale inertia.
@@ -23,9 +34,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     // The browser jumps to a chapter anchor (/#cisla) before the scenes above it
     // take their full height, one after another. Keep the chapter in place until
     // the reader scrolls on their own.
-    const chapter = document
-      .getElementById(decodeURIComponent(location.hash.slice(1)))
-      ?.closest<HTMLElement>("[data-section]");
+    const chapter = named()?.closest<HTMLElement>("[data-section]");
     const settle = new ResizeObserver(() => {
       const top = chapter!.getBoundingClientRect().top + scrollY;
       if (Math.abs(top - scrollY) > 2) window.scrollTo({ top, behavior: "instant" });

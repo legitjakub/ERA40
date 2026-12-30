@@ -8,6 +8,7 @@ import { useByParts } from "@/hooks/useByParts";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
+import { covered } from "@/lib/motion/calm";
 import { pointer } from "@/lib/motion/fit";
 import { follower } from "@/lib/motion/follow";
 import { chase, clamp, mix, smooth } from "@/lib/motion/math";
@@ -24,6 +25,9 @@ const FIRST = 1987, LAST = 2027, SRC = "/media/europe-countries.svg";
 const stops = [1987, 1998, 2027], count = stops.length;
 /** On a phone nothing but time turns the years: when each stop begins, in seconds. */
 const RUN = [0, 1, 3.4];
+/** Some of them come back, so they are not called new. */
+const fresh = (n: number) => `${n} ${n > 4 ? "přibylo" : n > 1 ? "přibyly" : "přibyla"}`;
+const byName = [...countries].sort((a, b) => a.name.localeCompare(b.name, "cs"));
 const zemi = (n: number) => (n > 4 ? "zemí" : "země");
 
 /** The year between two stops: it waits a moment at each one. */
@@ -50,6 +54,7 @@ export function EuropeYears() {
   const [way] = useState(() => follower(count));
   const hand = useRef<number | null>(null); // a year set by hand; the next scene takes it back
   const [byHand, setByHand] = useState(false);
+  const chosen = useRef(false); // a country from the list stays until the pointer comes to another one
   const now = useRef({ year: FIRST, scene: 0 });
 
   // While the scroll turns the years only the three stops speak, so no text flickers by.
@@ -89,7 +94,7 @@ export function EuropeYears() {
         // On a phone the years run by themselves once the map stands there; a finger takes them over.
         if (parts && hand.current === null) {
           if (reduced) ran = RUN[count - 1];
-          else if (Math.abs(host.getBoundingClientRect().top) < innerHeight * 0.06) ran += dt;
+          else if (!covered() && Math.abs(host.getBoundingClientRect().top) < innerHeight * 0.06) ran += dt;
           const k = RUN.findLastIndex((from) => ran >= from);
           if (k >= 0) { way.update(k / (count - 1)); follow(); }
         }
@@ -106,12 +111,14 @@ export function EuropeYears() {
       let drag: { x: number; from: number; far: boolean; code?: CountryCode } | null = null;
       const under = (target: EventTarget | null) => (target as Element | null)?.closest?.<SVGElement>("[data-country]")?.dataset.country as CountryCode | undefined;
       const down = (event: PointerEvent) => {
-        if (event.button || (event.target as Element).closest("a, button, input")) return;
+        if (event.button || (event.target as Element).closest("a, button, input, select")) return;
         drag = { x: event.clientX, from: now.current.year, far: false, code: under(event.target) };
       };
       const move = (event: PointerEvent) => {
         if (!drag) {
-          if (event.pointerType === "mouse") setNamed(under(event.target) ?? null);
+          const code = under(event.target);
+          if (code) chosen.current = false;
+          if (event.pointerType === "mouse" && !chosen.current) setNamed(code ?? null);
           return;
         }
         const far = event.clientX - drag.x;
@@ -126,7 +133,7 @@ export function EuropeYears() {
         drag = null;
       };
       const cancel = () => { drag = null; };
-      const leave = (event: PointerEvent) => { if (event.pointerType === "mouse") setNamed(null); };
+      const leave = (event: PointerEvent) => { if (event.pointerType === "mouse" && !chosen.current) setNamed(null); };
       stage.addEventListener("pointerdown", down);
       stage.addEventListener("pointermove", move);
       stage.addEventListener("pointerleave", leave);
@@ -147,6 +154,10 @@ export function EuropeYears() {
     },
     { dependencies: [reduced, parts], scope: root },
   );
+
+  /** The slider and the three years under it. */
+  const pick = (value: number) => { chosen.current = false; setNamed(null); setByHand(true); hand.current = value; turn(value); };
+  const joined = year > FIRST ? countries.filter((one) => takesPart(one, year) && !takesPart(one, year - 1)).length : 0;
 
   // The word belongs to the country while one is named, then to the year.
   const word = named ? hello[named] : String(year), total = `${countIn(year)} ${zemi(countIn(year))}`;
@@ -171,7 +182,7 @@ export function EuropeYears() {
             {country && <><strong>{country.name}</strong><h3>V programu {membership(country)}</h3><p>Takhle se tam zdraví.</p></>}
           </div>
           <div data-on={country ? undefined : ""}>
-            <strong data-total>{total}</strong>
+            <div className={s.sum}><strong data-total>{total}</strong> <span data-ground="sun" data-fresh={joined || undefined}>{fresh(joined)}</span></div>
             <ol>
               {yearSteps.map(({ year: from, title, text }, i) => (
                 <li key={from} data-moment data-here={step === i || undefined}>
@@ -180,15 +191,24 @@ export function EuropeYears() {
                 </li>
               ))}
             </ol>
-            <Link href="/40-let">Milníky s&nbsp;fotografiemi</Link>
           </div>
+          <p className={s.more}>
+            <Link href="/40-let">Milníky s&nbsp;fotografiemi</Link>
+            <select aria-label="Vybrat zemi" value={named ?? ""} onChange={(event) => { chosen.current = Boolean(event.target.value); setNamed((event.target.value || null) as CountryCode | null); }}>
+              <option value="">Vybrat zemi</option>
+              {byName.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+            </select>
+          </p>
         </div>
 
         <input
           className={s.time} type="range" min={FIRST} max={LAST} step={1} value={year} aria-label="Rok na mapě"
           aria-valuetext={`${year}, ${total}`}
-          onChange={(event) => { setNamed(null); setByHand(true); hand.current = Number(event.target.value); turn(hand.current); }}
+          onChange={(event) => pick(Number(event.target.value))}
         />
+        <p className={s.ticks}>
+          {stops.map((one) => <button key={one} type="button" aria-pressed={year === one} style={{ "--at": (one - FIRST) / (LAST - FIRST) } as CSSProperties} onClick={() => pick(one)}>{one}</button>)}
+        </p>
       </div>
       <div id="mapa" data-section="evropa" className={s.stop} style={{ "--k": count - 1 } as CSSProperties} />
       {Array.from({ length: count }, (_, k) => <i key={k} className={s.stop} data-snap aria-hidden="true" style={{ "--k": k } as CSSProperties} />)}

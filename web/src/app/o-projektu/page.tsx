@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <main id="main" data-parts>
-      <FortyRoad title="Čtyřicet let *cest*" lines={["Čtyřicet", "let *cest*"]} lead="Erasmus+ forever je digitální výstava ke 40 letům evropského programu Erasmus+ (1987–2027). Česko je jeho součástí od roku 1998." />
+      <FortyRoad title="Čtyřicet let *cest*" lines={["Čtyřicet", "let *cest*"]} lead="V roce 2027 bude Erasmu čtyřicet. Tahle digitální výstava ukazuje, co z jeho cest pokračuje dál. Česko je u toho od roku 1998." />
       <FactThrow />
       <Passage to="teal" lead="sun" thing="swallow" flight={{ x: [1.4, -0.4], y: [0.1, 0.5], turn: [-20, -60], bow: 0.2 }} />
       <Who />

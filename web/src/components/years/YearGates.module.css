@@ -134,6 +134,30 @@
 .words :global(.pill) {
   margin-top: 0.9em;
 }
+.gate[data-gate="open"] .words .pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(4px, 1vw, 14px);
+  margin-left: -4px;
+  font-size: var(--fs-note);
+  font-weight: var(--wght-ui);
+}
+.pick button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: var(--cur-hand);
+}
+.pick button:focus-visible {
+  outline: 3px solid currentColor;
+}
 .gate[data-gate="open"] .words p {
   font-size: var(--fs-lead);
   font-weight: var(--wght-heading);
@@ -194,7 +218,12 @@
     align-items: center;
     width: auto;
     height: var(--low);
+    gap: clamp(20px, 3vw, 48px);
     color: white;
+  }
+  .gate[data-gate="open"] .words .pick {
+    flex: none;
+    flex-wrap: nowrap;
   }
   /* Under: the photograph reaches from the foot of the year to the foot of the screen. */
   .gate[data-gate="1987"] .figure {
@@ -284,6 +313,10 @@
   .gate[data-late] .year {
     --text: 236px;
   }
+  .gate[data-gate="open"] .words p {
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
   .gate[data-gate="1998"] .words {
     grid-template-columns: 1fr 2.6fr;
   }
@@ -326,7 +359,17 @@
     transform-origin: 50% 60%;
   }
   .gate[data-gate="open"] .words p {
-    font-size: 1.6rem;
+    font-size: min(1.6rem, 3svh);
+    line-height: 1.16;
+  }
+  .gate[data-gate="open"] .words .pick {
+    flex-wrap: nowrap;
+    gap: 0;
+    justify-content: space-between;
+    font-size: var(--fs-note);
+  }
+  .pick button {
+    min-width: 0;
   }
   /* The floor reaches under the bar of the browser, its words stay above it. */
   .floor {

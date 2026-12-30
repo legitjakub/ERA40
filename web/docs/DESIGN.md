@@ -138,6 +138,10 @@ Avoid: stock "students laughing at laptop", over-smooth AI faces, wrong signage,
 
 **Safari on a phone (spec 045):** the strip behind the clock takes the colour of what is fixed at the very top, so the header starts 8 px lower and its colour is the layer `.ground`. In a scene that holds still the last `--bars` pixels are covered while the browser shows its bar: a ground reaches there, words never do.
 
+**Calm phone (spec 047, 30 Dec 2026, Jakub: „zpomal trochu, ať to vynikne“):** one swipe still lands in the browser's own time and is never slowed or caught. Only the picture is limited: a whole change takes at least the seconds in `CALM` (`lib/motion/calm.ts`, 0.85–1.7 s). New scenes that follow the scroll use `calm()`, `arrive(host, draw, CALM.come)` or `follower(count, time)`; what starts by itself waits for `uncovered()`. A further swipe hurries it, a jump skips it. The footer is a whole screen like every other part.
+
+**Stories are files (spec 048, 30 Dec 2026):** one story is one file in `src/content/stories/`; counts, titles, the wall, the suitcase, the list and the length of its page follow from it, so no component may name a story or write its number. Film, sound, toy and thing are optional. The build stops on a mistake. Guide: `docs/PRIBEHY.md`. Labels: “Zapojit se” is the form, “Přidat svůj příběh” the form from a story, “Sdílet odkaz” copies the address.
+
 Spec 039 (four doors) was withdrawn by Jakub on 29 Dec 2026 and is not on the web.
 
 Provenance (D-071, Jakub 30 Dec 2026, replaces 15 Nov): the site carries no notes that footage is illustrative or stories are models. All content is a stand-in and is replaced before launch; until then the site stays `noindex`. Keep metadata and licences in `media.json`; legally required photo credits stay by the photo. **No picture on letters:** a cut-out figure or a card never covers a heading at rest, at any size.

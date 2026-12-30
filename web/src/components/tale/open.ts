@@ -1,4 +1,5 @@
 import { gsap } from "@/lib/gsap/setup";
+import { CALM, calm } from "@/lib/motion/calm";
 import { chase, clamp, mix, smooth } from "@/lib/motion/math";
 
 /** The layout of Tale.module.css where the picture stands above the words. */
@@ -21,7 +22,7 @@ export function openWords(host: HTMLElement, change: (part: number) => void) {
   const movers = parts.map((part) => [...part.querySelectorAll<HTMLElement>("[data-in]")]);
   const layout = matchMedia(upright);
   let pace = paces.desk, step = 0;
-  let W = 0, H = 0, boxes: (Box | null)[] = [], at = -1, p = 0, drawn = NaN;
+  let W = 0, H = 0, boxes: (Box | null)[] = [], downs: number[][] = [], at = -1, p = 0, drawn = NaN;
   // The parts lie on top of each other, so the stage alone tells the header its colour.
   const heads = parts.map((part) => part.dataset.head!);
   parts.forEach((part) => part.removeAttribute("data-head"));
@@ -29,9 +30,10 @@ export function openWords(host: HTMLElement, change: (part: number) => void) {
 
   const opened = (i: number) => (i ? clamp((p - pace.lead - (i - 1) * step) / pace.open) : 1);
   const rest = (i: number) => (i ? pace.lead + (i - 1) * step + pace.open + pace.rest * 0.35 : 0);
-  const from: Record<string, (left: number) => string> = {
+  /** `down` is how far a line waits under the edge of the screen. */
+  const from: Record<string, (left: number, down: number) => string> = {
     left: (left) => `${-104 * left}% 0`, right: (left) => `${104 * left}% 0`,
-    top: (left) => `0 ${-104 * left}%`, bottom: (left) => `0 ${(H * 0.75 * left).toFixed(1)}px`,
+    top: (left) => `0 ${-104 * left}%`, bottom: (left, down) => `0 ${(down * left).toFixed(1)}px`,
   };
 
   const measure = () => {
@@ -41,6 +43,7 @@ export function openWords(host: HTMLElement, change: (part: number) => void) {
     H = stage.clientHeight;
     for (const mover of movers.flat()) mover.style.translate = "";
     const base = stage.getBoundingClientRect();
+    downs = movers.map((group) => group.map((mover) => H - mover.getBoundingClientRect().top + base.top + 12));
     boxes = parts.map((_, i) => {
       const word = words[i - 1], giant = giants[i];
       if (!word || !giant) return null;
@@ -76,7 +79,7 @@ export function openWords(host: HTMLElement, change: (part: number) => void) {
       giant.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${(box.small ** (1 - g)).toFixed(4)})`;
       movers[i].forEach((mover, n) => {
         const left = 1 - out(clamp((o - 0.66 - n * 0.03) / (0.34 - n * 0.03)));
-        mover.style.translate = left > 0 ? from[mover.dataset.in!](left) : "";
+        mover.style.translate = left > 0 ? from[mover.dataset.in!](left, downs[i][n]) : "";
       });
     }
     if (now !== at) {
@@ -90,7 +93,8 @@ export function openWords(host: HTMLElement, change: (part: number) => void) {
   const goal = () => clamp(-host.getBoundingClientRect().top / H, 0, host.offsetHeight / H - 1);
   const tick = (_: number, delta: number) => {
     const to = goal();
-    p = Math.abs(to - p) > 2.5 || Math.abs(to - p) < 0.0004 ? to : mix(p, to, chase(11, Math.min(0.05, delta / 1000)));
+    const dt = Math.min(0.05, delta / 1000), next = Math.abs(to - p) < 0.0004 ? to : mix(p, to, chase(11, dt));
+    p = Math.abs(to - p) > 2.5 ? to : layout.matches ? calm(p, next, to, dt, CALM.word) : next;
     draw();
   };
   const go = (i: number, behavior: ScrollBehavior) => scrollTo({ top: scrollY + host.getBoundingClientRect().top + rest(i) * H, behavior });

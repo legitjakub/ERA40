@@ -6,38 +6,30 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { Fit } from "@/components/type/Fit";
 import { Title } from "@/components/type/Title";
-import { stories } from "@/content/stories";
+import { onWall, plain } from "@/content/stories";
 import { useByParts } from "@/hooks/useByParts";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
+import { counted } from "@/lib/czech";
 import { evenLines } from "@/lib/lines";
+import { opening } from "@/lib/motion/calm";
 import { clamp } from "@/lib/motion/math";
 import { scrollToPosition } from "@/lib/motion/scroll";
 import { CaseFront, CaseLid } from "./Case";
 import { things } from "./things";
 import s from "./Suitcase.module.css";
 
-const packed = stories.filter(({ id }) => things[id]);
-/** The hammer answers first: Jana's own scene comes later and must not be told ahead. */
-const FIRST = Math.max(0, packed.findIndex(({ id }) => id === "inzenyri"));
-/** What a thing brought back, in one sentence that needs no other, and a picture of the place where it is used now. */
-const views: Record<string, { line: string; photo: string; alt: string; aim: string }> = {
-  sergio: { line: "Kdysi chyběla slova. Dnes otevírá cestu *ostatním*.", photo: "ph-campus-group", alt: "Studenti s\u00a0batohy se zdraví v\u00a0parku", aim: "62% 40%" },
-  ostrov: { line: "Hru o\u00a0zeleném ostrově může hrát *každá škola*.", photo: "ph-class-outside", alt: "Děti kreslí s\u00a0učitelkou venku na trávě", aim: "74% 50%" },
-  anne: { line: "Hodiny matematiky přivedly do třídy *Evropu*.", photo: "ph-group", alt: "Parta mladých lidí se směje na schodech", aim: "52% 40%" },
-  hlasy: { line: "Z\u00a0vyprávění 67\u00a0žen se dnes učí *univerzity*.", photo: "ph-library", alt: "Tři studenti s\u00a0knihami v\u00a0knihovně", aim: "50% 40%" },
-  rebecca: { line: "Půl roku v\u00a0Marseille otevřelo dveře k\u00a0*práci*.", photo: "ph-hills", alt: "Dvě kamarádky jdou po kopcích nad mořem", aim: "46% 70%" },
-  baterie: { line: "Školy už vědí, jak učit práci s\u00a0*bateriemi*.", photo: "ph-team-table", alt: "Kolegové se sklánějí nad společnou prací", aim: "50% 30%" },
-  inzenyri: { line: "Dvě stě budoucích inženýrů se učí *neplýtvat*.", photo: "ph-workshop", alt: "Dva mladí muži u\u00a0stroje v\u00a0dílně", aim: "38% 30%" },
-  zpravy: { line: "Čtyři sta lidí se učí poznat *falešnou zprávu*.", photo: "ph-study-group", alt: "Lidé v\u00a0hovoru u\u00a0dlouhého stolu", aim: "40% 60%" },
-};
+const packed = onWall.flatMap(({ thing, ...story }) => (thing ? [{ ...story, thing, ground: story.turns[0].ground }] : []));
+/** The one the scroll lets answer. */
+const FIRST = Math.max(0, packed.findIndex(({ thing }) => thing.first));
+const count = counted(packed.length, "věci", "věcí");
 /** The drawing without the air above the lid, and the walls and the floor things meet in it. */
 const BOX = { view: "0 236 600 564", left: 50 / 600, right: 550 / 600, floor: 408 / 564 };
 const G = 2600;
 
 /*
  * Spec 045 (038) · Co se vrací spolu s lidmi? Behind the film stands an open
- * suitcase. As the film opens, eight things leap out of it and fall back. A
+ * suitcase. As the film opens, the things leap out of it and fall back. A
  * hand can catch one and throw it: whatever lands outside hops home. A tap,
  * and the thing jumps to you and opens its place over the whole screen with
  * one sentence: what of it reached other people. On a wide screen the scroll
@@ -63,7 +55,7 @@ export function Suitcase() {
   useEffect(() => {
     const behind = root.current!, host = behind.querySelector<HTMLElement>("[data-suitcase]")!, box = host.querySelector<HTMLElement>("[data-case]")!;
     const bodies: Body[] = [...host.querySelectorAll<HTMLElement>("[data-thing]")].map((el, i) => (
-      { el, x: 0, y: 0, vx: 0, vy: 0, a: ((i % 3) - 1) * 0.3, va: 0, r: 60, size: things[packed[i].id].r, was: 0, on: false, inside: true, home: false, away: false, k: 1 }
+      { el, x: 0, y: 0, vx: 0, vy: 0, a: ((i % 3) - 1) * 0.3, va: 0, r: 60, size: things[packed[i].thing.is].r, was: 0, on: false, inside: true, home: false, away: false, k: 1 }
     ));
     let W = 0, H = 0, left = 0, right = 0, rim = 0, floor = 0; // the scene and the case in it
     let live = false, mine = false, shown = -1, asleep = true, waited = 0, age = 0, seen = false, calm = 0, hops = 0;
@@ -203,7 +195,9 @@ export function Suitcase() {
     /** How far the film has opened and how far the scene behind it has gone, in screens. */
     const gone = () => {
       const film = behind.previousElementSibling as HTMLElement | null, top = behind.getBoundingClientRect().top;
-      return film?.hasAttribute("data-live") ? -top / Math.max(1, film.offsetHeight / 2) : 1 - top / innerHeight;
+      if (!film?.hasAttribute("data-live")) return 1 - top / innerHeight;
+      const p = -top / Math.max(1, film.offsetHeight / 2);
+      return parts ? (opening.at < 1 ? opening.at : Math.max(1, p)) : p;
     };
     const tick = (_: number, delta: number) => {
       if (!seen) return;
@@ -319,7 +313,7 @@ export function Suitcase() {
     };
   }, [reduced, parts]);
 
-  const story = packed[look.on], ground = story ? story.grounds[0] : "sun";
+  const story = packed[look.on], ground = story ? story.ground : "sun";
   return (
     <div ref={root} className={s.behind} data-behind data-ground={ground}>
       <div id="pribehy-intro" data-section="prolog" data-snap className={s.open} />
@@ -335,32 +329,32 @@ export function Suitcase() {
       >
         <div className={s.words} data-words inert={!!story}>
           <Title id="people-intro-title" wide={["Co se", "*vrací*", "spolu", "s\u00a0lidmi?"]} tall={["Co se *vrací*", "spolu", "s\u00a0lidmi?"]} />
-          <p className={s.hint}>Ťukni na věc z&nbsp;kufru. Za každou je jeden příběh.</p>
+          <p className={s.hint}>Vyber si věc z&nbsp;kufru. Za každou je jeden příběh.</p>
         </div>
         <div className={s.case} data-case><CaseLid viewBox={BOX.view} /></div>
-        <div className={s.things} role="group" aria-label="Osm věcí z kufru" inert={!!story}>
+        <div className={s.things} role="group" aria-label={`${count.number} ${count.noun} z kufru`} inert={!!story}>
           {packed.map((one) => (
-            <button key={one.id} type="button" className={s.thing} data-thing={one.id} data-say="Vytáhni" aria-label={`${things[one.id].name}: ${one.name}, ${one.where}`}>
-              <svg viewBox="0 0 200 200" aria-hidden="true" dangerouslySetInnerHTML={{ __html: things[one.id].art }} />
+            <button key={one.id} type="button" className={s.thing} data-thing={one.id} data-say={things[one.thing.is].name} aria-label={`${things[one.thing.is].name}: ${one.name}, ${one.where}`}>
+              <svg viewBox="0 0 200 200" aria-hidden="true" dangerouslySetInnerHTML={{ __html: things[one.thing.is].art }} />
             </button>
           ))}
         </div>
         <div className={`${s.case} ${s.front}`}><CaseFront viewBox={BOX.view} /></div>
         {packed.map((one, i) => {
-          const { line, photo, alt, aim } = views[one.id], on = i === look.on;
+          const { is, line, photo: [photo, alt, aim] } = one.thing, on = i === look.on;
           return (
             <div
-              key={one.id} className={s.view} data-view={one.id} data-ground={one.grounds[0]} inert={!on}
+              key={one.id} className={s.view} data-view={one.id} data-ground={one.ground} inert={!on}
               data-on={on || undefined} data-was={i === look.was || undefined} data-out={(look.on < 0 && i === look.was) || undefined}
             >
               <div className={s.place}>
                 <div className={s.photo}><Image src={`/media/placeholders/${photo}.jpg`} alt={on ? alt : ""} fill sizes="(max-aspect-ratio: 5/6) 100vw, 56vw" style={{ objectPosition: aim } as CSSProperties} /></div>
-                <span className={s.big} data-big aria-hidden="true"><svg viewBox="0 0 200 200" dangerouslySetInnerHTML={{ __html: things[one.id].art }} /></span>
+                <span className={s.big} data-big aria-hidden="true"><svg viewBox="0 0 200 200" dangerouslySetInnerHTML={{ __html: things[is].art }} /></span>
               </div>
               <div className={s.answer}>
                 {evenLines(line, 4).map((text) => <Fit key={text} text={text} h={16} className={s.wide} />)}
                 {evenLines(line, 5).map((text) => <Fit key={text} text={text} h={11} className={s.tall} />)}
-                <p className={s.who}><strong>{things[one.id].name}.</strong> {one.name}, {one.where}.</p>
+                <p className={s.who}><strong>{things[is].name}.</strong> {one.name}, {one.where}.</p>
                 <div className={s.go}>
                   <Link className="pill pill--ink" href={`/pribehy/${one.id}`}>Celý příběh</Link>
                   <button type="button" className="pill pill--ground" data-back onClick={() => close.current?.()}>Zpátky do kufru</button>
@@ -369,7 +363,7 @@ export function Suitcase() {
             </div>
           );
         })}
-        <p className="visually-hidden" aria-live="polite">{story && views[story.id].line.replaceAll("*", "")}</p>
+        <p className="visually-hidden" aria-live="polite">{story && plain(story.thing.line)}</p>
       </section>
     </div>
   );

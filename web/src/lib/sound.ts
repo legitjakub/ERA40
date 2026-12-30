@@ -16,6 +16,8 @@ const listeners = new Set<() => void>();
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
 let enabled: boolean | undefined;
 let context: AudioContext | undefined;
+/** The loudest recording reaches 1.4 dB over the top; at this level none of them breaks up. */
+const FULL = 0.8;
 let master: GainNode;
 let wanted: string | null = null;
 let playing: { name: string; gain: GainNode; source: AudioBufferSourceNode } | undefined;
@@ -80,7 +82,7 @@ function start() {
     master.connect(context.destination);
   }
   void context.resume();
-  master.gain.setTargetAtTime(1, context.currentTime, 0.2);
+  master.gain.setTargetAtTime(FULL, context.currentTime, 0.2);
   void change();
 }
 

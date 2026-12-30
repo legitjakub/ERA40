@@ -5,19 +5,18 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Fit } from "@/components/type/Fit";
 import { Title } from "@/components/type/Title";
-import { storyFilm } from "@/content/story-films";
 import { useByParts } from "@/hooks/useByParts";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
 import { keyed } from "@/lib/lines";
 import { arrive } from "@/lib/motion/arrive";
+import { CALM, calm } from "@/lib/motion/calm";
 import { clamp, mix } from "@/lib/motion/math";
 import { scrollToPosition } from "@/lib/motion/scroll";
 import s from "./BeforeAfter.module.css";
 
 // Jana is a model: the scene shows one lesson, not a person of the archive.
-const film = storyFilm("jana");
 const steps = [
   { words: ["Každý", "pátek *ven.*"], note: "Začala jednou třídou a\u00a0jednou hodinou." },
   { words: ["Ven chodí", "i další\u00a0třídy."], note: "Hodiny venku dnes Jana plánuje s\u00a0kolegy." },
@@ -53,9 +52,9 @@ export function BeforeAfter() {
       const one = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-${name}]`)!;
       const stage = one("circle-stage"), out = one("outside"), kids = one("kids"), meadow = one("meadow"), words = one("question"), video = one<HTMLVideoElement>("jana");
       const nearer = gsap.parseEase("power2.inOut");
-      let shown = -1, seen = false, trigger: ScrollTrigger | undefined;
+      let shown = -1, seen = false, at = -1, trigger: ScrollTrigger | undefined;
       const draw = () => {
-        const W = stage.clientWidth, H = stage.clientHeight, p = trigger?.progress ?? 0, opened = seg(p, OPEN[0], OPEN[1]);
+        const W = stage.clientWidth, H = stage.clientHeight, p = parts ? Math.max(0, at) : trigger?.progress ?? 0, opened = seg(p, OPEN[0], OPEN[1]);
         // From its place under the question to a picture over the whole screen.
         const near = nearer(clamp(opened / 0.6)), w = kids.offsetWidth, h = kids.offsetHeight, k = Math.max(W / w, H / h);
         const x = clamp(W / 2 - w * k * (W < H ? FOCUS : 0.5), W - w * k, 0), y = (H - h * k) * 0.5;
@@ -78,6 +77,14 @@ export function BeforeAfter() {
         onUpdate: (self) => { trigger = self; draw(); },
         onRefresh: (self) => { trigger = self; draw(); },
       });
+      // The meadow opens at the pace of the eye, not of the swipe (spec 047).
+      const follow = (_: number, delta: number) => {
+        const to = trigger!.progress;
+        if (at === to) return;
+        at = at < 0 || !seen ? to : calm(at, to, to, Math.min(0.05, delta / 1000), CALM.open);
+        draw();
+      };
+      if (parts) gsap.ticker.add(follow);
       // The scene comes at a slant and lies straight when it fills the screen (spec 036).
       const settle = arrive(host, (p) => {
         const slant = 17 * (1 - gsap.parseEase("power2.in")(p));
@@ -96,6 +103,7 @@ export function BeforeAfter() {
         document.removeEventListener("visibilitychange", play);
         video.pause();
         trigger?.kill();
+        gsap.ticker.remove(follow);
         settle();
         stage.style.clipPath = "";
         stage.dataset.head = "orange";
@@ -131,7 +139,7 @@ export function BeforeAfter() {
         </ol>
         <div className={s.outside} data-outside data-on={step > 0 || undefined}>
           <div className={`${s.box} ${s.meadow}`} data-meadow><Image src="/media/placeholders/ph-class-outside.jpg" alt="Učitelka s dětmi kreslí venku na trávě" fill sizes="(max-aspect-ratio: 5/6) 380vw, 110vw" /></div>
-          {!reduced && <video data-jana src={film.large} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />}
+          {!reduced && <video data-jana src="/media/story-films/jana.mp4" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />}
           {steps.map(({ words, note }, i) => (
             <div key={note} className={s.words} data-say={i + 1} data-on={step === i + 1 || undefined} data-gone={step > i + 1 || undefined} aria-hidden="true">
               <Fit text={words.join(" ")} h={24} className={s.wide} />

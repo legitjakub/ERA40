@@ -7,17 +7,17 @@ export const contactPaths = [
   {
     id: "pribeh",
     label: "Mám za sebou Erasmus",
-    lead: "Sdílej svou cestu a\u00a0to, co z\u00a0ní pokračuje dál. Vybrané příběhy se po redakční úpravě a\u00a0tvém schválení mohou objevit na webu.",
+    lead: "Sdílej svou cestu a\u00a0to, co z\u00a0ní pokračuje dál. Bez tvého schválení nic nezveřejníme.",
   },
   {
     id: "vyjet",
     label: "Chci vyjet",
-    lead: "Pošleme ti, jak se zapojit, a\u00a0upozorníme na výzvy a\u00a0akce k\u00a0výročí.",
+    lead: "Napiš nám, kdo jsi a\u00a0kam by tě to táhlo.",
   },
   {
     id: "organizace",
     label: "Za školu nebo organizaci",
-    lead: "Chystáš akci, projekt nebo setkání absolventů? Ozvi se, rádi tě propojíme s\u00a0výročím.",
+    lead: "Chystáš akci, projekt nebo setkání absolventů? Napiš nám o\u00a0tom.",
   },
 ] as const;
 
@@ -70,7 +70,21 @@ export type ContactRecord = {
 };
 
 /** Bump when the privacy notice text changes, so each record shows what was agreed to. */
-export const PRIVACY_VERSION = "navrh-2026-11-15";
+export const PRIVACY_VERSION = "navrh-2026-12-30";
+
+export const STORY_MIN = 20;
+
+/** What each path asks for on top of the name, the e-mail and the consents. */
+const FIELDS: Record<ContactPath, string[]> = {
+  pribeh: ["from", "to", "year", "mobility", "story", "publishConsent"],
+  vyjet: ["audience", "destination"],
+  organizace: ["organisation", "role", "phone", "message"],
+};
+/** Only what the visitor sees on the chosen path leaves the browser. */
+export function onlyPath(values: Record<string, string | boolean>, path: ContactPath) {
+  const keys = ["name", "email", "website", "newsletter", "privacyConsent", ...FIELDS[path]];
+  return { path, ...Object.fromEntries(keys.map((key) => [key, values[key]])) };
+}
 
 const LIMITS: Record<string, number> = {
   name: 120,
@@ -112,7 +126,7 @@ export function validateContact(input: Record<string, unknown>): Result {
   if (!name) errors.name = "Napiš, jak ti můžeme říkat.";
   if (!email || !EMAIL.test(email)) errors.email = "Zkontroluj e-mail.";
   if (input.privacyConsent !== true)
-    errors.privacyConsent = "Bez souhlasu ti nemůžeme odpovědět.";
+    errors.privacyConsent = "Bez souhlasu nemůžeme údaje přijmout.";
 
   const story =
     typeof input.story === "string"
@@ -128,8 +142,8 @@ export function validateContact(input: Record<string, unknown>): Result {
     const year = text(input, "year");
     if (year && (!/^\d{4}$/.test(year) || Number(year) < 1987 || Number(year) > new Date().getFullYear()))
       errors.year = "Rok mezi 1987 a\u00a0dneškem.";
-    if (!story || story.length < 20)
-      errors.story = "Pár vět stačí, alespoň jednu myšlenku.";
+    if (!story || story.length < STORY_MIN)
+      errors.story = `Napiš aspoň ${STORY_MIN} znaků, jedna myšlenka stačí.`;
   }
   if (path === "organizace" && !text(input, "organisation"))
     errors.organisation = "Doplň název školy nebo organizace.";
