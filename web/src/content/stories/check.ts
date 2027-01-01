@@ -18,8 +18,9 @@ export function checkStories() {
     if (turns.length < 2 || turns.length > 5) say(`má ${turns.length} vět, vejdou se dvě až pět`);
     turns.forEach(({ line, beside }, i) => {
       if (line.split("*").length !== 3) say(`věta ${i + 1} nemá právě jedno klíčové slovo mezi hvězdičkami`);
+      if (("photo" in beside || "map" in beside) && (line.split("*")[1]?.length ?? 0) > 11) say(`klíčové slovo věty ${i + 1} má víc než 11 písmen a vedle fotky ani mapy se nevejde`);
       if ("photo" in beside) file(`placeholders/${beside.photo[0]}.jpg`);
-      if ("film" in beside) for (const end of [".mp4", "-s.mp4", ".jpg"]) file(`${beside.film[0]}${end}`);
+      if ("film" in beside) for (const end of [".mp4", "-s.mp4", ".jpg", ...(beside.voice ? [".vtt"] : [])]) file(`${beside.film[0]}${end}`);
       if ("map" in beside && !beside.map.length) say(`věta ${i + 1} má mapu bez zemí`);
     });
   }

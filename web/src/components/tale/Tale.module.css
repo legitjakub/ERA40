@@ -40,6 +40,7 @@
 /* The tail of a j hangs out on the left: with room of its own Safari wipes it as the line rises. */
 .line { margin-left: -0.12em; padding-left: 0.12em; font-size: var(--line); line-height: 1.07; text-wrap: balance; }
 .by { display: block; margin-top: 0.7em; font-size: var(--fs-strong); font-weight: var(--wght-ui); font-variation-settings: normal; letter-spacing: 0; line-height: 1.3; }
+.hear { margin: 18px 0 0; }
 .text { max-width: 31em; margin: 0; font-size: min(var(--fs-lead), 3.5svh); font-weight: 500; line-height: 1.36; text-wrap: pretty; }
 
 /* The key word on the colour it opens into. */
@@ -54,6 +55,7 @@
   transform: scaleX(var(--tile, 1));
   transform-origin: 0 50%;
 }
+.whole { white-space: nowrap; }
 .word.deep::before { bottom: -0.14em; }
 .word.tall::before { top: -0.17em; }
 .part .word { color: color-mix(in srgb, var(--t) calc(var(--tile, 1) * 100%), var(--from, var(--t))); }
@@ -64,9 +66,9 @@
 .opening { z-index: 2; display: flex; flex-direction: column; justify-content: space-between; height: 100svh; padding: calc(var(--head) + 16px) var(--side) max(36px, 5svh); color: white; pointer-events: none; }
 .opening a { color: inherit; pointer-events: auto; }
 .word.big { font-size: min(15vw, 27svh); }
-.where { display: block; margin-top: 1.1em; font-size: var(--fs-lead); font-weight: 500; font-variation-settings: "wdth" 100, "wght" 560; letter-spacing: 0; line-height: 1.3; }
-
-.first { display: block; max-width: 24em; margin-top: 0.5em; font-size: min(1.55rem, 3.2svh); font-weight: 500; font-variation-settings: "wdth" 100, "wght" 560; letter-spacing: 0; line-height: 1.22; text-wrap: balance; }
+.who, .where { display: block; font-weight: 500; font-variation-settings: "wdth" 100, "wght" 560; letter-spacing: 0; line-height: 1.22; text-wrap: balance; }
+.who { max-width: 24em; margin-top: 1.05em; font-size: min(1.75rem, 3.6svh); }
+.where { margin-top: 0.5em; font-size: var(--fs-lead); }
 
 /* A picture on one side, words on the other */
 .photo, .map { position: absolute; z-index: 1; top: 0; bottom: 0; }
@@ -132,6 +134,8 @@
   .tale { --length: calc(1 + var(--parts)); --line: min(11.6vw, 7.4svh); --side: var(--pad); }
   .opening { padding-bottom: 26px; }
   .word.big { font-size: min(22.5vw, 16svh); }
+  /* The button of the film stands beside them. */
+  .who, .where { max-width: calc(100% - 60px); }
   .text { font-size: min(var(--fs-lead), 2.6svh); }
   /* The words take what they need, the picture everything above them. */
   .begin, .led, .turn { display: flex; flex-direction: column; }

@@ -3,10 +3,12 @@ import type { Story } from "../types";
 export const sergio: Story = {
   id: "sergio",
   name: "Sergio",
+  who: "Studuje v\u00a0Římě, vede projekty v\u00a0Bruselu",
   where: "Řím a\u00a0Brusel",
+  when: "od roku 2017",
   hello: "Ciao",
   note: "Od prvních slov k\u00a0vlastní organizaci",
-  film: { focus: 0.42 },
+  film: { focus: 0.44 },
   sound: true,
   quiz: "slova",
   thing: { is: "dictionary", line: "Kdysi chyběla slova. Dnes otevírá cestu *ostatním*.", photo: ["ph-campus-group", "Studenti s\u00a0batohy se zdraví v\u00a0parku", "62% 40%"] },

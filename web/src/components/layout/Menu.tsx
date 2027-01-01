@@ -14,13 +14,13 @@ type Place = { href: string; label: string; section?: string; ground: string; ar
 /** The pages and the two homepage chapters no page repeats, each with the colour, the thing and the people it opens with. */
 const places: Place[] = [
   { href: "/pribehy", label: "Příběhy", ground: "ink", art: things.dictionary.art, people: "zed", w: 1700, h: 911 },
-  { href: "/40-let", label: "40 let v\u00a0pohybu", ground: "teal", art: drawings.backpack, people: "kampus", w: 1390, h: 1083 },
-  { href: "/#mapa", label: "Mapa Evropy", section: "mapa", ground: "azure", art: drawings.globe, people: "u-reky", w: 1225, h: 1071 },
-  { href: "/#cisla", label: "Erasmus v\u00a0číslech", section: "cisla", ground: "sun", art: things.triangle.art, people: "oslava", w: 1573, h: 1700 },
-  { href: "/tvoje-era", label: "Jaký jsi Erasmák?", ground: "coral", art: things.key.art, people: "most", w: 1443, h: 1553 },
-  { href: "/o-projektu", label: "O\u00a0výročí", ground: "orange", art: things.camera.art, people: "kasna", w: 1378, h: 865 },
+  { href: "/40-let", label: "40 let v\u00a0pohybu", ground: "teal", art: drawings.backpack, people: "trojice", w: 1614, h: 1248 },
+  { href: "/#mapa", label: "Mapa Evropy", section: "mapa", ground: "azure", art: drawings.globe, people: "kniha", w: 1287, h: 1700 },
+  { href: "/#cisla", label: "Erasmus v\u00a0číslech", section: "cisla", ground: "sun", art: things.triangle.art, people: "tri", w: 1700, h: 1269 },
+  { href: "/tvoje-era", label: "Jaký jsi Erasmák?", ground: "coral", art: things.key.art, people: "kavarna", w: 1033, h: 879 },
+  { href: "/o-projektu", label: "O\u00a0výročí", ground: "orange", art: things.camera.art, people: "kvetiny", w: 1110, h: 1700 },
 ];
-const share: Place = { href: "/zapojte-se", label: "Zapojit se", ground: "violet", art: drawings.pencil, people: "naruc", w: 1055, h: 894 };
+const share: Place = { href: "/zapojte-se", label: "Zapojit se", ground: "violet", art: drawings.pencil, people: "student", w: 1023, h: 1700 };
 const all = [...places, share];
 /** How long the menu stays once a place is chosen: until its colour covers the screen, or just until the names have left. */
 const COVERED = 160, OPENING = 560, AWAY = 460;
@@ -123,6 +123,8 @@ export function Menu({ dialog, open, home, at, pathname, jump, onClose }: {
             ))}
           </div>
         )}
+        {/* The strips of Safari take the colour of the menu (SiteNav.module.css). */}
+        <i className={bar.edge} /><i className={bar.edge} />
       </div>
     </dialog>
   );

@@ -3,10 +3,12 @@ import type { Story } from "../types";
 export const anne: Story = {
   id: "anne",
   name: "Anne",
+  who: "Učí matematiku na střední škole v\u00a0Bruselu",
   where: "Brusel, Finsko, Německo a\u00a0Itálie",
+  when: "od roku 2002",
   hello: "Moi",
   note: "Matematika, která otevřela hranice",
-  film: { focus: 0.48 },
+  film: { focus: 0.27 },
   sound: true,
   quiz: "spojovatel",
   thing: { is: "triangle", line: "Hodiny matematiky přivedly do třídy *Evropu*.", photo: ["ph-group", "Parta mladých lidí se směje na schodech", "52% 40%"] },

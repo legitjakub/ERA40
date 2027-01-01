@@ -346,7 +346,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
                   {chapter && <Fit text={story.hello} h={34} cap />}
                   {!chapter && <span className={s.route}>{story.where}</span>}
                   {!chapter && <strong>{story.name}</strong>}
-                  <span className={s.quote}>{firstLine(story)}</span>
+                  <span className={s.quote}>{chapter ? firstLine(story) : story.who}</span>
                   {chapter && <span className={s.who}><b>{story.name}</b>, {story.where}</span>}
                   <span className={`${s.enter} pill pill--yellow`}>Vstoupit do příběhu</span>
                 </span>

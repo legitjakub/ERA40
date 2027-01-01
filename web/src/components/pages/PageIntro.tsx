@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Fit } from "@/components/type/Fit";
 import { keyed } from "@/lib/lines";
 import s from "./PageIntro.module.css";
@@ -17,7 +17,7 @@ export function PageIntro({ lines, tall = lines, ground, lead, people, children 
   children?: ReactNode;
 }) {
   return (
-    <header className={`scene ${s.intro}`} data-ground={ground} data-head={ground} data-beside={people ? "" : undefined}>
+    <header className={`scene ${s.intro}`} data-ground={ground} data-head={ground} data-beside={people ? "" : undefined} style={people && { "--ratio": people.w / people.h } as CSSProperties}>
       <h1 className="visually-hidden">{keyed(lines.join(" ")).plain}</h1>
       <div className={`${s.title} ${s.wide}`}>{lines.map((line) => <Fit key={line} text={line} h={30} />)}</div>
       <div className={`${s.title} ${s.tall}`}>{tall.map((line) => <Fit key={line} text={line} h={30} />)}</div>

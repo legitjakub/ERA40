@@ -19,7 +19,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const story = getStory((await params).id);
-  return story ? { title: `${story.name}: příběh ${inWords(wordsOf(story).length)}`, description: `${firstLine(story)} ${story.turns[0].text}` } : {};
+  return story ? { title: `${story.name}: příběh ${inWords(wordsOf(story).length)}`, description: `${story.who}. ${firstLine(story)} ${story.turns[0].text}` } : {};
 }
 
 // URL data stays behind Suspense so the shared App Shell can be prefetched;

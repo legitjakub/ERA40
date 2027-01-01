@@ -122,7 +122,7 @@ Avoid: stock "students laughing at laptop", over-smooth AI faces, wrong signage,
 
 **Marks (Jakub, 29 Dec 2026):** the logos of DZS and the EU stand on the ground as they are, without a white field.
 
-**Spec 038 · the beginning of the homepage (29 Dec 2026):** the film opens like a suitcase (two halves of its last frame swing away from the reader, up and down on a phone), eight things fly out of it and each opens its story over the whole screen; the story windows follow at once, then Jana's lesson in a circle, then Europe in three years.
+**Spec 038 · the beginning of the homepage (29 Dec 2026):** the film folds into the paper plane of the passages and flies off (spec 051, 1 Jan 2027, replaces the two halves), eight things leap out of the suitcase behind it and each opens its story over the whole screen; the story windows follow at once, then Jana's lesson in a circle, then Europe in three years.
 
 **Key words and films (specs 040 and 041, 29 Dec 2026):** a word that carries the sentence may stand on a solid yellow tile (blue on a yellow ground). The tile opens once from the left, then stands. At most two on a screen, none on every line. `*slovo*` in `Fit`, `<Key>` in running text. Four short silent films (`Film`, `public/media/films/`) run only while they are seen; on /40-let the first one is a train window that opens to the whole screen before the road to 1987 opens in it.
 
@@ -139,6 +139,8 @@ Avoid: stock "students laughing at laptop", over-smooth AI faces, wrong signage,
 **Safari on a phone (spec 045):** the strip behind the clock takes the colour of what is fixed at the very top, so the header starts 8 px lower and its colour is the layer `.ground`. In a scene that holds still the last `--bars` pixels are covered while the browser shows its bar: a ground reaches there, words never do.
 
 **Calm phone (spec 047, 30 Dec 2026, Jakub: „zpomal trochu, ať to vynikne“):** one swipe still lands in the browser's own time and is never slowed or caught. Only the picture is limited: a whole change takes at least the seconds in `CALM` (`lib/motion/calm.ts`, 0.85–1.7 s). New scenes that follow the scroll use `calm()`, `arrive(host, draw, CALM.come)` or `follower(count, time)`; what starts by itself waits for `uncovered()`. A further swipe hurries it, a jump skips it. The footer is a whole screen like every other part.
+
+**Down and sideways (spec 052, 31 Dec 2026):** down goes on with the telling, the next screen or the next part of a scene that holds still. Sideways chooses among equals (`lib/motion/sideways.ts`) and is never the only way: the buttons stay. Nothing scrolls inside a scene in the direction of the page. What must not go under a passage carries `data-keep`. Safari paints the strips around the page after the two `.edge` layers in `SiteNav`; a dialog over the whole page brings its own.
 
 **Stories are files (spec 048, 30 Dec 2026):** one story is one file in `src/content/stories/`; counts, titles, the wall, the suitcase, the list and the length of its page follow from it, so no component may name a story or write its number. Film, sound, toy and thing are optional. The build stops on a mistake. Guide: `docs/PRIBEHY.md`. Labels: “Zapojit se” is the form, “Přidat svůj příběh” the form from a story, “Sdílet odkaz” copies the address.
 
@@ -218,12 +220,12 @@ Each spec lists: **Start → Scroll → End → Reverse → Mobile → Reduced**
 > - Chapter name **„Úvod“** (not „Odjezd“).
 > - Composition C2: anniversary row „40 / let Erasmu+“ above the two-line claim; context sentence „1987–2027. V Česku od roku 1998.“; the intro paragraph is removed; ink scrim only behind the left ~55 % and under the captions.
 > - Display sizes (explicit exceptions to Display XL 96–220 px): claim 90 px at 1440 × 900, `min(6.25vw, 10vh)`; compact hero below 680 px height 80 px; „40“ 200 px at 1440 × 900, 80 px compact. Mobile: 360 → 88/44, 390 → 96/48, 430 → 96/54. Weight 840; `wdth` 78 for the figure, 56 for the claim.
+> - Since 30 Dec 2026 (spec 046, Jakub: „to tam tak nějak taky vyčisti“) the sentence with the years, its dot, the captions of the film and the white line are gone. What stands on the film: „40 let Erasmu+“, the claim, two buttons and the pause.
 > - One horizontal Trasa in the desktop hero (white line with a yellow station). The caption progress line is removed. Mobile has no horizontal Trasa at rest. The header „40“ lockup is hidden over the hero.
 > - Motion: spec `docs/era40-ai/motion/specs/016-living-route.md`. The film pauses without seeking and becomes a photograph; the Trasa becomes its frame and descends into the Prolog.
 
 ### 02 PROLOG — „Proč na tom záleží“
 - Layout: white background. A large statement (Display) across 9 cols: **„Od roku 1998 vyjelo s Erasmem do zahraničí přes 411 000 lidí z Česka. Každý se vrátil trochu jiný.“** The number comes from `CONTENT-FACTS` and shows its period in a footnote.
-> - Since 30 Dec 2026 (spec 046, Jakub: „to tam tak nějak taky vyčisti“) the sentence with the years, its dot, the captions of the film and the white line are gone. What stands on the film: „40 let Erasmu+“, the claim, two buttons and the pause.
 - Start → Scroll: words go from 15 % to 100 % ink opacity, scrubbed word-by-word with scroll (reading-highlight effect). The Trasa underlines „trochu jiný“ when that word activates.
 - End: a footnote with source fades in. Then the Trasa bends downward into the timeline.
 - Mobile: same effect, scrub over a shorter distance.
@@ -309,5 +311,5 @@ Warm cream background + serif display + terracotta accent; near-black + acid acc
 ### Global UI
 - Header: Erasmus+ logo left (official file from the EC logo download centre, unmodified, with clear space), a minimal chapter index (01–08) with a progress Trasa along the top, and a menu button. It hides on scroll down and shows on scroll up.
 - Chapter index opens an overlay with chapter names. Every chapter is reachable by keyboard.
-- Cursor (spec 046, 30 Dec 2026, Jakub's wish; replaces „native only“): five flat drawings in two halves, yellow and orange with an ink outline, set as native CSS cursors (`--cur-*` in `tokens.css`, drawn by `scripts/cursors.mjs`), so they never lag. Over a picture that answers the hand, `data-say` swings one key word tile out from under it. No trailing dot, no hidden system cursor, nothing on touch, and the system's own cursors with forced colours or higher contrast.
+- Cursor (spec 046, 30 Dec 2026, Jakub's wish; replaces „native only“): five flat drawings in two halves, yellow and orange with an ink outline, set as native CSS cursors (`--cur-*` in `tokens.css`, drawn by `scripts/cursors.mjs`), so they never lag. Over a picture that answers the hand, `data-say` swings one key word tile out from under it. Since spec 050 (31 Dec 2026) the arrow is the paper plane of the passages, yellow over what can be opened, and it draws its road behind it (`cursor/CursorRoad`); at rest nothing is drawn. No hidden system cursor, nothing on touch, and the system's own cursors with forced colours or higher contrast.
 - Loader: none. The poster appears instantly.

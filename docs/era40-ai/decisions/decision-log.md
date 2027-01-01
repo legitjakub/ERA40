@@ -149,6 +149,10 @@ Tři rozvržení spreadu (photo-left, photo-right, plate) místo dvou. Je to jen
 | D-073 | 30. 12. 2026 | Vlastní kurzor (spec 046): plochá žlutooranžová střelka a ruka v modrém rukávu, nad obrázky z něj vyskočí klíčové slovo („Pojď dál“, „Vytáhni“, „Znám!“). Ruší pravidlo „Cursor: native“ v DESIGN.md. Z úvodního filmu zmizel řádek „1987–2027. V Česku od roku 1998.“ s tečkou, tenká čára a popisky záběrů. Specy 040–046 jdou na `main`. | „změnil cursor na něco zajímavého, ať to k tomu sedí“, „to tak nějak taky vyčisti, pak vše pushni“ | Jakub |
 | D-074 | 30. 12. 2026 | Na telefonu má každý přechod vlastní nejkratší čas (0,85–1,7 s) a cesta mezi kapitolami se otevírá přes celou obrazovku (spec 047). Scroll zůstává prohlížeči a nezpomaluje se, další tah přechod zrychlí. Patička je celá obrazovka a „Jaký jsi Erasmák“ zastavuje po částech. | „na mobilu ty přechodové věci mezi sekcema zpomal trochu, ať to vynikne“ | Jakub / Claude |
 | D-075 | 30. 12. 2026 | Příběh je jeden soubor a web se z něj dopočítá (spec 048, návod `web/docs/PRIBEHY.md`). Film, zvuk, hra i věc v kufru jsou nepovinné, věta může být citát. Podle auditu opraveny formulář, názvy tlačítek, mapa, roky, čísla a patička naležato. Zdroje na web nepatří dál a stěna pozdravů zůstává. | „příkladové věci zatím … tam pak dáme ty reálné věci, tedy ať je to modulární“ | Jakub / Claude |
+| D-076 | 31. 12. 2026 | Příběhy jsou o lidech: osm konkrétních lidí, každý s krátkým představením, časem a místem (Sergio, Philipp, Anne, Alar, Rebecca, Juliane, Veronika, Markus). Pořád dočasná náhrada z More with Erasmus+, skutečné texty, fotky a videa dodá klient. Před zveřejněním je potřeba souhlas lidí a projektů. Vystřižené fotky se přestaly opakovat, přibylo jich sedmnáct. | „Příběhy budou spíš o lidech … konkrétní případy a texty, videa, fotky budou dodány“, „najít další fotky (jen ty které jsou oříznuté), ať se stále neopakují dokola“ | Jakub / Claude |
+| D-077 | 31. 12. 2026 | Kurzor je papírová vlaštovka z přechodů mezi kapitolami a kreslí za sebou cestu (spec 050). Nahrazuje střelku ze specu 046 a zákaz stopy za kurzorem. | „hezší cursor, něco více v tom formátu projektu“ | Jakub / Claude |
+| D-078 | 31. 12. 2026 | Na telefonu platí: dolů pokračuje vyprávění, do stran se vybírá mezi rovnocennými věcmi, tlačítka vždy zůstávají (spec 052). Čísla se obracejí tahem dolů, příběhy v kufru a lidé i tahem do strany. | „jestli by nešlo u některých sekcí při swipu jít jakoby do boku … v rámci té sekce swipovat dolů“ | Jakub / Claude |
+| D-079 | 1. 1. 2027 | Úvodní film se složí v papírovou vlaštovku a odletí, za ní čeká kufr (spec 051). Nahrazuje dveře ze specu 038. Slovo, Nula a Kufr na kolečkách se nestaví. Výjimka z DESIGN.md: víc pohybů po sobě v jedné scéně, úvod na počítači o 0,4 obrazovky delší, na telefonu 2,4 s. | „1.“ (Vlaštovka) po zhlédnutí čtyř prototypů | Jakub |
 | D-054 | 29. 12. 2026 | Homepage od oken příběhů dál a podstránky se Jakubovi líbí a nepřestavují se. Slabé jsou první sekce, návrh je ve spec 038. | Jakub: „to ostatní je úplně zuuuzo“ | Jakub |
 
 ### Audit počítače a tabletu · 17. 12. 2026 noc (D-039)
@@ -225,3 +229,19 @@ Všech 7 typů stránek nasnímáno po 0,9–1,1 obrazovky na 1920 × 1080, 1440
 2. **Slova pod lištou.** Scéna, která leží nad barvou lišty, si musí lištu hlídat sama. Zvětšená stěna jinak provezla svá slova pod textem menu.
 3. **Scroll o pixel vedle.** Na 320 px skončila zastávka o pixel dřív a scéna si myslela, že stojí v předchozí místnosti. Blízko celého čísla se poloha zaokrouhlí.
 4. **Tlačítko, které se změní v odkaz,** ztratí zaměření klávesnice. Scéna ho vrátí na nový prvek.
+
+## 2027-01-01 · QA po specích 050 a 052
+
+1. **Pruh pod lištou Safari.** Safari 26 nebere `theme-color`. Barví pruh podle prvku, který je připevněný k hornímu nebo dolnímu okraji, a u scény přes celou obrazovku si nechá první barvu. Řeší to dva proužky `.edge` (12 px, průhlednost 0,1). Méně než 11 px nebo 0,1 Safari přeskočí. Barva dole se čte z toho, co je pod ním opravdu vidět, ne z `data-ground`, protože kvíz a fotka s dětmi mají dole jinou barvu než scéna. **Poučení:** pruhy kolem stránky kontrolovat v simulátoru na každé barevné scéně a po zavření menu, emulace v Chromu je neukáže.
+2. **Tlačítko pod cestou.** Cesta mezi kapitolami v klidu zakrývala „Odeslat“. Co musí zůstat vidět, nese `data-keep`.
+3. **Přejmenovaný příběh ukazoval starou fotku.** Byla to mezipaměť obrázků v testovací kopii, ne chyba webu.
+4. **Dočasná složka nepřežije restart počítače.** Videa a prototypy ukládat do projektu (`web/qa`, `prototypes/`).
+5. **Film na telefonu ukazoval jiného člověka.** Výřez počítal s jinou šířkou, než film opravdu má, takže `focus` neznamenal místo v obraze a u dvou příběhů zbyla půlka obličeje. Teď se počítá z celé šířky filmu a `focus` je skutečný bod, kde člověk je. **Poučení:** u každého nového příběhu se podívat na úvod na telefonu.
+6. **Věc z kufru zakrývala otevřený příběh.** Kdo ji vytáhl, pustil zpátky nad kufr a otevřel jinou, viděl ji přes fotku. Zůstala ve vrstvě „v ruce“. Po puštění nad kufrem i při otevření příběhu se teď vrací do kufru. **Poučení:** test hlídal náhodu (o kolik se věc skutálí doprava), ne to, co měl v názvu. Teď kontroluje, že věc leží v kufru a nic neleží přes příběh.
+
+## 2027-01-01 · QA po zabudování Vlaštovky (spec 051)
+
+1. **Kufr vykukoval zespodu v Safari.** Scéna se měří s lištami prohlížeče, po prvním tahu ale lišty zmizí a obrazovka je vyšší. Co má být schované pod okrajem, se počítá z `lvh`, ne z výšky scény. Chrome v rozměru telefonu to neukázal.
+2. **Světlá linka ve spojích listu.** Dva kusy plátna vedle sebe prosvítají, i když mají stejnou hranu. Každý kus se kreslí o pixel větší.
+3. **Posunutý kufr zakryl věci uvnitř.** Jakmile vrstva dostane `transform`, tvoří vlastní pořadí. Věci pak potřebují `z-index` mezi víkem a předkem.
+4. **Test si chybu vyrobil sám.** Opakované čtení barvy z plátna vypíše v Chromu varování a test ho bral jako chybu stránky. Číst se má z kopie.

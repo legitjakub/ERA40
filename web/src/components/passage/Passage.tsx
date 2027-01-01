@@ -27,6 +27,9 @@ type Flight = { x: Span; y: Span; turn: Span; bow?: number; size?: number };
  * there the road does not hang on the seam: it opens over the whole screen in
  * its own time, first in one colour, then in the colour of the chapter that
  * comes, the thing flies by large and the chapter is uncovered from the top.
+ * Spec 052 · the first colour comes up with the seam itself, so nobody sees the
+ * chapter before its time; on the way back the colour of the chapter goes down
+ * with the seam before the scene above it.
  */
 export function Passage({ to, lead, line = "sun", thing, flight, writes = false, rides = false }: {
   /** The ground of the chapter that comes; without it only the thing passes. */
@@ -88,8 +91,8 @@ export function Passage({ to, lead, line = "sun", thing, flight, writes = false,
 
       /** Phones: `q` is time, 0 … 1; the way itself ends at ROAD, then the chapter is uncovered. */
       const ROAD = 0.66, tell = {};
-      const flood = (q: number, dt: number) => {
-        const u = clamp(q / ROAD), off = both(part(q, ROAD, 1)), on = q > 0 && q < 1;
+      const flood = (q: number, dt: number, seam: number, lap: number) => {
+        const u = clamp(q / ROAD), off = both(part(q, ROAD, 1)), on = to ? (q > 0 || seam < H - 1) && (q < 1 || seam > 1) : q > 0 && q < 1;
         sky.style.visibility = on ? "visible" : "hidden";
         cover(tell, !!to && on && q > 0.12 && q < ROAD + 0.08);
         if (!on) {
@@ -98,10 +101,19 @@ export function Passage({ to, lead, line = "sun", thing, flight, writes = false,
           return tint("");
         }
         if (road && ahead) {
-          const first = open(ahead, part(u, 0, 0.56), off > 0), second = open(road, part(u, 0.2, 1), false), edge = W / 2 - W * 0.17;
-          if (off > 0) road.style.clipPath = `polygon(0 ${(H * (off * 1.14 - 0.14)).toFixed(1)}px, 100% ${(H * off * 1.02).toFixed(1)}px, 100% 100%, 0 100%)`;
+          const first = open(ahead, part(u, 0, 0.56), off > 0), second = open(road, part(u, 0.2, 1), false), edge = W / 2 - W * 0.17, line = head * 0.4;
+          // The page moves on its own thread, a frame ahead: the colour laps over the seam by as much.
+          if (off > 0) {
+            const up = seam > 0 ? seam + lap : 0, left = Math.max(up, H * (off * 1.14 - 0.14)), right = Math.max(up, H * off * 1.02);
+            road.style.clipPath = `polygon(0 0, 100% 0, 100% ${up.toFixed(1)}px, 0 ${up.toFixed(1)}px, 0 ${left.toFixed(1)}px, 100% ${right.toFixed(1)}px, 100% 100%, 0 100%)`;
+          } else if (seam < H) {
+            const peak = H * 0.34 * Math.sin(Math.PI * clamp(1 - seam / H)), foot = seam - lap, c = W / 2, top = clamp(1.08 * out(part(part(u, 0, 0.56), 0, 0.5)));
+            const high = Math.min(foot - peak, H * (1 - top)), far = W * (0.02 + 0.6 * wide(part(part(u, 0, 0.56), 0.1, 1)));
+            ahead.style.visibility = "visible";
+            ahead.style.clipPath = `polygon(0 ${foot.toFixed(1)}px, ${(c - far).toFixed(1)}px ${high.toFixed(1)}px, ${(c + far).toFixed(1)}px ${high.toFixed(1)}px, 100% ${foot.toFixed(1)}px, 100% 100%, 0 100%)`;
+          }
           if (!writes) trail(1.12 * both(part(u, 0.08, 0.62)), 1.14 * both(part(u, 0.42, 0.96)));
-          tint(off > 0 ? "" : second > edge ? to! : first > edge ? lead! : "");
+          tint(off > 0 ? (seam > line ? to! : "") : second > edge ? to! : first > edge || seam < line ? lead! : "");
         }
         // Quick in, slow in the middle where everybody sees it, quick out.
         const fly = clamp(part(q, 0.03, to ? 0.94 : 1)), v = fly + (Math.sin(fly * Math.PI * 2) / (Math.PI * 2)) * (to ? 0.62 : 0.3);
@@ -117,18 +129,20 @@ export function Passage({ to, lead, line = "sun", thing, flight, writes = false,
       const run = (dt: number, real: number) => {
         const top = host.getBoundingClientRect().top / H, p = clamp(1 - top), far = Math.abs(top - was);
         was = top;
-        const goal = p < 0.02 ? 0 : p > 0.98 ? 1 : !to ? (p > 0.4 ? 1 : p * 0.5) : p > 0.4 ? ROAD - 0.01 : p * 0.6;
+        const goal = p < 0.05 ? 0 : p > 0.95 ? 1 : !to ? (p > 0.4 ? 1 : p * 0.5) : p > 0.4 ? ROAD - 0.01 : p * 0.6;
         // A jump of the page, not a swipe. Measured by the real length of the frame: a phone that
         // drops a few of them moves far in one and the way must be seen all the same.
         if (at < 0 || far > 1.3 || far / real > 14) at = p > 0.4 ? 1 : 0;
-        else at = calm(at, goal, goal, dt * (top < -0.06 || top > 1.06 ? 5 : 1), to ? CALM.road : CALM.fly);
-        flood(at, dt);
+        else at = calm(at, goal, goal, dt * (top < -0.06 || top > 1.06 ? 5 : to && at > ROAD && goal < at ? 2.4 : 1), to ? CALM.road : CALM.fly);
+        flood(at, dt, H * clamp(top), H * (0.012 + Math.min(0.25, far * 1.3)));
       };
 
       const draw = (dt: number, real = dt) => {
         if (whole) return run(Math.min(real, 0.13), Math.max(real, 0.001)); // real time: a slow phone is not kept waiting
-        // A scene that stands shows nothing of the next one.
-        let p = part(clamp(1 - host.getBoundingClientRect().top / H), 0.02, 1);
+        // A scene that stands shows nothing of the next one, and what still waits for a hand
+        // (the button of a form) is not covered before it has gone up out of the way (spec 052).
+        const seam = host.getBoundingClientRect().top, keep = document.querySelector("[data-keep]")?.getBoundingClientRect().bottom ?? seam;
+        let p = part(clamp(1 - seam / H), keep < seam ? Math.max(0.02, 0.72 - (seam - keep) / H) : 0.02, 1);
         if (slow) p = at = at < 0 ? p : calm(at, p, p, dt, CALM.ride);
         if (road && ahead && trace) {
           open(ahead, clamp(p * 1.12), p >= 1);

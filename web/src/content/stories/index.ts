@@ -1,25 +1,26 @@
 import type { Story } from "../types";
+import { alar } from "./alar";
 import { anne } from "./anne";
-import { baterie } from "./baterie";
-import { hlasy } from "./hlasy";
-import { inzenyri } from "./inzenyri";
-import { ostrov } from "./ostrov";
+import { juliane } from "./juliane";
+import { markus } from "./markus";
+import { philipp } from "./philipp";
 import { rebecca } from "./rebecca";
 import { sergio } from "./sergio";
-import { zpravy } from "./zpravy";
+import { veronika } from "./veronika";
 
 /*
  * Spec 048 · one story, one file. This list is their order on the web; the
  * wall, the suitcase, the list, the map and every count follow from it. How to
  * add or replace one: docs/PRIBEHY.md.
  *
- * These eight are real stories retold in our own words from the public site
- * More with Erasmus+ (Jakub, 27 and 29 Dec 2026). A stand-in: they will be
- * replaced, and nothing here may be published without the consent of the
- * people and projects. Facts come only from the page in `source`; the present
- * tense keeps the telling alive and does not guess anyone's gender.
+ * Every story is about one person who went away and what it changed (Jakub,
+ * 31 Dec 2026). These eight are retold in our own words from public pages of
+ * the programme and stand in until the real ones come: nothing here may be
+ * published without the consent of the people. Facts come only from the page
+ * in `source`; the present tense keeps the telling alive and does not guess
+ * anyone's gender.
  */
-export const stories: Story[] = [sergio, ostrov, anne, hlasy, rebecca, baterie, inzenyri, zpravy];
+export const stories: Story[] = [sergio, philipp, anne, alar, rebecca, juliane, veronika, markus];
 
 /** The wall and the suitcase hold eight; a longer list goes on in StoryList. */
 export const onWall = stories.slice(0, 8);

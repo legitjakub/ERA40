@@ -1,0 +1,468 @@
+diff -ruN orig049/src/components/hero/Hero.module.css proto049/src/components/hero/Hero.module.css
+--- orig049/src/components/hero/Hero.module.css	2026-12-30 11:32:30
++++ proto049/src/components/hero/Hero.module.css	2026-12-30 20:21:08
+@@ -14,7 +14,7 @@
+ /* One more screen of scroll opens the film over the scene that already stands behind it. */
+ .hero[data-live] {
+   z-index: 2; /* over the scene behind, under the ground of the header (3): the words of the header never lie on the film */
+-  height: 200svh;
++  height: 240svh;
+   min-height: 0;
+   pointer-events: none;
+ }
+@@ -30,7 +30,7 @@
+   overflow: visible;
+   overflow-x: clip;
+ }
+-.hero[data-live] :is(.frame, .halves) {
++.hero[data-live] .frame {
+   height: 100lvh;
+ }
+ .hero[data-live][data-open] .stage {
+@@ -39,14 +39,14 @@
+ /* The scene behind: a screen under the film, most of one for its question and
+    its first answer, and one more under the windows that rise over it. */
+ .hero[data-live] + :global([data-behind]) {
+-  height: calc(270svh + var(--scene));
+-  margin-top: -200svh;
++  height: calc(310svh + var(--scene));
++  margin-top: -240svh;
+ }
+ .hero[data-live] + :global([data-behind]) > :global(#pribehy-intro) {
+-  top: 100svh;
++  top: 140svh;
+ }
+ .hero[data-live] + :global([data-behind]) > :global(i[data-snap]) {
+-  top: 170svh;
++  top: 210svh;
+ }
+ /* On a phone the question answers by itself, so it takes one screen and no more. */
+ @media (max-aspect-ratio: 5/6) and (min-height: 560px) {
+@@ -62,38 +62,43 @@
+     top: 100lvh;
+   }
+ }
+-.halves {
++/* Spec 049 · the tile of the word "všechno." grows over the film and the shade of the header, under its words. */
++.over {
++  position: fixed;
++  z-index: 4;
++  inset: 0 0 auto;
++  height: 100lvh;
++  overflow: clip;
++  pointer-events: none;
++}
++.flood {
+   position: absolute;
+-  z-index: 1;
+   inset: 0;
+-  perspective: max(110vw, 1100px);
++  background: var(--g);
++  visibility: hidden;
+   pointer-events: none;
+ }
+-.halves canvas {
++.letters {
+   position: absolute;
++  z-index: 5;
+   left: 0;
+   top: 0;
+-  width: 50%;
+-  height: 100%;
+-  transform-origin: 0 50%;
++  color: var(--c-eu-blue);
++  font-family: var(--font-brand);
++  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
++  letter-spacing: var(--ls-display);
++  line-height: 1.04;
++  white-space: nowrap;
++  pointer-events: none;
++}
++.letters b {
++  display: inline-block;
++  font-weight: inherit;
+   visibility: hidden;
+   will-change: transform;
+ }
+-.halves canvas + canvas {
+-  left: 50%;
+-  transform-origin: 100% 50%;
+-}
+-@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+-  .halves canvas {
+-    width: 100%;
+-    height: 50%;
+-    transform-origin: 50% 0;
+-  }
+-  .halves canvas + canvas {
+-    left: 0;
+-    top: 50%;
+-    transform-origin: 50% 100%;
+-  }
++.hero[data-gone] :is(.frame, .copy, .filmUi) {
++  opacity: 0; /* the video sets its own visibility */
+ }
+ .frame,
+ .media,
+diff -ruN orig049/src/components/hero/Hero.tsx proto049/src/components/hero/Hero.tsx
+--- orig049/src/components/hero/Hero.tsx	2026-12-30 18:47:58
++++ proto049/src/components/hero/Hero.tsx	2026-12-30 20:21:51
+@@ -9,6 +9,7 @@
+ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+ import { DUR, EASE } from "@/lib/gsap/presets";
+ import { CALM, calm, opening } from "@/lib/motion/calm";
++import { COVERED, everything } from "./everything";
+ import { chase, clamp } from "@/lib/motion/math";
+ import { scrollToPosition } from "@/lib/motion/scroll";
+ import { PlayMark } from "@/components/ui/PlayMark";
+@@ -22,8 +23,6 @@
+   return () => query.removeEventListener("change", update);
+ }
+ 
+-const part = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+-
+ /*
+  * Spec 038 · the film opens like the suitcase it begins with. It stays over
+  * the whole screen; the scroll stops it on the frame the reader sees, parts
+@@ -92,50 +91,22 @@
+       const section = root.current;
+       if (reduced || !section) return;
+       const one = <T extends Element = HTMLElement>(name: string) => section.querySelector<T>(`[data-${name}]`)!;
+-      const stage = one("stage"), frame = one("film"), copy = one("film-copy"), ui = one("film-ui"), scrims = [...section.querySelectorAll<HTMLElement>("[data-scrim]")];
+-      const player = one<HTMLVideoElement>("video"), poster = one<HTMLImageElement>("poster"), halves = [...section.querySelectorAll<HTMLCanvasElement>("[data-half]")];
+-      const upright = matchMedia("(max-width: 559px), (max-aspect-ratio: 5/6)"), swing = gsap.parseEase("power1.inOut"), state = film.current;
++      const stage = one("stage"), copy = one("film-copy"), ui = one("film-ui"), state = film.current;
+       section.dataset.live = "";
+-      const depth = parseFloat(getComputedStyle(halves[0].parentElement!).perspective) || 1100;
+-      let at = 0, last = -1, taken = false, intro: gsap.core.Timeline | undefined;
++      const word = everything(section, section.nextElementSibling as HTMLElement);
++      void document.fonts?.ready.then(() => { known = false; last = -1; });
++      let at = 0, last = -1, known = false, intro: gsap.core.Timeline | undefined;
+ 
+-      /** The frame on the screen, cut in two exactly where it lies. */
+-      const take = () => {
+-        const moving = player.readyState >= 2 && player.videoWidth > 0 && getComputedStyle(player).visibility === "visible";
+-        const source = moving ? player : poster, sw = moving ? player.videoWidth : poster.naturalWidth, sh = moving ? player.videoHeight : poster.naturalHeight;
+-        const W = frame.clientWidth, H = frame.clientHeight, tall = upright.matches;
+-        if (!sw || !W) return false;
+-        const scale = Math.max(W / sw, H / sh), k = Math.min(devicePixelRatio, 2, Math.max(1, 1 / scale));
+-        halves.forEach((half, i) => {
+-          half.width = Math.ceil((tall ? W : W / 2) * k);
+-          half.height = Math.ceil((tall ? H / 2 : H) * k);
+-          half.getContext("2d")!.drawImage(source, ((W - sw * scale) * 0.5 - (tall ? 0 : (i * W) / 2)) * k, ((H - sh * scale) * 0.47 - (tall ? (i * H) / 2 : 0)) * k, sw * scale * k, sh * scale * k);
+-        });
+-        return true;
+-      };
+       const draw = (p: number) => {
+-        const hold = p >= 0.14 || (state.hold && p > 0.1);
++        // The film plays on until the word has covered it.
++        const hold = p >= COVERED;
+         if (hold !== state.hold) { state.hold = hold; state.sync(); }
+         if (p > 0.001) intro?.progress(1);
+-        const gone = part(p, 0, 0.14);
+-        copy.style.opacity = String(1 - gone);
+-        copy.style.transform = gone ? `translateY(${(-6 * gone).toFixed(2)}%)` : "";
+-        ui.style.opacity = String(1 - part(p, 0.02, 0.14));
+-        for (const scrim of scrims) scrim.style.opacity = String(1 - part(p, 0.04, 0.19));
++        if (p > 0.001 && !known) { known = true; word.measure(); }
+         copy.inert = ui.inert = p >= 0.14;
+-        if (p < 0.19) taken = false;
+-        else if (!taken) taken = take();
+-        const parted = taken && p >= 0.2;
+-        frame.style.opacity = parted ? "0" : ""; // the video sets its own visibility
+-        const axis = upright.matches ? "X" : "Y", way = axis === "X" ? -1 : 1;
+-        // They swing away from the reader and are gone once the eye looks along them.
+-        const full = 90 + (Math.atan((axis === "X" ? frame.clientHeight : frame.clientWidth) / 2 / depth) * 180) / Math.PI, angle = full * swing(part(p, 0.2, 0.98));
+-        halves.forEach((half, i) => {
+-          half.style.visibility = parted && angle < full - 0.1 ? "visible" : "hidden";
+-          half.style.transform = `rotate${axis}(${((i ? -way : way) * angle).toFixed(3)}deg)`;
+-        });
+         section.toggleAttribute("data-open", p >= 0.14);
+-        section.toggleAttribute("data-parted", p >= 0.36); // the scene behind shows between the halves: the header stands on it
++        section.toggleAttribute("data-gone", p >= COVERED);
++        section.toggleAttribute("data-parted", known ? word.draw(p) : false); // the yellow is under the header
+       };
+       const goal = () => clamp(-section.getBoundingClientRect().top / Math.max(1, section.offsetHeight - stage.offsetHeight));
+       const tick = (_: number, delta: number) => {
+@@ -147,7 +118,7 @@
+         opening.at = at;
+         if (at !== last) draw((last = at));
+       };
+-      const again = new ResizeObserver(() => { taken = false; last = -1; });
++      const again = new ResizeObserver(() => { known = false; last = -1; });
+       again.observe(stage);
+       // A key that reaches the words of the film brings the film back.
+       const focus = () => { if (goal() > 0.1) scrollToPosition(section.getBoundingClientRect().top + scrollY, false); };
+@@ -187,7 +158,8 @@
+         section.removeAttribute("data-parted");
+         opening.at = 0;
+         copy.inert = ui.inert = false;
+-        for (const element of [copy, ui, frame, ...scrims, ...halves]) element.removeAttribute("style");
++        word.clear();
++        section.removeAttribute("data-gone");
+         if (state.hold) { state.hold = false; state.sync(); }
+       };
+     },
+@@ -212,6 +184,11 @@
+   }
+ 
+   return (
++    <>
++    <div className={styles.over} aria-hidden="true">
++      <div className={styles.flood} data-flood data-ground="sun" data-head="" data-next="sun" />
++      <div className={styles.letters} data-letters>{[..."všechno."].map((letter, i) => <b key={i}>{letter}</b>)}</div>
++    </div>
+     <section
+       ref={root}
+       id="hero"
+@@ -268,10 +245,6 @@
+         </video>
+         <div className={styles.scrim} data-scrim />
+       </div>
+-      <div className={styles.halves} aria-hidden="true">
+-        <canvas data-half="a" />
+-        <canvas data-half="b" />
+-      </div>
+       <div className={styles.copy} data-film-copy>
+         <p className={styles.anniversary} aria-hidden="true">
+           <span className={styles.figureMask}>
+@@ -318,5 +291,6 @@
+         postupu v laboratoři.
+       </p>
+     </section>
++    </>
+   );
+ }
+diff -ruN orig049/src/components/hero/everything.ts proto049/src/components/hero/everything.ts
+--- orig049/src/components/hero/everything.ts	1970-01-01 01:00:00
++++ proto049/src/components/hero/everything.ts	2026-12-30 20:21:51
+@@ -0,0 +1,87 @@
++import { clamp, mix } from "@/lib/motion/math";
++
++/*
++ * Spec 049 · "Některé cesty změní všechno." The word does what it says: its
++ * yellow tile grows over the film until it is the ground of the next scene,
++ * the word grows with it over the whole screen, and then its letters jump one
++ * after another into the suitcase. All of it is a function of `p`, so it goes
++ * back the way it came.
++ */
++/** When the tile covers the screen, when the last letter is in the case. */
++export const COVERED = 0.44, PACKED = 0.9;
++const LEAVE = 0.5, STEP = 0.03, FALL = 0.2;
++const part = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
++const both = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
++const out = (t: number) => 1 - (1 - t) ** 3;
++const TURN = [-150, 95, -70, 130, -110, 80, 160, -200], LANE = [0.3, 0.46, 0.36, 0.56, 0.44, 0.64, 0.54, 0.7], HIGH = [0.06, 0.15, 0.08, 0.17, 0.07, 0.14, 0.09, 0.12];
++
++export function everything(section: HTMLElement, behind: HTMLElement) {
++  const word = section.querySelector<HTMLElement>("h1 [data-key-word]")!, over = section.previousElementSibling as HTMLElement, flood = over.querySelector<HTMLElement>("[data-flood]")!;
++  const sets = [over, behind].map((host) => host.querySelector<HTMLElement>("[data-letters]")!), letters = sets.map((set) => [...set.children] as HTMLElement[]);
++  const box = behind.querySelector<HTMLElement>("[data-case]")!, cases = [box, behind.querySelector<HTMLElement>("[data-front]")!];
++  const lines = [...behind.querySelectorAll<HTMLElement>("[data-title] > span > span")], hint = behind.querySelector<HTMLElement>("[data-hint]")!;
++  let W = 0, H = 0, head = 0, links = 0, em = 0, z0 = 1, from = { x: 0, y: 0 }, to = { x: 0, y: 0 }, at: number[] = [], middle = { x: 0, y: 0 };
++
++  const measure = () => {
++    W = section.clientWidth; H = section.querySelector<HTMLElement>("[data-stage]")!.offsetHeight; head = parseFloat(getComputedStyle(section).getPropertyValue("--head")) || 72;
++    links = document.querySelector("header[data-film]")?.lastElementChild?.getBoundingClientRect().left ?? W * 0.6;
++    const first = word.getBoundingClientRect(), stage = flood.getBoundingClientRect(), small = parseFloat(getComputedStyle(word).fontSize);
++    sets.forEach((set) => { set.style.fontSize = "100px"; });
++    em = Math.min((100 * W * (W < 700 ? 0.93 : 0.9)) / sets[0].offsetWidth, H * 0.62);
++    sets.forEach((set) => { set.style.fontSize = `${em.toFixed(2)}px`; });
++    z0 = small / em;
++    at = letters[0].map((b) => b.offsetLeft + b.offsetWidth / 2);
++    middle = { x: sets[0].offsetWidth / 2, y: sets[0].offsetHeight / 2 };
++    from = { x: first.left - stage.left + first.width / 2, y: first.top - stage.top + first.height / 2 };
++    to = { x: W / 2, y: H * (W < 700 ? 0.42 : 0.43) };
++  };
++  const draw = (p: number) => {
++    const on = p > 0.001, full = p >= COVERED;
++    word.style.visibility = on && p < 1 ? "hidden" : "";
++    // 1 · The word grows as if it came nearer, its tile runs ahead to the corners of the screen.
++    const e = both(part(p, 0, COVERED)), z = z0 ** (1 - e), x = mix(from.x, to.x, e), y = mix(from.y, to.y, e);
++    const w = (middle.x + 0.08 * em) * z, up = 0.48 * em * z, down = 0.54 * em * z, slant = 0.035 * (up + down);
++    const corner = (cx: number, cy: number, tx: number, ty: number, a: number, b: number) => { const t = both(part(p, a, b)); return [mix(cx, tx, t), mix(cy, ty, t)]; };
++    const quad = [
++      corner(x - w, y - up + slant, -0.06 * W, -0.04 * H, 0.1, COVERED),
++      corner(x + w, y - up, 1.06 * W, -0.16 * H, 0.03, 0.36),
++      corner(x + w, y + down, 1.06 * W, 1.12 * H, 0.05, 0.4),
++      corner(x - w, y + down - slant, -0.06 * W, 1.04 * H, 0.07, 0.42),
++    ];
++    flood.style.visibility = on && !full ? "visible" : "hidden";
++    flood.style.clipPath = `polygon(${quad.map(([a, b]) => `${a.toFixed(1)}px ${b.toFixed(1)}px`).join(",")})`;
++    // 2 · The letters leave from the left, up and over the rim, and sink behind the front of the case.
++    const left = box.offsetLeft, top = box.offsetTop, cw = box.offsetWidth, ch = box.offsetHeight;
++    let knock = 0;
++    letters.forEach((set, k) => set.forEach((b, i) => {
++      const start = LEAVE + (letters[0].length - 1 - i) * STEP, f = part(p, start, start + FALL), shown = on && (k ? full && f < 1 : !full);
++      b.style.visibility = shown ? "visible" : "hidden";
++      if (k) knock += Math.sin(Math.PI * part(p, start + FALL * 0.93, start + FALL * 0.93 + 0.05));
++      if (!shown) return;
++      let cx = x + (at[i] - middle.x) * z, cy = y, scale = z, turn = 0;
++      if (f > 0) {
++        const end = { x: left + cw * LANE[i], y: top + ch * 0.85 }, peak = Math.min(cy, top) - H * HIGH[i];
++        const rise = Math.sqrt(cy - peak), drop = Math.sqrt(end.y - peak), apex = rise / (rise + drop);
++        cy = f < apex ? peak + (cy - peak) * ((apex - f) / apex) ** 2 : peak + (end.y - peak) * ((f - apex) / (1 - apex)) ** 2;
++        cx = mix(cx, end.x, Math.sin((Math.PI / 2) * part(f, 0, 0.74)));
++        scale = mix(1, (cw * 0.19) / em, out(part(f, 0.05, 0.75)));
++        turn = TURN[i] * f;
++      }
++      b.style.transform = `translate3d(${(cx - at[i]).toFixed(1)}px, ${(cy - middle.y).toFixed(1)}px, 0) rotate(${turn.toFixed(1)}deg) scale(${scale.toFixed(4)})`;
++    }));
++    // 3 · The case comes up from the floor and gives a little under every letter; the question comes as they leave.
++    const rise = 1.06 * (1 - out(part(p, 0.52, 0.72)));
++    for (const one of cases) one.style.transform = p < 1 ? `translateY(${(rise * ch + knock * ch * 0.014).toFixed(1)}px)` : "";
++    lines.forEach((line) => {
++      const i = [...line.parentElement!.children].indexOf(line), t = out(part(p, 0.73 + i * 0.03, 0.89 + i * 0.03));
++      line.style.transform = t < 1 ? `translateX(${(-(1 - t) * (line.offsetWidth + W * 0.12)).toFixed(1)}px)` : "";
++    });
++    hint.style.visibility = p > 0.93 ? "" : "hidden";
++    // Where the tile lies under the header: its links are reached before its name.
++    const edge = (px: number) => mix(quad[0][1], quad[1][1], (px - quad[0][0]) / (quad[1][0] - quad[0][0]));
++    flood.toggleAttribute("data-right", on && !full && quad[1][0] > W && edge(links) < head * 0.4);
++    return quad[0][0] <= W * 0.02 && edge(0) < head * 0.35;
++  };
++  const clear = () => { for (const one of [word, flood, hint, ...sets, ...letters.flat(), ...cases, ...lines]) one.removeAttribute("style"); };
++  return { measure, draw, clear };
++}
+diff -ruN orig049/src/components/layout/SiteNav.module.css proto049/src/components/layout/SiteNav.module.css
+--- orig049/src/components/layout/SiteNav.module.css	2026-12-30 10:53:55
++++ proto049/src/components/layout/SiteNav.module.css	2026-12-30 20:21:08
+@@ -21,7 +21,7 @@
+ /* Spec 035: the header is the top of the scene under it, in the same colour,
+    so nothing white cuts the scene. */
+ .header[data-light="true"][data-ground],
+-.header[data-light="true"] .right[data-ground] {
++.header .right[data-ground] {
+   color: var(--t);
+ }
+ /* Its colour is a layer of its own: a road between two chapters runs over
+@@ -56,7 +56,7 @@
+ }
+ /* Spec 016 / Blueprint §3: over the hero the big „40“ carries the
+    anniversary, so the header lockup steps back until the reader departs. */
+-.header[data-hero="true"] .forty {
++.header[data-hero="true"]:not([data-light="true"]) .forty {
+   visibility: hidden;
+ }
+ /* The official Erasmus+ signature (public/brand/README.md) is a mask, so it
+diff -ruN orig049/src/components/suitcase/Suitcase.module.css proto049/src/components/suitcase/Suitcase.module.css
+--- orig049/src/components/suitcase/Suitcase.module.css	2026-12-30 10:53:55
++++ proto049/src/components/suitcase/Suitcase.module.css	2026-12-30 20:19:16
+@@ -46,6 +46,27 @@
+ .front {
+   z-index: 3;
+ }
++.letters {
++  position: absolute;
++  z-index: 2;
++  left: 0;
++  top: 0;
++  color: var(--c-eu-blue);
++  font-family: var(--font-brand);
++  font-variation-settings: "wdth" var(--wdth-display), "wght" var(--wght-display);
++  letter-spacing: var(--ls-display);
++  line-height: 1.04;
++  white-space: nowrap;
++  pointer-events: none;
++}
++.letters b {
++  display: inline-block;
++  font-weight: inherit;
++  visibility: hidden;
++}
++.suitcase[data-live]:not([data-out]) .things {
++  visibility: hidden;
++}
+ .case svg {
+   display: block;
+   width: 100%;
+diff -ruN orig049/src/components/suitcase/Suitcase.tsx proto049/src/components/suitcase/Suitcase.tsx
+--- orig049/src/components/suitcase/Suitcase.tsx	2026-12-30 18:45:10
++++ proto049/src/components/suitcase/Suitcase.tsx	2026-12-30 20:18:53
+@@ -13,7 +13,7 @@
+ import { counted } from "@/lib/czech";
+ import { evenLines } from "@/lib/lines";
+ import { opening } from "@/lib/motion/calm";
+-import { clamp } from "@/lib/motion/math";
++import { clamp, mix } from "@/lib/motion/math";
+ import { scrollToPosition } from "@/lib/motion/scroll";
+ import { CaseFront, CaseLid } from "./Case";
+ import { things } from "./things";
+@@ -169,7 +169,7 @@
+       }
+     };
+     const paint = () => {
+-      for (const b of bodies) b.el.style.transform = `translate3d(${(b.x - b.r * 1.05).toFixed(1)}px, ${(b.y - b.r * 1.05).toFixed(1)}px, 0) rotate(${b.a.toFixed(3)}rad)${b.k > 1.01 ? ` scale(${b.k.toFixed(3)})` : ""}`;
++      for (const b of bodies) b.el.style.transform = `translate3d(${(b.x - b.r * 1.05).toFixed(1)}px, ${(b.y - b.r * 1.05).toFixed(1)}px, 0) rotate(${b.a.toFixed(3)}rad)${Math.abs(b.k - 1) > 0.01 ? ` scale(${b.k.toFixed(3)})` : ""}`;
+     };
+     const size = () => {
+       if (!host.clientWidth) return;
+@@ -196,21 +196,24 @@
+     const gone = () => {
+       const film = behind.previousElementSibling as HTMLElement | null, top = behind.getBoundingClientRect().top;
+       if (!film?.hasAttribute("data-live")) return 1 - top / innerHeight;
+-      const p = -top / Math.max(1, film.offsetHeight / 2);
++      const way = film.offsetHeight - film.firstElementChild!.nextElementSibling!.clientHeight, p = top > -way ? -top / way : 1 + (-top - way) / innerHeight;
+       return parts ? (opening.at < 1 ? opening.at : Math.max(1, p)) : p;
+     };
+     const tick = (_: number, delta: number) => {
+       if (!seen) return;
+       const p = gone();
+-      setOpened(p > 0.36); // the yellow shows between the halves: the header stands on it
+-      if (!live && p > 0.42) {
++      setOpened(!!behind.previousElementSibling?.hasAttribute("data-parted")); // the yellow shows between the halves: the header stands on it
++      if (!live && p > 0.88) {
+         live = true;
++        host.dataset.out = "";
++        // They come up from behind the front of the case and grow as they fly.
++        for (const b of bodies) { b.x = mix(left + b.r, right - b.r, Math.random()); b.y = floor - b.r * 0.4; b.k = 0.12; }
+         // They leap out of the case, each its own way, and fall back into it.
+         bodies.forEach((b, i) => { b.vx = (i % 2 ? 1 : -1) * (right - left) * (0.1 + (i % 3) * 0.12); b.vy = -Math.sqrt(2 * G * H * (0.2 + (i % 4) * 0.09)); b.va = [2.2, -3, 4, -2, 1.4, -1.6, 2.6, -3.4][i]; });
+         wake();
+       }
+       // Behind the closed film nothing is open: the case waits again.
+-      if (p < 0.1) { live = false; hops = 0; if (!host.contains(document.activeElement)) { mine = false; answer(-1); } }
++      if (p < 0.84 && (live || shown >= 0)) { live = false; delete host.dataset.out; hops = 0; if (!host.contains(document.activeElement)) { mine = false; answer(-1); } }
+       // The scroll lets the first thing answer; a hand takes over until the film closes again.
+       if (!mine && live && !parts) {
+         if (p > 1.36 && shown < 0) answer(FIRST);
+@@ -283,7 +286,7 @@
+       mine = true;
+       // A key that reaches the things behind the film opens the film.
+       const film = behind.previousElementSibling as HTMLElement | null;
+-      if (film?.hasAttribute("data-live") && gone() < 0.98) scrollToPosition(behind.getBoundingClientRect().top + scrollY + film.offsetHeight / 2, false);
++      if (film?.hasAttribute("data-live") && gone() < 0.98) scrollToPosition(behind.getBoundingClientRect().top + scrollY + film.offsetHeight - innerHeight, false);
+     };
+ 
+     host.dataset.live = behind.dataset.live = "";
+@@ -329,7 +332,7 @@
+       >
+         <div className={s.words} data-words inert={!!story}>
+           <Title id="people-intro-title" wide={["Co se", "*vrací*", "spolu", "s\u00a0lidmi?"]} tall={["Co se *vrací*", "spolu", "s\u00a0lidmi?"]} />
+-          <p className={s.hint}>Vyber si věc z&nbsp;kufru. Za každou je jeden příběh.</p>
++          <p className={s.hint} data-hint>Vyber si věc z&nbsp;kufru. Za každou je jeden příběh.</p>
+         </div>
+         <div className={s.case} data-case><CaseLid viewBox={BOX.view} /></div>
+         <div className={s.things} role="group" aria-label={`${count.number} ${count.noun} z kufru`} inert={!!story}>
+@@ -339,7 +342,8 @@
+             </button>
+           ))}
+         </div>
+-        <div className={`${s.case} ${s.front}`}><CaseFront viewBox={BOX.view} /></div>
++        <div className={s.letters} data-letters aria-hidden="true">{[..."všechno."].map((letter, i) => <b key={i}>{letter}</b>)}</div>
++        <div className={`${s.case} ${s.front}`} data-front><CaseFront viewBox={BOX.view} /></div>
+         {packed.map((one, i) => {
+           const { is, line, photo: [photo, alt, aim] } = one.thing, on = i === look.on;
+           return (
+diff -ruN orig049/src/lib/motion/calm.ts proto049/src/lib/motion/calm.ts
+--- orig049/src/lib/motion/calm.ts	2026-12-30 17:27:29
++++ proto049/src/lib/motion/calm.ts	2026-12-30 20:18:53
+@@ -12,7 +12,7 @@
+ export const rests = (element: Element) => !!element.closest("[data-parts], [data-rests]");
+ 
+ /** Seconds a whole change takes at least on a phone. */
+-export const CALM = { film: 1.1, open: 1.15, window: 1.3, gate: 1.3, word: 1.25, come: 0.85, road: 1.45, fly: 1.2, ride: 1.7 };
++export const CALM = { film: 2.4, open: 1.15, window: 1.3, gate: 1.3, word: 1.25, come: 0.85, road: 1.45, fly: 1.2, ride: 1.7 };
+ 
+ /** `next`, where a scene wants to be now, but no faster than one step in `time` seconds; a reader who swipes on makes it hurry. */
+ export function calm(at: number, next: number, goal: number, dt: number, time: number) {

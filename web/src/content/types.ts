@@ -16,23 +16,27 @@ export type SourceRef = {
 
 /** A picture under /media/placeholders/: its file, what it shows, and which part of it stays when the screen cuts it. */
 export type Photo = [src: string, alt: string, aim: string];
-/** Something to do with the hand. The first four take their words from the story. */
+/** Something to do with the hand. The first five take their words from the story. */
 export type Play = { ask: string; end: string } & (
   | { toy: "words"; words: [foreign: string, czech: string][] }
   | { toy: "speak"; word: string }
   | { toy: "plate"; sign: [before: string, after: string] }
   | { toy: "loupe"; loud: string[]; small: string[] }
-  | { toy: "votes" | "island" | "battery" | "lathe" }
+  | { toy: "grow"; to: number }
+  | { toy: "votes" | "lathe" }
 );
-/** What stands beside a sentence: always one of these. */
-export type Beside = { photo: Photo } | { play: Play } | { film: [src: string, aim: string] } | { map: CountryCode[] };
+/** What stands beside a sentence: always one of these. `voice`: somebody speaks in the film, so it can be played aloud, with captions. */
+export type Beside = { photo: Photo } | { play: Play } | { film: [src: string, aim: string]; voice?: true } | { map: CountryCode[] };
 /** One sentence of a story, its key word between asterisks, and the text beside it. `by`: who says it, when the sentence is a quote. */
 export type Turn = { ground: string; line: string; by?: string; word?: string; text: string; note: string; beside: Beside };
 /** How to add or replace a story: docs/PRIBEHY.md. */
 export type Story = {
   id: string;
   name: string;
+  /** Who it is, in a few words. */
+  who: string;
   where: string;
+  when?: string;
   hello: string;
   note: string;
   /** The film of the first screen (/media/story-films/{id}), or only a photograph. */

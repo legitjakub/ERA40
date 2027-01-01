@@ -14,7 +14,7 @@ export default function NotFound() {
       <PageIntro
         lines={["Sem žádná", "cesta *nevede.*"]}
         ground="coral"
-        people={{ src: "batoh", w: 619, h: 1608 }}
+        people={{ src: "dvojice", w: 978, h: 1700 }}
         lead="Adresa neexistuje, nebo se změnila."
       >
         <div className={s.actions}>

@@ -16,8 +16,8 @@ export function StoryList() {
       <dialog ref={dialog} tabIndex={-1} className={s.dialog} aria-labelledby="story-list" data-lenis-prevent>
         <p className={s.top}><b id="story-list">Vybrat příběh</b><button type="button" onClick={() => dialog.current?.close()}>Zavřít</button></p>
         <ol className={s.list} style={{ "--rows": stories.length } as React.CSSProperties}>
-          {stories.map(({ id, name, where, turns }) => (
-            <li key={id} data-ground={turns[0].ground}><Link href={`/pribehy/${id}`} onClick={() => dialog.current?.close()}><b>{name}</b><span>{where}</span></Link></li>
+          {stories.map(({ id, name, who, turns }) => (
+            <li key={id} data-ground={turns[0].ground}><Link href={`/pribehy/${id}`} onClick={() => dialog.current?.close()}><b>{name}</b><span>{who}</span></Link></li>
           ))}
         </ol>
       </dialog>

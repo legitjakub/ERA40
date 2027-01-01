@@ -4,6 +4,7 @@
   isolation: isolate;
   --open: 0.9s;
   --wide: 4.6fr;
+  --near: 26vw; /* how far aside the film of an open window may look and still cover it */
   position: relative;
   height: 100svh;
   min-height: 560px;
@@ -57,9 +58,10 @@
   color: white;
   text-decoration: none;
 }
-/* The film is always as wide as the screen. Closed windows look at `--focus`. */
+/* The film is always as wide as the screen. Closed windows look at `--focus`,
+   never so far aside that its edge would come into the window. */
 .view {
-  --aim: calc((0.5 - var(--focus)) * 100vw);
+  --aim: clamp(-32vw, (0.5 - var(--focus)) * 100vw, 32vw);
   position: absolute;
   top: 0;
   bottom: 0;
@@ -67,6 +69,12 @@
   width: 100vw;
   transform: translateX(calc(-50% + var(--aim) + var(--lean, 0) * -3vw));
   transition: translate var(--open) var(--ease-in-out);
+}
+/* An open one is wider: the film comes back a little, so that it covers it to its edge. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .wall li[data-open] .view {
+    translate: calc(clamp(var(--near) * -1, var(--aim), var(--near)) - var(--aim));
+  }
 }
 .wall li[data-full] .view {
   translate: calc(var(--aim) * -1 + var(--lean, 0) * 3vw);
@@ -276,9 +284,10 @@
   }
   .view {
     /* The same cut as the story page, so going in does not jump. */
-    --room: calc((max(100vw, 100svh) - 100vw) / 2);
-    --aim: clamp(var(--room) * -1, (0.5 - var(--focus)) * 70svh, var(--room));
-    width: max(100vw, 100svh);
+    --reel: max(100vw, 177.8lvh);
+    --room: calc((var(--reel) - 100vw) / 2);
+    --aim: clamp(var(--room) * -1, (0.5 - var(--focus)) * var(--reel), var(--room));
+    width: var(--reel);
     transform: translateX(calc(-50% + var(--aim)));
   }
   .city {
@@ -352,12 +361,7 @@
     opacity: 0;
   }
   .windows[data-chapter] .view {
-    left: 0;
-    width: 100%;
-    transform: none;
-  }
-  .windows[data-chapter] .view :is(img, video) {
-    object-position: calc(var(--focus) * 100%) 40%;
+    --room: calc((var(--reel) - 88vw) / 2);
   }
   .windows[data-chapter] .count {
     top: calc(var(--head) + 12px);
@@ -417,6 +421,7 @@
    of the screen and its greeting opens with it. */
 .windows[data-chapter] {
   --wide: 7fr;
+  --near: 22vw;
   height: var(--full);
   min-height: 0;
   overflow: hidden;

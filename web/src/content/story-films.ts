@@ -1,7 +1,7 @@
 import { getStory } from "./stories";
 
 /** The film of the first screen of a story, or the photograph that stands for it. `focus` is the
- * horizontal point that stays visible through a narrow window (0–1). */
+ * horizontal point where the person is (0–1): the middle of a narrow window and of a phone. */
 export function storyFilm(id: string): { poster: string; small?: string; large?: string; focus: number } {
   const { focus, still } = getStory(id)!.film;
   if (still) return { poster: `/media/placeholders/${still}.jpg`, focus };

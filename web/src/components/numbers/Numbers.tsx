@@ -9,7 +9,9 @@ import { useByParts } from "@/hooks/useByParts";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap, ScrollTrigger } from "@/lib/gsap/setup";
 import { useScene } from "@/lib/gsap/useScene";
+import { CALM, calm } from "@/lib/motion/calm";
 import { clamp, format } from "@/lib/motion/math";
+import { scrollToPosition } from "@/lib/motion/scroll";
 import { People } from "./People";
 import s from "./Numbers.module.css";
 
@@ -39,7 +41,7 @@ const figures: Figure[] = [
     id: "share", ground: "violet", title: `${satisfaction.value} lidí ze 100 říká, že jim výjezd prospěl`,
     lines: [{ text: `${satisfaction.value} ze 100`, h: 25, digits: true }, { text: "říká: *prospělo mi to*", h: 17 }],
     note: "Tolik účastníků v\u00a0roce 2022 řeklo, že výjezd přispěl k\u00a0jejich spokojenosti se životem.",
-    film: { id: "pratele", alt: "Čtyři přátelé v\u00a0bundách se spolu smějí", aim: "50% 34%" },
+    film: { id: "parta", alt: "Mladí lidé si povídají v\u00a0kavárně", aim: "50% 40%" },
   },
 ];
 const last = figures.length - 1;
@@ -55,15 +57,13 @@ function Counter({ value, h, ref }: { value: number; h: number; ref: Ref<(part: 
  * Spec 035 · every figure is one colour from edge to edge, its number and its
  * sentence fill the width and the photograph takes the rest. The scroll throws
  * the sheet on top away and the next colour lies under it (spec 036). After AI in Design Report 2026.
- * On a phone the pile takes one screen: a finger or a button throws the sheet aside (spec 044).
+ * On a phone every swipe down throws one sheet away, in its own time (spec 052).
  * Who travelled is People (spec 045).
  */
 export function Numbers() {
   const root = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
   const parts = useByParts();
-  /** Phones: brings a figure to the top of the pile. */
-  const show = useRef<(k: number) => void>(() => {});
   const count = useRef<(part: number) => void>(() => {});
 
   useScene(
@@ -76,21 +76,19 @@ export function Numbers() {
       const seen = new Set<Element>();
       stack.dataset.live = "";
       const rise = gsap.parseEase("power2.inOut");
-      let at = 0, fly: gsap.core.Tween | undefined; // phones: which figure lies on top, between two while one flies
+      let at = -1; // phones: which figure lies on top, between two while one flies
       const draw = ({ progress }: { progress: number }) => {
         let top = 0, under = 0, moving = false;
         sheets.forEach((sheet, i) => {
-          const q = i === last ? 0 : parts ? clamp(at - i) : rise(clamp((progress * last - i - 0.3) / 0.6));
+          const q = i === last ? 0 : parts ? rise(clamp(at - i)) : rise(clamp((progress * last - i - 0.3) / 0.6));
           if (q === 1) under = i + 1;
           else if (q > 0) moving = true;
           // The header lies over the sheet until the sheet has left it.
           if (q > 0.72) top = i + 1;
           if (i === met) { crowd.style.setProperty("--away", (1 - q).toFixed(3)); count.current(q); }
           const turn = q * (i % 2 ? 17 : -17), w = sheet.offsetWidth, h = sheet.offsetHeight, a = (Math.abs(turn) * Math.PI) / 180;
-          const far = (h + h * Math.cos(a) + w * Math.sin(a)) / 2 + 4, side = (w + w * Math.cos(a) + h * Math.sin(a)) / 2 + 4;
-          sheet.style.transform = q <= 0 ? "" : parts
-            ? `translate3d(${(-side * q).toFixed(1)}px, 0, 0) rotate(${(-Math.abs(turn)).toFixed(2)}deg)`
-            : `translate3d(0, ${(-far * q).toFixed(1)}px, 0) rotate(${turn.toFixed(2)}deg)`;
+          const far = (h + h * Math.cos(a) + w * Math.sin(a)) / 2 + 4;
+          sheet.style.transform = q <= 0 ? "" : `translate3d(0, ${(-far * q).toFixed(1)}px, 0) rotate(${turn.toFixed(2)}deg)`;
         });
         // Only the sheet on top and the one under it are drawn.
         sheets.forEach((sheet, i) => { sheet.style.visibility = i === under || i === under + 1 ? "visible" : "hidden"; sheet.inert = parts && i !== under; });
@@ -104,55 +102,19 @@ export function Numbers() {
         draw(pile);
       }, { threshold: [0, 0.001] });
       for (const film of films) if (film) view.observe(film);
-      // Phones: the sheet goes with the finger sideways and flies off when it is let go.
-      const go = (to: number) => {
-        const way = { at }, held = stack.contains(document.activeElement);
-        fly?.kill();
-        fly = gsap.to(way, {
-          at: to, duration: 0.55, ease: "power3.out", onUpdate: () => { at = way.at; draw(pile); },
-          // The button left with its sheet: the focus goes on to the next one.
-          onComplete: () => { if (held) sheets[to].querySelector("button")?.focus({ preventScroll: true }); },
-        });
-      };
-      let hold: { x: number; from: number; id: number; last: number; time: number; speed: number; far: boolean } | null = null;
-      const down = (event: PointerEvent) => {
-        if (event.button) return;
-        hold = { x: event.clientX, from: Math.round(at), id: event.pointerId, last: event.clientX, time: event.timeStamp, speed: 0, far: false };
-      };
-      const move = (event: PointerEvent) => {
-        if (hold?.id !== event.pointerId) return;
-        const dx = event.clientX - hold.x;
-        if (!hold.far && Math.abs(dx) < 8) return;
-        if (!hold.far) { hold.far = true; fly?.kill(); stack.setPointerCapture(event.pointerId); }
-        hold.speed = (event.clientX - hold.last) / Math.max(1, event.timeStamp - hold.time);
-        hold.last = event.clientX;
-        hold.time = event.timeStamp;
-        at = clamp(hold.from - dx / (stack.offsetWidth * 0.85), Math.max(0, hold.from - 1), Math.min(last, hold.from + 1));
+      // Phones: the browser lands a swipe in a third of a second, the sheet takes its time.
+      const tick = (_: number, delta: number) => {
+        const { top, bottom } = stack.getBoundingClientRect(), goal = pile.progress * last;
+        if (at === goal && at >= 0) return;
+        const dt = Math.min(0.05, delta / 1000);
+        at = at < 0 || bottom < 0 || top > innerHeight ? goal : calm(at, goal, goal, dt, CALM.sheet);
         draw(pile);
       };
-      const up = (event: PointerEvent) => {
-        if (hold?.id !== event.pointerId) return;
-        const { far, from, speed } = hold, gone = at - from;
-        hold = null;
-        if (far) go(clamp(from + (gone > 0.22 || speed < -0.45 ? 1 : gone < -0.22 || speed > 0.45 ? -1 : 0), 0, last));
-      };
-      if (parts) {
-        show.current = go;
-        stack.dataset.aside = "";
-        stack.addEventListener("pointerdown", down);
-        stack.addEventListener("pointermove", move);
-        stack.addEventListener("pointerup", up);
-        stack.addEventListener("pointercancel", up);
-      }
+      if (parts) gsap.ticker.add(tick);
       return () => {
         view.disconnect();
         pile.kill();
-        fly?.kill();
-        stack.removeEventListener("pointerdown", down);
-        stack.removeEventListener("pointermove", move);
-        stack.removeEventListener("pointerup", up);
-        stack.removeEventListener("pointercancel", up);
-        delete stack.dataset.aside;
+        gsap.ticker.remove(tick);
         delete stack.dataset.live;
         stack.dataset.head = figures[0].ground;
         for (const sheet of sheets) { sheet.style.transform = ""; sheet.style.visibility = ""; sheet.inert = false; }
@@ -180,14 +142,14 @@ export function Numbers() {
                 </div>
               ) : (
                 <div className={s.crowd} data-crowd>
-                  <Image src="/media/cut/oslava.webp" alt="" width={1573} height={1700} sizes="(max-aspect-ratio: 5/6) 90vw, 34vw" />
+                  <Image src="/media/cut/skok.webp" alt="" width={1700} height={1130} sizes="(max-aspect-ratio: 5/6) 120vw, 44vw" />
                   <Image src="/media/cut/most.webp" alt="" width={1443} height={1553} sizes="(max-aspect-ratio: 5/6) 80vw, 32vw" />
                 </div>
               )}
               {parts && !reduced && (
                 <div className={s.turn}>
                   <span>{i + 1} ze {figures.length}</span>
-                  <button type="button" className="pill pill--ink" onClick={() => show.current(i === last ? 0 : i + 1)}>{i === last ? "Od začátku" : "Další číslo"}</button>
+                  <button type="button" className="pill pill--ink" onClick={() => scrollToPosition(root.current!.querySelectorAll("[data-stack] [data-snap]")[i === last ? 0 : i + 1].getBoundingClientRect().top + scrollY, false)}>{i === last ? "Od začátku" : "Další číslo"}</button>
                 </div>
               )}
             </div>

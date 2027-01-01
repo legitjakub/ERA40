@@ -22,9 +22,9 @@ const empty: Values = {
 };
 /** Every path has its colour, its title and the people who stand on it. */
 const scenes: Record<ContactPath, { ground: string; title: string[]; people: Person }> = {
-  pribeh: { ground: "violet", title: ["Co z cesty", "*pokračuje?*"], people: { src: "naruc", w: 1055, h: 894 } },
-  vyjet: { ground: "teal", title: ["Kam by tě", "to *táhlo?*"], people: { src: "batoh", w: 619, h: 1608 } },
-  organizace: { ground: "orange", title: ["Co", "*chystáš?*"], people: { src: "dilna", w: 1543, h: 1451 } },
+  pribeh: { ground: "violet", title: ["Co z cesty", "*pokračuje?*"], people: { src: "dopis", w: 996, h: 1700 } },
+  vyjet: { ground: "teal", title: ["Kam by tě", "to *táhlo?*"], people: { src: "vyjezd", w: 1442, h: 1700 } },
+  organizace: { ground: "orange", title: ["Co", "*chystáš?*"], people: { src: "zahradnici", w: 850, h: 1206 } },
 };
 // Blueprint v0.2 copy C7–C9: this preview stores records locally only
 // (lib/contacts/store.ts). It promises no reading, reply or deadline until
@@ -183,7 +183,7 @@ export function JoinRoad() {
         <section className={s.first} aria-live="polite">
           <h1 ref={result} tabIndex={-1} className="visually-hidden">Děkujeme {thanks[path]}</h1>
           <div className={s.thanks}><Fit text="Děkujeme" h={34} /><Fit text={thanks[path]} h={28} /></div>
-          <Image className={s.party} src="/media/cut/oslava.webp" alt="" width={1573} height={1700} sizes="60vw" />
+          <Image className={s.party} src="/media/cut/naruc.webp" alt="" width={1055} height={894} sizes="60vw" />
           <div className={s.done}>
             {nextSteps[path].map((step) => <p key={step}>{step}</p>)}
             <p className={s.actions}>
@@ -197,7 +197,7 @@ export function JoinRoad() {
           <div className={s.first}>
             <h1 className="visually-hidden">Napiš, co z&nbsp;cesty pokračuje</h1>
             <div key={path} className={s.title}>{title.map((line, i) => <Fit key={line} text={line} h={title.length > 1 ? (i ? 33 : 31) : 58} />)}</div>
-            <div key={people.src} className={s.people} data-who={people.src}><Image src={`/media/cut/${people.src}.webp`} alt="" width={people.w} height={people.h} sizes="(max-aspect-ratio: 5/6) 90vw, 50vw" priority /></div>
+            <div key={people.src} className={s.people}><Image src={`/media/cut/${people.src}.webp`} alt="" width={people.w} height={people.h} sizes="(max-aspect-ratio: 5/6) 90vw, 50vw" priority /></div>
             <fieldset className={s.paths} disabled={sending}>
               <legend className="visually-hidden">Co je ti nejblíž?</legend>
               {contactPaths.map(({ id, label: words }) => (
@@ -253,7 +253,7 @@ export function JoinRoad() {
               {check("privacyConsent", <>Souhlasím se zpracováním osobních údajů pro tento účel podle <Link href="/ochrana-osobnich-udaju">informací o&nbsp;ochraně údajů</Link>.</>, true)}
               {error("privacyConsent")}
             </div>
-            <div className={s.last}>
+            <div className={s.last} data-keep>
               <button type="submit" className="pill pill--yellow" disabled={sending}>{sending ? "Odesílám…" : "Odeslat"}</button>
               {status === "error" && <p className={s.error} role="alert">{sendError}</p>}
               {plannedSteps[path].map((step) => <p key={step}>{step}</p>)}

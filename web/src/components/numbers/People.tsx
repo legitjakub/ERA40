@@ -12,6 +12,7 @@ import { useScene } from "@/lib/gsap/useScene";
 import { arrive } from "@/lib/motion/arrive";
 import { CALM } from "@/lib/motion/calm";
 import { clamp, format } from "@/lib/motion/math";
+import { sideways } from "@/lib/motion/sideways";
 import s from "./People.module.css";
 
 /** Five people everybody meets, one for each part of the programme. `side` is where the person stands in the answer, `at` where their colour opens. */
@@ -42,14 +43,16 @@ export function People() {
     () => {
       const host = root.current;
       if (!host || reduced) return;
-      const stands = figures().map((one) => one.firstElementChild as HTMLElement), ease = gsap.parseEase("back.out(1.2)");
+      const stands = figures().map((one) => one.firstElementChild as HTMLElement), tags = stands.map((one) => one.nextElementSibling!.firstElementChild as HTMLElement), ease = gsap.parseEase("back.out(1.2)");
       const settle = arrive(host, (p) => stands.forEach((one, k) => {
         const left = 1 - ease(clamp((p - 0.34 - k * 0.055) / 0.42));
         one.style.translate = p < 1 ? `0 ${(left * 108).toFixed(2)}%` : "";
+        // The name comes when its person stands there.
+        tags[k].style.scale = p < 1 ? `${ease(clamp((p - 0.6 - k * 0.055) / 0.18)).toFixed(3)}` : "";
       }), CALM.come);
       return () => {
         settle();
-        for (const one of stands) one.style.translate = "";
+        for (const one of [...stands, ...tags]) one.style.translate = one.style.scale = "";
       };
     },
     { dependencies: [reduced], scope: root },
@@ -78,6 +81,11 @@ export function People() {
         { x: 0, y: 0, scale: 1, duration: on ? 0.8 : 0.5, delay: on ? 0.08 : to === null ? 0.1 + k * 0.05 : k * 0.03, ease: on || to === null ? "back.out(1.15)" : "power2.in", clearProps: "transform" });
     });
   };
+
+  // Whoever has met one person goes on to the next with a finger (spec 052).
+  const step = useRef<(by: number) => void>(() => {});
+  useEffect(() => { step.current = (by) => { if (who !== null) choose((who + by + people.length) % people.length); }; });
+  useEffect(() => sideways(root.current!, (by) => step.current(by)), []);
 
   const one = who === null ? null : people[who], ground = one?.ground ?? "azure";
   return (

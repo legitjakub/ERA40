@@ -25,11 +25,11 @@ type Next = { room: number; lines: [string, string]; go: string; ground: string;
 const tales = counted(stories.length, "příběhy", "příběhů");
 /** The grounds are those of the passage between pages (spec 036). */
 const pages: Record<string, Next> = {
-  "/40-let": { lines: ["40 let", "v\u00a0*pohybu*"], go: "Projít roky", room: 35, ground: "teal", lead: "coral", thing: "backpack", people: "batoh", w: 619, h: 1608 },
-  "/pribehy": { lines: [tales.number, `*${tales.noun}*`], go: "Vybrat si", room: 15.4, ground: "ink", lead: "azure", thing: "swallow", under: true, people: "zed", w: 1700, h: 911 },
+  "/40-let": { lines: ["40 let", "v\u00a0*pohybu*"], go: "Projít roky", room: 35, ground: "teal", lead: "coral", thing: "backpack", people: "kufr", w: 612, h: 1700 },
+  "/pribehy": { lines: [tales.number, `*${tales.noun}*`], go: "Vybrat si", room: 15.4, ground: "ink", lead: "azure", thing: "swallow", under: true, people: "obrubnik", w: 1700, h: 945 },
   "/tvoje-era": { lines: ["Jaký jsi", "*Erasmák?*"], go: "Zjistit to", room: 35, ground: "coral", lead: "sun", thing: "backpack", w: 3, h: 4 },
-  "/zapojte-se": { lines: ["Sdílej", "*příběh*"], go: "Napsat ho", room: 54, ground: "violet", lead: "sun", thing: "pencil", people: "naruc", w: 1055, h: 894 },
-  "/o-projektu": { lines: ["Čtyřicet", "let *cest*"], go: "O\u00a0výročí", room: 12.2, ground: "orange", lead: "violet", thing: "globe", under: true, people: "kasna", w: 1378, h: 865 },
+  "/zapojte-se": { lines: ["Sdílej", "*příběh*"], go: "Napsat ho", room: 54, ground: "violet", lead: "sun", thing: "pencil", people: "pise", w: 915, h: 1051 },
+  "/o-projektu": { lines: ["Čtyřicet", "let *cest*"], go: "O\u00a0výročí", room: 12.2, ground: "orange", lead: "violet", thing: "globe", under: true, people: "tym", w: 1700, h: 1071 },
 };
 
 /*

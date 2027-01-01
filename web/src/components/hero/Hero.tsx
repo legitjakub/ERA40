@@ -12,6 +12,7 @@ import { CALM, calm, opening } from "@/lib/motion/calm";
 import { chase, clamp } from "@/lib/motion/math";
 import { scrollToPosition } from "@/lib/motion/scroll";
 import { PlayMark } from "@/components/ui/PlayMark";
+import { PALE, SHEET, plane } from "./plane";
 import styles from "./Hero.module.css";
 
 const base = "/media/hero/hero-";
@@ -22,17 +23,15 @@ function subscribeViewport(update: () => void) {
   return () => query.removeEventListener("change", update);
 }
 
-const part = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
-
 /*
- * Spec 038 · the film opens like the suitcase it begins with. It stays over
- * the whole screen; the scroll stops it on the frame the reader sees, parts
- * that frame in the middle and swings both halves open, and the first scene
- * already stands behind them. A phone opens up and down.
+ * Spec 051 · some roads change everything, and the film takes one: the scroll
+ * folds it, still playing, into the paper plane of the whole site. It flies
+ * off and the first scene already stands behind it.
  */
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const sheet = useRef<HTMLCanvasElement>(null);
   const reduced = usePrefersReducedMotion();
   const parts = useByParts();
   const portrait = useSyncExternalStore(
@@ -92,50 +91,19 @@ export function Hero() {
       const section = root.current;
       if (reduced || !section) return;
       const one = <T extends Element = HTMLElement>(name: string) => section.querySelector<T>(`[data-${name}]`)!;
-      const stage = one("stage"), frame = one("film"), copy = one("film-copy"), ui = one("film-ui"), scrims = [...section.querySelectorAll<HTMLElement>("[data-scrim]")];
-      const player = one<HTMLVideoElement>("video"), poster = one<HTMLImageElement>("poster"), halves = [...section.querySelectorAll<HTMLCanvasElement>("[data-half]")];
-      const upright = matchMedia("(max-width: 559px), (max-aspect-ratio: 5/6)"), swing = gsap.parseEase("power1.inOut"), state = film.current;
+      const stage = one("stage"), copy = one("film-copy"), ui = one("film-ui"), state = film.current, paper = plane(section, sheet.current!);
       section.dataset.live = "";
-      const depth = parseFloat(getComputedStyle(halves[0].parentElement!).perspective) || 1100;
-      let at = 0, last = -1, taken = false, intro: gsap.core.Timeline | undefined;
+      let at = 0, last = -1, known = false, intro: gsap.core.Timeline | undefined;
 
-      /** The frame on the screen, cut in two exactly where it lies. */
-      const take = () => {
-        const moving = player.readyState >= 2 && player.videoWidth > 0 && getComputedStyle(player).visibility === "visible";
-        const source = moving ? player : poster, sw = moving ? player.videoWidth : poster.naturalWidth, sh = moving ? player.videoHeight : poster.naturalHeight;
-        const W = frame.clientWidth, H = frame.clientHeight, tall = upright.matches;
-        if (!sw || !W) return false;
-        const scale = Math.max(W / sw, H / sh), k = Math.min(devicePixelRatio, 2, Math.max(1, 1 / scale));
-        halves.forEach((half, i) => {
-          half.width = Math.ceil((tall ? W : W / 2) * k);
-          half.height = Math.ceil((tall ? H / 2 : H) * k);
-          half.getContext("2d")!.drawImage(source, ((W - sw * scale) * 0.5 - (tall ? 0 : (i * W) / 2)) * k, ((H - sh * scale) * 0.47 - (tall ? (i * H) / 2 : 0)) * k, sw * scale * k, sh * scale * k);
-        });
-        return true;
-      };
       const draw = (p: number) => {
-        const hold = p >= 0.14 || (state.hold && p > 0.1);
+        // The film plays on as long as the paper shows it.
+        const hold = p >= PALE;
         if (hold !== state.hold) { state.hold = hold; state.sync(); }
         if (p > 0.001) intro?.progress(1);
-        const gone = part(p, 0, 0.14);
-        copy.style.opacity = String(1 - gone);
-        copy.style.transform = gone ? `translateY(${(-6 * gone).toFixed(2)}%)` : "";
-        ui.style.opacity = String(1 - part(p, 0.02, 0.14));
-        for (const scrim of scrims) scrim.style.opacity = String(1 - part(p, 0.04, 0.19));
-        copy.inert = ui.inert = p >= 0.14;
-        if (p < 0.19) taken = false;
-        else if (!taken) taken = take();
-        const parted = taken && p >= 0.2;
-        frame.style.opacity = parted ? "0" : ""; // the video sets its own visibility
-        const axis = upright.matches ? "X" : "Y", way = axis === "X" ? -1 : 1;
-        // They swing away from the reader and are gone once the eye looks along them.
-        const full = 90 + (Math.atan((axis === "X" ? frame.clientHeight : frame.clientWidth) / 2 / depth) * 180) / Math.PI, angle = full * swing(part(p, 0.2, 0.98));
-        halves.forEach((half, i) => {
-          half.style.visibility = parted && angle < full - 0.1 ? "visible" : "hidden";
-          half.style.transform = `rotate${axis}(${((i ? -way : way) * angle).toFixed(3)}deg)`;
-        });
-        section.toggleAttribute("data-open", p >= 0.14);
-        section.toggleAttribute("data-parted", p >= 0.36); // the scene behind shows between the halves: the header stands on it
+        if (p > 0.001 && !known) { known = true; paper.measure(); }
+        copy.inert = ui.inert = p >= SHEET;
+        section.toggleAttribute("data-open", p >= SHEET);
+        section.toggleAttribute("data-parted", paper.draw(p)); // the scene behind shows round the sheet: the header stands on it
       };
       const goal = () => clamp(-section.getBoundingClientRect().top / Math.max(1, section.offsetHeight - stage.offsetHeight));
       const tick = (_: number, delta: number) => {
@@ -147,7 +115,7 @@ export function Hero() {
         opening.at = at;
         if (at !== last) draw((last = at));
       };
-      const again = new ResizeObserver(() => { taken = false; last = -1; });
+      const again = new ResizeObserver(() => { known = false; last = -1; });
       again.observe(stage);
       // A key that reaches the words of the film brings the film back.
       const focus = () => { if (goal() > 0.1) scrollToPosition(section.getBoundingClientRect().top + scrollY, false); };
@@ -187,7 +155,7 @@ export function Hero() {
         section.removeAttribute("data-parted");
         opening.at = 0;
         copy.inert = ui.inert = false;
-        for (const element of [copy, ui, frame, ...scrims, ...halves]) element.removeAttribute("style");
+        paper.clear();
         if (state.hold) { state.hold = false; state.sync(); }
       };
     },
@@ -212,6 +180,8 @@ export function Hero() {
   }
 
   return (
+    <>
+    <canvas ref={sheet} className={styles.paper} data-paper aria-hidden="true" />
     <section
       ref={root}
       id="hero"
@@ -268,10 +238,6 @@ export function Hero() {
         </video>
         <div className={styles.scrim} data-scrim />
       </div>
-      <div className={styles.halves} aria-hidden="true">
-        <canvas data-half="a" />
-        <canvas data-half="b" />
-      </div>
       <div className={styles.copy} data-film-copy>
         <p className={styles.anniversary} aria-hidden="true">
           <span className={styles.figureMask}>
@@ -318,5 +284,6 @@ export function Hero() {
         postupu v laboratoři.
       </p>
     </section>
+    </>
   );
 }

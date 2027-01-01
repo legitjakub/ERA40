@@ -26,6 +26,7 @@ export function SiteNav() {
   const dialog = useRef<HTMLDialogElement>(null);
   const header = useRef<HTMLElement>(null);
   const ground = useRef<HTMLDivElement>(null);
+  const roof = useRef<HTMLElement>(null), floor = useRef<HTMLElement>(null);
   const positions = useRef<number[]>([]);
   const [active, setActive] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -74,8 +75,24 @@ export function SiteNav() {
     // A scene of several grounds says which one is on top.
     const watch = new MutationObserver(() => schedule());
 
+    let settle = 0;
+    /** Safari on an iPhone paints the strips around the page after whatever is fixed to the edges of the
+     * screen, and keeps the first colour of a scene that holds still: these two tell it the right one. */
+    const edges = () => {
+      if (document.querySelector("dialog[open]")) return; // the page is under it
+      let low = "var(--c-ink)"; // under a film and a photo
+      for (let e = document.elementFromPoint(6, innerHeight - 16) as HTMLElement | null; e && e.dataset?.head !== "photo"; e = e.parentElement) {
+        const { backgroundColor } = getComputedStyle(e);
+        if (backgroundColor.startsWith("rgb(")) { low = backgroundColor; break; }
+      }
+      roof.current!.dataset.ground = bar.dataset.ground ?? "";
+      floor.current!.style.backgroundColor = low;
+    };
+
     function update() {
       frame = 0;
+      clearTimeout(settle);
+      settle = window.setTimeout(edges, 160);
       if (!bar) return;
       const y = Math.max(0, window.scrollY);
       if (home) {
@@ -88,6 +105,7 @@ export function SiteNav() {
         }
       }
       bar.dataset.light = String(!film || (parting?.hasAttribute("data-live") ? parting.hasAttribute("data-parted") : y > openingEnd));
+      bar.toggleAttribute("data-sheet", !!parting?.hasAttribute("data-open")); // the folding sheet lies over the header: nothing under it needs a shade
       const line = (bar.offsetTop + bar.offsetHeight) / 2;
       const under = scenes.findLast((scene) => {
         if (!scene.dataset.head) return false; // a passage that does not reach the header yet
@@ -101,6 +119,7 @@ export function SiteNav() {
         bar.dataset.ground = ground.current!.dataset.ground = under;
         // Safari shows the body for a moment under a quick swipe: it has the colour of the scene, not white.
         document.body.style.backgroundColor = getComputedStyle(bar).getPropertyValue("--g");
+        edges();
       }
     }
     function schedule() {
@@ -138,7 +157,7 @@ export function SiteNav() {
       scenes = [...document.querySelectorAll<HTMLElement>("[data-head]")];
       watch.disconnect();
       for (const scene of scenes) watch.observe(scene, { attributeFilter: ["data-head", "data-right"] });
-      if (parting) watch.observe(parting, { attributeFilter: ["data-parted"] });
+      if (parting) watch.observe(parting, { attributeFilter: ["data-parted", "data-open"] });
       schedule();
     }
     function scheduleMeasure() {
@@ -148,15 +167,18 @@ export function SiteNav() {
     scheduleMeasure();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", scheduleMeasure);
+    document.addEventListener("close", schedule, true); // of a dialog
     if (ready) ScrollTrigger.addEventListener("refresh", scheduleMeasure);
     const main = document.querySelector("main");
     const observer = new ResizeObserver(scheduleMeasure);
     if (main) observer.observe(main);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(settle);
       cancelAnimationFrame(measureFrame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", scheduleMeasure);
+      document.removeEventListener("close", schedule, true);
       if (ready) ScrollTrigger.removeEventListener("refresh", scheduleMeasure);
       observer.disconnect();
       watch.disconnect();
@@ -227,6 +249,8 @@ export function SiteNav() {
         </div>
       </header>
       <div ref={ground} className={styles.ground} aria-hidden="true" />
+      <i ref={roof} className={styles.edge} aria-hidden="true" />
+      <i ref={floor} className={styles.edge} aria-hidden="true" />
       <Menu dialog={dialog} open={menuOpen} home={home} at={chapters[active]} pathname={pathname} jump={jump} onClose={() => setMenuOpen(false)} />
     </>
   );

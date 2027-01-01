@@ -1,15 +1,17 @@
 // Cuts a stock film for the web: no sound, H.264 with a chosen bitrate, and
 // its first frame as a poster. macOS only, no ffmpeg needed.
 //   swiftc -O scripts/film.swift -o /tmp/film
-//   /tmp/film in.mp4 out.mp4 <width> <height> <start s> <length s> <kbit/s> [poster.jpg|-] [swing]
+//   /tmp/film in.mp4 out.mp4 <width> <height> <start s> <length s> <kbit/s> [poster.jpg|-] [swing] [at=0.5]
+// `at` is the part of a taller film that stays: 0 its top, 1 its bottom.
 // `swing` plays the cut forwards and back, so a slow pan loops without a jump.
 import AVFoundation
 import AppKit
 
 let a = CommandLine.arguments
-guard a.count >= 8 else { print("film in out width height start length kbit [poster|-] [swing]"); exit(1) }
+guard a.count >= 8 else { print("film in out width height start length kbit [poster|-] [swing] [at=0.5]"); exit(1) }
 let (width, height, start, length, kbit) = (Int(a[3])!, Int(a[4])!, Double(a[5])!, Double(a[6])!, Int(a[7])!)
 let asset = AVURLAsset(url: URL(fileURLWithPath: a[1])), out = URL(fileURLWithPath: a[2])
+let part = a.last { $0.hasPrefix("at=") }.flatMap { Double($0.dropFirst(3)) } ?? 0.5
 let done = DispatchSemaphore(value: 0)
 var held: [Any] = [] // the reader has to outlive the task that starts it
 Task {
@@ -18,7 +20,7 @@ Task {
   let time = { (s: Double) in CMTime(seconds: s, preferredTimescale: 600) }
   let scale = max(Double(width) / size.width, Double(height) / size.height)
   let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: track)
-  layer.setTransform(CGAffineTransform(scaleX: scale, y: scale).concatenating(CGAffineTransform(translationX: (Double(width) - size.width * scale) / 2, y: (Double(height) - size.height * scale) / 2)), at: .zero)
+  layer.setTransform(CGAffineTransform(scaleX: scale, y: scale).concatenating(CGAffineTransform(translationX: (Double(width) - size.width * scale) / 2, y: (Double(height) - size.height * scale) * part)), at: .zero)
   let whole = AVMutableVideoCompositionInstruction()
   whole.timeRange = CMTimeRange(start: .zero, duration: try await asset.load(.duration))
   whole.layerInstructions = [layer]
@@ -43,7 +45,7 @@ Task {
   held = [reader, writer]
   reader.startReading(); writer.startWriting()
   writer.startSession(atSourceTime: time(start))
-  let queue = DispatchQueue(label: "film"), swing = a.last == "swing", step = composition.frameDuration
+  let queue = DispatchQueue(label: "film"), swing = a.contains("swing"), step = composition.frameDuration
   var kept: [CMSampleBuffer] = [], back = 0
   input.requestMediaDataWhenReady(on: queue) {
     while input.isReadyForMoreMediaData {

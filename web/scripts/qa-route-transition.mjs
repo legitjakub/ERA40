@@ -48,7 +48,7 @@ try {
       row.stateAtRouteChange=await page.locator('[data-route-transition]').getAttribute('data-state');
       // Spec 024: the cover carries the name of the page it opens.
       row.name=await page.locator('[data-route-type]').textContent();
-      if(!reduced)assert.equal(row.name,'Sdílet svůj příběh','the cover names the destination');
+      if(!reduced)assert.equal(row.name,'Zapojit se','the cover names the destination');
       if(!reduced){
         await page.waitForFunction(()=>document.querySelector('[data-route-transition]').dataset.state==='full');
         if([390,1440].includes(width)){
@@ -100,7 +100,7 @@ try {
   });
   await check('Menu navigation closes its dialog',async()=>{
     const {page,context}=await prepare();await page.locator('[aria-controls=chapter-menu]').click();
-    const dialog=page.locator('#chapter-menu');await dialog.getByRole('link',{name:'Sdílet svůj příběh'}).click();
+    const dialog=page.locator('#chapter-menu');await dialog.getByRole('link',{name:'Zapojit se'}).click();
     await page.waitForURL('**/zapojte-se');await idle(page);assert.equal(await dialog.getAttribute('open'),null);
     await context.close();return 'dialog closed, page accessible';
   });

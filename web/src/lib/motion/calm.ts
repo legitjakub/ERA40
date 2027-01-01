@@ -12,7 +12,7 @@ export const byParts = "(max-aspect-ratio: 5/6) and (min-height: 560px)";
 export const rests = (element: Element) => !!element.closest("[data-parts], [data-rests]");
 
 /** Seconds a whole change takes at least on a phone. */
-export const CALM = { film: 1.1, open: 1.15, window: 1.3, gate: 1.3, word: 1.25, come: 0.85, road: 1.45, fly: 1.2, ride: 1.7 };
+export const CALM = { film: 2.4, open: 1.15, window: 1.3, gate: 1.3, word: 1.25, come: 0.85, road: 1.45, fly: 1.2, ride: 1.7, sheet: 1.05 };
 
 /** `next`, where a scene wants to be now, but no faster than one step in `time` seconds; a reader who swipes on makes it hurry. */
 export function calm(at: number, next: number, goal: number, dt: number, time: number) {
@@ -32,5 +32,5 @@ export function uncovered(run: () => void) {
   return () => clearTimeout(wait);
 }
 
-/** How far the film of the opening has parted, 0 … 1: the scene behind it goes by the picture, not by the scroll. */
+/** How far the film of the opening has flown, 0 … 1: the scene behind it goes by the picture, not by the scroll. */
 export const opening = { at: 0 };

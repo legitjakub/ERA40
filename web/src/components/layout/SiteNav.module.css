@@ -26,14 +26,33 @@
 }
 /* Its colour is a layer of its own: a road between two chapters runs over
    the colour and under the words (spec 036). */
+/* Spec 052 · only for Safari on a phone, which reads from them the colour of its strips above and
+   under the page: it asks for 11 px at least and passes over anything fainter than a tenth. */
+.edge {
+  display: none;
+}
+@supports (-webkit-touch-callout: none) {
+  .edge {
+    position: fixed;
+    z-index: 30;
+    inset: 0 0 auto;
+    display: block;
+    height: 12px;
+    background: var(--g);
+    opacity: 0.1;
+    pointer-events: none;
+  }
+  .edge + .edge {
+    inset: auto 0 0;
+  }
+}
 .ground {
   position: fixed;
   z-index: 3; /* over the footer (2), under a passage (4) */
   inset: 0 0 auto;
   height: var(--head);
-  background: var(--g, white);
+  background: var(--g, white); /* no fade: two colours mix into a third one that belongs nowhere, and the shade over a film flashed */
   pointer-events: none;
-  transition: background-color 0.2s;
 }
 .ground:not([data-ground]) {
   border-bottom: 1px solid var(--c-line);
@@ -48,6 +67,9 @@
   -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / var(--top, 0.68)) 0%, rgb(0 0 0 / 0.6) 42%, rgb(0 0 0 / 0.24) 72%, transparent 100%);
   mask-image: linear-gradient(to bottom, rgb(0 0 0 / var(--top, 0.68)) 0%, rgb(0 0 0 / 0.6) 42%, rgb(0 0 0 / 0.24) 72%, transparent 100%);
 }
+.header[data-sheet]:not([data-light="true"]) ~ .ground {
+  display: none;
+}
 /* A phone shows the plain colour in its status bar; the shade starts from it. */
 @media (hover: none) {
   .ground {
@@ -56,7 +78,7 @@
 }
 /* Spec 016 / Blueprint §3: over the hero the big „40“ carries the
    anniversary, so the header lockup steps back until the reader departs. */
-.header[data-hero="true"] .forty {
+.header[data-hero="true"]:not([data-light="true"]) .forty {
   visibility: hidden;
 }
 /* The official Erasmus+ signature (public/brand/README.md) is a mask, so it

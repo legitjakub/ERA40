@@ -3,6 +3,7 @@
    screen, 390 × 844 on an upright one. */
 .people {
   --u: min(100vw / 1440, 100svh / 900);
+  touch-action: pan-y;
 }
 .tall {
   display: none;

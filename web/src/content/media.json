@@ -368,17 +368,6 @@
     "download": "https://images.pexels.com/photos/7683685/pexels-photo-7683685.jpeg?auto=compress&cs=tinysrgb&w=1800"
   },
   {
-    "id": "st-inzenyri",
-    "file": "/media/story-films/inzenyri.jpg",
-    "alt": "Dvě studentky probírají návrhy na nástěnce v ateliéru",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels (záběr z videa)",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/5386812/",
-    "cut": "5,2–13,8 s"
-  },
-  {
     "id": "st-anne",
     "file": "/media/story-films/anne.jpg",
     "alt": "Mladý muž mluví s kolegy na poradě",
@@ -390,8 +379,8 @@
     "cut": "13,2–22,2 s"
   },
   {
-    "id": "st-ostrov",
-    "file": "/media/story-films/ostrov.jpg",
+    "id": "st-philipp",
+    "file": "/media/story-films/philipp.jpg",
     "alt": "Mistr v dílně ukazuje učni práci na náčrtku",
     "kind": "image",
     "status": "illustrative",
@@ -412,10 +401,10 @@
     "cut": "1,9–8,8 s"
   },
   {
-    "id": "st-hlasy",
-    "file": "/media/story-films/hlasy.jpg",
-    "alt": "Mladí lidé natáčejí film v kavárně",
-    "kind": "image",
+    "id": "f-parta",
+    "file": "/media/films/parta.mp4",
+    "alt": "Mladí lidé si povídají v kavárně",
+    "kind": "video",
     "status": "illustrative",
     "credit": "Pexels (záběr z videa)",
     "license": "Pexels License (free use)",
@@ -488,9 +477,9 @@
     "cut": "0,1–11,5 s"
   },
   {
-    "id": "f-pratele",
-    "kind": "video",
-    "file": "/media/films/pratele.mp4",
+    "id": "st-veronika",
+    "kind": "image",
+    "file": "/media/story-films/veronika.jpg",
     "alt": "Čtyři přátelé v bundách se spolu smějí",
     "status": "illustrative",
     "credit": "Pexels",
@@ -514,8 +503,8 @@
     "cut": "0,1–9,1 s"
   },
   {
-    "id": "st-baterie",
-    "file": "/media/story-films/baterie.jpg",
+    "id": "st-juliane",
+    "file": "/media/story-films/juliane.jpg",
     "alt": "Technička u stolu pracuje na desce s elektronikou",
     "kind": "image",
     "status": "illustrative",
@@ -523,56 +512,6 @@
     "license": "Pexels License (free use)",
     "sourceUrl": "https://www.pexels.com/video/9244546/",
     "cut": "4–13 s"
-  },
-  {
-    "id": "st-zpravy",
-    "file": "/media/story-films/zpravy.jpg",
-    "alt": "Starší lidé se u stolu učí s tabletem a notebookem",
-    "kind": "image",
-    "status": "illustrative",
-    "credit": "Pexels (záběr z videa)",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/7999590/",
-    "cut": "0,5–9,5 s"
-  },
-  {
-    "id": "f-nabijeni",
-    "kind": "video",
-    "file": "/media/films/nabijeni.mp4",
-    "alt": "Bílé auto se nabíjí ze zásuvky",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/9790139/",
-    "download": "https://www.pexels.com/download/video/9790139/",
-    "orientation": "landscape",
-    "cut": "3–9 s, tam a zpět"
-  },
-  {
-    "id": "f-rotoped",
-    "kind": "video",
-    "file": "/media/films/rotoped.mp4",
-    "alt": "Dva mladí lidé cvičí na rotopedu před žlutou stěnou",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/4861147/",
-    "download": "https://www.pexels.com/download/video/4861147/",
-    "orientation": "landscape",
-    "cut": "0,5–9,5 s"
-  },
-  {
-    "id": "f-poslucharna",
-    "kind": "video",
-    "file": "/media/films/poslucharna.mp4",
-    "alt": "Učitel mluví se studenty v posluchárně",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/8198503/",
-    "download": "https://www.pexels.com/download/video/8198503/",
-    "orientation": "landscape",
-    "cut": "1–10 s"
   },
   {
     "id": "f-marseille",
@@ -588,19 +527,6 @@
     "cut": "0,5–6,5 s, tam a zpět"
   },
   {
-    "id": "f-tablety",
-    "kind": "video",
-    "file": "/media/films/tablety.mp4",
-    "alt": "Starší člověk čte na tabletu",
-    "status": "illustrative",
-    "credit": "Pexels",
-    "license": "Pexels License (free use)",
-    "sourceUrl": "https://www.pexels.com/video/7999594/",
-    "download": "https://www.pexels.com/download/video/7999594/",
-    "orientation": "landscape",
-    "cut": "4,6–9 s, tam a zpět"
-  },
-  {
     "id": "f-debata",
     "kind": "video",
     "file": "/media/films/debata.mp4",
@@ -612,5 +538,120 @@
     "download": "https://www.pexels.com/download/video/8196807/",
     "orientation": "landscape",
     "cut": "3–12 s"
+  },
+  {
+    "id": "st-alar",
+    "kind": "image",
+    "file": "/media/story-films/alar.jpg",
+    "alt": "Kuchař v zástěře se dívá na práci svých rukou",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/4252302/",
+    "download": "https://www.pexels.com/download/video/4252302/",
+    "orientation": "landscape",
+    "cut": "1–10 s, výřez kolem tváře"
+  },
+  {
+    "id": "st-markus",
+    "kind": "image",
+    "file": "/media/story-films/markus.jpg",
+    "alt": "Učitel se směje se třídou",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/5198165/",
+    "download": "https://www.pexels.com/download/video/5198165/",
+    "orientation": "landscape",
+    "cut": "0,5–9,5 s"
+  },
+  {
+    "id": "f-trida",
+    "kind": "video",
+    "file": "/media/films/trida.mp4",
+    "alt": "Děti ve třídě poslouchají učitele",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/5198159/",
+    "download": "https://www.pexels.com/download/video/5198159/",
+    "orientation": "landscape",
+    "cut": "0,6–9,6 s"
+  },
+  {
+    "id": "f-restaurace",
+    "kind": "video",
+    "file": "/media/films/restaurace.mp4",
+    "alt": "Kuchař dokončuje talíř těstovin",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/4253140/",
+    "download": "https://www.pexels.com/download/video/4253140/",
+    "orientation": "landscape",
+    "cut": "1–10 s"
+  },
+  {
+    "id": "f-kominy",
+    "kind": "video",
+    "file": "/media/films/kominy.mp4",
+    "alt": "Cihlový komín nad anglickým městem",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/29184053/",
+    "download": "https://www.pexels.com/download/video/29184053/",
+    "orientation": "landscape",
+    "cut": "0,3–6,3 s, tam a zpět"
+  },
+  {
+    "id": "f-snih",
+    "kind": "video",
+    "file": "/media/films/snih.mp4",
+    "alt": "Dva lidé jdou zasněženým lesem",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/28925436/",
+    "download": "https://www.pexels.com/download/video/28925436/",
+    "orientation": "landscape",
+    "cut": "1–10 s"
+  },
+  {
+    "id": "ph-stavba",
+    "kind": "image",
+    "file": "/media/placeholders/ph-stavba.jpg",
+    "alt": "Dva mladí tesaři na dřevěné konstrukci domu",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/photo/8829878/",
+    "download": "https://images.pexels.com/photos/8829878/pexels-photo-8829878.jpeg",
+    "orientation": "landscape"
+  },
+  {
+    "id": "ph-komin",
+    "kind": "image",
+    "file": "/media/placeholders/ph-komin.jpg",
+    "alt": "Cihlový komín na střeše anglického domu",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/photo/21854540/",
+    "download": "https://images.pexels.com/photos/21854540/pexels-photo-21854540.jpeg",
+    "orientation": "portrait"
+  },
+  {
+    "id": "ph-kuchar",
+    "kind": "image",
+    "file": "/media/placeholders/ph-kuchar.jpg",
+    "alt": "Kuchař v kuchyni krájí zeleninu",
+    "status": "illustrative",
+    "credit": "Pexels",
+    "license": "Pexels License (free use)",
+    "sourceUrl": "https://www.pexels.com/video/4252302/",
+    "download": "https://www.pexels.com/download/video/4252302/",
+    "orientation": "portrait",
+    "cut": "snímek v 18 s"
   }
 ]

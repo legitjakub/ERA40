@@ -86,12 +86,13 @@
 /* The same cut as in the story windows, so the film does not jump on the way in. */
 @media (max-width: 1023px), (max-aspect-ratio: 1/1) {
   .film :is(img, video, canvas) {
-    --room: calc((max(100vw, 100svh) - 100vw) / 2);
+    --reel: max(100vw, 177.8lvh); /* the whole film, so that --focus is a point of it */
+    --room: calc((var(--reel) - 100vw) / 2);
     inset: 0 auto 0 50% !important;
-    width: max(100vw, 100svh) !important;
+    width: var(--reel) !important;
     max-width: none;
     height: 100%;
-    transform: translateX(calc(-50% + clamp(var(--room) * -1, (0.5 - var(--focus)) * 70svh, var(--room))));
+    transform: translateX(calc(-50% + clamp(var(--room) * -1, (0.5 - var(--focus)) * var(--reel), var(--room))));
   }
   /* Phones (Jakub 17. 12.): no strip. The opening scrolls away with the page. */
   [data-live] > .stage {

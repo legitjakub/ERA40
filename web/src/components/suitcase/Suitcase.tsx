@@ -13,8 +13,10 @@ import { gsap } from "@/lib/gsap/setup";
 import { counted } from "@/lib/czech";
 import { evenLines } from "@/lib/lines";
 import { opening } from "@/lib/motion/calm";
-import { clamp } from "@/lib/motion/math";
+import { clamp, mix } from "@/lib/motion/math";
 import { scrollToPosition } from "@/lib/motion/scroll";
+import { sideways } from "@/lib/motion/sideways";
+import { RISE } from "@/components/hero/plane";
 import { CaseFront, CaseLid } from "./Case";
 import { things } from "./things";
 import s from "./Suitcase.module.css";
@@ -91,10 +93,13 @@ export function Suitcase() {
         }
         at((left + right) / 2, (rim + floor) / 2);
       } else {
+        // From one story straight to another: the thing of the first one is back in the case behind it.
+        if (was >= 0) Object.assign(bodies[was], { away: false, inside: true, home: false, x: (left + right) / 2, y: rim, vx: 0, vy: 0, k: 1 }).el.style.visibility = "";
         at(b.x, b.y);
         b.away = true;
         b.inside = true; b.home = false;
-        delete b.el.dataset.out;
+        // Nothing lies over an open story, not even a thing still on its way home.
+        for (const one of bodies) delete one.el.dataset.out;
       }
       shown = i;
       calm = 0;
@@ -169,7 +174,7 @@ export function Suitcase() {
       }
     };
     const paint = () => {
-      for (const b of bodies) b.el.style.transform = `translate3d(${(b.x - b.r * 1.05).toFixed(1)}px, ${(b.y - b.r * 1.05).toFixed(1)}px, 0) rotate(${b.a.toFixed(3)}rad)${b.k > 1.01 ? ` scale(${b.k.toFixed(3)})` : ""}`;
+      for (const b of bodies) b.el.style.transform = `translate3d(${(b.x - b.r * 1.05).toFixed(1)}px, ${(b.y - b.r * 1.05).toFixed(1)}px, 0) rotate(${b.a.toFixed(3)}rad)${Math.abs(b.k - 1) > 0.01 ? ` scale(${b.k.toFixed(3)})` : ""}`;
     };
     const size = () => {
       if (!host.clientWidth) return;
@@ -196,21 +201,24 @@ export function Suitcase() {
     const gone = () => {
       const film = behind.previousElementSibling as HTMLElement | null, top = behind.getBoundingClientRect().top;
       if (!film?.hasAttribute("data-live")) return 1 - top / innerHeight;
-      const p = -top / Math.max(1, film.offsetHeight / 2);
+      const way = film.offsetHeight - film.querySelector<HTMLElement>("[data-stage]")!.offsetHeight, p = -top < way ? -top / way : 1 - (top + way) / innerHeight;
       return parts ? (opening.at < 1 ? opening.at : Math.max(1, p)) : p;
     };
     const tick = (_: number, delta: number) => {
       if (!seen) return;
       const p = gone();
-      setOpened(p > 0.36); // the yellow shows between the halves: the header stands on it
-      if (!live && p > 0.42) {
+      setOpened(!!behind.previousElementSibling?.hasAttribute("data-parted")); // the yellow shows round the sheet: the header stands on it
+      if (!live && p > RISE[1] + 0.02) {
         live = true;
-        // They leap out of the case, each its own way, and fall back into it.
+        delete host.dataset.packed;
+        // They come up from behind the front of the case, grow as they fly, each its own way, and fall back into it.
+        bodies.forEach((b, i) => { b.x = mix(left + b.r, right - b.r, (i * 0.37 + 0.1) % 1); b.y = floor - b.r * 0.4; b.k = 0.12; });
         bodies.forEach((b, i) => { b.vx = (i % 2 ? 1 : -1) * (right - left) * (0.1 + (i % 3) * 0.12); b.vy = -Math.sqrt(2 * G * H * (0.2 + (i % 4) * 0.09)); b.va = [2.2, -3, 4, -2, 1.4, -1.6, 2.6, -3.4][i]; });
         wake();
       }
-      // Behind the closed film nothing is open: the case waits again.
-      if (p < 0.1) { live = false; hops = 0; if (!host.contains(document.activeElement)) { mine = false; answer(-1); } }
+      // Behind the film nothing is open: the case has sunk with everything in it and waits again.
+      if (p < RISE[0] && !("packed" in host.dataset)) host.dataset.packed = "";
+      if (p < RISE[0]) { live = false; hops = 0; if (!host.contains(document.activeElement)) { mine = false; answer(-1); } }
       // The scroll lets the first thing answer; a hand takes over until the film closes again.
       if (!mine && live && !parts) {
         if (p > 1.36 && shown < 0) answer(FIRST);
@@ -267,7 +275,7 @@ export function Suitcase() {
       if (far <= 8) return;
       // Let go over the case it falls in, beside it it flies on and then comes home.
       b.inside = b.x > left && b.x < right && b.y < floor;
-      if (b.inside && b.y > rim) delete b.el.dataset.out;
+      if (b.inside) delete b.el.dataset.out;
       wake();
     };
     const tap = (event: MouseEvent) => {
@@ -283,8 +291,18 @@ export function Suitcase() {
       mine = true;
       // A key that reaches the things behind the film opens the film.
       const film = behind.previousElementSibling as HTMLElement | null;
-      if (film?.hasAttribute("data-live") && gone() < 0.98) scrollToPosition(behind.getBoundingClientRect().top + scrollY + film.offsetHeight / 2, false);
+      if (film?.hasAttribute("data-live") && gone() < 0.98) scrollToPosition(behind.querySelector("#pribehy-intro")!.getBoundingClientRect().top + scrollY, false);
     };
+
+    // A finger goes on to the next story, which comes from the side it is pulled from (spec 052).
+    const aside = sideways(host, (step) => {
+      if (shown < 0) return;
+      const i = (shown + step + bodies.length) % bodies.length, b = bodies[i];
+      mine = true;
+      b.x = step > 0 ? W + b.r : -b.r;
+      b.y = H * 0.72;
+      answer(i);
+    });
 
     host.dataset.live = behind.dataset.live = "";
     const measure = new ResizeObserver(size), view = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; });
@@ -304,7 +322,9 @@ export function Suitcase() {
       measure.disconnect();
       view.disconnect();
       off.abort();
+      aside();
       delete host.dataset.live;
+      delete host.dataset.packed;
       delete behind.dataset.live;
       host.removeAttribute("style");
       setLook({ on: -1, was: -1 });
@@ -329,17 +349,17 @@ export function Suitcase() {
       >
         <div className={s.words} data-words inert={!!story}>
           <Title id="people-intro-title" wide={["Co se", "*vrací*", "spolu", "s\u00a0lidmi?"]} tall={["Co se *vrací*", "spolu", "s\u00a0lidmi?"]} />
-          <p className={s.hint}>Vyber si věc z&nbsp;kufru. Za každou je jeden příběh.</p>
+          <p className={s.hint} data-hint>Vyber si věc z&nbsp;kufru. Za každou je jeden příběh.</p>
         </div>
         <div className={s.case} data-case><CaseLid viewBox={BOX.view} /></div>
-        <div className={s.things} role="group" aria-label={`${count.number} ${count.noun} z kufru`} inert={!!story}>
+        <div className={s.things} data-things role="group" aria-label={`${count.number} ${count.noun} z kufru`} inert={!!story}>
           {packed.map((one) => (
             <button key={one.id} type="button" className={s.thing} data-thing={one.id} data-say={things[one.thing.is].name} aria-label={`${things[one.thing.is].name}: ${one.name}, ${one.where}`}>
               <svg viewBox="0 0 200 200" aria-hidden="true" dangerouslySetInnerHTML={{ __html: things[one.thing.is].art }} />
             </button>
           ))}
         </div>
-        <div className={`${s.case} ${s.front}`}><CaseFront viewBox={BOX.view} /></div>
+        <div className={`${s.case} ${s.front}`} data-front><CaseFront viewBox={BOX.view} /></div>
         {packed.map((one, i) => {
           const { is, line, photo: [photo, alt, aim] } = one.thing, on = i === look.on;
           return (

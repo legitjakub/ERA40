@@ -5,6 +5,7 @@ import { SkipLink } from "@/components/layout/SkipLink";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter, siteName } from "@/components/layout/SiteFooter";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
+import { CursorRoad } from "@/components/cursor/CursorRoad";
 import { CursorWord } from "@/components/cursor/CursorWord";
 import { RouteTransition } from "@/components/transitions/RouteTransition";
 import "./globals.css";
@@ -32,6 +33,7 @@ export default function RootLayout({
           <SiteNav />
           {children}
           <SiteFooter />
+          <CursorRoad />
           <CursorWord />
           <RouteTransition />
         </SmoothScroll>

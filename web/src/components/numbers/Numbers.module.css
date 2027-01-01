@@ -28,16 +28,13 @@
 }
 @media (max-aspect-ratio: 5/6) and (min-height: 560px) {
   .stack[data-live] {
-    height: auto;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
+    height: calc((var(--sheets) - 1) * 100lvh + var(--full));
   }
   .stop {
-    top: 0;
+    top: calc(var(--k) * 100lvh);
   }
 }
-/* Phones: which figure it is and a button that throws it aside, under the film. */
+/* Phones: which figure it is and a button for the next one, under the film. */
 .turn {
   order: 4;
   display: flex;
@@ -97,13 +94,13 @@
 }
 .crowd img:first-child {
   right: 0;
-  width: min(31vw, 48svh);
+  width: min(41vw, 64svh);
   translate: calc(var(--away, 0) * 104%) 0;
 }
 .crowd img:last-child {
-  right: min(33vw, 53svh);
-  width: min(31vw, 47svh);
-  translate: calc(var(--away, 0) * -190%) 0;
+  right: min(42vw, 66svh);
+  width: min(24vw, 38svh);
+  translate: calc(var(--away, 0) * -260%) 0;
 }
 
 /* A wide and low screen: the sentence and its source share a row, so the
@@ -152,9 +149,9 @@
     display: block;
   }
   .crowd img:first-child {
-    right: -10vw;
-    bottom: calc(9svh + var(--bars));
-    width: min(85vw, 41svh, (91svh - var(--head) - 42vw - 98px) / 1.08); /* no hand reaches the sentence */
+    right: -13vw;
+    bottom: calc(13svh + var(--bars));
+    width: min(118vw, 58svh, (87svh - var(--head) - 42vw - 98px) * 1.5); /* no hand reaches the sentence */
   }
   .crowd img:last-child {
     right: auto;
@@ -177,10 +174,10 @@
     object-position: 50% 22% !important;
   }
   .crowd img:first-child {
-    width: 41svh;
+    width: 64svh;
   }
   .crowd img:last-child {
-    right: 45svh;
-    width: 41svh;
+    right: 66svh;
+    width: 38svh;
   }
 }

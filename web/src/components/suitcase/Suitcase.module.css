@@ -46,6 +46,10 @@
 .front {
   z-index: 3;
 }
+/* Before they leap out nobody sees them, but a key reaches them. */
+.suitcase[data-packed] .things {
+  opacity: 0;
+}
 .case svg {
   display: block;
   width: 100%;
@@ -97,6 +101,7 @@
 .view {
   position: absolute;
   z-index: 4;
+  touch-action: pan-y;
   inset: 0;
   visibility: hidden;
   overflow: clip;

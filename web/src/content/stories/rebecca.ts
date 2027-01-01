@@ -3,9 +3,11 @@ import type { Story } from "../types";
 export const rebecca: Story = {
   id: "rebecca",
   name: "Rebecca",
+  who: "Studuje každý půlrok v\u00a0jiné zemi",
   where: "Marseille a\u00a0Brusel",
+  when: "2021",
   hello: "Salut",
-  note: "Každý půlrok jiná země",
+  note: "Od studia přes Marseille až do Bruselu",
   film: { focus: 0.52 },
   sound: true,
   quiz: "dobrodruh",

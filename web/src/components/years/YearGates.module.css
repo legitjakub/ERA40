@@ -273,8 +273,8 @@
   }
   .gate[data-gate="2007"] .figure {
     left: 1vw;
-    height: min(84svh, 40.5vw);
-    aspect-ratio: 1543 / 1451;
+    height: min(84svh, 44.8vw);
+    aspect-ratio: 1370 / 1428;
   }
   /* A whole photograph from the header to the foot of the screen. */
   .gate[data-gate="2014"] .figure {
@@ -292,9 +292,9 @@
     margin-left: auto;
   }
   .gate[data-gate="2021"] .figure {
-    right: 1vw;
-    height: min(84svh, 37.5vw);
-    aspect-ratio: 1225 / 1071;
+    right: 9vw;
+    height: min(90svh, 60vw);
+    aspect-ratio: 718 / 1501;
   }
   .gate[data-gate="2027"] .figure {
     right: 2vw;

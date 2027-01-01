@@ -105,29 +105,19 @@
     "alt": "Studenti s batohy se zdraví v parku"
   },
   {
-    "id": "st-inzenyri",
-    "file": "/media/story-films/inzenyri.jpg",
-    "alt": "Dvě studentky probírají návrhy na nástěnce v ateliéru"
-  },
-  {
     "id": "st-anne",
     "file": "/media/story-films/anne.jpg",
     "alt": "Mladý muž mluví s kolegy na poradě"
   },
   {
-    "id": "st-ostrov",
-    "file": "/media/story-films/ostrov.jpg",
+    "id": "st-philipp",
+    "file": "/media/story-films/philipp.jpg",
     "alt": "Mistr v dílně ukazuje učni práci na náčrtku"
   },
   {
     "id": "st-jana",
     "file": "/media/story-films/jana.jpg",
     "alt": "Učitelka kreslí s dětmi venku na trávě"
-  },
-  {
-    "id": "st-hlasy",
-    "file": "/media/story-films/hlasy.jpg",
-    "alt": "Mladí lidé natáčejí film v kavárně"
   },
   {
     "id": "st-sergio",
@@ -155,13 +145,38 @@
     "alt": "Studentka Erasmu na Svalbardu, duben 2017"
   },
   {
-    "id": "st-baterie",
-    "file": "/media/story-films/baterie.jpg",
+    "id": "st-veronika",
+    "file": "/media/story-films/veronika.jpg",
+    "alt": "Čtyři přátelé v bundách se spolu smějí"
+  },
+  {
+    "id": "st-juliane",
+    "file": "/media/story-films/juliane.jpg",
     "alt": "Technička u stolu pracuje na desce s elektronikou"
   },
   {
-    "id": "st-zpravy",
-    "file": "/media/story-films/zpravy.jpg",
-    "alt": "Starší lidé se u stolu učí s tabletem a notebookem"
+    "id": "st-alar",
+    "file": "/media/story-films/alar.jpg",
+    "alt": "Kuchař v zástěře se dívá na práci svých rukou"
+  },
+  {
+    "id": "st-markus",
+    "file": "/media/story-films/markus.jpg",
+    "alt": "Učitel se směje se třídou"
+  },
+  {
+    "id": "ph-stavba",
+    "file": "/media/placeholders/ph-stavba.jpg",
+    "alt": "Dva mladí tesaři na dřevěné konstrukci domu"
+  },
+  {
+    "id": "ph-komin",
+    "file": "/media/placeholders/ph-komin.jpg",
+    "alt": "Cihlový komín na střeše anglického domu"
+  },
+  {
+    "id": "ph-kuchar",
+    "file": "/media/placeholders/ph-kuchar.jpg",
+    "alt": "Kuchař v kuchyni krájí zeleninu"
   }
 ]

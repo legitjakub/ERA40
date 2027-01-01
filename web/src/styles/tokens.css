@@ -102,7 +102,7 @@
   @media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-contrast: no-preference) {
     :root {
       --cur-arrow: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow@2x.png") 2x) 2 2, auto;
-      --cur-hand: image-set(url("/cursors/hand.png") 1x, url("/cursors/hand@2x.png") 2x) 12 2, pointer;
+      --cur-hand: image-set(url("/cursors/hand.png") 1x, url("/cursors/hand@2x.png") 2x) 2 2, pointer;
       --cur-open: image-set(url("/cursors/open.png") 1x, url("/cursors/open@2x.png") 2x) 16 14, grab;
       --cur-fist: image-set(url("/cursors/fist.png") 1x, url("/cursors/fist@2x.png") 2x) 16 14, grabbing;
       --cur-sides: image-set(url("/cursors/sides.png") 1x, url("/cursors/sides@2x.png") 2x) 16 16, ew-resize;

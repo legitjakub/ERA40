@@ -3,8 +3,7 @@
 import { useState, type ReactNode } from "react";
 import type { Play } from "@/content/types";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { Battery } from "./Battery";
-import { Island } from "./Island";
+import { Grow } from "./Grow";
 import { Lathe } from "./Lathe";
 import { Loupe } from "./Loupe";
 import { Plate } from "./Plate";
@@ -16,7 +15,7 @@ import s from "./TaleToy.module.css";
 /** `help`: the visitor asked to be shown; the toy then finishes by itself, also from the keyboard. `on`: its part is on the screen. */
 export type Toy = { on: boolean; done: boolean; help: boolean; reduced: boolean; finish: () => void; say: (text: string) => void };
 
-const alone = { votes: Votes, island: Island, battery: Battery, lathe: Lathe };
+const alone = { votes: Votes, lathe: Lathe };
 /** The toy of the story with the words it plays with. */
 function Hands({ play, ...toy }: Toy & { play: Play }) {
   switch (play.toy) {
@@ -24,6 +23,7 @@ function Hands({ play, ...toy }: Toy & { play: Play }) {
     case "speak": return <Speak {...toy} word={play.word} />;
     case "plate": return <Plate {...toy} sign={play.sign} />;
     case "loupe": return <Loupe {...toy} loud={play.loud} small={play.small} />;
+    case "grow": return <Grow {...toy} to={play.to} />;
     default: { const Alone = alone[play.toy]; return <Alone {...toy} />; }
   }
 }

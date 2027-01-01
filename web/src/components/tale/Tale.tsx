@@ -7,7 +7,7 @@ import { StoryFilm } from "@/components/archive/StoryFilm";
 import { play } from "@/components/film/Film";
 import { TaleToy } from "@/components/play/TaleToy";
 import { ShareButton } from "@/components/ui/ShareButton";
-import { firstLine, key, wordsOf } from "@/content/stories";
+import { key, wordsOf } from "@/content/stories";
 import type { Story, Turn } from "@/content/types";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { inWords } from "@/lib/czech";
@@ -21,7 +21,8 @@ const deep = (text: string) => `${/[gjpqy]/.test(text) ? s.deep : ""} ${/[ÁČĎ
 
 /** A sentence of the story: its key word lies on a tile in the colour of the part it opens. A quote says whose it is. */
 function Line({ line, by, next }: { line: string; by?: string; next: string }) {
-  const [before, word, after] = line.split("*"), tile = <span className={`${s.word} ${deep(word)}`} data-word data-ground={next}>{word}</span>;
+  const [before, word, rest] = line.split("*"), [dot] = rest.match(/^[.,!?]*/)!, after = rest.slice(dot.length);
+  const tile = <span className={s.whole}><span className={`${s.word} ${deep(word)}`} data-word data-ground={next}>{word}</span>{dot}</span>;
   if (!by) return <h2 className={s.line} data-in="bottom">{before}{tile}{after}</h2>;
   return <h2 className={s.line} data-in="bottom">„{before}{tile}{after}“<span className={s.by}><span className="visually-hidden">: </span>{by}</span></h2>;
 }
@@ -35,15 +36,27 @@ function Part({ at, ground, opens, className, head, children }: { at: number; gr
   );
 }
 
-/** The film of a sentence plays only while its part is open. */
-function Wide({ film: [src, aim], on, reduced }: { film: [string, string]; on: boolean; reduced: boolean }) {
-  const video = useRef<HTMLVideoElement>(null), style = { objectPosition: aim };
-  useEffect(() => play(video.current, on && !reduced), [on, reduced]);
+/** The film of a sentence plays only while its part is open. One with a `voice` runs silent like the others until the visitor asks to hear it: then from its beginning, once, with captions. */
+function Wide({ film: [src, aim], voice, on, reduced, says, tells }: { film: [string, string]; voice?: true; on: boolean; reduced: boolean; says: ReactNode; tells: ReactNode }) {
+  const video = useRef<HTMLVideoElement>(null), style = { objectPosition: aim }, [aloud, setAloud] = useState(false);
+  useEffect(() => play(video.current, on && (aloud || !reduced)), [on, reduced, aloud]);
+  const hear = () => {
+    if (!aloud && video.current) video.current.currentTime = 0;
+    setAloud(!aloud);
+  };
   return (
+    <>
     <div className={s.film} data-in="top">
       <Image src={`/media/${src}.jpg`} alt="" fill sizes="(max-aspect-ratio: 1/1) 200vw, 100vw" style={style} />
-      {!reduced && <video ref={video} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} style={style}><source src={`/media/${src}-s.mp4`} media="(max-width: 767px)" type="video/mp4" /><source src={`/media/${src}.mp4`} type="video/mp4" /></video>}
+      {(voice || !reduced) && (
+        <video ref={video} muted={!aloud} loop={!aloud} onPause={() => setAloud(false)} playsInline preload="none" aria-hidden={!aloud} tabIndex={-1} style={style}>
+          <source src={`/media/${src}-s.mp4`} media="(max-width: 767px)" type="video/mp4" /><source src={`/media/${src}.mp4`} type="video/mp4" />
+          {aloud && <track kind="captions" src={`/media/${src}.vtt`} srcLang="cs" default />}
+        </video>
+      )}
     </div>
+    <div className={s.band}>{says}<div>{tells}{voice && <p className={s.hear} data-in="bottom"><button type="button" className="pill pill--ghost" onClick={hear}>{aloud ? "Ztlumit" : "Pustit se zvukem"}</button></p>}</div></div>
+    </>
   );
 }
 
@@ -60,7 +73,7 @@ function Sentence({ turn: { ground, line, by, text, beside }, at, id, next, open
     );
   }
   if ("play" in beside) return <Part {...part} className={s.hard}>{says}<TaleToy id={id} play={beside.play} on={now === at || reduced}>{tells}</TaleToy></Part>;
-  if ("film" in beside) return <Part {...part} className={s.turn} head="photo"><Wide film={beside.film} on={now === at} reduced={reduced} /><div className={s.band}>{says}{tells}</div></Part>;
+  if ("film" in beside) return <Part {...part} className={s.turn} head="photo"><Wide {...beside} on={now === at} reduced={reduced} says={says} tells={tells} /></Part>;
   return (
     <Part {...part} className={s.led}>
       <div className={s.map} data-in="right"><TaleMap codes={beside.map} on={now >= at || reduced} /></div>
@@ -93,7 +106,7 @@ export function Tale({ story, pager }: { story: Story; pager: ReactNode }) {
           <StoryFilm id={story.id} alt="" sound={story.sound} covered={at > 0} />
           <header className={s.opening} data-story-hero>
             {pager}
-            <h1><span className={`${s.word} ${s.big} ${deep(story.name)}`} data-word data-ground={grounds[0]}>{story.name}</span><span className={s.where}><span className="visually-hidden">, </span>{story.where}</span><span className={s.first}><span className="visually-hidden">: </span>{firstLine(story)}</span></h1>
+            <h1><span className={`${s.word} ${s.big} ${deep(story.name)}`} data-word data-ground={grounds[0]}>{story.name}</span><span className={s.who}><span className="visually-hidden">: </span>{story.who}</span><span className={s.where}><span className="visually-hidden">, </span>{[story.where, story.when].filter(Boolean).join(", ")}</span></h1>
           </header>
         </section>
 
