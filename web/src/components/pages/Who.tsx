@@ -50,6 +50,7 @@ export function Who() {
       </ul>
       <Link className={`pill pill--ink ${s.go}`} href="/zapojte-se#organizace">Chystáš oslavu? Napiš nám</Link>
       <div className={s.people} data-people><Image src="/media/cut/kasna.webp" alt="Čtyři kamarádky si povídají na kašně" width={1378} height={865} sizes="(max-aspect-ratio: 5/6) 112vw, 50vw" /></div>
+      <i className="floor" aria-hidden="true" />
     </section>
   );
 }

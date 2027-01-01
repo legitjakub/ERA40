@@ -15,6 +15,10 @@
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
+/* A capital must not touch the edge of its tile. */
+.key.capital::before {
+  top: -0.04em;
+}
 /* Room for the accent of a capital: Č, Š, Ú. */
 .key.tall::before {
   top: -0.1em;

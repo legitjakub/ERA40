@@ -24,6 +24,7 @@ Build a montage and read it. Check:
 - layout shift, clipped or overlapping text, Czech diacritics touching the line above,
 - final state flashing before the intro, elements stuck mid-animation after a fast scroll,
 - Trasa continuity between chapters,
+- every photograph and cut-out at 390×844, 360×640, 844×390 and 667×375: no straight cut edge standing free, no head under the header, no name or thing over a face, nobody floating above the floor; then the same in Safari (iOS Simulator) with its bar hidden and with its bar shown, where the bottom strip is one flat colour,
 - touch targets ≥ 44 px, nothing off-screen at 360,
 - reduced-motion end states complete and readable.
 

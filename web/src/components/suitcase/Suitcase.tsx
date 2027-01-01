@@ -7,6 +7,7 @@ import { flushSync } from "react-dom";
 import { Fit } from "@/components/type/Fit";
 import { Title } from "@/components/type/Title";
 import { onWall, plain } from "@/content/stories";
+import { photoFile } from "@/content/story-films";
 import { useByParts } from "@/hooks/useByParts";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { gsap } from "@/lib/gsap/setup";
@@ -368,7 +369,7 @@ export function Suitcase() {
               data-on={on || undefined} data-was={i === look.was || undefined} data-out={(look.on < 0 && i === look.was) || undefined}
             >
               <div className={s.place}>
-                <div className={s.photo}><Image src={`/media/placeholders/${photo}.jpg`} alt={on ? alt : ""} fill sizes="(max-aspect-ratio: 5/6) 100vw, 56vw" style={{ objectPosition: aim } as CSSProperties} /></div>
+                <div className={s.photo}><Image src={photoFile(photo)} alt={on ? alt : ""} fill sizes="(max-aspect-ratio: 5/6) 100vw, 56vw" style={{ objectPosition: aim } as CSSProperties} /></div>
                 <span className={s.big} data-big aria-hidden="true"><svg viewBox="0 0 200 200" dangerouslySetInnerHTML={{ __html: things[is].art }} /></span>
               </div>
               <div className={s.answer}>

@@ -136,7 +136,12 @@
 @keyframes joins { from { scale: 0; } }
 @media (prefers-reduced-motion: reduce) { .grow b { animation: none; transition: none; } }
 
-@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+/* A phone on its side: the task can be read. */
+@media (max-height: 559px) and (min-width: 560px) and (min-aspect-ratio: 1/1) {
+  .play { padding-top: 2.4svh; padding-bottom: calc(3svh + 100lvh - 100svh); }
+  .ask p { margin-bottom: 8px; font-size: 0.8125rem; }
+}
+@media (max-width: 559px), (max-aspect-ratio: 1/1) {
   .play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 2svh; padding: 2svh 0 calc(2.4svh + 100lvh - 100svh); }
   .side { gap: 1.6svh; }
   .ask { display: flex; align-items: center; justify-content: space-between; gap: 14px; }

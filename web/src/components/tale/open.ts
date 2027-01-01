@@ -3,7 +3,7 @@ import { CALM, calm } from "@/lib/motion/calm";
 import { chase, clamp, mix, smooth } from "@/lib/motion/math";
 
 /** The layout of Tale.module.css where the picture stands above the words. */
-const upright = "(max-width: 767px), (max-aspect-ratio: 1/1)";
+const upright = "(max-width: 559px), (max-aspect-ratio: 1/1)";
 /** In heights of the stage: how long a word opens and how long the part then stands. On a phone one swipe is one part. The heights of `.tale` add up to the same. */
 const paces = { desk: { lead: 0.05, open: 0.95, rest: 0.6 }, hand: { lead: 0, open: 1, rest: 0 } };
 

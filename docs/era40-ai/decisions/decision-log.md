@@ -245,3 +245,19 @@ Všech 7 typů stránek nasnímáno po 0,9–1,1 obrazovky na 1920 × 1080, 1440
 2. **Světlá linka ve spojích listu.** Dva kusy plátna vedle sebe prosvítají, i když mají stejnou hranu. Každý kus se kreslí o pixel větší.
 3. **Posunutý kufr zakryl věci uvnitř.** Jakmile vrstva dostane `transform`, tvoří vlastní pořadí. Věci pak potřebují `z-index` mezi víkem a předkem.
 4. **Test si chybu vyrobil sám.** Opakované čtení barvy z plátna vypíše v Chromu varování a test ho bral jako chybu stránky. Číst se má z kopie.
+
+## 2027-01-01 · Kontrola všech fotek (telefon nastojato, naležato, tablet, počítač)
+
+1. **Uříznutý okraj výřezu nesmí viset ve vzduchu.** Skoro každý vystřižený člověk má aspoň jednu stranu rovně uříznutou fotografií. Patří za okraj obrazovky, na podlahu scény, nebo za člověka, který stojí před ním. Skupina se proto zarovnává k sobě navzájem (levá trojice, pravá dvojice), ne ke středu obrazovky: na nižším telefonu se jinak rozjede a okraje odkryje.
+2. **Hlavy pod lištou.** Film širší než vyšší se na telefonu naležato ořezával na středu a hlavy zmizely pod lištou. Filmy příběhů se teď drží horního okraje (`object-position: 50% 0`). Výjimka s pevným výřezem musí padnout, když se vymění film.
+3. **Telefon naležato má rozvržení počítače.** Hranice 767 px dávala malému telefonu naležato rozvržení pro telefon nastojato: postava na `/zapojte-se` měla 127 px, texty příběhů 9 až 11 px. Nové rozvržení na výšku začíná pod 560 px šířky. Písmo naležato nejmíň 13 px.
+4. **Tlačítko s `autoFocus` posune stránku.** Po odpovědi ve Fakt/Omyl odskočila o 41 až 225 px. Zaměření se předává s `preventScroll`.
+5. **Ostrost filmu na telefonu** se řídí výškou obrazovky, ne šířkou: film je tu široký přes 1500 px. Telefonní verze mají všechny 1280 × 720, plakáty se načítají pro 140 % šířky.
+6. **Stejná fotka dvakrát pod sebou.** Věc v kufru a sekce hned pod ní měly tutéž fotku. Hlídá to test „the homepage shows no photograph twice“.
+
+7. **Pod lištou Safari fotka nepokračuje.** Po schování lišty zůstane dole asi 58 bodů, které do `lvh` nepatří a které Safari vybarví jednou barvou. Lidé uříznutí v pase tam viseli nad pruhem pozadí. Stojí proto za tmavou podlahou (`.floor` v `globals.css`, jen telefon a tablet na výšku): „Koho z nich znáš?“, „Kdo za tím stojí?“, odkaz na /o-projektu a menu. Postavy celé i s botami podlahu nepotřebují.
+8. **Popisek přes lidi.** „2 ze 3“ na barevném podkladu přeřízlo člověku nohy. Dav u 452 900 stojí celý mezi větou a tlačítkem, jeho velikost se počítá z volného místa.
+9. **Tlačítko pod vysunutou lištou.** „Vstoupit do příběhu“ na úvodu končilo 12 bodů pod okrajem, protože pravidlo pro otevřený příběh přebilo to s `--bars`. Chrome tenhle stav nemá. Test ho napodobí: v načtených stylech zamění `100lvh` za `100svh + 40px` (`open(…, { bar: 40 })`).
+10. **Kresba v barvě podkladu je díra.** Kniha a batoh na fialové, foťák a glóbus na tmavé. V menu si takový díl vezme azurovou.
+
+Testy: čtyři bloky „photographs …“ a blok „bar of Safari …“ v `qa-site.mjs`. Na předchozí živé verzi našly přes 20 chyb.

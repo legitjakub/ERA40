@@ -335,7 +335,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
                 onClick={(event) => enter(event, i)}
               >
                 <span className={s.view}>
-                  <Image src={film.poster} alt="" fill priority={!chapter && i < 4} sizes="100vw" />
+                  <Image src={film.poster} alt="" fill priority={!chapter && i < 4} sizes="(max-aspect-ratio: 5/6) 140vw, 100vw" />
                   <video src={film.small} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
                 </span>
                 {chapter
@@ -361,7 +361,7 @@ export function StoryWindows({ chapter = false }: { chapter?: boolean }) {
           <span className={s.reel} aria-hidden="true">
             {stories.map((story, i) => (
               <span key={story.id} style={{ "--i": i } as CSSProperties}>
-                <Image src={storyFilm(story.id).poster} alt="" fill sizes="100vw" priority={i === 0} />
+                <Image src={storyFilm(story.id).poster} alt="" fill sizes="(max-aspect-ratio: 5/6) 140vw, 100vw" priority={i === 0} />
                 <b>{story.name}</b>
               </span>
             ))}

@@ -125,7 +125,7 @@
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
 
 /* Upright screens: the picture above, the words under it. */
-@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+@media (max-width: 559px), (max-aspect-ratio: 1/1) {
   /* One swipe, one part: every part stops at the edge of the screen. */
   :global(html):has(.tale[data-live]) { scroll-snap-type: y mandatory; }
   :global(html):has(.tale[data-live]) :global([data-next-story]) { scroll-snap-align: start; }
@@ -154,6 +154,16 @@
   .list b { font-size: min(41svh / var(--parts), 10svh, 14.2vw); }
   .list span { font-size: min(1.1875rem, 2.4svh); }
   .end { padding: 12px var(--pad); }
+}
+/* A phone on its side: letters that can be read, sentences that leave the text its room. */
+@media (max-height: 559px) and (min-width: 560px) and (min-aspect-ratio: 1/1) {
+  .text { font-size: 0.9375rem; }
+  .who, .list span { font-size: 0.875rem; }
+  .words { gap: 3svh; }
+  .words .line { font-size: min(6vw, 12.4svh); }
+  .list b { font-size: min(52svh / var(--parts), 15svh); }
+  .hard { padding-top: calc(var(--head) + 4px); }
+  .by { margin-top: 0.4em; }
 }
 /* The smallest phones: both buttons in one row, so the five words keep their height. */
 @media (max-width: 359px) {

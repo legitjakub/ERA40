@@ -8,6 +8,7 @@ import { play } from "@/components/film/Film";
 import { TaleToy } from "@/components/play/TaleToy";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { key, wordsOf } from "@/content/stories";
+import { photoFile } from "@/content/story-films";
 import type { Story, Turn } from "@/content/types";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { inWords } from "@/lib/czech";
@@ -67,7 +68,7 @@ function Sentence({ turn: { ground, line, by, text, beside }, at, id, next, open
     const [src, alt, aim] = beside.photo;
     return (
       <Part {...part} className={s.begin}>
-        <div className={s.photo} data-in="left"><Image src={`/media/placeholders/${src}.jpg`} alt={alt} fill sizes="(max-aspect-ratio: 1/1) 100vw, 46vw" style={{ objectPosition: aim }} /></div>
+        <div className={s.photo} data-in="left"><Image src={photoFile(src)} alt={alt} fill sizes="(max-aspect-ratio: 1/1) 100vw, 46vw" style={{ objectPosition: aim }} /></div>
         <div className={s.words}>{says}{tells}</div>
       </Part>
     );

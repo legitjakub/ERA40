@@ -33,7 +33,7 @@ Výměna je totéž, jen se starý soubor smaže a jeho řádek v `index.ts` zmi
 | `film` | `focus`: kde v obraze je ten člověk (0 vlevo, 1 vpravo). Na telefonu a v úzkém okně bude uprostřed. Bez filmu přidej `still: "název-fotky"` | ano |
 | `sound` | `true`, když má příběh vlastní zvuk | ne |
 | `quiz` | ke kterému výsledku kvízu patří | ne |
-| `thing` | věc v kufru: `is` (která), `line`, `photo`. Aspoň jeden příběh ji mít musí | ne |
+| `thing` | věc v kufru: `is` (která), `line`, `photo` (název z `placeholders/`, nebo záběr z filmu, třeba `films/trida`). Aspoň jeden příběh ji mít musí | ne |
 | `turns` | dvě až pět vět příběhu | ano |
 | `end` | barva konce | ano |
 | `source` | odkud jsou fakta, na webu se neukazuje | ano |
@@ -70,7 +70,7 @@ turns: [
 
 | Co | Kam | Jak velké |
 |---|---|---|
-| úvodní film | `story-films/{id}.mp4`, menší `{id}-s.mp4` pro telefon, první snímek `{id}.jpg` | asi 3 MB a 1 MB, bez zvuku |
+| úvodní film | `story-films/{id}.mp4`, menší `{id}-s.mp4` (1280 × 720) pro telefon, první snímek `{id}.jpg` | asi 3 MB a 1 MB, bez zvuku, obličej v horní polovině (naležato se odřízne spodek) |
 | film uvnitř příběhu | `films/{název}.mp4`, `-s.mp4`, `.jpg` | stejně |
 | video, ve kterém člověk mluví | totéž se zvukem a k tomu titulky `films/{název}.vtt` | nejlíp do minuty |
 | fotka | `placeholders/{název}.jpg` | delší strana kolem 2000 px |

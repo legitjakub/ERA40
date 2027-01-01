@@ -108,6 +108,7 @@ export function People() {
           </li>
         ))}
       </ul>
+      <i className="floor" aria-hidden="true" />
       <div className={s.answer} data-ground={ground} aria-live="polite">
         {one && (
           <div key={one.id} className={s.words}>

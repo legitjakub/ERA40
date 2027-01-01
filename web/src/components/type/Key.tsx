@@ -22,7 +22,7 @@ export function Key({ children }: { children: ReactNode }) {
     view.observe(element);
     return () => { clearTimeout(wait); off?.(); view.disconnect(); };
   }, []);
-  return <span ref={word} className={`${s.key} ${/[gjpqy]/.test(letters) ? s.deep : ""} ${/[ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(letters) ? s.tall : ""}`} data-key-word>{children}</span>;
+  return <span ref={word} className={`${s.key} ${/[gjpqy]/.test(letters) ? s.deep : ""} ${/[ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(letters) ? s.tall : /[A-Z]/.test(letters) ? s.capital : ""}`} data-key-word>{children}</span>;
 }
 
 /** A title with its key word between asterisks (`mark` in lib/lines). */

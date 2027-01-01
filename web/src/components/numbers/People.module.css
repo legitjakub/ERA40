@@ -166,7 +166,18 @@
   /* The people take what the words above them leave. */
   .people {
     --words: 76vw;
-    --u: min(100vw / 390, (97svh - 56px - var(--words)) / 450);
+    --floor: 72px;
+    --stand: calc(26px + var(--bars)); /* where the photographs end, behind the floor */
+    --u: min(100vw / 390, (97svh - 82px - var(--words)) / 450);
+  }
+  .people > :global(.floor) {
+    z-index: 14; /* under the names, over the people */
+  }
+  .person {
+    bottom: calc(var(--y, 0) * var(--u) + var(--stand));
+  }
+  .people[data-who] .person[data-on] {
+    bottom: var(--stand);
   }
   .wide {
     display: none;
@@ -175,29 +186,45 @@
     display: block;
   }
   /* Two rows, like a class photograph. */
-  .person[data-person="ucitel"] { --w: 205; --z: 3; }
-  .person[data-person="dilna"] { left: calc(50% - 226 * var(--u)); --y: 122; --w: 262; --z: 1; }
-  .person[data-person="studentka"] { left: calc(50% - 62 * var(--u)); --w: 182; --z: 2; }
-  .person[data-person="u-reky"] { left: calc(50% - 4 * var(--u)); --y: 168; --w: 264; --z: 1; }
+  /* Everybody but the student is cut off somewhere by their photograph: the three on the left go together
+     and so do the two on the right, so that whoever stands in front covers the cut on every phone. */
+  .person[data-person="ucitel"] { --w: 235; --z: 3; }
+  .person[data-person="dilna"] { left: calc(-25 * var(--u)); --y: 145; --w: 262; --z: 1; }
+  .person[data-person="studentka"] { left: calc(108 * var(--u)); --w: 182; --z: 2; }
+  .person[data-person="u-reky"] { left: auto; right: calc(-78 * var(--u)); --y: 130; --w: 264; --z: 1; }
   .person[data-person="deda"] { --w: 200; --z: 3; }
   .person button span {
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px) + var(--bars));
+    bottom: calc(var(--floor) / 2 - 26px);
+    translate: -50% 50%;
+    padding-inline: 0.3em;
     font-size: 1rem;
   }
-  .person:is([data-person="dilna"], [data-person="u-reky"]) button span {
-    bottom: calc(140 * var(--u));
+  /* The names of the back row hang between their chins and the heads of the front one. */
+  .person[data-person="dilna"] button span {
+    left: 0;
+    bottom: calc(160 * var(--u));
+    translate: none;
+    padding-inline: 0.6em;
   }
   .person[data-person="u-reky"] button span {
-    bottom: calc(104 * var(--u));
+    left: auto;
+    right: calc(41 * var(--u) + 12px);
+    bottom: calc(131 * var(--u));
+    translate: none;
+    padding-inline: 0.6em;
   }
+  .person[data-person="ucitel"] button span {
+    left: 30%;
+  }
+  /* Clear of the teacher's name, however small the people are. */
   .person[data-person="studentka"] button span {
-    left: 26%;
+    left: clamp(27%, 84px - 38 * var(--u), 50%);
   }
   .person[data-on][data-person="ucitel"] { --w: 336; }
   .person[data-on][data-person="dilna"] { left: -8vw; --w: 430; }
   .person[data-on][data-person="studentka"] { left: auto; right: 24px; --w: 178; }
   .person[data-on][data-person="u-reky"] { left: auto; right: calc(-20 * var(--u)); --w: 440; }
-  .person[data-on][data-person="deda"] { --w: 338; }
+  .person[data-on][data-person="deda"] { --w: 310; }
   .words {
     width: auto;
   }
@@ -205,17 +232,21 @@
   .people[data-side="left"] .go {
     left: var(--pad);
     right: var(--pad);
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px) + var(--bars));
+    z-index: 15;
+    bottom: calc(10px + var(--bars));
     justify-content: space-between;
   }
-  /* The buttons stand on the person here: a rim of the ground keeps them off a dark jumper. */
-  .go :global(.pill--ink) {
-    box-shadow: 0 0 0 3px var(--g);
+  .go :global(.pill--ink.pill--ink) {
+    --pill-bg: white;
+    --pill-fg: var(--c-ink);
   }
 }
-@media (max-width: 359px) {
+@media (max-width: 359px), (max-aspect-ratio: 5/6) and (max-height: 699px) {
   .person button span {
     font-size: 0.875rem;
+  }
+  .person[data-person="ucitel"] button span {
+    left: 24%;
   }
 }
 @media (max-aspect-ratio: 5/6) and (min-width: 560px) {
@@ -224,9 +255,6 @@
   }
   .people[data-who] {
     --words: 52vw;
-  }
-  .person[data-person="dilna"] {
-    --y: 70;
   }
   .wide {
     display: block;

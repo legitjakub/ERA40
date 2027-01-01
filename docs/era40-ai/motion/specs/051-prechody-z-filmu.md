@@ -1,6 +1,6 @@
 # 051 · Tři další přechody z úvodního filmu
 
-**Stav:** VYBRÁNA VLAŠTOVKA (Jakub, 1. 1. 2027: „1.“, D-079). Zabudovaná ve větvi, nahradila dveře ze specu 038. Na živém webu zatím není, push čeká na Jakubův souhlas.
+**Stav:** VYBRÁNA VLAŠTOVKA (Jakub, 1. 1. 2027: „1.“, D-079). Nahradila dveře ze specu 038, na živém webu od 1. 1. 2027 (`c97b681`).
 **Zadání (Jakub, 31. 12. 2026):** „Přechod úvodní sekce (navrhnout další 3 formáty animace)“. Dřív: „navrhni něco lepšího než ty dveře“ (spec 049).
 
 Všechny čtyři končí ve stejné žluté scéně s kufrem, jdou stejnou cestou zpátky a na telefonu stačí jeden tah.

@@ -59,6 +59,12 @@
     --size: min(20.6vw, 10.4svh);
     --people: calc(var(--full) - var(--head) - 0.4svh - 2 * var(--size) - 3svh - 56px - 2svh);
   }
+  .next[data-cut] {
+    --people: calc(var(--scene) - var(--head) - 0.4svh - 2 * var(--size) - 3svh - 56px - 2svh - 26px);
+  }
+  .next[data-cut] .people {
+    bottom: calc(26px + var(--bars));
+  }
   .people {
     right: auto;
     left: 50%;

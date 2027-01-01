@@ -14,7 +14,7 @@ export type SourceRef = {
   period?: string;
 };
 
-/** A picture under /media/placeholders/: its file, what it shows, and which part of it stays when the screen cuts it. */
+/** A picture under /media/placeholders/ (or a still with its folder, `films/trida`): its file, what it shows, and which part of it stays when the screen cuts it. */
 export type Photo = [src: string, alt: string, aim: string];
 /** Something to do with the hand. The first five take their words from the story. */
 export type Play = { ask: string; end: string } & (

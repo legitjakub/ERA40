@@ -397,8 +397,14 @@
     height: 100%;
     flex: 0 0 38%;
   }
+  .title {
+    --below: 200px;
+  }
   .words {
     width: 48vw;
+  }
+  .lead {
+    font-size: 1.0625rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

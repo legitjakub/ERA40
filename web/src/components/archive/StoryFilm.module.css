@@ -45,6 +45,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 0; /* on a low screen the foot is cut, not the heads */
 }
 /* Same recipe as the homepage film: ink only behind the words. */
 .film::after {

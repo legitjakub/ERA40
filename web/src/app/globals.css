@@ -381,6 +381,21 @@ html[data-reduced-motion="true"]::view-transition-new(*) {
     scroll-snap-type: y proximity;
   }
 }
+/* Safari on a phone paints the strip under its bar in one colour and no photograph goes on there:
+   people whose photograph ends at the waist stand behind a floor of that colour. */
+.floor {
+  display: none;
+}
+@media (max-width: 559px), (max-aspect-ratio: 5/6) {
+  .floor {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    height: calc(var(--floor, 40px) + var(--bars));
+    background: var(--c-ink);
+  }
+}
 /* Spec 044: on an upright screen one swipe is one finished screen, never two
    and never a half. Scenes that hold still have their [data-snap], the others
    are a [data-part] as a whole. */

@@ -16,10 +16,12 @@ const cards: Card[] = [
   { text: "V\u00a0roce 2027 bude v\u00a0Erasmu poprvé všech 35 zemí najednou.", kind: "fakt", photo: "/media/placeholders/ph-eu-flag.jpg", alt: "Vlajka Evropské unie", note: "Vracejí se Británie i\u00a0Švýcarsko. Dřív vždycky aspoň jedna země chyběla.", link: { href: "/#historie", label: "Podívat se na mapu" } },
   { text: "Žáci z\u00a0Bruselu si zahráli na Evropský parlament. Bez tlumočníků.", kind: "fakt", photo: "/media/story-films/anne.jpg", alt: "Studenti u\u00a0skleněné tabule", note: "Hledali kompromis anglicky, i\u00a0když se zpočátku báli mluvit. Jejich učitelka je Anne.", link: { href: "/pribehy/anne", label: "Přečíst příběh" } },
   { text: `Z\u00a0Česka vyjelo s\u00a0Erasmem ${count} lidí.`, kind: "fakt", photo: "/media/placeholders/ph-map-pins.jpg", alt: "Špendlíky na mapě Evropy", note: "Od roku 1998. A\u00a0ještě víc lidí přijelo k\u00a0nám.", link: { href: "/#cisla", label: "Podívat se na čísla" } },
-  { text: "Erasmus je jen pro vysokoškoláky.", kind: "omyl", photo: "/media/placeholders/ph-group.jpg", alt: "Studenti na schodech před univerzitou", note: "Vyjíždí i\u00a0mládež, odborné školy, žáci a\u00a0učitelé ze škol nebo lidé ze vzdělávání dospělých.", link: { href: "/#cisla", label: "Podívat se, kdo jel" } },
+  { text: "Erasmus je jen pro vysokoškoláky.", kind: "omyl", photo: "/media/placeholders/ph-arms-up.jpg", alt: "Dva kamarádi se nechávají fotit na náměstí, ruce nahoře", note: "Vyjíždí i\u00a0mládež, odborné školy, žáci a\u00a0učitelé ze škol nebo lidé ze vzdělávání dospělých.", link: { href: "/#cisla", label: "Podívat se, kdo jel" } },
   { text: "86 lidí ze 100 říká, že výjezd přispěl k\u00a0jejich spokojenosti se životem.", kind: "fakt", photo: "/media/placeholders/ph-friends-wall.jpg", alt: "Přátelé sedí na zídce", note: "Odpovídali účastníci z\u00a0Česka v\u00a0roce 2022.", link: { href: "/#cisla", label: "Podívat se na čísla" } },
   { text: "Čeští studenti mohli na Erasmus až po vstupu do Evropské unie.", kind: "omyl", photo: "/media/placeholders/ph-charles-bridge.jpg", alt: "Karlův most v Praze nad Vltavou", note: "První vyjeli už v\u00a0akademickém roce 1998/1999. Do vstupu do unie zbývalo šest let.", link: { href: "/40-let", label: "Projít čtyřicet let" } },
 ];
+/** The button that was pressed is gone: the keyboard goes on from the next one, the screen stays where it is. */
+const onward = (button: HTMLButtonElement | null) => button?.focus({ preventScroll: true });
 const label: Record<Kind, string> = { fakt: "Fakt", omyl: "Omyl" };
 const sides: { kind: Kind; name: string; ground: string }[] = [{ kind: "fakt", name: "Fakt", ground: "azure" }, { kind: "omyl", name: "Omyl", ground: "coral" }];
 
@@ -121,7 +123,7 @@ export function FactThrow() {
               <p className="visually-hidden">{chosen === now.kind ? "Ano." : "Ne."} {label[now.kind]}.</p>
               <p>{now.note}</p>
               <div className={s.actions}>
-                <button type="button" className="pill pill--yellow" autoFocus onClick={() => go(at + 1)}>{at + 1 < cards.length ? "Další" : "Výsledek"}</button>
+                <button type="button" className="pill pill--yellow" ref={onward} onClick={() => go(at + 1)}>{at + 1 < cards.length ? "Další" : "Výsledek"}</button>
                 <Link href={now.link.href}>{now.link.label}</Link>
               </div>
             </div>

@@ -9,7 +9,7 @@ export const markus: Story = {
   note: "Jeden učitel, šestnáct škol",
   film: { focus: 0.56 },
   quiz: "menic",
-  thing: { is: "globe", line: "Jeden vyjel. Evropa přišla do *celé školy*.", photo: ["ph-class-outside", "Děti kreslí s\u00a0učitelkou venku na trávě", "74% 50%"] },
+  thing: { is: "globe", line: "Jeden vyjel. Evropa přišla do *celé školy*.", photo: ["films/trida", "Děti v\u00a0lavicích poslouchají učitele", "24% 50%"] },
   turns: [
     {
       ground: "green",

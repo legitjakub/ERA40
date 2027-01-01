@@ -245,9 +245,7 @@
     font-size: var(--fs-strong);
   }
   .score .end {
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: static;
     width: auto;
     padding: 2.4svh var(--pad) calc(var(--pad) + 8px + var(--bars));
     background: var(--c-eu-blue);
@@ -257,10 +255,29 @@
     --pill-bg: var(--c-yellow);
     --pill-fg: var(--c-eu-blue);
   }
+  /* They stand on the floor, however many lines it has. */
   .people {
-    bottom: 22svh;
+    position: relative;
+    align-self: flex-end;
+    right: auto;
     height: 44svh;
-    right: -14vw;
+    max-width: none;
+    margin: auto -14vw -1px 0;
+  }
+}
+/* A phone on its side: the answer leaves its reason and its buttons their room. */
+@media (max-height: 559px) and (min-aspect-ratio: 5/6) {
+  .answer > :first-child {
+    --most: 17svh;
+  }
+  .why > :first-child {
+    padding-bottom: 10px;
+  }
+  .why p:not(.statement) {
+    margin-top: 0.4em;
+  }
+  .actions {
+    margin-top: 0.5em;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -10,7 +10,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import s from "./Menu.module.css";
 import bar from "./SiteNav.module.css";
 
-type Place = { href: string; label: string; section?: string; ground: string; art: string; people: string; w: number; h: number };
+type Place = { href: string; label: string; section?: string; ground: string; art: string; people: string; w: number; h: number; /** Her flowers end with the photograph: turned round, that edge is the edge of the screen. */ turned?: true };
 /** The pages and the two homepage chapters no page repeats, each with the colour, the thing and the people it opens with. */
 const places: Place[] = [
   { href: "/pribehy", label: "Příběhy", ground: "ink", art: things.dictionary.art, people: "zed", w: 1700, h: 911 },
@@ -18,7 +18,7 @@ const places: Place[] = [
   { href: "/#mapa", label: "Mapa Evropy", section: "mapa", ground: "azure", art: drawings.globe, people: "kniha", w: 1287, h: 1700 },
   { href: "/#cisla", label: "Erasmus v\u00a0číslech", section: "cisla", ground: "sun", art: things.triangle.art, people: "tri", w: 1700, h: 1269 },
   { href: "/tvoje-era", label: "Jaký jsi Erasmák?", ground: "coral", art: things.key.art, people: "kavarna", w: 1033, h: 879 },
-  { href: "/o-projektu", label: "O\u00a0výročí", ground: "orange", art: things.camera.art, people: "kvetiny", w: 1110, h: 1700 },
+  { href: "/o-projektu", label: "O\u00a0výročí", ground: "orange", art: things.camera.art, people: "kvetiny", w: 1110, h: 1700, turned: true },
 ];
 const share: Place = { href: "/zapojte-se", label: "Zapojit se", ground: "violet", art: drawings.pencil, people: "student", w: 1023, h: 1700 };
 const all = [...places, share];
@@ -118,13 +118,13 @@ export function Menu({ dialog, open, home, at, pathname, jump, onClose }: {
         </nav>
         {open && (
           <div className={s.people} aria-hidden="true">
-            {all.map(({ people, w, h }) => (
-              <Image key={people} src={`/media/cut/${people}.webp`} alt="" width={w} height={h} loading="eager" sizes="(max-aspect-ratio: 5/6) 100vw, 40vw" data-on={people === one.people || undefined} />
+            {all.map(({ people, w, h, label, turned }) => (
+              <Image key={people} src={`/media/cut/${people}.webp`} alt="" width={w} height={h} loading="eager" sizes="(max-aspect-ratio: 5/6) 100vw, 40vw" data-on={people === one.people || undefined} data-turned={turned} data-beside={label.length > 15 || undefined} />
             ))}
           </div>
         )}
         {/* The strips of Safari take the colour of the menu (SiteNav.module.css). */}
-        <i className={bar.edge} /><i className={bar.edge} />
+        <i className={bar.edge} /><i className={`${bar.edge} ${s.under}`} />
       </div>
     </dialog>
   );

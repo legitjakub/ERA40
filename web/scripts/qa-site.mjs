@@ -22,7 +22,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const browser = await chromium.launch({ channel: "chrome", args: process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 let posts = 0;
 
-async function open(path, w = 1440, h = 900, { touch = false, reduced = false, init } = {}) {
+async function open(path, w = 1440, h = 900, { touch = false, reduced = false, bar = 0, init } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, reducedMotion: reduced ? "reduce" : "no-preference", acceptDownloads: true });
   const page = await context.newPage();
   const errors = [];
@@ -34,6 +34,8 @@ async function open(path, w = 1440, h = 900, { touch = false, reduced = false, i
     return route.fulfill({ status: 201, json: { ok: true } });
   });
   if (init) await page.addInitScript(init);
+  // Safari with its bar shown: the page is measured for a screen that is `bar` px higher. Chrome has no such state.
+  if (bar) await page.route("**/*.css*", async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: (await answer.text()).replaceAll("100lvh", `(100svh + ${bar}px)`) }); });
   await page.goto(origin + path, { waitUntil: "load", timeout: 60000 }); // a cold server first makes the pictures
   await wait(2800);
   return { context, page, errors };
@@ -551,6 +553,115 @@ for (const [w, h, touch] of [[1366, 657], [1280, 640], [844, 390, true], [667, 3
   await context.close();
 }
 
+/* The round through all the photographs, 1 Jan 2027: no cut edge of a person stands free, no head is under the header, no name lies on another one. */
+for (const [w, h] of [[390, 844], [360, 740], [375, 667], [360, 640], [320, 568], [768, 1024]]) {
+  const { context, page } = await open("/", w, h, { touch: true });
+  await scrollInto(page, '[data-scene="people"]', 0, 2400);
+  const people = await page.evaluate(() => {
+    const box = (e) => { const { left, top, right, bottom } = e.getBoundingClientRect(); return { left, top, right, bottom }; };
+    const of = (name) => box(document.querySelector(`[data-person="${name}"] img`)), over = (front, back) => front.top < back.bottom - 20 && front.bottom >= back.bottom;
+    const [teacher, pair, student, club, old] = ["ucitel", "dilna", "studentka", "u-reky", "deda"].map(of), names = [...document.querySelectorAll("[data-person] button span")].map(box);
+    return {
+      left: pair.left <= 0 && teacher.left <= 1 && over(teacher, pair) && over(student, pair) && student.left < teacher.right && Math.max(teacher.right, student.right) >= pair.right - 2,
+      right: over(old, club) && old.left <= Math.max(club.left, 0) + (club.right - club.left) * 0.12 && old.right >= innerWidth - 1,
+      names: names.flatMap((x, i) => names.slice(i + 1).filter((y) => x.left < y.right && x.right > y.left && x.top < y.bottom && x.bottom > y.top)).length,
+      pair, teacher, student, club, old,
+    };
+  });
+  check(`photographs ${w}: whoever stands in front covers the cut of the one behind`, people.left && people.right, people);
+  check(`photographs ${w}: no name of a person lies on another`, !people.names, people.names);
+  const crowd = await page.evaluate(async () => {
+    scrollTo({ top: document.querySelectorAll("[data-stack] [data-snap]")[1].getBoundingClientRect().top + scrollY, behavior: "instant" });
+    await new Promise((done) => setTimeout(done, 2400));
+    const scene = document.querySelector("[data-stack] [data-crowded]"), people = [...scene.querySelectorAll("[data-crowd] img")].map((e) => e.getBoundingClientRect());
+    return { top: Math.min(...people.map((r) => r.top)), bottom: Math.max(...people.map((r) => r.bottom)), words: scene.querySelector("p").getBoundingClientRect().bottom, button: scene.querySelector("button").getBoundingClientRect().top };
+  });
+  check(`photographs ${w}: the crowd stands between the sentence and the button`, crowd.top >= crowd.words - 2 && crowd.bottom <= crowd.button + 1, crowd);
+  await context.close();
+}
+for (const [w, h] of [[390, 844], [360, 640], [844, 390], [667, 375]]) {
+  const { context, page } = await open("/o-projektu", w, h, { touch: true }), side = w > h;
+  await scrollInto(page, "#fact-title", 0, 200);
+  await page.evaluate(() => { const scene = document.querySelector("#fact-title").closest("section"); scrollTo({ top: scene.getBoundingClientRect().top + scrollY, behavior: "instant" }); });
+  await wait(900);
+  const from = await page.evaluate(() => scrollY), moved = [];
+  for (let i = 0; i < 6; i++) {
+    await page.evaluate(() => document.querySelector("main button[data-side]").click());
+    await wait(1400);
+    const next = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return [Math.round(scrollY), Math.round(r.bottom), document.activeElement.textContent]; });
+    if (Math.abs(next[0] - from) > 1 || next[1] > h || !/Další|Výsledek/.test(next[2])) moved.push(next);
+    await page.evaluate(() => document.activeElement.click());
+    await wait(1100);
+  }
+  check(`photographs ${w}x${h}: an answer does not move the page and its button is on the screen`, !moved.length, { from, moved });
+  if (!side) {
+    const gap = await page.evaluate(() => { const scene = document.querySelector("#fact-title").closest("section"), people = scene.querySelector("img").getBoundingClientRect(), floor = [...scene.querySelectorAll("button")].at(-1).closest("div").parentElement; return [people.bottom, ...[...scene.querySelectorAll("div")].map((e) => e.getBoundingClientRect()).filter((r) => r.bottom >= people.bottom + 20 && r.top > people.top + 50).map((r) => r.top), floor.tagName]; });
+    check(`photographs ${w}: the people of the result stand on the floor`, gap.slice(1, -1).some((top) => Math.abs(top - gap[0]) <= 3), gap);
+  }
+  await context.close();
+}
+for (const [w, h] of [[844, 390], [667, 375], [932, 430]]) {
+  const { context, page } = await open("/zapojte-se", w, h, { touch: true });
+  const join = await page.evaluate(() => { const bar = document.querySelector("header[data-film]").getBoundingClientRect(), one = document.querySelector("main img").getBoundingClientRect(); return { head: one.top, bar: bar.height * 0.9, tall: one.height }; });
+  check(`photographs ${w}x${h}: the head of the one who writes is under the header`, join.head >= join.bar && join.tall > 180, join);
+  await page.goto(`${origin}/tvoje-era`);
+  await wait(1800);
+  const quiz = await page.evaluate(() => { const word = [...document.querySelectorAll("main h1 *")].map((e) => e.getBoundingClientRect().bottom), lead = [...document.querySelectorAll("main p")].filter((e) => e.checkVisibility() && !e.closest(".visually-hidden") && e.offsetWidth > 2).map((e) => e.getBoundingClientRect().top); return [Math.max(...word), Math.min(...lead)]; });
+  check(`photographs ${w}x${h}: the name of the quiz ends above its text`, quiz[0] <= quiz[1] + 6, quiz);
+  for (const id of ["philipp", "alar", "markus"]) {
+    await page.goto(`${origin}/pribehy/${id}`);
+    await page.waitForSelector("[data-tale][data-live]");
+    await wait(500);
+    const tale = await page.evaluate(() => {
+      const cut = [], small = [];
+      for (const part of document.querySelectorAll("[data-tale] section, [data-tale] article, [data-tale] [data-turn]")) {
+        const { top } = part.getBoundingClientRect();
+        for (const e of part.querySelectorAll("p, h1, h2, h3, button")) {
+          if (!e.offsetWidth || e.closest("[aria-hidden=true], .visually-hidden")) continue;
+          const r = e.getBoundingClientRect();
+          if (r.top < top + innerHeight && r.bottom > top + innerHeight + 1) cut.push([e.textContent.slice(0, 30), Math.round(r.bottom - top - innerHeight)]);
+          if (e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12.5) small.push(e.textContent.slice(0, 30));
+        }
+      }
+      return { cut, small, aim: getComputedStyle(document.querySelector("[data-tale] video")).objectPosition };
+    });
+    check(`photographs ${w}x${h} ${id}: words are whole and can be read, the film keeps its heads`, !tale.cut.length && !tale.small.length && /^50% 0(px|%)$/.test(tale.aim), tale);
+  }
+  await context.close();
+}
+{
+  const { context, page } = await open("/");
+  const twice = await page.evaluate(() => {
+    const all = [...document.querySelectorAll("main img")].map((e) => decodeURIComponent(e.getAttribute("src") ?? "").match(/placeholders\/[\w-]+/)?.[0]).filter(Boolean);
+    return all.filter((one, i) => all.indexOf(one) !== i);
+  });
+  check("photographs: the homepage shows no photograph twice", !twice.length, twice);
+  await context.close();
+}
+
+/* 1 Jan 2027, seen only in Safari: a button under the bar, and people cut at the waist with a strip of the ground under them. */
+for (const path of ["/", "/o-projektu", "/40-let", "/pribehy/sergio"]) {
+  const { context, page } = await open(path, 402, 714, { touch: true, bar: 40 });
+  const stops = await page.evaluate(() => [...new Set([...document.querySelectorAll("[data-snap], [data-part], [class*=_stop]")].map((e) => Math.round(e.getBoundingClientRect().top + scrollY)))].sort((a, b) => a - b)), under = [];
+  for (const top of stops) {
+    await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), top); await wait(1500);
+    under.push(...await page.evaluate(() => [...document.querySelectorAll("a, button, p, h1, h2, h3, input, [class*=enter]")].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).flatMap((e) => {
+      const r = e.getBoundingClientRect();
+      if (!r.width || r.right <= 0 || r.left >= innerWidth || r.height > innerHeight * 0.6 || r.top >= innerHeight - 3 || r.bottom <= innerHeight + 9) return [];
+      const seen = document.elementFromPoint(Math.min(innerWidth - 2, Math.max(2, (r.left + r.right) / 2)), (r.top + innerHeight) / 2);
+      return seen && (e.contains(seen) || seen.contains(e)) ? [`${e.textContent.trim().slice(0, 30)} +${Math.round(r.bottom - innerHeight)}`] : [];
+    })));
+  }
+  check(`bar of Safari ${path}: nothing to read or press ends under it`, stops.length > 1 && !under.length, { stops: stops.length, under });
+  const floors = await page.evaluate(() => [...document.querySelectorAll(".floor")].map((e) => {
+    const r = e.getBoundingClientRect(), scene = e.closest(".scene").getBoundingClientRect(), people = [...e.closest(".scene").querySelectorAll("img[src*=cut]")].map((i) => i.getBoundingClientRect().bottom);
+    return r.width >= innerWidth && Math.abs(r.bottom - scene.bottom) <= 1 && people.length > 0 && Math.max(...people) > r.top + 4 && Math.max(...people) <= r.bottom + 1;
+  }));
+  const wanted = { "/": 1, "/o-projektu": 1 }[path] ?? 0;
+  check(`bar of Safari ${path}: people cut at the waist stand behind a floor`, floors.length === wanted && floors.every(Boolean), floors);
+  await context.close();
+}
+
 /* Jakub, 29 Dec 2026: a picture never lies over a word or a year. Where a page
  * comes to rest everything is stopped and photographed three times: as it is,
  * without its pictures, and without its words too. A pixel inside a letter has
@@ -586,7 +697,7 @@ const covered = async (page) => {
 };
 /* Where a story rests: once in each of its six parts. */
 const taleRests = (page) => page.evaluate(() => {
-  const tale = document.querySelector("[data-tale][data-live]"), hand = matchMedia("(max-width: 767px), (max-aspect-ratio: 1/1)").matches;
+  const tale = document.querySelector("[data-tale][data-live]"), hand = matchMedia("(max-width: 559px), (max-aspect-ratio: 1/1)").matches;
   return tale ? [0, 1, 2, 3, 4, 5].map((i) => Math.round(tale.getBoundingClientRect().top + scrollY + (i ? (hand ? i : 1.55 * i - 0.34) : 0) * tale.querySelector("[data-stage]").clientHeight)) : [];
 });
 const VIEWS = [[1440, 900], [1366, 657], [768, 1024, true], [390, 844, true], [844, 390, true]];
@@ -733,7 +844,7 @@ const part = async (page, i, ms = 1500) => {
   await page.evaluate((k) => {
     const host = document.querySelector("[data-tale]"), one = host.querySelector(`[data-part="${k}"]`);
     if (!host.hasAttribute("data-live")) return scrollTo({ top: one.getBoundingClientRect().top + scrollY, behavior: "instant" });
-    const hand = matchMedia("(max-width: 767px), (max-aspect-ratio: 1/1)").matches;
+    const hand = matchMedia("(max-width: 559px), (max-aspect-ratio: 1/1)").matches;
     scrollTo({ top: host.getBoundingClientRect().top + scrollY + (k ? (hand ? k : 1.55 * k - 0.34) : 0) * host.querySelector("[data-stage]").clientHeight, behavior: "instant" });
   }, i);
   // A phone opens the word in its own time (spec 047), longer on a busy machine.

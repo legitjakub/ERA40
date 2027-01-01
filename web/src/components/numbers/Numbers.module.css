@@ -70,14 +70,9 @@
   min-height: 0;
   margin-inline: calc(var(--pad) * -1);
 }
-/* Over the people: at the foot of the sheet, the count on its own colour. */
+/* At the foot of the sheet, under the people. */
 .figure[data-crowded] .turn {
   margin-top: auto;
-}
-.figure[data-crowded] .turn span {
-  padding: 4px 8px;
-  margin-left: -8px;
-  background: var(--g);
 }
 /* The people the number counts, cut out on its colour; they come from both sides. */
 .crowd {
@@ -148,15 +143,22 @@
   .tall {
     display: block;
   }
+  /* The people have what the sentence and the button leave them: no hand in the words, no shoe under the button. */
+  .crowd {
+    --room: calc(100svh - var(--head) - 42vw - 216px);
+    --floor: calc(70px + var(--bars));
+    --jump: min(118vw, 1.3 * var(--room));
+  }
   .crowd img:first-child {
     right: -13vw;
-    bottom: calc(13svh + var(--bars));
-    width: min(118vw, 58svh, (87svh - var(--head) - 42vw - 98px) * 1.5); /* no hand reaches the sentence */
+    bottom: calc(var(--floor) + min(0.22 * var(--room), 0.95 * var(--room) - 0.665 * var(--jump)));
+    width: var(--jump);
   }
   .crowd img:last-child {
     right: auto;
+    bottom: var(--floor);
     left: -4vw;
-    width: min(74vw, 36svh);
+    width: min(74vw, 0.8 * var(--room));
   }
 }
 @media (max-height: 559px) and (min-aspect-ratio: 5/6) {
@@ -171,7 +173,7 @@
   }
   .figure[data-scene="share"] video,
   .figure[data-scene="share"] img {
-    object-position: 50% 22% !important;
+    object-position: 50% 62% !important;
   }
   .crowd img:first-child {
     width: 64svh;

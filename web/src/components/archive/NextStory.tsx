@@ -75,7 +75,7 @@ export function NextStory({ id, name, where }: Props) {
       <Link href={href} prefetch className={s.link} onClick={enter} data-say="Pojď dál">
         <span className={s.film}>
           <span className={s.view}>
-            <Image src={film.poster} alt="" fill sizes="100vw" />
+            <Image src={film.poster} alt="" fill sizes="(max-aspect-ratio: 5/6) 140vw, 100vw" />
             {film.large && (
               <video ref={video} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}>
                 <source src={film.small} media="(max-width: 767px)" type="video/mp4" />

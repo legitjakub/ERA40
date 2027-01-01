@@ -83,7 +83,7 @@ export function StoryFilm({ id, alt, sound = false, covered = false }: { id: str
     <div className={s.stage} style={{ "--focus": film.focus } as CSSProperties} data-story-stage>
       <div ref={box} className={s.film} data-story-film>
         <div className={s.view}>
-        <Image src={film.poster} alt={alt} fill priority sizes="100vw" />
+        <Image src={film.poster} alt={alt} fill priority sizes="(max-aspect-ratio: 5/6) 140vw, 100vw" />
         {film.large && (
           <video ref={video} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}>
             <source src={film.small} media="(max-width: 767px)" type="video/mp4" />
